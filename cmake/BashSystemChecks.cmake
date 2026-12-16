@@ -1247,7 +1247,6 @@ main()
 ]])
       try_run(_status _ok SOURCE_FROM_CONTENT conftest.c "${_text}" NO_CACHE
         CMAKE_FLAGS "-DINCLUDE_DIRECTORIES=${BASH_READLINE_INCLUDE_DIR}"
-        LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS}
         LINK_LIBRARIES ${BASH_READLINE_LIBRARY} ${TERMCAP_LIB} ${BASH_CHECK_LIBS}
         WORKING_DIRECTORY "${_dir}")
       if(_ok AND _status EQUAL 0 AND EXISTS "${_dir}/conftest.rlv")

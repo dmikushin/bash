@@ -99,10 +99,6 @@ if(BASH_PROFILING)
   set(DEBUG "")
   set(MALLOC_DEBUG "")
 endif()
-# The Makefile's STATIC_LD: -static on every link with GCC.
-if(BASH_STATIC_LINK AND BASH_GCC)
-  add_link_options(-static)
-endif()
 
 # Every compilation sees config.h; the compile definitions configure passed
 # on every command line.
@@ -122,25 +118,26 @@ if(USE_INCLUDED_LIBINTL)
   add_subdirectory(lib/intl)
 endif()
 
-# How a loadable builtin is compiled and linked, for bash.pc and the
-# loadables' Makefile.inc: support/shobj-conf's values, from CMake's
-# knowledge of the platform, with shobj-conf's own for macOS.
-macro(bash_shobj_flags)
-  set(SHOBJ_CC "${CMAKE_C_COMPILER}")
-  set(SHOBJ_LD "\${CC}")
-  set(SHOBJ_XLDFLAGS "")
-  set(SHOBJ_LIBS "")
-  if(APPLE)
-    set(SHOBJ_CFLAGS -fno-common)
-    set(SHOBJ_LDFLAGS "-dynamiclib -dynamic -undefined dynamic_lookup")
-  else()
-    set(SHOBJ_CFLAGS "${CMAKE_SHARED_LIBRARY_C_FLAGS}")
-    set(SHOBJ_LDFLAGS "${CMAKE_SHARED_LIBRARY_CREATE_C_FLAGS}")
-    if(CMAKE_SHARED_LIBRARY_SONAME_C_FLAG)
-      string(APPEND SHOBJ_LDFLAGS " ${CMAKE_SHARED_LIBRARY_SONAME_C_FLAG}$@")
-    endif()
+# How a loadable builtin (enable -f) is compiled and linked, for bash.pc and
+# the loadables' Makefile.inc, under the SHOBJ_* names those files have always
+# given them: CMake's flags for a shared library on this platform, and on
+# macOS a bundle that resolves bash's symbols when it is loaded. Every
+# platform bash is built for loads shared objects (dlopen is required, see
+# cmake/BashConfigure.cmake), so there is no "unsupported" case.
+set(SHOBJ_CC "${CMAKE_C_COMPILER}")
+set(SHOBJ_LD "\${CC}")
+set(SHOBJ_XLDFLAGS "")
+set(SHOBJ_LIBS "")
+if(APPLE)
+  set(SHOBJ_CFLAGS -fno-common)
+  set(SHOBJ_LDFLAGS "-dynamiclib -dynamic -undefined dynamic_lookup")
+else()
+  set(SHOBJ_CFLAGS "${CMAKE_SHARED_LIBRARY_C_FLAGS}")
+  set(SHOBJ_LDFLAGS "${CMAKE_SHARED_LIBRARY_CREATE_C_FLAGS}")
+  if(CMAKE_SHARED_LIBRARY_SONAME_C_FLAG)
+    string(APPEND SHOBJ_LDFLAGS " ${CMAKE_SHARED_LIBRARY_SONAME_C_FLAG}$@")
   endif()
-endmacro()
+endif()
 
 # Host tools: programs bash's build runs to generate sources, compiled like
 # the top directory's objects but without profiling (CCFLAGS_FOR_BUILD).
@@ -272,17 +269,6 @@ list(APPEND BASH_LINK ${LIBICONV})
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})
 target_link_libraries(bash PRIVATE ${BASH_LINK})
 
-# The loadable builtins need dlopen; the headers they compile against are
-# installed with them (see the installation section).
-if(ac_cv_func_dlopen)
-  option(BASH_LOADABLES "build and install the example loadable builtins" ON)
-else()
-  set(BASH_LOADABLES OFF)
-endif()
-set(_headers_exclude "")
-if(NOT BASH_LOADABLES)
-  set(_headers_exclude EXCLUDE_FROM_ALL)
-endif()
 add_subdirectory(support)
 
 # Built inside another project (add_subdirectory), bash leaves out what only
@@ -322,9 +308,7 @@ if(BASH_TESTS)
 endif()
 
 # --- loadable builtins ---------------------------------------------------------
-if(BASH_LOADABLES)
-  add_subdirectory(examples/loadables)
-endif()
+add_subdirectory(examples/loadables)
 
 # --- installation --------------------------------------------------------------
 install(TARGETS bash DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -371,7 +355,7 @@ install(FILES
   execute_cmd.h y.tab.h
   "${PROJECT_BINARY_DIR}/signames.h" "${PROJECT_BINARY_DIR}/config.h"
   "${PROJECT_BINARY_DIR}/pathnames.h" "${PROJECT_BINARY_DIR}/version.h"
-  DESTINATION ${BASH_HEADERSDIR} COMPONENT headers ${_headers_exclude})
+  DESTINATION ${BASH_HEADERSDIR} COMPONENT headers)
 install(FILES
   include/posixstat.h include/ansi_stdlib.h include/filecntl.h include/posixdir.h
   include/memalloc.h include/stdc.h include/posixjmp.h include/posixwait.h
@@ -379,7 +363,7 @@ install(FILES
   include/shtty.h include/typemax.h include/ocache.h include/chartypes.h
   include/gettext.h include/shmbchar.h include/shmbutil.h include/stat-time.h
   include/posixselect.h include/timer.h include/unlocked-io.h
-  DESTINATION ${BASH_HEADERSDIR}/include COMPONENT headers ${_headers_exclude})
+  DESTINATION ${BASH_HEADERSDIR}/include COMPONENT headers)
 install(FILES builtins/bashgetopt.h builtins/common.h builtins/getopt.h
   "${PROJECT_BINARY_DIR}/builtins/builtext.h"
-  DESTINATION ${BASH_HEADERSDIR}/builtins COMPONENT headers ${_headers_exclude})
+  DESTINATION ${BASH_HEADERSDIR}/builtins COMPONENT headers)

@@ -632,7 +632,6 @@ CWRU/misc/sigs.c	f
 CWRU/misc/sigstat.c	f
 CWRU/misc/bison		f
 CWRU/misc/errlist.c	f
-CWRU/misc/hpux10-dlfcn.h	f
 CWRU/README		f
 CWRU/changelog		f
 CWRU/sh-redir-hack	f

@@ -36,8 +36,8 @@ function(bash_loadable name)
   # suffix.
   set_target_properties(${target} PROPERTIES PREFIX "" SUFFIX "" OUTPUT_NAME ${name} DEFINE_SYMBOL "")
   target_include_directories(${target} PRIVATE ${_includes})
-  # support/shobj-conf's link: named for itself (-soname on ELF), and on
-  # macOS resolving bash's symbols when it is loaded.
+  # Named for itself (-soname on ELF), and on macOS resolving bash's symbols
+  # when it is loaded.
   if(APPLE)
     target_link_options(${target} PRIVATE -undefined dynamic_lookup)
   elseif(CMAKE_SHARED_LIBRARY_SONAME_C_FLAG)
@@ -96,8 +96,6 @@ else()
   set(INTL_INC "")
   set(LIBINTL_H "")
 endif()
-set(SHOBJ_STATUS supported)
-bash_shobj_flags()
 configure_file(Makefile.inc.in Makefile.inc @ONLY)
 configure_file(Makefile.sample.in Makefile.sample @ONLY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/Makefile.inc" "${CMAKE_CURRENT_BINARY_DIR}/Makefile.sample"

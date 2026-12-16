@@ -89,15 +89,10 @@ $END
 #define PFLAG	0x10
 #define SFLAG	0x20
 
-#if defined (HAVE_DLOPEN) && defined (HAVE_DLSYM)
 static int dyn_load_builtin (WORD_LIST *, int, char *);
-#endif
-
-#if defined (HAVE_DLCLOSE)
 static int dyn_unload_builtin (char *);
 static void delete_builtin (struct builtin *);
 static int local_dlclose (void *);
-#endif
 
 #define STRUCT_SUFFIX	"_struct"
 /* for now */
@@ -116,9 +111,7 @@ enable_builtin (WORD_LIST *list)
   int result, flags;
   int opt, filter;
   WORD_LIST *next;
-#if defined (HAVE_DLOPEN) && defined (HAVE_DLSYM)
   char *filename;
-#endif
 
   result = EXECUTION_SUCCESS;
   flags = 0;
@@ -141,22 +134,12 @@ enable_builtin (WORD_LIST *list)
 	  flags |= SFLAG;
 	  break;
 	case 'f':
-#if defined (HAVE_DLOPEN) && defined (HAVE_DLSYM)
 	  flags |= FFLAG;
 	  filename = list_optarg;
 	  break;
-#else
-	  builtin_error (_("dynamic loading not available"));
-	  return (EX_USAGE);
-#endif
-#if defined (HAVE_DLCLOSE)
 	case 'd':
 	  flags |= DFLAG;
 	  break;
-#else
-	  builtin_error (_("dynamic loading not available"));
-	  return (EX_USAGE);
-#endif /* HAVE_DLCLOSE */
 	CASE_HELPOPT;
 	default:
 	  builtin_usage ();
@@ -186,7 +169,6 @@ enable_builtin (WORD_LIST *list)
       list_some_builtins (filter);
       result = sh_chkwrite (EXECUTION_SUCCESS);
     }
-#if defined (HAVE_DLOPEN) && defined (HAVE_DLSYM)
   else if (flags & FFLAG)
     {
       filter = (flags & NFLAG) ? DISABLED : ENABLED;
@@ -202,8 +184,6 @@ enable_builtin (WORD_LIST *list)
       set_itemlist_dirty (&it_disabled);
 #endif
     }
-#endif
-#if defined (HAVE_DLCLOSE)
   else if (flags & DFLAG)
     {
       while (list)
@@ -219,7 +199,6 @@ enable_builtin (WORD_LIST *list)
       set_itemlist_dirty (&it_disabled);
 #endif
     }
-#endif
   else
     {
       while (list)
@@ -230,7 +209,6 @@ enable_builtin (WORD_LIST *list)
 	  opt = enable_shell_command (command, flags & NFLAG);
 	  next = list->next;
 
-#if defined (HAVE_DLOPEN) && defined (HAVE_DLSYM)
 	  /* If we try to enable a non-existent builtin, and we have dynamic
 	     loading, try the equivalent of `enable -f name name'. */
 #if defined (RESTRICTED_SHELL)
@@ -254,7 +232,6 @@ enable_builtin (WORD_LIST *list)
 	      set_itemlist_dirty (&it_disabled);
 #endif
 	    }
-#endif
 
 	  if (opt == EX_NOTFOUND)
 	    {
@@ -325,11 +302,8 @@ enable_shell_command (char *name, int disable_p)
   return (EXECUTION_SUCCESS);
 }
 
-#if defined (HAVE_DLOPEN) && defined (HAVE_DLSYM)
 
-#if defined (HAVE_DLFCN_H)
 #  include <dlfcn.h>
-#endif
 
 static int
 dyn_load_builtin (WORD_LIST *list, int flags, char *filename)
@@ -499,9 +473,7 @@ dyn_load_builtin (WORD_LIST *list, int flags, char *filename)
   free (new_builtins);
   return (EXECUTION_SUCCESS);
 }
-#endif
 
-#if defined (HAVE_DLCLOSE)
 static void
 delete_builtin (struct builtin *b)
 {
@@ -597,4 +569,3 @@ dyn_unload_builtin (char *name)
 
   return (EXECUTION_SUCCESS);
 }
-#endif

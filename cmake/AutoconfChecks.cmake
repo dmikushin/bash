@@ -22,9 +22,6 @@ set(BASH_CHECK_LIBS "")
 if(CMAKE_BUILD_TYPE)
   set(CMAKE_TRY_COMPILE_CONFIGURATION ${CMAKE_BUILD_TYPE})
 endif()
-# Linker options every linked test gets (configure's LDFLAGS: -static for a
-# statically linked bash).
-set(BASH_CHECK_LINK_OPTIONS "")
 
 # The headers AC_INCLUDES_DEFAULT includes, guarded by what has been found.
 set(BASH_INCLUDES_DEFAULT [[#include <stddef.h>
@@ -100,12 +97,12 @@ function(bash_try kind var text)
   elseif(kind STREQUAL "LINK")
     try_compile(ok SOURCE_FROM_CONTENT conftest.c "${source}" NO_CACHE
       COMPILE_DEFINITIONS ${BASH_TRY_FLAGS}
-      LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS} LINK_LIBRARIES ${BASH_CHECK_LIBS} OUTPUT_VARIABLE log)
+      LINK_LIBRARIES ${BASH_CHECK_LIBS} OUTPUT_VARIABLE log)
   elseif(kind STREQUAL "RUN")
     _bash_run_directory(dir)
     try_run(status ok SOURCE_FROM_CONTENT conftest.c "${source}" NO_CACHE
       COMPILE_DEFINITIONS ${BASH_TRY_FLAGS}
-      LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS} LINK_LIBRARIES ${BASH_CHECK_LIBS}
+      LINK_LIBRARIES ${BASH_CHECK_LIBS}
       WORKING_DIRECTORY "${dir}"
       COMPILE_OUTPUT_VARIABLE log RUN_OUTPUT_VARIABLE run_log)
     if(ok AND NOT status EQUAL 0)
@@ -148,7 +145,7 @@ function(bash_try_run_status var text)
   _bash_source(source "${text}")
   _bash_run_directory(dir)
   try_run(status ok SOURCE_FROM_CONTENT conftest.c "${source}" NO_CACHE
-    LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS} LINK_LIBRARIES ${BASH_CHECK_LIBS} WORKING_DIRECTORY "${dir}"
+    LINK_LIBRARIES ${BASH_CHECK_LIBS} WORKING_DIRECTORY "${dir}"
     COMPILE_OUTPUT_VARIABLE log)
   if(NOT ok)
     message(FATAL_ERROR "bash_try_run_status: ${var}: the test did not build:\n${log}")
@@ -398,7 +395,7 @@ return ${func} ();
 }
 ")
   try_compile(ok SOURCE_FROM_CONTENT conftest.c "${source}" NO_CACHE
-    LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS} LINK_LIBRARIES ${library} ${ARGN} ${BASH_CHECK_LIBS})
+    LINK_LIBRARIES ${library} ${ARGN} ${BASH_CHECK_LIBS})
   if(ok)
     set(${var} yes CACHE INTERNAL "")
   else()

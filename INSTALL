@@ -2,7 +2,8 @@ Basic Installation
 ==================
 
 These are installation instructions for Bash.  Bash builds with CMake
-(version 3.25 or later) and a C compiler.
+(version 3.25 or later) and a C compiler, on a system that loads shared
+objects with ‘dlopen’ (‘enable -f’ needs it).
 
 The simplest way to compile Bash is:
 
@@ -185,15 +186,6 @@ installed, rather than changing run-time features.
 ‘-DBASH_YEAR2038=ON’
      Enable support for timestamps after 2038 if the operating system
      requires special compiler options for it.
-
-‘-DBASH_LOADABLES=OFF’
-     Do not build and install the example loadable builtins (and the
-     header files for developing them).  They are built where the system
-     has ‘dlopen’.
-
-‘-DBASH_STATIC_LINK=ON’
-     This causes Bash to be linked statically, if ‘gcc’ is being used.
-     This could be used to build a version to use as root's shell.
 
 ‘BASH_MINIMAL_CONFIG’ changes the default of all of the following
 options to OFF; individual options may still be enabled with

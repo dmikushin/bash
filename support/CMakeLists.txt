@@ -31,7 +31,6 @@ set(loadablesdir "\${libdir}/bash")
 set(DEFS -DHAVE_CONFIG_H)
 set(LOCAL_DEFS -DSHELL)
 list(JOIN LOCAL_CFLAGS " " LOCAL_CFLAGS)
-bash_shobj_flags()
 configure_file(bash.pc.in "${PROJECT_BINARY_DIR}/bash.pc" @ONLY)
 install(FILES "${PROJECT_BINARY_DIR}/bash.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
-  COMPONENT headers ${_headers_exclude})
+  COMPONENT headers)

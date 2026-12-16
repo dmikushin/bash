@@ -134,10 +134,6 @@ int main ()
       set(_weak ${_bash_weak_fputs})
     endif()
   endif()
-  # When linking statically, weak symbols don't work.
-  if("-static" IN_LIST BASH_CHECK_LINK_OPTIONS)
-    set(_weak no)
-  endif()
   # FreeBSD 11: a weak symbol fails to link against a shared library that
   # depends on the library defining it.
   if(_weak AND host_os MATCHES "^(freebsd|dragonfly|midnightbsd)")

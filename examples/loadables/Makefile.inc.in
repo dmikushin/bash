@@ -82,10 +82,8 @@ LIBINTL_H = @LIBINTL_H@
 CCFLAGS = $(DEFS) $(LOCAL_DEFS) $(LOCAL_CFLAGS) $(CFLAGS)
 
 #
-# These values are generated for configure by ${topdir}/support/shobj-conf.
-# If your system is not supported by that script, but includes facilities for
-# dynamic loading of shared objects, please update the script and send the
-# changes to bash-maintainers@gnu.org.
+# How a shared object is compiled and linked on this system, from bash's
+# CMake build.
 #
 SHOBJ_CC = @SHOBJ_CC@
 SHOBJ_CFLAGS = @SHOBJ_CFLAGS@
@@ -93,7 +91,6 @@ SHOBJ_LD = @SHOBJ_LD@
 SHOBJ_LDFLAGS = @SHOBJ_LDFLAGS@ @LDFLAGS@
 SHOBJ_XLDFLAGS = @SHOBJ_XLDFLAGS@
 SHOBJ_LIBS = @SHOBJ_LIBS@
-SHOBJ_STATUS = @SHOBJ_STATUS@
 
 INC = -I$(headersdir) -I$(headersdir)/include -I$(headersdir)/builtins
 

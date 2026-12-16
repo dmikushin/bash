@@ -614,15 +614,6 @@
 /* Define if you have the confstr function.  */
 #cmakedefine HAVE_CONFSTR @HAVE_CONFSTR@
 
-/* Define if you have the dlclose function.  */
-#cmakedefine HAVE_DLCLOSE @HAVE_DLCLOSE@
-
-/* Define if you have the dlopen function.  */
-#cmakedefine HAVE_DLOPEN @HAVE_DLOPEN@
-
-/* Define if you have the dlsym function.  */
-#cmakedefine HAVE_DLSYM @HAVE_DLSYM@
-
 /* Define if you don't have vprintf but do have _doprnt.  */
 #cmakedefine HAVE_DOPRNT @HAVE_DOPRNT@
 
@@ -1028,9 +1019,6 @@
 
 /* Define if you have the <dirent.h> header file.  */
 #cmakedefine HAVE_DIRENT_H @HAVE_DIRENT_H@
-
-/* Define if you have the <dlfcn.h> header file.  */
-#cmakedefine HAVE_DLFCN_H @HAVE_DLFCN_H@
 
 /* Define if you have the <grp.h> header file.  */
 #cmakedefine HAVE_GRP_H @HAVE_GRP_H@
