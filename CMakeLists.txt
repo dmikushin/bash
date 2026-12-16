@@ -91,7 +91,7 @@ if(BASH_AUTO_CFLAGS AND BASH_GCC)
   set(STYLE_CFLAGS -Wno-parentheses -Wno-format-security)
 endif()
 # configure's PROFILE_FLAGS: compiled into the shell and the libraries whose
-# Makefiles named it (not history, intl, the loadables or the
+# Makefiles named it (not intl, the loadables or the
 # top-level build tools), and linked into bash.
 set(BASH_PROFILE_FLAGS "")
 if(BASH_PROFILING)
@@ -186,9 +186,6 @@ bash_build_tool(bashversion support/bashversion.c $<TARGET_OBJECTS:bash-buildver
 add_subdirectory(builtins)
 add_subdirectory(lib/glob)
 add_subdirectory(lib/sh)
-if(BASH_HISTORY OR BASH_BANG_HISTORY)
-  add_subdirectory(lib/readline)
-endif()
 add_subdirectory(lib/tilde)
 if(BASH_MALLOC)
   add_subdirectory(lib/malloc)
@@ -211,7 +208,7 @@ add_executable(bash
   dispose_cmd.c execute_cmd.c variables.c copy_cmd.c error.c
   expr.c flags.c ${BASH_JOBS_SOURCE} subst.c hashcmd.c hashlib.c mailcheck.c
   trap.c input.c unwind_prot.c pathexp.c sig.c test.c version.c
-  alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c bracecomp.c bashhist.c
+  alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c bracecomp.c
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
   "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c)
 add_dependencies(bash bash-generated-headers)
@@ -229,13 +226,9 @@ else()
   target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
 endif()
 
-# The link order of the Makefile's LIBS: builtins, glob, sh, history, tilde,
-# malloc, intl, iconv, the local libraries, and what configure added (-ldl ...).
-set(BASH_LINK bash-builtins bash-glob bash-sh)
-if(BASH_HISTORY OR BASH_BANG_HISTORY)
-  list(APPEND BASH_LINK bash-history)
-endif()
-list(APPEND BASH_LINK bash-tilde)
+# The link order of the Makefile's LIBS: builtins, glob, sh, tilde, malloc,
+# intl, iconv, the local libraries, and what configure added (-ldl ...).
+set(BASH_LINK bash-builtins bash-glob bash-sh bash-tilde)
 if(TARGET bash-malloc)
   list(APPEND BASH_LINK bash-malloc)
 endif()

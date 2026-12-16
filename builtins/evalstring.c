@@ -48,9 +48,6 @@
 
 #include <y.tab.h>
 
-#if defined (HISTORY)
-#  include "../bashhist.h"
-#endif
 
 #include "common.h"
 #include "builtext.h"
@@ -68,14 +65,6 @@ static int cat_file (REDIRECT *);
 #define PE_TAG "parse_and_execute top"
 #define PS_TAG "parse_string top"
 
-#if defined (HISTORY)
-static void
-uw_set_history_remembering (void *ignore)
-{
-  remember_on_history = enable_history_list;
-}
-
-#endif
 
 static void
 uw_restore_lastcom (void *x)
@@ -251,15 +240,6 @@ parse_prologue (char *string, int flags, char *tag)
   if (flags & SEVAL_NOTIFY)
     unwind_protect_int (want_job_notifications);
 
-#if defined (HISTORY)
-  if (parse_and_execute_level == 0)
-    add_unwind_protect (uw_set_history_remembering, (char *)NULL);
-  else
-    unwind_protect_int (remember_on_history);	/* can be used in scripts */
-#  if defined (BANG_HISTORY)
-  unwind_protect_int (history_expansion_inhibited);
-#  endif /* BANG_HISTORY */
-#endif /* HISTORY */
 
   if (interactive_shell)
     {
@@ -287,14 +267,6 @@ parse_prologue (char *string, int flags, char *tag)
   if (flags & SEVAL_NOTIFY)
     want_job_notifications = 1;
 
-#if defined (HISTORY)
-  if (flags & SEVAL_NOHIST)
-    bash_history_disable ();
-#  if defined (BANG_HISTORY)
-  if (flags & SEVAL_NOHISTEXP)
-    history_expansion_inhibited = 1;
-#  endif /* BANG_HISTORY */
-#endif /* HISTORY */
 }
 
 /* Parse and execute the commands in STRING.  Returns whatever
@@ -303,10 +275,8 @@ parse_prologue (char *string, int flags, char *tag)
    are:
    	(flags & SEVAL_NONINT) -> interactive = 0;
    	(flags & SEVAL_INTERACT) -> interactive = 1;
-   	(flags & SEVAL_NOHIST) -> call bash_history_disable ()
    	(flags & SEVAL_NOFREE) -> don't free STRING when finished
    	(flags & SEVAL_RESETLINE) -> reset line_number to 1
-   	(flags & SEVAL_NOHISTEXP) -> history_expansion_inhibited -> 1
    	(flags & SEVAL_NOOPTIMIZE) -> don't try to turn on optimizing flags
    	(flags & SEVAL_NOTIFY) -> print job status notifications
 */

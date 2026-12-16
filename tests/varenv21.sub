@@ -32,7 +32,7 @@ unset -f f
 f()
 {
 	local -
-	set -m -H +B
+	set -m +B
 	set -u
 	local -p	# make sure it prints `local -'
 }

@@ -65,9 +65,6 @@ $END
 #endif
 #include "../flags.h"
 #include "../trap.h"
-#if defined (HISTORY)
-#  include "../bashhist.h"
-#endif
 #include "common.h"
 #include "bashgetopt.h"
 #include "input.h"
@@ -210,10 +207,6 @@ exec_builtin (WORD_LIST *list)
       env = export_env;
     }
 
-#if defined (HISTORY)
-  if (interactive_shell && subshell_environment == 0)
-    maybe_save_shell_history ();
-#endif /* HISTORY */
 
   reset_signal_handlers ();		/* leave trap strings in place */
 

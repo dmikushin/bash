@@ -47,9 +47,6 @@
 #include "builtins/builtext.h"
 
 
-#if defined (HISTORY)
-#  include "bashhist.h"
-#endif
 
 extern void initialize_siglist (void);
 extern void set_original_signal (int, SigHandler *);
@@ -118,8 +115,7 @@ struct termsig {
 #define NULL_HANDLER (SigHandler *)SIG_DFL
 
 /* The list of signals that would terminate the shell if not caught.
-   We catch them, but just so that we can write the history file,
-   and so forth. */
+   We catch them so that the shell can run its EXIT trap and clean up. */
 static struct termsig terminating_signals[] = {
 #ifdef SIGHUP
 {  SIGHUP, NULL_HANDLER, 0 },
@@ -546,10 +542,6 @@ termsig_sighandler (int sig)
 
   if (terminate_immediately)
     {
-#if defined (HISTORY)
-      /* XXX - will inhibit history file being written */
-        history_lines_this_session = 0;
-#endif
       terminate_immediately = 0;
       termsig_handler (sig);
     }
@@ -577,14 +569,6 @@ termsig_handler (int sig)
   if (sig == SIGINT && signal_is_trapped (SIGINT))
     run_interrupt_trap (0);
 
-#if defined (HISTORY)
-  /* If we don't do something like this, the history will not be saved when
-     an interactive shell is running in a terminal window that gets closed
-     with the `close' button.  We can't test for RL_STATE_READCMD because
-     readline no longer handles SIGTERM synchronously.  */
-  if (interactive_shell && interactive && (sig == SIGHUP || sig == SIGTERM) && remember_on_history)
-    maybe_save_shell_history ();
-#endif /* HISTORY */
 
   if (this_shell_builtin == read_builtin)
     read_tty_cleanup ();

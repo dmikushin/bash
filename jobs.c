@@ -4505,7 +4505,7 @@ run_sigchld_trap (int nchild)
   set_impossible_sigchld_trap ();
   for (i = 0; i < nchild; i++)
     {
-      parse_and_execute (savestring (trap_command), "trap", SEVAL_NOHIST|SEVAL_RESETLINE|SEVAL_NOOPTIMIZE);
+      parse_and_execute (savestring (trap_command), "trap", SEVAL_RESETLINE|SEVAL_NOOPTIMIZE);
     }
 
   run_unwind_frame ("SIGCHLD trap");

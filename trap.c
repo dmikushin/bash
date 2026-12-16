@@ -487,7 +487,7 @@ run_pending_traps (void)
 		{
 		  int pflags;
 		  pflags = interactive_shell ? SEVAL_NOTIFY : 0;
-		  pflags |= SEVAL_NONINT|SEVAL_NOHIST|SEVAL_RESETLINE|SEVAL_NOOPTIMIZE;
+		  pflags |= SEVAL_NONINT|SEVAL_RESETLINE|SEVAL_NOOPTIMIZE;
 		  /* XXX is x always last_command_exit_value? */
 		  x = parse_and_execute (trap_command, "trap", pflags);
 		}
@@ -1051,7 +1051,7 @@ run_exit_trap (void)
 	{
 	  int pflags;
 	  pflags = interactive_shell ? SEVAL_NOTIFY : 0;
-	  pflags |= SEVAL_NONINT|SEVAL_NOHIST|SEVAL_RESETLINE|SEVAL_NOOPTIMIZE;
+	  pflags |= SEVAL_NONINT|SEVAL_RESETLINE|SEVAL_NOOPTIMIZE;
 	  reset_parser ();
 	  parse_and_execute (trap_command, "exit trap", pflags);
 	}
@@ -1177,7 +1177,7 @@ _run_trap_internal (int sig, char *tag)
 
       /* XXX - reconsider this for DEBUG_TRAP, RETURN_TRAP, ERROR_TRAP? */
       flags = interactive_shell ? SEVAL_NOTIFY : 0;
-      flags |= SEVAL_NONINT|SEVAL_NOHIST|SEVAL_NOOPTIMIZE;
+      flags |= SEVAL_NONINT|SEVAL_NOOPTIMIZE;
       if (sig != DEBUG_TRAP && sig != RETURN_TRAP && sig != ERROR_TRAP)
 	flags |= SEVAL_RESETLINE;
       if (function_code == 0)

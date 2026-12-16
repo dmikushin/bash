@@ -43,9 +43,6 @@ extern int errno;
 #include "flags.h"
 #include "input.h"
 
-#if defined (HISTORY)
-#  include "bashhist.h"
-#endif
 
 extern int executing_line_number (void);
 
@@ -144,13 +141,6 @@ programming_error (const char *format, ...)
   fprintf (stderr, "\n");
   va_end (args);
 
-#if defined (HISTORY)
-  if (remember_on_history)
-    {
-      h = last_history_line ();
-      fprintf (stderr, _("last command: %s\n"), h ? h : "(null)");
-    }
-#endif
 
 #if 0
   fprintf (stderr, "Report this to %s\n", the_current_maintainer);

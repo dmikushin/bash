@@ -65,10 +65,6 @@
 
 #  include <tilde/tilde.h>
 
-#if defined (HISTORY)
-#  include "bashhist.h"
-#  include <readline/history.h>
-#endif /* HISTORY */
 
 
 #define VARIABLES_HASH_BUCKETS	1024	/* must be power of two */
@@ -230,9 +226,6 @@ static SHELL_VAR *get_bash_argv0 (SHELL_VAR *);
 static SHELL_VAR *assign_bash_argv0 (SHELL_VAR *, char *, arrayind_t, char *);
 static void set_argv0 (void);
 
-#if defined (HISTORY)
-static SHELL_VAR *get_histcmd (SHELL_VAR *);
-#endif
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
@@ -406,7 +399,7 @@ initialize_shell_variables (char **env, int privmode)
 	     environment in posix mode, though we still allow them to be defined as
 	     shell variables. */
 	  if (absolute_program (tname) == 0 && (posixly_correct == 0 || valid_identifier (tname)))
-	    parse_and_execute (temp_string, tname, SEVAL_NONINT|SEVAL_NOHIST|SEVAL_FUNCDEF|SEVAL_ONECMD);
+	    parse_and_execute (temp_string, tname, SEVAL_NONINT|SEVAL_FUNCDEF|SEVAL_ONECMD);
 	  else
 	    free (temp_string);		/* parse_and_execute does this */
 
@@ -631,18 +624,6 @@ initialize_shell_variables (char **env, int privmode)
   if (temp_var && imported_p (temp_var))
     sv_strict_posix (temp_var->name);
 
-#if defined (HISTORY)
-  /* Set history variables to defaults, and then do whatever we would
-     do if the variable had just been set.  Do this only in the case
-     that we are remembering commands on the history list. */
-  if (remember_on_history)
-    {
-      name = bash_default_histfile ();
-
-      set_if_not ("HISTFILE", name);
-      free (name);
-    }
-#endif /* HISTORY */
 
   /* Seed the random number generators. */
   seedrand ();
@@ -659,14 +640,6 @@ initialize_shell_variables (char **env, int privmode)
 	sv_ignoreeof (temp_var->name);
     }
 
-#if defined (HISTORY)
-  if (interactive_shell && remember_on_history)
-    {
-      sv_history_control ("HISTCONTROL");
-      sv_histignore ("HISTIGNORE");
-      sv_histtimefmt ("HISTTIMEFORMAT");
-    }
-#endif /* HISTORY */
 
 
   /* Get the user's real and effective user ids. */
@@ -1536,23 +1509,6 @@ get_bash_command (SHELL_VAR *var)
   return (set_string_value (var, p, 0));
 }
 
-#if defined (HISTORY)
-static SHELL_VAR *
-get_histcmd (SHELL_VAR *var)
-{
-  int n;
-
-  /* Do the same adjustment here we do in parse.y:prompt_history_number,
-     assuming that we are in one of two states: decoding this as part of
-     the prompt string, in which case we do not want to assume that the
-     command has been saved to the history and the history number incremented,
-     or the expansion is part of the current command being executed and has
-     already been saved to history and the history number incremented.
-     Right now we use EXECUTING as the determinant. */
-  n = history_number () - executing;
-  return (set_int_value (var, n, 0));
-}
-#endif
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
@@ -1817,10 +1773,6 @@ initialize_dynamic_variables (void)
   INIT_DYNAMIC_VAR ("EPOCHREALTIME", (char *)NULL, get_epochrealtime, null_assign);
   VSETATTR (v, att_regenerate);
 
-#if defined (HISTORY)
-  INIT_DYNAMIC_VAR ("HISTCMD", (char *)NULL, get_histcmd, (sh_var_assign_func_t *)NULL);
-  VSETATTR (v, att_integer);
-#endif
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
@@ -5711,13 +5663,6 @@ static struct name_and_function special_vars[] = {
   { "GLOBIGNORE", sv_globignore },
   { "GLOBSORT", sv_globsort },
 
-#if defined (HISTORY)
-  { "HISTCONTROL", sv_history_control },
-  { "HISTFILESIZE", sv_histsize },
-  { "HISTIGNORE", sv_histignore },
-  { "HISTSIZE", sv_histsize },
-  { "HISTTIMEFORMAT", sv_histtimefmt },
-#endif
 
 #if defined (__CYGWIN__)
   { "HOME", sv_home },
@@ -5754,9 +5699,6 @@ static struct name_and_function special_vars[] = {
   { "TZ", sv_tz },
 #endif
 
-#if defined (HISTORY) && defined (BANG_HISTORY)
-  { "histchars", sv_histchars },
-#endif /* HISTORY && BANG_HISTORY */
 
   { "ignoreeof", sv_ignoreeof },
 
@@ -5909,128 +5851,6 @@ sv_home (const char *name)
 }
 #endif
 
-#if defined (HISTORY)
-/* What to do after the HISTSIZE or HISTFILESIZE variables change.
-   If there is a value for this HISTSIZE (and it is numeric), then stifle
-   the history.  Otherwise, if there is NO value for this variable,
-   unstifle the history.  If name is HISTFILESIZE, and its value is
-   numeric, truncate the history file to hold no more than that many
-   lines. */
-void
-sv_histsize (const char *name)
-{
-  char *temp;
-  intmax_t num;
-  int hmax;
-
-  temp = get_string_value (name);
-
-  if (temp && *temp)
-    {
-      if (valid_number (temp, &num))
-	{
-	  hmax = num;
-	  if (hmax < 0 && name[4] == 'S')
-	    unstifle_history ();	/* unstifle history if HISTSIZE < 0 */
-	  else if (name[4] == 'S')
-	    {
-	      stifle_history (hmax);
-	      hmax = where_history ();
-	      if (history_lines_this_session > hmax)
-		history_lines_this_session = hmax;
-	    }
-	  else if (hmax >= 0)	/* truncate HISTFILE if HISTFILESIZE >= 0 */
-	    {
-	      history_truncate_file (get_string_value ("HISTFILE"), hmax);
-	      /* If we just shrank the history file to fewer lines than we've
-		 already read, make sure we adjust our idea of how many lines
-		 we have read from the file. */
-	      if (hmax < history_lines_in_file)
-		history_lines_in_file = hmax;
-	    }
-	}
-    }
-  else if (name[4] == 'S')
-    unstifle_history ();
-}
-
-/* What to do after the HISTIGNORE variable changes. */
-void
-sv_histignore (const char *name)
-{
-  setup_history_ignore (name);
-}
-
-/* What to do after the HISTCONTROL variable changes. */
-void
-sv_history_control (const char *name)
-{
-  char *temp;
-  char *val;
-  int tptr;
-
-  history_control = 0;
-  temp = get_string_value (name);
-
-  if (temp == 0 || *temp == 0)
-    return;
-
-  tptr = 0;
-  while (val = extract_colon_unit (temp, &tptr))
-    {
-      if (STREQ (val, "ignorespace"))
-	history_control |= HC_IGNSPACE;
-      else if (STREQ (val, "ignoredups"))
-	history_control |= HC_IGNDUPS;
-      else if (STREQ (val, "ignoreboth"))
-	history_control |= HC_IGNBOTH;
-      else if (STREQ (val, "erasedups"))
-	history_control |= HC_ERASEDUPS;
-
-      free (val);
-    }
-}
-
-#if defined (BANG_HISTORY)
-/* Setting/unsetting of the history expansion character. */
-void
-sv_histchars (const char *name)
-{
-  char *temp;
-
-  temp = get_string_value (name);
-  if (temp)
-    {
-      history_expansion_char = *temp;
-      if (temp[0] && temp[1])
-	{
-	  history_subst_char = temp[1];
-	  if (temp[2])
-	      history_comment_char = temp[2];
-	}
-    }
-  else
-    {
-      history_expansion_char = '!';
-      history_subst_char = '^';
-      history_comment_char = '#';
-    }
-}
-#endif /* BANG_HISTORY */
-
-void
-sv_histtimefmt (const char *name)
-{
-  SHELL_VAR *v;
-
-  if (v = find_variable (name))
-    {
-      if (history_comment_char == 0)
-	history_comment_char = '#';
-    }
-  history_write_timestamps = (v != 0);
-}
-#endif /* HISTORY */
 
 #if defined (HAVE_TZSET)
 void

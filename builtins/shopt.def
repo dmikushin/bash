@@ -60,9 +60,6 @@ $END
 #include "bashgetopt.h"
 
 
-#if defined (HISTORY)
-#  include "../bashhist.h"
-#endif
 
 #define UNSETOPT	0
 #define SETOPT		1
@@ -109,9 +106,6 @@ extern int array_expand_once;
 int expand_once_flag;
 #endif
 
-#if defined (SYSLOG_HISTORY)
-extern int syslog_history;
-#endif
 
 static void shopt_error (char *);
 
@@ -171,9 +165,6 @@ static struct {
   { "checkjobs", &check_jobs_at_exit, (shopt_set_func_t *)NULL },
 #endif
   { "checkwinsize", &check_window_size, (shopt_set_func_t *)NULL },
-#if defined (HISTORY)
-  { "cmdhist", &command_oriented_history, (shopt_set_func_t *)NULL },
-#endif
   { "compat31", &shopt_compat31, set_compatibility_level },
   { "compat32", &shopt_compat32, set_compatibility_level },
   { "compat40", &shopt_compat40, set_compatibility_level },
@@ -196,16 +187,10 @@ static struct {
   { "globskipdots", &glob_always_skip_dot_and_dotdot, (shopt_set_func_t *)NULL },
   { "globstar", &glob_star, (shopt_set_func_t *)NULL },
   { "gnu_errfmt", &gnu_error_format, (shopt_set_func_t *)NULL },
-#if defined (HISTORY)
-  { "histappend", &force_append_history, (shopt_set_func_t *)NULL },
-#endif
   { "huponexit", &hup_on_exit, (shopt_set_func_t *)NULL },
   { "inherit_errexit", &inherit_errexit, (shopt_set_func_t *)NULL },
   { "interactive_comments", &interactive_comments, set_shellopts_after_change },
   { "lastpipe", &lastpipe_opt, (shopt_set_func_t *)NULL },
-#if defined (HISTORY)
-  { "lithist", &literal_history, (shopt_set_func_t *)NULL },
-#endif
   { "localvar_inherit", &localvar_inherit, (shopt_set_func_t *)NULL },
   { "localvar_unset", &localvar_unset, (shopt_set_func_t *)NULL },
   { "login_shell", &shopt_login_shell, set_login_shell },
@@ -221,9 +206,6 @@ static struct {
 #endif
   { "shift_verbose", &print_shift_error, (shopt_set_func_t *)NULL },
   { "sourcepath", &source_uses_path, (shopt_set_func_t *)NULL },
-#if defined (SYSLOG_HISTORY) && defined (SYSLOG_SHOPT)
-  { "syslog_history", &syslog_history, (shopt_set_func_t *)NULL },
-#endif
   { "varredir_close", &varassign_redir_autoclose, (shopt_set_func_t *)NULL },
   { "xpg_echo", &xpg_echo, (shopt_set_func_t *)NULL },
   { (char *)0, (int *)0, (shopt_set_func_t *)NULL }
@@ -350,19 +332,7 @@ reset_shopt_options (void)
   expand_once_flag = array_expand_once = 0;
 #endif
 
-#if defined (HISTORY)
-  literal_history = 0;
-  force_append_history = 0;
-  command_oriented_history = 1;
-#endif
 
-#if defined (SYSLOG_HISTORY)
-#  if defined (SYSLOG_SHOPT)
-  syslog_history = SYSLOG_SHOPT;
-#  else
-  syslog_history = 1;
-#  endif /* SYSLOG_SHOPT */
-#endif
 
 
 

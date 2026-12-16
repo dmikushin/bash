@@ -2199,7 +2199,7 @@ int
 skip_to_delim (const char *string, int start, const char *delims, int flags)
 {
   int pass_next, backq, dquote, c, oldjmp;
-  int invert, skipquote, skipcmd, noprocsub, completeflag;
+  int invert, skipquote, skipcmd, noprocsub;
   int arithexp, skipcol;
   size_t i, si, slen;
   char *temp, open[3];
@@ -2212,7 +2212,6 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
   invert = (flags & SD_INVERT);
   skipcmd = (flags & SD_NOSKIPCMD) == 0;
   noprocsub = (flags & SD_NOPROCSUB);
-  completeflag = (flags & SD_COMPLETE) ? SX_COMPLETE : 0;
 
   arithexp = (flags & SD_ARITHEXP);
   skipcol = 0;
@@ -2267,18 +2266,10 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
 	}
       else if (skipquote == 0 && invert == 0 && member (c, delims))
 	break;
-      /* the usual case is to use skip_xxx_quoted, but we don't skip over double
-	 quoted strings when looking for the history expansion character as a
-	 delimiter. */
-      /* special case for programmable completion which takes place before
-         parser converts backslash-escaped single quotes between $'...' to
-         `regular' single-quoted strings. */
-      else if (completeflag && i > 0 && string[i-1] == '$' && c == '\'')
-	i = skip_single_quoted (string, slen, ++i, SX_COMPLETE);
       else if (c == '\'')
 	i = skip_single_quoted (string, slen, ++i, 0);
       else if (c == '"')
-	i = skip_double_quoted (string, slen, ++i, completeflag);
+	i = skip_double_quoted (string, slen, ++i, 0);
       else if (c == LPAREN && arithexp)
         {
           si = i + 1;
@@ -2299,9 +2290,9 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
 	    CQ_RETURN(si);
 
 	  if (string[i+1] == LPAREN)
-	    temp = extract_command_subst (string, &si, SX_NOALLOC|SX_COMMAND|completeflag);
+	    temp = extract_command_subst (string, &si, SX_NOALLOC|SX_COMMAND);
 	  else
-	    temp = extract_dollar_brace_string (string, &si, 0, SX_NOALLOC|completeflag);
+	    temp = extract_dollar_brace_string (string, &si, 0, SX_NOALLOC);
 	  CHECK_STRING_OVERRUN (i, si, slen, c);
 	  i = si;
 	  if (string[i] == '\0')	/* don't increment i past EOS in loop */
@@ -2368,122 +2359,6 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
   CQ_RETURN(i);
 }
 
-#if defined (BANG_HISTORY)
-/* Skip to the history expansion character (delims[0]), paying attention to
-   quoted strings and command and process substitution.  This is a stripped-
-   down version of skip_to_delims.  The essential difference is that this
-   resets the quoting state when starting a command substitution */
-int
-skip_to_histexp (const char *string, int start, const char *delims, int flags)
-{
-  int pass_next, backq, dquote, c, oldjmp;
-  int histexp_comsub, histexp_backq, old_dquote;
-  size_t i, slen;
-  DECLARE_MBSTATE;
-
-  slen = strlen (string + start) + start;
-  oldjmp = no_longjmp_on_fatal_error;
-  if (flags & SD_NOJMP)
-    no_longjmp_on_fatal_error = 1;
-
-  histexp_comsub = histexp_backq = old_dquote = 0;
-
-  i = start;
-  pass_next = backq = dquote = 0;
-  while (c = string[i])
-    {
-      if (pass_next)
-	{
-	  pass_next = 0;
-	  if (c == 0)
-	    CQ_RETURN(i);
-	  ADVANCE_CHAR (string, slen, i);
-	  continue;
-	}
-      else if (c == '\\')
-	{
-	  pass_next = 1;
-	  i++;
-	  continue;
-	}
-      else if (backq && c == '`')
-	{
-	  backq = 0;
-	  histexp_backq--;
-	  dquote = old_dquote;
-	  i++;
-	  continue;
-	}
-      else if (c == '`')
-	{
-	  backq = 1;
-	  histexp_backq++;
-	  old_dquote = dquote;		/* simple - one level for now */
-	  dquote = 0;
-	  i++;
-	  continue;
-	}
-      /* When in double quotes, act as if the double quote is a member of
-	 history_no_expand_chars, like the history library does */
-      else if (dquote && c == delims[0] && string[i+1] == '"')
-	{
-	  i++;
-	  continue;
-	}
-      else if (c == delims[0])
-	break;
-      /* the usual case is to use skip_xxx_quoted, but we don't skip over double
-	 quoted strings when looking for the history expansion character as a
-	 delimiter. */
-      else if (dquote && c == '\'')
-        {
-          i++;
-          continue;
-        }
-      else if (c == '\'')
-	i = skip_single_quoted (string, slen, ++i, 0);
-      /* The posixly_correct test makes posix-mode shells allow double quotes
-	 to quote the history expansion character */
-      else if (posixly_correct == 0 && c == '"')
-	{
-	  dquote = 1 - dquote;
-	  i++;
-	  continue;
-	}     
-      else if (c == '"')
-	i = skip_double_quoted (string, slen, ++i, 0);
-#if defined (PROCESS_SUBSTITUTION)
-      else if ((c == '$' || c == '<' || c == '>') && string[i+1] == LPAREN && string[i+2] != LPAREN)
-#else
-      else if (c == '$' && string[i+1] == LPAREN && string[i+2] != LPAREN)
-#endif
-        {
-	  if (string[i+2] == '\0')
-	    CQ_RETURN(i+2);
-	  i += 2;
-	  histexp_comsub++;
-	  old_dquote = dquote;
-	  dquote = 0;
-        }
-      else if (histexp_comsub && c == RPAREN)
-	{
-	  histexp_comsub--;
-	  dquote = old_dquote;
-	  i++;
-	  continue;
-	}
-      else if (backq)		/* placeholder */
-	{
-	  ADVANCE_CHAR (string, slen, i);
-	  continue;
-	}
-      else
-	ADVANCE_CHAR (string, slen, i);
-    }
-
-  CQ_RETURN(i);
-}
-#endif /* BANG_HISTORY */
 
 
 #if 0
@@ -6327,7 +6202,7 @@ process_substitute (char *string, int open_for_read_in_child)
   else
     {
       subshell_level++;
-      rc = parse_and_execute (string, "process substitution", (SEVAL_NONINT|SEVAL_NOHIST));
+      rc = parse_and_execute (string, "process substitution", (SEVAL_NONINT));
       /* leave subshell level intact for any exit trap */
     }
 
@@ -6665,7 +6540,7 @@ function_substitute (char *string, int quoted, int flags)
   istring = (char *)NULL;
   /* Flags to pass to parse_and_execute() */
   pflags = (interactive && sourcelevel == 0) ? SEVAL_RESETLINE : 0;
-  pflags |= SEVAL_NONINT|SEVAL_NOHIST|SEVAL_NOFREE|SEVAL_NOOPTIMIZE;	/* XXX */
+  pflags |= SEVAL_NONINT|SEVAL_NOFREE|SEVAL_NOOPTIMIZE;	/* XXX */
 
   /* Let's get an anonymous file before we really try anything else. */
   if (valsub == 0)
@@ -7122,7 +6997,7 @@ command_substitute (char *string, int quoted, int flags)
       else
 	{
 	  subshell_level++;
-	  rc = parse_and_execute (string, "command substitution", pflags|SEVAL_NOHIST);
+	  rc = parse_and_execute (string, "command substitution", pflags);
 	  /* leave subshell level intact for any exit trap */
 	}
 

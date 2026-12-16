@@ -118,22 +118,6 @@
    default ("command_not_found_handle"), change it here. */
 /* #define NOTFOUND_HOOK "command_not_found_handle" */
 
-/* Define if you want each line saved to the history list in bashhist.c:
-   bash_add_history() to be sent to syslog(). */
-/* #define SYSLOG_HISTORY */
-#if defined (SYSLOG_HISTORY)
-#  define SYSLOG_FACILITY LOG_USER
-#  define SYSLOG_LEVEL LOG_INFO
-#  define OPENLOG_OPTS LOG_PID
-#endif
-
-/* Define if you want syslogging history to be controllable at runtime via a
-   shell option; if defined, the value is the default for the syslog_history
-   shopt option */
-#if defined (SYSLOG_HISTORY)
-/* #define SYSLOG_SHOPT 1 */
-#endif
-
 /* Define if you want to include code in shell.c to support wordexp(3) */
 /* #define WORDEXP_OPTION */
 
@@ -181,15 +165,6 @@
 /* Define to force the value of OLDPWD inherited from the environment to be a
    directory */
 #define OLDPWD_CHECK_DIRECTORY 1
-
-/* Define to set the initial size of the history list ($HISTSIZE). This must
-   be a string. */
-/*#define HISTSIZE_DEFAULT "500"*/
-
-/* Define to 0 if you want history expansion to be disabled by default in
-   interactive shells; define to 1 for the historical behavior of enabling
-   when the shell is interactive. */
-#define HISTEXPAND_DEFAULT	1
 
 /* Undefine or define to 0 if you don't want to allow associative array
    assignment using a compound list of key-value pairs. */

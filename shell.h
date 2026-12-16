@@ -197,10 +197,6 @@ typedef struct _sh_parser_state_t
 
   /* history state affecting or modified by the parser */
   int current_command_line_count;
-#if defined (HISTORY)
-  int remember_on_history;
-  int history_expansion_inhibited;
-#endif
 
   /* execution state possibly modified by the parser */
   int last_command_exit_value;

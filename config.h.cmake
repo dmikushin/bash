@@ -42,25 +42,6 @@
    shell execution with `set +o braceexpand'. */
 #cmakedefine BRACE_EXPANSION @BRACE_EXPANSION@
 
-/* Define READLINE to get the nifty/glitzy editing features.
-   This is on by default.  You can turn it off interactively
-   with the -nolineediting flag. */
-#cmakedefine READLINE @READLINE@
-
-/* Define BANG_HISTORY if you want to have Csh style "!" history expansion.
-   This is unrelated to READLINE. */
-#cmakedefine BANG_HISTORY @BANG_HISTORY@
-
-/* Define HISTORY if you want to have access to previously typed commands.
-
-   If both HISTORY and READLINE are defined, you can get at the commands
-   with line editing commands, and you can directly manipulate the history
-   from the command line.
-
-   If only HISTORY is defined, the `fc' and `history' builtins are
-   available. */
-#cmakedefine HISTORY @HISTORY@
-
 /* Define this if you want completion that puts all alternatives into
    a brace expansion shell expression. */
 #if defined (BRACE_EXPANSION) && defined (READLINE)
@@ -930,9 +911,6 @@
 /* Define if you have the sysconf function. */
 #cmakedefine HAVE_SYSCONF @HAVE_SYSCONF@
 
-/* Define if you have the syslog function. */
-#cmakedefine HAVE_SYSLOG @HAVE_SYSLOG@
-
 /* Define if you have the tcgetattr function.  */
 #cmakedefine HAVE_TCGETATTR @HAVE_TCGETATTR@
 
@@ -1078,9 +1056,6 @@
 
 /* Define if you have the <stdint.h> header file. */
 #cmakedefine HAVE_STDINT_H @HAVE_STDINT_H@
-
-/* Define if you have the <syslog.h> header file. */
-#cmakedefine HAVE_SYSLOG_H @HAVE_SYSLOG_H@
 
 /* Define if you have the <sys/dir.h> header file.  */
 #cmakedefine HAVE_SYS_DIR_H @HAVE_SYS_DIR_H@

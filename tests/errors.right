@@ -87,7 +87,7 @@ source: usage: source [-p path] filename [arguments]
 ./errors.tests: line 240: .: -i: invalid option
 .: usage: . [-p path] filename [arguments]
 ./errors.tests: line 243: set: -q: invalid option
-set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]
+set: usage: set [-abefhkmnptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
 ./errors.tests: line 246: enable: sh: not a shell builtin
 ./errors.tests: line 246: enable: bash: not a shell builtin
 ./errors.tests: line 249: shopt: cannot set and unset shell options simultaneously
@@ -135,9 +135,9 @@ kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill 
 ./errors.tests: line 339: unset: BASH_SOURCE: cannot unset
 ./errors.tests: line 342: set: trackall: invalid option name
 ./errors.tests: line 343: set: -q: invalid option
-set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]
+set: usage: set [-abefhkmnptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
 ./errors.tests: line 344: set: -i: invalid option
-set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]
+set: usage: set [-abefhkmnptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
 ./errors.tests: line 348: xx: readonly variable
 1
 ./errors1.sub: line 14: .: -i: invalid option
@@ -277,10 +277,6 @@ bash: line 1: break: abcde: numeric argument required
 bash: line 1: continue: abcde: numeric argument required
 bash: line 1: shift: abcde: numeric argument required
 bash: line 1: return: abcde: numeric argument required
-./errors10.sub: line 38: history: abcde: numeric argument required
-after history: 2
-./errors10.sub: line 40: history: too many arguments
-after history: 2
 too many arguments
 errors: line 3: exit: too many arguments
 after exit: 2

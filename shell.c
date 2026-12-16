@@ -76,10 +76,6 @@ extern int get_tty_state (void);
 #  include <malloc/shmalloc.h>
 #endif
 
-#if defined (HISTORY)
-#  include "bashhist.h"
-#  include <readline/history.h>
-#endif
 
 
 #include <tilde/tilde.h>
@@ -791,15 +787,6 @@ main (int argc, char **argv, char **env)
       reset_mail_timer ();
       init_mail_dates ();
 
-#if defined (HISTORY)
-      /* Initialize the interactive history stuff. */
-      bash_initialize_history ();
-      /* Don't load the history from the history file if we've already
-	 saved some lines in this session (e.g., by putting `history -s xx'
-	 into one of the startup files). */
-      if (shell_initialized == 0 && history_lines_this_session == 0)
-	load_history ();
-#endif /* HISTORY */
 
       /* Initialize terminal state for interactive shells after the
 	 .bash_profile and .bashrc are interpreted. */
@@ -990,10 +977,6 @@ exit_shell (int s)
   unlink_all_fifos ();
 #endif /* PROCESS_SUBSTITUTION */
 
-#if defined (HISTORY)
-  if (remember_on_history)
-    maybe_save_shell_history ();
-#endif /* HISTORY */
 
 #if defined (COPROCESS_SUPPORT)
   coproc_flush ();
@@ -1278,7 +1261,6 @@ maybe_make_restricted (char *name)
       set_var_read_only ("SHELL");
       set_var_read_only ("ENV");
       set_var_read_only ("BASH_ENV");
-      set_var_read_only ("HISTFILE");
       restricted = 1;
     }
   return (restricted);
@@ -1466,7 +1448,7 @@ run_one_command (char *command)
 	  command_error ("run_one_command", CMDERR_BADJUMP, code, 0);
 	}
     }
-   return (parse_and_execute (savestring (command), "-c", SEVAL_NOHIST|SEVAL_RESETLINE));
+   return (parse_and_execute (savestring (command), "-c", SEVAL_RESETLINE));
 }
 #endif /* ONESHOT */
 
@@ -1799,17 +1781,11 @@ set_shell_name (char *argv0)
 static void
 set_option_defaults (void)
 {
-#if defined (HISTORY)
-  enable_history_list = 0;
-#endif
 }
 
 static void
 reset_option_defaults (void)
 {
-#if defined (HISTORY)
-  enable_history_list = -1;
-#endif
 }
 
 static void
@@ -1817,24 +1793,11 @@ init_interactive (void)
 {
   expand_aliases = expaliases_flag = 1;
   interactive_shell = startup_state = interactive = 1;
-#if defined (HISTORY)
-  if (enable_history_list == -1)
-    enable_history_list = 1;				/* set default  */
-  remember_on_history = enable_history_list;
-#  if defined (BANG_HISTORY)
-  histexp_flag = history_expansion;			/* XXX */
-#  endif
-#endif
 }
 
 static void
 init_noninteractive (void)
 {
-#if defined (HISTORY)
-  if (enable_history_list == -1)			/* set default */
-    enable_history_list = 0;
-  bash_history_reinit (0);
-#endif /* HISTORY */
   interactive_shell = startup_state = interactive = 0;
   expand_aliases = expaliases_flag = posixly_correct;	/* XXX - was 0 not posixly_correct */
   no_line_editing = 1;
@@ -1848,15 +1811,8 @@ init_noninteractive (void)
 static void
 init_interactive_script (void)
 {
-#if defined (HISTORY)
-  if (enable_history_list == -1)
-    enable_history_list = 1;
-#endif
   init_noninteractive ();
   expand_aliases = expaliases_flag = interactive_shell = startup_state = 1;
-#if defined (HISTORY)
-  remember_on_history = enable_history_list;	/* XXX */
-#endif
 }
 
 void
@@ -2013,9 +1969,6 @@ shell_reinitialize (void)
 
   /* XXX - should we set jobs_m_flag to 0 here? */
 
-#if defined (HISTORY)
-  bash_history_reinit (enable_history_list = 0);
-#endif /* HISTORY */
 
 #if defined (RESTRICTED_SHELL)
   restricted = 0;

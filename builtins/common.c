@@ -55,9 +55,6 @@
 #include "builtext.h"
 #include <tilde/tilde.h>
 
-#if defined (HISTORY)
-#  include "../bashhist.h"
-#endif
 
 #if !defined (errno)
 extern int errno;   

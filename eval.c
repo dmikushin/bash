@@ -44,9 +44,6 @@
 #include "input.h"
 #include "execute_cmd.h"
 
-#if defined (HISTORY)
-#  include "bashhist.h"
-#endif
 
 #if defined (JOB_CONTROL)
 #  include "jobs.h"

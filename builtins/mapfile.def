@@ -118,7 +118,7 @@ run_callback (const char *callback, unsigned int curindex, const char *curline)
   execlen += 3;
   execstr = xmalloc (execlen);
 
-  flags = SEVAL_NOHIST;
+  flags = 0;
 #if 0
   if (interactive)
     flags |= SEVAL_INTERACT;

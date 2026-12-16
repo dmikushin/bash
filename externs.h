@@ -133,9 +133,6 @@ extern char *decode_prompt_string (char *, int);
 extern int get_current_prompt_level (void);
 extern void set_current_prompt_level (int);
 
-#if defined (HISTORY)
-extern char *history_delimiting_chars (const char *);
-#endif
 
 /* Declarations for functions defined in locale.c */
 extern void set_default_locale (void);

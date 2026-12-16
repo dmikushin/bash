@@ -200,10 +200,6 @@ does not provide the necessary support.
      Include support for one-dimensional array shell variables (*note
      Arrays::).
 
-‘-DBASH_BANG_HISTORY=ON’
-     Include support for ‘csh’-like history substitution (*note History
-     Interaction::).
-
 ‘-DBASH_SOURCE_FULLPATH_DEFAULT_ON=ON’
      Set the default value of the ‘bash_source_fullpath’ shell option
      described above under *note The Shopt Builtin:: to be enabled.
@@ -293,10 +289,6 @@ does not provide the necessary support.
 ‘-DBASH_HELP_BUILTIN=ON’
      Include the ‘help’ builtin, which displays help on shell builtins
      and variables (*note Bash Builtins::).
-
-‘-DBASH_HISTORY=ON’
-     Include command history and the ‘fc’ and ‘history’ builtin commands
-     (*note Bash History Facilities::).
 
 ‘-DBASH_JOB_CONTROL=ON’
      This enables the job control features (*note Job Control::), if the

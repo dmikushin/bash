@@ -120,7 +120,6 @@ option(BASH_ALIAS "enable shell aliases" ${_on})
 option(BASH_ALT_ARRAY_IMPLEMENTATION "enable an alternate array implementation that optimizes speed at the cost of space" OFF)
 option(BASH_ARITH_FOR_COMMAND "enable arithmetic for command" ${_on})
 option(BASH_ARRAY_VARIABLES "include shell array variables" ${_on})
-option(BASH_BANG_HISTORY "turn on csh-style history substitution" ${_on})
 option(BASH_SOURCE_FULLPATH_DEFAULT_ON "enable the bash_source_fullpath option by default" OFF)
 option(BASH_BRACE_EXPANSION "include brace expansion" ${_on})
 option(BASH_CASEMOD_ATTRIBUTES "include case-modifying variable attributes" ${_on})
@@ -140,7 +139,6 @@ option(BASH_EXTENDED_GLOB_DEFAULT "force extended pattern matching to be enabled
 option(BASH_FUNCTION_IMPORT "allow bash to import exported function definitions by default" ON)
 option(BASH_GLOB_ASCIIRANGES_DEFAULT "force bracket range expressions in pattern matching to use the C locale by default" ON)
 option(BASH_HELP_BUILTIN "include the help builtin" ${_on})
-option(BASH_HISTORY "turn on command history" ${_on})
 option(BASH_JOB_CONTROL "enable job control features" ${_on})
 option(BASH_MULTIBYTE "enable multibyte characters if OS supports them" ON)
 option(BASH_NET_REDIRECTIONS "enable /dev/tcp/host/port redirection" ${_on})
@@ -392,16 +390,6 @@ if(BASH_LARGEFILE OR BASH_YEAR2038)
   endif()
 endif()
 
-# --- the history section -------------------------------------------------------
-if(BASH_HISTORY OR BASH_BANG_HISTORY)
-  if(BASH_HISTORY)
-    bash_define(HISTORY)
-  endif()
-  if(BASH_BANG_HISTORY)
-    bash_define(BANG_HISTORY)
-  endif()
-endif()
-
 # --- C compiler characteristics: AC_C_CONST ... gl_C_BOOL --------------------
 bash_program(_text "" [[
 #ifndef __cplusplus
@@ -608,7 +596,7 @@ bash_check_headers(unistd.h stdlib.h varargs.h limits.h string.h
   memory.h locale.h termio.h termios.h
   stddef.h stdint.h netdb.h pwd.h grp.h strings.h
   stdckdint.h
-  regex.h syslog.h ulimit.h)
+  regex.h ulimit.h)
 bash_check_headers(sys/pte.h sys/stream.h sys/select.h sys/file.h sys/ioctl.h
   sys/mman.h sys/param.h sys/random.h sys/socket.h sys/stat.h
   sys/time.h sys/times.h sys/types.h sys/wait.h)
@@ -702,7 +690,7 @@ bash_check_funcs(bcopy bzero clock_gettime confstr faccessat fnmatch
   getaddrinfo gethostbyname getservbyname getservent inet_aton
   imaxdiv memmove pathconf putenv raise random regcomp regexec
   setenv setlinebuf setlocale setvbuf siginterrupt strchr
-  sysconf syslog tcgetattr tcgetwinsize tcsetwinsize
+  sysconf tcgetattr tcgetwinsize tcsetwinsize
   times ttyname tzset unsetenv)
 bash_check_funcs(vasprintf asprintf)
 bash_check_funcs(isascii isblank isgraph isprint isspace isxdigit)

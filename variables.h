@@ -459,15 +459,6 @@ extern void sv_globsort (const char *);
 extern void sv_home (const char *);
 #endif
 
-#if defined (HISTORY)
-extern void sv_histsize (const char *);
-extern void sv_histignore (const char *);
-extern void sv_history_control (const char *);
-#  if defined (BANG_HISTORY)
-extern void sv_histchars (const char *);
-#  endif
-extern void sv_histtimefmt (const char *);
-#endif /* HISTORY */
 
 #if defined (HAVE_TZSET)
 extern void sv_tz (const char *);

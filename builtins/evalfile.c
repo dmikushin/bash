@@ -46,9 +46,6 @@
 
 #include <y.tab.h>
 
-#if defined (HISTORY)
-#  include "../bashhist.h"
-#endif
 
 #include <typemax.h>
 
@@ -64,7 +61,6 @@ extern int errno;
 #define FEVAL_UNWINDPROT	0x004
 #define FEVAL_NONINT		0x008
 #define FEVAL_LONGJMP		0x010
-#define FEVAL_HISTORY		0x020
 #define FEVAL_CHECKBINARY	0x040
 #define FEVAL_REGFILE		0x080
 #define FEVAL_NOPUSHARGS	0x100
@@ -284,7 +280,6 @@ file_error_and_exit:
 
   /* set the flags to be passed to parse_and_execute */
   pflags = SEVAL_RESETLINE|SEVAL_NOOPTIMIZE;
-  pflags |= (flags & FEVAL_HISTORY) ? 0 : SEVAL_NOHIST;
 
   if (flags & FEVAL_BUILTIN)
     result = EXECUTION_SUCCESS;
@@ -365,19 +360,6 @@ force_execute_file (const char *fname, int force_noninteractive)
   return result;
 }
 
-#if defined (HISTORY)
-int
-fc_execute_file (const char *filename)
-{
-  int flags;
-
-  /* We want these commands to show up in the history list if
-     remember_on_history is set.  We use FEVAL_BUILTIN to return
-     the result of parse_and_execute. */
-  flags = FEVAL_ENOENTOK|FEVAL_HISTORY|FEVAL_REGFILE|FEVAL_BUILTIN;
-  return (evalfile_internal (filename, flags));
-}
-#endif /* HISTORY */
 
 int
 source_file (const char *filename, int sflags)

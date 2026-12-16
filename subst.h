@@ -331,16 +331,11 @@ extern char *cond_expand_word (WORD_DESC *, int);
 #define SD_IGNOREQUOTE	0x020	/* single and double quotes are not special */
 #define SD_GLOB		0x040	/* skip over glob patterns like bracket expressions */
 #define SD_NOPROCSUB	0x080	/* don't parse process substitutions as commands */
-#define SD_COMPLETE	0x100	/* skip_to_delim during completion */
-#define SD_HISTEXP	0x200	/* skip_to_delim during history expansion */
 #define SD_ARITHEXP	0x400	/* skip_to_delim during arithmetic expansion */
 #define SD_NOERROR	0x800	/* don't print error messages */
 
 extern int skip_to_delim (const char *, int, const char *, int);
 
-#if defined (BANG_HISTORY)
-extern int skip_to_histexp (const char *, int, const char *, int);
-#endif
 
 
 /* Variables used to keep track of the characters in IFS. */

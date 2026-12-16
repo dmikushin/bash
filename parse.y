@@ -60,10 +60,6 @@
 #include "shmbutil.h"
 
 
-#if defined (HISTORY)
-#  include "bashhist.h"
-#  include <readline/history.h>
-#endif /* HISTORY */
 
 #if defined (JOB_CONTROL)
 #  include "jobs.h"
@@ -2214,19 +2210,6 @@ read_secondary_line (int remove_quoted_newline)
   if (SHOULD_PROMPT ())
     prompt_again (0);
   ret = read_a_line (remove_quoted_newline);
-#if defined (HISTORY)
-  if (ret && remember_on_history && (parser_state & PST_HEREDOC))
-    {
-      /* To make adding the here-document body right, we need to rely on
-	 history_delimiting_chars() returning \n for the first line of the
-	 here-document body and the null string for the second and subsequent
-	 lines, so we avoid double newlines.
-	 current_command_line_count == 2 for the first line of the body. */
-
-      current_command_line_count++;
-      maybe_add_history (ret);
-    }
-#endif /* HISTORY */
   return ret;
 }
 
@@ -2523,65 +2506,6 @@ shell_getc (int remove_quoted_newline)
 
       set_line_mbstate ();
 
-#if defined (HISTORY)
-      if (remember_on_history && shell_input_line && shell_input_line[0])
-	{
-	  char *expansions;
-#  if defined (BANG_HISTORY)
-	  /* If the current delimiter is a single quote, we should not be
-	     performing history expansion, even if we're on a different
-	     line from the original single quote. */
-	  if (current_delimiter (dstack) == '\'')
-	    history_quoting_state = '\'';
-	  else if (current_delimiter (dstack) == '"')
-	    history_quoting_state = '"';
-	  else
-	    history_quoting_state = 0;
-#  endif
-	  /* Calling with a third argument of 1 allows remember_on_history to
-	     determine whether or not the line is saved to the history list */
-	  expansions = pre_process_line (shell_input_line, 1, 1);
-#  if defined (BANG_HISTORY)
-	  history_quoting_state = 0;
-#  endif
-	  if (expansions != shell_input_line)
-	    {
-	      free (shell_input_line);
-	      shell_input_line = expansions;
-	      shell_input_line_len = shell_input_line ?
-					strlen (shell_input_line) : 0;
-	      if (shell_input_line_len == 0)
-		current_command_line_count--;
-
-	      /* We have to force the xrealloc below because we don't know
-		 the true allocated size of shell_input_line anymore. */
-	      shell_input_line_size = shell_input_line_len;
-
-	      set_line_mbstate ();
-	    }
-	}
-      /* Try to do something intelligent with blank lines encountered while
-	 entering multi-line commands.  XXX - this is grotesque */
-      else if (remember_on_history && shell_input_line &&
-	       shell_input_line[0] == '\0' &&
-	       current_command_line_count > 1)
-	{
-	  if (current_delimiter (dstack))
-	    /* We know shell_input_line[0] == 0 and we're reading some sort of
-	       quoted string.  This means we've got a line consisting of only
-	       a newline in a quoted string.  We want to make sure this line
-	       gets added to the history. */
-	    maybe_add_history (shell_input_line);
-	  else
-	    {
-	      char *hdcs;
-	      hdcs = history_delimiting_chars (shell_input_line);
-	      if (hdcs && hdcs[0] == ';')
-		maybe_add_history (shell_input_line);
-	    }
-	}
-
-#endif /* HISTORY */
 
       if (shell_input_line)
 	{
@@ -2898,7 +2822,7 @@ execute_variable_command (const char *command, const char *vname)
   save_parser_state (&ps);
   last_lastarg = save_lastarg ();
 
-  parse_and_execute (savestring (command), vname, SEVAL_NONINT|SEVAL_NOHIST|SEVAL_NOOPTIMIZE|SEVAL_NOTIFY);
+  parse_and_execute (savestring (command), vname, SEVAL_NONINT|SEVAL_NOOPTIMIZE|SEVAL_NOTIFY);
 
   restore_parser_state (&ps);
   bind_lastarg (last_lastarg);
@@ -4594,7 +4518,7 @@ xparse_dolparen (const char *base, char *string, size_t *indp, int flags)
 
   funsub = flags & SX_FUNSUB;
 
-  sflags = SEVAL_NONINT|SEVAL_NOHIST|SEVAL_NOFREE;
+  sflags = SEVAL_NONINT|SEVAL_NOFREE;
   if (flags & SX_NOLONGJMP)
     sflags |= SEVAL_NOLONGJMP;
 
@@ -4728,7 +4652,7 @@ parse_string_to_command (char *string, int flags)
 
 /*itrace("parse_string_to_command: size = %d shell_input_line = `%s' string=`%s'", shell_input_line_size, shell_input_line, string);*/
 
-  sflags = SEVAL_NONINT|SEVAL_NOHIST|SEVAL_NOFREE|SEVAL_ONECMD;
+  sflags = SEVAL_NONINT|SEVAL_NOFREE|SEVAL_ONECMD;
   if (flags & SX_NOLONGJMP)
     sflags |= SEVAL_NOLONGJMP;
 
@@ -5851,147 +5775,6 @@ parser_in_command_position (void)
 #if 0
 #endif /* 0 */
 
-#if defined (HISTORY)
-/* A list of tokens which can be followed by newlines, but not by
-   semi-colons.  When concatenating multiple lines of history, the
-   newline separator for such tokens is replaced with a space. */
-static const int no_semi_successors[] = {
-  '\n', '{', '(', ')', ';', '&', '|',
-  CASE, DO, ELSE, IF, SEMI_SEMI, SEMI_AND, SEMI_SEMI_AND, THEN, UNTIL,
-  WHILE, AND_AND, OR_OR, IN, DOLPAREN, DOLBRACE,
-  0
-};
-
-static const int no_semi_predecessors[] = {
-'&', '|', ';', 0
-};
-
-/* If we are not within a delimited expression, try to be smart
-   about which separators can be semi-colons and which must be
-   newlines.  Returns the string that should be added into the
-   history entry.  LINE is the line we're about to add; it helps
-   make some more intelligent decisions in certain cases. */
-char *
-history_delimiting_chars (const char *line)
-{
-  static int last_was_heredoc = 0;	/* was the last entry the start of a here document? */
-  const char *lp;
-  register int i;
-
-  if ((parser_state & PST_HEREDOC) == 0)
-    last_was_heredoc = 0;
-
-  if (dstack.delimiter_depth != 0)
-    {
-      char ch;
-      HIST_ENTRY *current;
-      size_t curlen;
-
-      ch = current_delimiter(dstack);
-      if (shellquote(ch))      
-	return ("\n");
-      else if (ch == '(')	/* ) and maybe for other non-quote-char delimiters */
-	{
-	  using_history ();
-	  current = previous_history ();
-	  curlen = current ? strlen (current->line) : 0;
-	  /* If we're not reading some kind of quoted string, don't bother
-	     adding a newline if the current history entry already ends in a
-	     newline. It's just extra. */
-	  return ((curlen > 0 && current->line[curlen - 1] == '\n') ? "" : "\n");
-	}
-      else
-	return ("\n");
-    }
-
-  /* We look for current_command_line_count == 2 because we are looking to
-     add the first line of the body of the here document (the second line
-     of the command).  We also keep LAST_WAS_HEREDOC as a private sentinel
-     variable to note when we think we added the first line of a here doc
-     (the one with a "<<" somewhere in it) */
-  if (parser_state & PST_HEREDOC)
-    {
-      if (last_was_heredoc)
-	{
-	  last_was_heredoc = 0;
-	  return "\n";
-	}
-      return (here_doc_first_line ? "\n" : "");
-    }
-
-  if (parser_state & PST_COMPASSIGN)
-    return (" ");
-
-  for (lp = line; *lp && shellblank(*lp); lp++)
-    ;
-
-  /* First, handle some special cases. */
-  /*(*/
-  /* If we just read `()', assume it's a function definition, and don't
-     add a semicolon.  If the token before the `)' was not `(', and we're
-     not in the midst of parsing a case statement, assume it's a
-     parenthesized command and add the semicolon. */
-  /*)(*/
-  if (token_before_that == ')')
-    {
-      if (two_tokens_ago == '(')	/*)*/	/* function def */
-	return " ";
-      /* This does not work for subshells inside case statement
-	 command lists.  It's a suboptimal solution. */
-      else if (parser_state & PST_CASESTMT)	/* case statement pattern */
-	return " ";
-      else
-	{
-	  /* (...) subshell. Make sure this line doesn't start with an
-	     operator that cannot be preceded by a semicolon. If it can't
-	     (basically the command terminators), return a newline. */
-	  for (i = 0; no_semi_predecessors[i]; i++)
-	    if (*lp == no_semi_predecessors[i])
-	      return "\n";
-	  return "; ";
-	}
-    }
-  else if (token_before_that == WORD && two_tokens_ago == FUNCTION)
-    return " ";		/* function def using `function name' without `()' */
-
-  /* If we're not in a here document, but we think we're about to parse one,
-     and we would otherwise return a `;', return a newline to delimit the
-     line with the here-doc delimiter */
-  else if ((parser_state & PST_HEREDOC) == 0 && current_command_line_count > 1 && last_read_token == '\n' && strstr (line, "<<"))
-    {
-      last_was_heredoc = 1;
-      return "\n";
-    }
-  else if ((parser_state & PST_HEREDOC) == 0 && current_command_line_count > 1 && need_here_doc > 0)
-    return "\n";
-  else if (token_before_that == WORD && two_tokens_ago == FOR)
-    {
-      /* Tricky.  `for i\nin ...' should not have a semicolon, but
-	 `for i\ndo ...' should.  We do what we can. */
-      for (i = shell_input_line_index; whitespace (shell_input_line[i]); i++)
-	;
-      if (shell_input_line[i] && shell_input_line[i] == 'i' && shell_input_line[i+1] == 'n')
-	return " ";
-      return ";";
-    }
-  else if (two_tokens_ago == CASE && token_before_that == WORD && (parser_state & PST_CASESTMT))
-    return " ";
-
-  for (i = 0; no_semi_successors[i]; i++)
-    {
-      if (token_before_that == no_semi_successors[i])
-	return (" ");
-    }
-
-  /* Assume that by this point we are reading lines in a multi-line command.
-     If we have multiple consecutive blank lines we want to return only one
-     semicolon. */
-  if (line_isblank (line))
-    return (current_command_line_count > 1 && last_read_token == '\n' && token_before_that != '\n') ? "; " : "";
-
-  return ("; ");
-}
-#endif /* HISTORY */
 
 /* Issue a prompt, or prepare to issue a prompt when the next character
    is read. */
@@ -6050,29 +5833,6 @@ print_prompt (void)
   fflush (stderr);
 }
 
-#if defined (HISTORY)
-  /* The history library increments the history offset as soon as it stores
-     the first line of a potentially multi-line command, so we compensate
-     here by returning one fewer when appropriate. */
-static int
-prompt_history_number (char *pmt)
-{
-  int ret;
-
-  ret = history_number ();
-  if (ret == 1)
-    return ret;
-
-  if (pmt == ps1_prompt)	/* are we expanding $PS1? */
-    return ret;
-  else if (pmt == ps2_prompt && command_oriented_history == 0)
-    return ret;			/* not command oriented history */
-  else if (pmt == ps2_prompt && command_oriented_history && current_command_first_line_saved)
-    return ret - 1;
-  else
-    return ret - 1;		/* PS0, PS4, ${var@P}, PS2 other cases */
-}
-#endif
 
 /* Return a string which will be printed as a prompt.  The string
    may contain special characters which are decoded as follows:
@@ -6148,11 +5908,7 @@ decode_prompt_string (char *string, int is_prompt)
 	    }
 	  else
 	    {
-#if !defined (HISTORY)
 		temp = savestring ("1");
-#else /* HISTORY */
-		temp = itos (prompt_history_number (decoding_prompt));
-#endif /* HISTORY */
 		string--;	/* add_string increments string again. */
 		goto add_string;
 	    }
@@ -6423,11 +6179,7 @@ decode_prompt_string (char *string, int is_prompt)
 	      goto add_string;
 
 	    case '!':
-#if !defined (HISTORY)
 	      temp = savestring ("1");
-#else /* HISTORY */
-	      temp = itos (prompt_history_number (decoding_prompt));
-#endif /* HISTORY */
 	      goto add_string;
 
 	    case '$':
@@ -6853,9 +6605,6 @@ parse_string_to_word_list (char *s, int flags, const char *whom)
   orig_line_number = line_number;
   save_parser_state (&ps);
 
-#if defined (HISTORY)
-  bash_history_disable ();
-#endif
 
   push_stream (1);
   if (ea = expanding_alias ())
@@ -7068,12 +6817,6 @@ save_parser_state (sh_parser_state_t *ps)
 
   ps->current_command_line_count = current_command_line_count;
 
-#if defined (HISTORY)
-  ps->remember_on_history = remember_on_history;
-#  if defined (BANG_HISTORY)
-  ps->history_expansion_inhibited = history_expansion_inhibited;
-#  endif
-#endif
 
   ps->last_command_exit_value = last_command_exit_value;
 #if defined (ARRAY_VARS)
@@ -7133,12 +6876,6 @@ restore_parser_state (sh_parser_state_t *ps)
 
   current_command_line_count = ps->current_command_line_count;
 
-#if defined (HISTORY)
-  remember_on_history = ps->remember_on_history;
-#  if defined (BANG_HISTORY)
-  history_expansion_inhibited = ps->history_expansion_inhibited;
-#  endif
-#endif
 
   last_command_exit_value = ps->last_command_exit_value;
 #if defined (ARRAY_VARS)

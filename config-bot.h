@@ -100,12 +100,6 @@
 /* Make sure feature defines have necessary prerequisites. */
 /***********************************************************/
 
-/* BANG_HISTORY requires HISTORY. */
-#if defined (BANG_HISTORY) && !defined (HISTORY)
-#  define HISTORY
-#endif /* BANG_HISTORY && !HISTORY */
-
-
 #if !defined (V9_ECHO)
 #  undef DEFAULT_ECHO_TO_XPG
 #endif
@@ -113,10 +107,6 @@
 #if !defined (PROMPT_STRING_DECODE)
 #  undef PPROMPT
 #  define PPROMPT "$ "
-#endif
-
-#if !defined (HAVE_SYSLOG) || !defined (HAVE_SYSLOG_H)
-#  undef SYSLOG_HISTORY
 #endif
 
 /************************************************/

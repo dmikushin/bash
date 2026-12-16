@@ -19,15 +19,12 @@ shopt -u cdable_vars
 shopt -s cdspell
 shopt -u checkhash
 shopt -u checkwinsize
-shopt -s cmdhist
 shopt -u dotglob
 shopt -u execfail
 shopt -s expand_aliases
 shopt -u extglob
-shopt -u histappend
 shopt -u huponexit
 shopt -s interactive_comments
-shopt -u lithist
 shopt -u mailwarn
 shopt -u nocaseglob
 shopt -u nullglob
@@ -57,7 +54,6 @@ set +o allexport
 set -o braceexpand
 set +o errexit
 set -o hashall
-set -o histexpand
 set +o keyword
 set -o monitor
 set +o noclobber
@@ -70,7 +66,6 @@ set +o physical
 set -o privileged
 set +o verbose
 set +o xtrace
-set -o history
 set +o ignoreeof
 set -o interactive-comments
 set +o posix
@@ -86,7 +81,6 @@ set +o
 
 # test specific variables
 builtin printf -- "--\n"
-shopt -p -o history
 shopt -p -o verbose
 
 builtin printf -- "--\n"

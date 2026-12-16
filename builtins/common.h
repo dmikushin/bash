@@ -43,14 +43,12 @@ do { \
 /* Flag values for parse_and_execute () and parse_string () */
 #define SEVAL_NONINT	0x001
 #define SEVAL_INTERACT	0x002
-#define SEVAL_NOHIST	0x004
 #define SEVAL_NOFREE	0x008
 #define SEVAL_RESETLINE	0x010
 #define SEVAL_PARSEONLY	0x020
 #define SEVAL_NOLONGJMP 0x040
 #define SEVAL_FUNCDEF	0x080		/* only allow function definitions */
 #define SEVAL_ONECMD	0x100		/* only allow a single command */
-#define SEVAL_NOHISTEXP	0x200		/* inhibit history expansion */
 #define SEVAL_NOOPTIMIZE 0x400		/* don't try to set optimization flags */
 #define SEVAL_NOTIFY	0x800		/* want job notifications */
 

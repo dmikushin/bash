@@ -98,9 +98,6 @@ extern int errno;
 #  include "alias.h"
 #endif
 
-#if defined (HISTORY)
-#  include "bashhist.h"
-#endif
 
 #if defined (HAVE_MBSTR_H) && defined (HAVE_MBSCHR)
 #  include <mbstr.h>		/* mbschr */
@@ -6048,11 +6045,6 @@ initialize_subshell (void)
   delete_all_aliases ();
 #endif /* ALIAS */
 
-#if defined (HISTORY)
-  /* Forget about the history lines we have read.  This is a non-interactive
-     subshell. */
-  history_lines_this_session = 0;
-#endif
 
   /* Forget about the way job control was working. We are in a subshell. */
   without_job_control ();

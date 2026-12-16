@@ -29,18 +29,6 @@ for b in exit break continue shift; do
 done
 ${POSIX_SH} -c 'func() { return abcde; echo in func: $?; }; func; echo after return: $?' bash
 
-# non-special builtins, no difference
-set -o history
-HISTFILE=/dev/null
-echo a >/dev/null
-echo b >/dev/null
-echo c >/dev/null
-history abcde
-echo after history: $?
-history 10 42
-echo after history: $?
-set +o history
-
 # too many arguments
 
 echo too many arguments
