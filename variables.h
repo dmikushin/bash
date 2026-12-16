@@ -441,7 +441,6 @@ extern int get_random_number (void);
    variable is set. */
 extern void sv_ifs (const char *);
 extern void sv_path (const char *);
-extern void sv_mail (const char *);
 extern void sv_funcnest (const char *);
 extern void sv_execignore (const char *);
 extern void sv_globignore (const char *);

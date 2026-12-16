@@ -35,7 +35,6 @@ shopt -u lastpipe
 shopt -u localvar_inherit
 shopt -u localvar_unset
 shopt -u login_shell
-shopt -u mailwarn
 shopt -u nocaseglob
 shopt -u nocasematch
 shopt -u noexpand_translation
@@ -90,7 +89,6 @@ shopt -u lastpipe
 shopt -u localvar_inherit
 shopt -u localvar_unset
 shopt -u login_shell
-shopt -u mailwarn
 shopt -u nocaseglob
 shopt -u nocasematch
 shopt -u noexpand_translation
@@ -128,7 +126,6 @@ lastpipe            	off
 localvar_inherit    	off
 localvar_unset      	off
 login_shell         	off
-mailwarn            	off
 nocaseglob          	off
 nocasematch         	off
 noexpand_translation	off
@@ -251,7 +248,7 @@ posix          	off
 verbose        	off
 xtrace         	off
 --
-./shopt.tests: line 95: shopt: xyz1: invalid shell option name
-./shopt.tests: line 96: shopt: xyz1: invalid option name
+./shopt.tests: line 94: shopt: xyz1: invalid shell option name
+./shopt.tests: line 95: shopt: xyz1: invalid option name
 expand_aliases      	on
 expand_aliases      	on

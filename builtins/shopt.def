@@ -67,7 +67,7 @@ $END
 #define OPTFMT		"%-20s\t%s\n"
 
 extern int allow_null_glob_expansion, fail_glob_expansion, glob_dot_filenames;
-extern int cdable_vars, mail_warning, source_uses_path;
+extern int cdable_vars, source_uses_path;
 extern int no_exit_on_failed_exec, print_shift_error;
 extern int check_hashed_filenames, promptvars;
 extern int cdspelling, expand_aliases;
@@ -194,7 +194,6 @@ static struct {
   { "localvar_inherit", &localvar_inherit, (shopt_set_func_t *)NULL },
   { "localvar_unset", &localvar_unset, (shopt_set_func_t *)NULL },
   { "login_shell", &shopt_login_shell, set_login_shell },
-  { "mailwarn", &mail_warning, (shopt_set_func_t *)NULL },
   { "nocaseglob", &glob_ignore_case, (shopt_set_func_t *)NULL },
   { "nocasematch", &match_ignore_case, (shopt_set_func_t *)NULL },
   { "noexpand_translation", &singlequote_translations, (shopt_set_func_t *)NULL },
@@ -310,7 +309,6 @@ reset_shopt_options (void)
   interactive_comments = 1;
   lastpipe_opt = 0;
   localvar_inherit = localvar_unset = 0;
-  mail_warning = 0;
   glob_ignore_case = match_ignore_case = 0;
   print_shift_error = 0;
   source_uses_path = promptvars = 1;

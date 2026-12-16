@@ -25,7 +25,6 @@ shopt -s expand_aliases
 shopt -u extglob
 shopt -u huponexit
 shopt -s interactive_comments
-shopt -u mailwarn
 shopt -u nocaseglob
 shopt -u nullglob
 shopt -s promptvars

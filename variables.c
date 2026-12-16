@@ -52,7 +52,6 @@
 #include "flags.h"
 #include "execute_cmd.h"
 #include "findcmd.h"
-#include "mailcheck.h"
 #include "input.h"
 #include "hashcmd.h"
 #include "pathexp.h"
@@ -567,16 +566,6 @@ initialize_shell_variables (char **env, int privmode)
 
   /* Magic machine types.  Pretty convenient. */
   set_machine_vars ();
-
-  /* Default MAILCHECK for interactive shells.  Defer the creation of a
-     default MAILPATH until the startup files are read, because MAIL
-     names a mail file if MAILPATH is not set, and we should provide a
-     default only if neither is set. */
-  if (interactive_shell)
-    {
-      temp_var = set_if_not ("MAILCHECK", posixly_correct ? "600" : "60");
-      VSETATTR (temp_var, att_integer);
-    }
 
   /* Do some things with shell level. */
   initialize_shell_level ();
@@ -5681,9 +5670,6 @@ static struct name_and_function special_vars[] = {
   { "LC_TIME", sv_locale },
 
 
-  { "MAIL", sv_mail },
-  { "MAILCHECK", sv_mail },
-  { "MAILPATH", sv_mail },
 
   { "OPTERR", sv_opterr },
   { "OPTIND", sv_optind },
@@ -5781,25 +5767,6 @@ sv_path (const char *name)
 {
   /* hash -r */
   phash_flush ();
-}
-
-/* What to do just after one of the MAILxxxx variables has changed.  NAME
-   is the name of the variable.  This is called with NAME set to one of
-   MAIL, MAILCHECK, or MAILPATH.  */
-void
-sv_mail (const char *name)
-{
-  /* If the time interval for checking the files has changed, then
-     reset the mail timer.  Otherwise, one of the pathname vars
-     to the users mailbox has changed, so rebuild the array of
-     filenames. */
-  if (name[4] == 'C')  /* if (strcmp (name, "MAILCHECK") == 0) */
-    reset_mail_timer ();
-  else
-    {
-      free_mail_files ();
-      remember_mail_dates ();
-    }
 }
 
 void

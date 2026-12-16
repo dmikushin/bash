@@ -5,7 +5,7 @@ add_library(bash-sh STATIC
   itos.c zread.c zwrite.c shtty.c shmatch.c eaccess.c
   netconn.c netopen.c timeval.c makepath.c pathcanon.c
   pathphys.c tmpfile.c stringlist.c stringvec.c spell.c shquote.c
-  strtrans.c snprintf.c mailstat.c fmtulong.c
+  strtrans.c snprintf.c fmtulong.c
   fmtullong.c fmtumax.c zcatfd.c zmapfd.c winsize.c wcsdup.c
   fpurge.c zgetline.c mbscmp.c mbsncmp.c uconvert.c ufuncs.c casemod.c
   input_avail.c mbscasecmp.c fnxform.c unicode.c shmbchar.c strvis.c

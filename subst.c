@@ -57,7 +57,6 @@
 #include "filecntl.h"
 #include "trap.h"
 #include "pathexp.h"
-#include "mailcheck.h"
 
 #include "shmbutil.h"
 #if defined (HAVE_MBSTR_H) && defined (HAVE_MBSCHR)

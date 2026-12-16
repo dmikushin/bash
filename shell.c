@@ -54,7 +54,6 @@
 #include "parser.h"
 #include "flags.h"
 #include "trap.h"
-#include "mailcheck.h"
 #include "builtins.h"
 #include "builtins/common.h"
 
@@ -783,10 +782,6 @@ main (int argc, char **argv, char **env)
   /* Do the things that should be done only for interactive shells. */
   if (interactive_shell)
     {
-      /* Set up for checking for presence of mail. */
-      reset_mail_timer ();
-      init_mail_dates ();
-
 
       /* Initialize terminal state for interactive shells after the
 	 .bash_profile and .bashrc are interpreted. */

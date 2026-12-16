@@ -101,7 +101,6 @@ version.c	f
 flags.c		f
 jobs.c		f
 input.c		f
-mailcheck.c	f
 test.c		f
 expr.c		f
 alias.c		f
@@ -152,7 +151,6 @@ make_cmd.h	f
 execute_cmd.h	f
 redir.h		f
 bashtypes.h	f
-mailcheck.h	f
 xmalloc.h	f
 pathnames.h.in	f
 # order is important here
@@ -356,7 +354,6 @@ lib/sh/gettimeofday.c	f
 lib/sh/inet_aton.c	f
 lib/sh/input_avail.c	f
 lib/sh/itos.c		f
-lib/sh/mailstat.c	f
 lib/sh/makepath.c	f
 lib/sh/mbscasecmp.c	f
 lib/sh/mbschr.c		f
