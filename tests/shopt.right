@@ -40,7 +40,6 @@ shopt -u nocasematch
 shopt -u noexpand_translation
 shopt -u nullglob
 shopt -s patsub_replacement
-shopt -s promptvars
 shopt -u restricted_shell
 shopt -u shift_verbose
 shopt -s sourcepath
@@ -58,7 +57,6 @@ shopt -s globasciiranges
 shopt -s globskipdots
 shopt -s interactive_comments
 shopt -s patsub_replacement
-shopt -s promptvars
 shopt -s sourcepath
 --
 shopt -u array_expand_once
@@ -248,7 +246,7 @@ posix          	off
 verbose        	off
 xtrace         	off
 --
-./shopt.tests: line 94: shopt: xyz1: invalid shell option name
-./shopt.tests: line 95: shopt: xyz1: invalid option name
+./shopt.tests: line 93: shopt: xyz1: invalid shell option name
+./shopt.tests: line 94: shopt: xyz1: invalid option name
 expand_aliases      	on
 expand_aliases      	on

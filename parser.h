@@ -95,7 +95,6 @@ extern char *current_prompt_string;
 
 extern char *ps1_prompt;
 extern char *ps2_prompt;
-extern char *ps0_prompt;
 
 extern int expand_aliases;
 extern int current_command_line_count;

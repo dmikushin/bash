@@ -15,7 +15,6 @@
 
 printf "<%s>" "${x@Q}" ; echo
 printf "<%s>" "${x@E}" ; echo
-printf "<%s>" "${x@P}" ; echo
 printf "<%s>" "${x@A}" ; echo
 
 x="ab 'cd' ef"
@@ -115,36 +114,6 @@ unset -v foo
 foo=lower
 echo ${foo@U}
 echo ${foo@u}
-
-# framework for testing prompt expansions using @P transformation
-cd /tmp
-
-HOST=host
-SHELL_LEVEL=2
-HOME=$PWD
-
-NPS1='\[\]${HOST}($SHELL_LEVEL)[\v]\$ '
-recho "${NPS1@P}"
-
-NPS1='\[\]\W\$\040'
-recho "${NPS1@P}"
-
-NPS1='\[\001\][\j]\w\$\040'
-recho "${NPS1@P}"
-
-NPS1='\[\a\][\j:\!]\w\\\$\040'
-recho "${NPS1@P}"
-
-cd /
-# no longer abbreviate as ~
-NPS1='\W \s\$\040'
-recho "${NPS1@P}"
-
-set -o posix
-NPS1='!\n\W \s\$\040'
-recho "${NPS1@P}"
-
-cd $OLDPWD
 
 # this must be last, fatal error
 V=42

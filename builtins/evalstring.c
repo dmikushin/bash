@@ -577,7 +577,7 @@ INTERNAL_DEBUG(("parse_and_execute: calling cat_file, parse_and_execute_level = 
   if (interrupt_state && parse_and_execute_level == 0)
     {
       /* An interrupt during non-interactive execution in an
-	 interactive shell (e.g. via $PROMPT_COMMAND) should
+	 interactive shell (e.g. a trap) should
 	 not cause the shell to exit. */
       interactive = interactive_shell;
       throw_to_top_level ();

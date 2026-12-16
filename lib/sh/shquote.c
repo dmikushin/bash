@@ -305,7 +305,7 @@ sh_backslash_quote (char *string, const char *table, int flags)
   return (result);
 }
 
-#if defined (PROMPT_STRING_DECODE) || defined (TRANSLATABLE_STRINGS)
+#if defined (TRANSLATABLE_STRINGS)
 /* Quote characters that get special treatment when in double quotes in STRING
    using backslashes. FLAGS is reserved for future use. Return a new string. */
 char *
@@ -347,7 +347,7 @@ sh_backslash_quote_for_double_quotes (char *string, int flags)
   *r = '\0';
   return (result);
 }
-#endif /* PROMPT_STRING_DECODE */
+#endif /* TRANSLATABLE_STRINGS */
 
 char *
 sh_quote_reusable (char *s, int flags)

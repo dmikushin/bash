@@ -73,17 +73,6 @@ extern int count_all_jobs (void);
 typedef void *alias_t;
 #endif /* ALIAS */
 
-#if defined (PROMPT_STRING_DECODE)
-#  if !defined (_MINIX) || !defined (__MVS__)
-#    include <sys/param.h>
-#  endif
-#  include "posixtime.h"
-#  if defined (TM_IN_SYS_TIME)
-#    include <sys/types.h>
-#    include <sys/time.h>
-#  endif /* TM_IN_SYS_TIME */
-#  include "maxpath.h"
-#endif /* PROMPT_STRING_DECODE */
 
 #define RE_READ_TOKEN	-99
 #define NO_EXPANSION	-100
@@ -241,7 +230,6 @@ char *secondary_prompt = SPROMPT;
 char *ps1_prompt, *ps2_prompt;
 
 /* Displayed after reading a command but before executing it in an interactive shell */
-char *ps0_prompt;
 
 /* Handle on the current prompt string.  Indirectly points through
    ps1_ or ps2_prompt. */
@@ -250,12 +238,6 @@ char *current_prompt_string;
 
 /* Non-zero means we expand aliases in commands. */
 int expand_aliases = 0;
-
-/* If non-zero, the decoded prompt string undergoes parameter and
-   variable substitution, command substitution, arithmetic substitution,
-   string expansion, process substitution, and quote removal in
-   decode_prompt_string. */
-int promptvars = 1;
 
 /* If non-zero, $'...' and $"..." are expanded when they appear within
    a ${...} expansion, even when the expansion appears within double
@@ -2810,25 +2792,6 @@ discard_until (int character)
   if (c != EOF)
     shell_ungetc (c);
   return (c);
-}
-
-void
-execute_variable_command (const char *command, const char *vname)
-{
-  char *last_lastarg;
-  sh_parser_state_t ps;
-
-  save_parser_state (&ps);
-  last_lastarg = save_lastarg ();
-
-  parse_and_execute (savestring (command), vname, SEVAL_NONINT|SEVAL_NOOPTIMIZE|SEVAL_NOTIFY);
-
-  restore_parser_state (&ps);
-  bind_lastarg (last_lastarg);
-  FREE (last_lastarg);
-
-  if (token_to_read == '\n')	/* reset_parser was called */
-    token_to_read = 0;
 }
 
 void
@@ -5778,13 +5741,11 @@ prompt_again (int force)
   ps1_prompt = get_string_value ("PS1");
   ps2_prompt = get_string_value ("PS2");
 
-  ps0_prompt = get_string_value ("PS0");
-
   if (!prompt_string_pointer)
     prompt_string_pointer = &ps1_prompt;
 
   temp_prompt = *prompt_string_pointer
-			? decode_prompt_string (*prompt_string_pointer, 1)
+			? expand_prompt (*prompt_string_pointer)
 			: (char *)NULL;
 
   if (temp_prompt == 0)
@@ -5823,424 +5784,19 @@ print_prompt (void)
 }
 
 
-/* Return a string which will be printed as a prompt.  The string
-   may contain special characters which are decoded as follows:
-
-	\a	bell (ascii 07)
-	\d	the date in Day Mon Date format
-	\e	escape (ascii 033)
-	\h	the hostname up to the first `.'
-	\H	the hostname
-	\j	the number of active jobs
-	\l	the basename of the shell's tty device name
-	\n	CRLF
-	\r	CR
-	\s	the name of the shell
-	\t	the time in 24-hour hh:mm:ss format
-	\T	the time in 12-hour hh:mm:ss format
-	\@	the time in 12-hour hh:mm am/pm format
-	\A	the time in 24-hour hh:mm format
-	\D{fmt}	the result of passing FMT to strftime(3)
-	\u	your username
-	\v	the version of bash (e.g., 2.00)
-	\V	the release of bash, version + patchlevel (e.g., 2.00.0)
-	\w	the current working directory
-	\W	the last element of $PWD
-	\!	the history number of this command
-	\#	the command number of this command
-	\$	a $ or a # if you are root
-	\nnn	character code nnn in octal
-	\\	a backslash
-	\[	begin a sequence of non-printing chars
-	\]	end a sequence of non-printing chars
-
-  IS_PROMPT is non-zero if we are decoding one of the PS[0124] prompt strings
-  instead of an arbitrary string applying the @P transformation.
-*/
-#define PROMPT_GROWTH 48
+/* Return a newly allocated copy of the prompt string STRING (PS1, PS2 or
+   PS4) after parameter and variable expansion, command substitution,
+   arithmetic expansion and quote removal, as POSIX specifies for PS1. There
+   are no backslash escapes. */
 char *
-decode_prompt_string (char *string, int is_prompt)
+expand_prompt (char *string)
 {
   WORD_LIST *list;
-  char *result, *t, *last_lastarg;
+  char *result, *last_lastarg;
   struct dstack save_dstack;
   int last_exit_value, last_comsub_pid, last_comsub_status;
-#if defined (PROMPT_STRING_DECODE)
-  size_t result_size;
-  size_t result_index;
-  int c, n, i;
-  char *temp, *t_host, octal_string[4];
-  struct tm *tm;  
-  time_t the_time;
-  char timebuf[128];
-  char *timefmt;
-  size_t tslen;
-  static char *decoding_prompt;
 
-  result = (char *)xmalloc (result_size = PROMPT_GROWTH);
-  result[result_index = 0] = 0;
-  temp = (char *)NULL;
-
-  /* Keep track of which (real) prompt string is being decoded so that we can
-     process embedded ${var@P} expansions correctly. */
-  if (is_prompt)
-    decoding_prompt = string;
-
-  while (c = *string++)
-    {
-      if (posixly_correct && c == '!')
-	{
-	  if (*string == '!')
-	    {
-	      temp = savestring ("!");
-	      goto add_string;
-	    }
-	  else
-	    {
-		temp = savestring ("1");
-		string--;	/* add_string increments string again. */
-		goto add_string;
-	    }
-	}
-      if (c == '\\')
-	{
-	  c = *string;
-
-	  switch (c)
-	    {
-	    case '0':
-	    case '1':
-	    case '2':
-	    case '3':
-	    case '4':
-	    case '5':
-	    case '6':
-	    case '7':
-	      strncpy (octal_string, string, 3);
-	      octal_string[3] = '\0';
-
-	      n = read_octal (octal_string);
-	      temp = (char *)xmalloc (3);
-
-	      if (n == CTLESC || n == CTLNUL)
-		{
-		  temp[0] = CTLESC;
-		  temp[1] = n;
-		  temp[2] = '\0';
-		}
-	      else if (n == -1)
-		{
-		  temp[0] = '\\';
-		  temp[1] = '\0';
-		}
-	      else
-		{
-		  temp[0] = n;
-		  temp[1] = '\0';
-		}
-
-	      for (c = 0; n != -1 && c < 3 && ISOCTAL (*string); c++)
-		string++;
-
-	      c = 0;		/* tested at add_string: */
-	      goto add_string;
-
-	    case 'd':
-	    case 't':
-	    case 'T':
-	    case '@':
-	    case 'A':
-	      /* Make the current time/date into a string. */
-	      the_time = getnow ();
-#if defined (HAVE_TZSET)
-	      sv_tz ("TZ");		/* XXX -- just make sure */
-#endif
-	      tm = localtime (&the_time);
-	      if (tm == 0)
-		{
-		  strcpy (timebuf, "??");
-		  tslen = 2;
-		}
-	      else if (c == 'd')
-		tslen = strftime (timebuf, sizeof (timebuf), "%a %b %d", tm);
-	      else if (c == 't')
-		tslen = strftime (timebuf, sizeof (timebuf), "%H:%M:%S", tm);
-	      else if (c == 'T')
-		tslen = strftime (timebuf, sizeof (timebuf), "%I:%M:%S", tm);
-	      else if (c == '@')
-		tslen = strftime (timebuf, sizeof (timebuf), "%I:%M %p", tm);
-	      else if (c == 'A')
-		tslen = strftime (timebuf, sizeof (timebuf), "%H:%M", tm);
-
-	      if (tslen == 0)
-		timebuf[0] = '\0';
-	      else
-		timebuf[sizeof(timebuf) - 1] = '\0';
-
-	      temp = savestring (timebuf);
-	      goto add_string;
-
-	    case 'D':		/* strftime format */
-	      if (string[1] != '{')		/* } */
-		goto not_escape;
-
-	      the_time = getnow ();
-	      tm = localtime (&the_time);
-	      string += 2;			/* skip { */
-	      t = string;
-	      while (*string && *string != '}')
-		string++;
-	      c = *string;	/* tested at add_string */
-	      if (tm)
-		{
-		  size_t tflen;
-		  tflen = string - t;
-		  timefmt = xmalloc (tflen + 3);
-		  memcpy (timefmt, t, tflen);
-		  timefmt[tflen] = '\0';
-
-		  if (timefmt[0] == '\0')
-		    {
-		      timefmt[0] = '%';
-		      timefmt[1] = 'X';	/* locale-specific current time */
-		      timefmt[2] = '\0';
-		    }
-
-		  tslen = strftime (timebuf, sizeof (timebuf), timefmt, tm);
-		  free (timefmt);
-		}
-	      else
-		{
-		  strcpy (timebuf, "??");
-		  tslen = 2;
-		}
-
-	      if (tslen == 0)
-		timebuf[0] = '\0';
-	      else
-		timebuf[sizeof(timebuf) - 1] = '\0';
-
-	      if (promptvars || posixly_correct)
-		/* Make sure that expand_prompt_string is called with a
-		   second argument of Q_DOUBLE_QUOTES if we use this
-		   function here. */
-		temp = sh_backslash_quote_for_double_quotes (timebuf, 0);
-	      else
-		temp = savestring (timebuf);
-	      goto add_string;
-	      
-	    case 'n':
-	      temp = (char *)xmalloc (2);
-	      temp[0] = '\n';
-	      temp[1] = '\0';
-	      goto add_string;
-
-	    case 's':
-	      temp = base_pathname (shell_name);
-	      /* Try to quote anything the user can set in the file system */
-	      if (promptvars || posixly_correct)
-		{
-		  t = sh_strvis (temp);
-		  temp = sh_backslash_quote_for_double_quotes (t, 0);
-		  free (t);
-		}
-	      else
-		temp = sh_strvis (temp);
-	      goto add_string;
-
-	    case 'v':
-	    case 'V':
-	      temp = (char *)xmalloc (16);
-	      if (c == 'v')
-		strcpy (temp, dist_version);
-	      else
-		sprintf (temp, "%s.%d", dist_version, patch_level);
-	      goto add_string;
-
-	    case 'w':
-	    case 'W':
-	      {
-		/* Use the value of PWD because it is much more efficient. */
-		char t_string[PATH_MAX];
-		int tlen;
-
-		temp = get_string_value ("PWD");
-
-		if (temp == 0)
-		  {
-		    if (getcwd (t_string, sizeof(t_string)) == 0)
-		      {
-			t_string[0] = '.';
-			tlen = 1;
-		      }
-		    else
-		      tlen = strlen (t_string);
-		  }
-		else
-		  {
-		    tlen = sizeof (t_string) - 1;
-		    strncpy (t_string, temp, tlen);
-		  }
-		t_string[tlen] = '\0';
-
-#if defined (MACOSX)
-		/* Convert from "fs" format to "input" format */
-		temp = fnx_fromfs (t_string, strlen (t_string));
-		if (temp != t_string)
-		  strcpy (t_string, temp);
-#endif
-
-#define ROOT_PATH(x)	((x)[0] == '/' && (x)[1] == 0)
-#define DOUBLE_SLASH_ROOT(x)	((x)[0] == '/' && (x)[1] == '/' && (x)[2] == 0)
-		/* Abbreviate \W as ~ if $PWD == $HOME */
-		if (c == 'W' && (((t = get_string_value ("HOME")) == 0) || STREQ (t, t_string) == 0))
-		  {
-		    if (ROOT_PATH (t_string) == 0 && DOUBLE_SLASH_ROOT (t_string) == 0)
-		      {
-			t = strrchr (t_string, '/');
-			if (t)
-			  memmove (t_string, t + 1, strlen (t));	/* strlen(t) to copy NULL */
-		      }
-		  }
-#undef ROOT_PATH
-#undef DOUBLE_SLASH_ROOT
-		else
-		  {
-		    /* polite_directory_format is guaranteed to return a string
-		       no longer than PATH_MAX - 1 characters. */
-		    temp = polite_directory_format (t_string);
-		    if (temp != t_string)
-		      strcpy (t_string, temp);
-		  }
-
-		temp = trim_pathname (t_string, PATH_MAX - 1);
-		/* If we're going to be expanding the prompt string later,
-		   quote the directory name. */
-		if (promptvars || posixly_correct)
-		  /* Make sure that expand_prompt_string is called with a
-		     second argument of Q_DOUBLE_QUOTES if we use this
-		     function here. */
-		  {
-		    t = sh_strvis (t_string);
-		    temp = sh_backslash_quote_for_double_quotes (t, 0);
-		    free (t);
-		  }
-		else
-		  temp = sh_strvis (t_string);
-
-		goto add_string;
-	      }
-
-	    case 'u':
-	      if (current_user.user_name == 0)
-		get_current_user_info ();
-	      if (promptvars || posixly_correct)
-		/* Make sure that expand_prompt_string is called with a
-		   second argument of Q_DOUBLE_QUOTES if we use this
-		   function here. */
-		temp = sh_backslash_quote_for_double_quotes (current_user.user_name, 0);
-	      else
-		temp = savestring (current_user.user_name);
-	      goto add_string;
-
-	    case 'h':
-	    case 'H':
-	      t_host = savestring (current_host_name);
-	      if (c == 'h' && (t = (char *)strchr (t_host, '.')))
-		*t = '\0';
-	      if (promptvars || posixly_correct)
-		/* Make sure that expand_prompt_string is called with a
-		   second argument of Q_DOUBLE_QUOTES if we use this
-		   function here. */
-		temp = sh_backslash_quote_for_double_quotes (t_host, 0);
-	      else
-		temp = savestring (t_host);
-	      free (t_host);
-	      goto add_string;
-
-	    case '#':
-	      n = current_command_number;
-	      /* If we have already incremented current_command_number (PS4,
-		 ${var@P}), compensate */
-	      if (decoding_prompt != ps0_prompt && decoding_prompt != ps1_prompt && decoding_prompt != ps2_prompt)
-		n--;
-	      temp = itos (n);
-	      goto add_string;
-
-	    case '!':
-	      temp = savestring ("1");
-	      goto add_string;
-
-	    case '$':
-	      t = temp = (char *)xmalloc (3);
-	      if ((promptvars || posixly_correct) && (current_user.euid != 0))
-		*t++ = '\\';
-	      *t++ = current_user.euid == 0 ? '#' : '$';
-	      *t = '\0';
-	      goto add_string;
-
-	    case 'j':
-	      temp = itos (count_all_jobs ());
-	      goto add_string;
-
-	    case 'l':
-#if defined (HAVE_TTYNAME)
-	      temp = (char *)ttyname (fileno (stdin));
-	      t = temp ? base_pathname (temp) : "tty";
-	      temp = savestring (t);
-#else
-	      temp = savestring ("tty");
-#endif /* !HAVE_TTYNAME */
-	      goto add_string;
-
-
-	    case '\\':
-	    case 'a':
-	    case 'e':
-	    case 'r':
-	      temp = (char *)xmalloc (2);
-	      if (c == 'a')
-		temp[0] = '\07';
-	      else if (c == 'e')
-		temp[0] = '\033';
-	      else if (c == 'r')
-		temp[0] = '\r';
-	      else			/* (c == '\\') */
-	        temp[0] = c;
-	      temp[1] = '\0';
-	      goto add_string;
-
-	    default:
-not_escape:
-	      temp = (char *)xmalloc (3);
-	      temp[0] = '\\';
-	      temp[1] = c;
-	      temp[2] = '\0';
-
-	    add_string:
-	      if (c)
-		string++;
-	      result =
-		sub_append_string (temp, result, &result_index, &result_size);
-	      temp = (char *)NULL; /* Freed in sub_append_string (). */
-	      result[result_index] = '\0';
-	      break;
-	    }
-	}
-      else
-	{
-	  RESIZE_MALLOCED_BUFFER (result, result_index, 3, result_size, PROMPT_GROWTH);
-	  /* dequote_string should take care of removing this if we are not
-	     performing the rest of the word expansions. */
-	  if (c == CTLESC || c == CTLNUL)
-	    result[result_index++] = CTLESC;
-	  result[result_index++] = c;
-	  result[result_index] = '\0';
-	}
-    }
-#else /* !PROMPT_STRING_DECODE */
   result = savestring (string);
-#endif /* !PROMPT_STRING_DECODE */
 
   /* Save the delimiter stack and point `dstack' to temp space so any
      command substitutions in the prompt string won't result in screwing
@@ -6249,36 +5805,21 @@ not_escape:
   dstack = temp_dstack;
   dstack.delimiter_depth = 0;
 
-  /* Perform variable and parameter expansion and command substitution on
-     the prompt string. */
-  if (promptvars || posixly_correct)
-    {
-      last_exit_value = last_command_exit_value;
-      last_comsub_pid = last_command_subst_pid;
-      last_comsub_status = last_command_subst_status;
-      last_lastarg = save_lastarg ();
-      list = expand_prompt_string (result, Q_DOUBLE_QUOTES, 0);
-      free (result);
-      result = string_list (list);
-      dispose_words (list);
-      bind_lastarg (last_lastarg);
-      free (last_lastarg);
-      last_command_exit_value = last_exit_value;
-      last_command_subst_pid = last_comsub_pid;
-      last_command_subst_status = last_comsub_status;
-    }
-  else
-    {
-      t = dequote_string (result);
-      free (result);
-      result = t;
-    }
+  last_exit_value = last_command_exit_value;
+  last_comsub_pid = last_command_subst_pid;
+  last_comsub_status = last_command_subst_status;
+  last_lastarg = save_lastarg ();
+  list = expand_prompt_string (result, Q_DOUBLE_QUOTES, 0);
+  free (result);
+  result = string_list (list);
+  dispose_words (list);
+  bind_lastarg (last_lastarg);
+  free (last_lastarg);
+  last_command_exit_value = last_exit_value;
+  last_command_subst_pid = last_comsub_pid;
+  last_command_subst_status = last_comsub_status;
 
   dstack = save_dstack;
-#if defined (PROMPT_STRING_DECODE)
-  if (is_prompt)
-    decoding_prompt = (char *)NULL;
-#endif
 
   return (result);
 }

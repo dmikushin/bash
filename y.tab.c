@@ -123,17 +123,6 @@ extern int count_all_jobs (void);
 typedef void *alias_t;
 #endif /* ALIAS */
 
-#if defined (PROMPT_STRING_DECODE)
-#  if !defined (_MINIX) || !defined (__MVS__)
-#    include <sys/param.h>
-#  endif
-#  include "posixtime.h"
-#  if defined (TM_IN_SYS_TIME)
-#    include <sys/types.h>
-#    include <sys/time.h>
-#  endif /* TM_IN_SYS_TIME */
-#  include "maxpath.h"
-#endif /* PROMPT_STRING_DECODE */
 
 #define RE_READ_TOKEN	-99
 #define NO_EXPANSION	-100
@@ -291,7 +280,6 @@ char *secondary_prompt = SPROMPT;
 char *ps1_prompt, *ps2_prompt;
 
 /* Displayed after reading a command but before executing it in an interactive shell */
-char *ps0_prompt;
 
 /* Handle on the current prompt string.  Indirectly points through
    ps1_ or ps2_prompt. */
@@ -300,12 +288,6 @@ char *current_prompt_string;
 
 /* Non-zero means we expand aliases in commands. */
 int expand_aliases = 0;
-
-/* If non-zero, the decoded prompt string undergoes parameter and
-   variable substitution, command substitution, arithmetic substitution,
-   string expansion, process substitution, and quote removal in
-   decode_prompt_string. */
-int promptvars = 1;
 
 /* If non-zero, $'...' and $"..." are expanded when they appear within
    a ${...} expansion, even when the expansion appears within double
@@ -408,7 +390,7 @@ static REDIRECTEE redir;
 static FILE *yyoutstream;
 static FILE *yyerrstream;
 
-#line 412 "y.tab.c"
+#line 394 "y.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -563,7 +545,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 362 "parse.y"
+#line 344 "parse.y"
 
   WORD_DESC *word;		/* the word that we read. */
   int number;			/* the number that we read. */
@@ -573,7 +555,7 @@ union YYSTYPE
   ELEMENT element;
   PATTERN_LIST *pattern;
 
-#line 577 "y.tab.c"
+#line 559 "y.tab.c"
 
 };
 typedef union YYSTYPE YYSTYPE;
@@ -1086,25 +1068,25 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   422,   422,   433,   440,   447,   456,   471,   488,   503,
-     513,   515,   519,   525,   531,   537,   543,   549,   555,   561,
-     567,   573,   579,   585,   591,   597,   603,   609,   616,   623,
-     630,   637,   644,   651,   657,   663,   669,   675,   681,   687,
-     693,   699,   705,   711,   717,   723,   729,   735,   741,   747,
-     753,   759,   765,   771,   777,   783,   791,   793,   795,   803,
-     807,   818,   820,   824,   826,   828,   844,   846,   850,   852,
-     854,   859,   864,   866,   868,   870,   872,   874,   876,   880,
-     885,   894,   899,   908,   913,   922,   927,   938,   944,   951,
-     957,   966,   971,   980,   985,   994,   999,  1008,  1013,  1024,
-    1029,  1034,  1041,  1043,  1045,  1047,  1051,  1053,  1084,  1092,
-    1096,  1102,  1106,  1112,  1117,  1134,  1140,  1158,  1165,  1170,
-    1175,  1183,  1190,  1194,  1201,  1203,  1205,  1209,  1210,  1214,
-    1216,  1218,  1220,  1224,  1226,  1228,  1230,  1232,  1234,  1238,
-    1240,  1249,  1255,  1261,  1262,  1269,  1273,  1275,  1277,  1284,
-    1286,  1293,  1297,  1299,  1303,  1305,  1307,  1311,  1313,  1317,
-    1318,  1327,  1342,  1360,  1377,  1379,  1381,  1388,  1391,  1395,
-    1397,  1403,  1409,  1432,  1458,  1460,  1483,  1487,  1489,  1491,
-    1493
+       0,   404,   404,   415,   422,   429,   438,   453,   470,   485,
+     495,   497,   501,   507,   513,   519,   525,   531,   537,   543,
+     549,   555,   561,   567,   573,   579,   585,   591,   598,   605,
+     612,   619,   626,   633,   639,   645,   651,   657,   663,   669,
+     675,   681,   687,   693,   699,   705,   711,   717,   723,   729,
+     735,   741,   747,   753,   759,   765,   773,   775,   777,   785,
+     789,   800,   802,   806,   808,   810,   826,   828,   832,   834,
+     836,   841,   846,   848,   850,   852,   854,   856,   858,   862,
+     867,   876,   881,   890,   895,   904,   909,   920,   926,   933,
+     939,   948,   953,   962,   967,   976,   981,   990,   995,  1006,
+    1011,  1016,  1023,  1025,  1027,  1029,  1033,  1035,  1066,  1074,
+    1078,  1084,  1088,  1094,  1099,  1116,  1122,  1140,  1147,  1152,
+    1157,  1165,  1172,  1176,  1183,  1185,  1187,  1191,  1192,  1196,
+    1198,  1200,  1202,  1206,  1208,  1210,  1212,  1214,  1216,  1220,
+    1222,  1231,  1237,  1243,  1244,  1251,  1255,  1257,  1259,  1266,
+    1268,  1275,  1279,  1281,  1285,  1287,  1289,  1293,  1295,  1299,
+    1300,  1309,  1324,  1342,  1359,  1361,  1363,  1370,  1373,  1377,
+    1379,  1385,  1391,  1414,  1440,  1442,  1465,  1469,  1471,  1473,
+    1475
 };
 #endif
 
@@ -1984,7 +1966,7 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* inputunit: simple_list simple_list_terminator  */
-#line 423 "parse.y"
+#line 405 "parse.y"
                         {
 			  /* Case of regular command.  Discard the error
 			     safety net,and return the command just parsed. */
@@ -1995,33 +1977,33 @@ yyreduce:
 			    parser_state |= PST_EOFTOKEN;
 			  YYACCEPT;
 			}
-#line 1999 "y.tab.c"
+#line 1981 "y.tab.c"
     break;
 
   case 3: /* inputunit: comsub  */
-#line 434 "parse.y"
+#line 416 "parse.y"
                         {
 			  /* This is special; look at the production and how
 			     parse_comsub sets token_to_read */
 			  global_command = (yyvsp[0].command);
 			  YYACCEPT;
 			}
-#line 2010 "y.tab.c"
+#line 1992 "y.tab.c"
     break;
 
   case 4: /* inputunit: funsub  */
-#line 441 "parse.y"
+#line 423 "parse.y"
                         {
 			  /* This is special; look at the production and how
 			     parse_comsub/parse_valsub sets token_to_read */
 			  global_command = (yyvsp[0].command);
 			  YYACCEPT;
 			}
-#line 2021 "y.tab.c"
+#line 2003 "y.tab.c"
     break;
 
   case 5: /* inputunit: '\n'  */
-#line 448 "parse.y"
+#line 430 "parse.y"
                         {
 			  /* Case of regular command, but not a very
 			     interesting one.  Return a NULL command. */
@@ -2030,11 +2012,11 @@ yyreduce:
 			    parser_state |= PST_EOFTOKEN;
 			  YYACCEPT;
 			}
-#line 2034 "y.tab.c"
+#line 2016 "y.tab.c"
     break;
 
   case 6: /* inputunit: error '\n'  */
-#line 457 "parse.y"
+#line 439 "parse.y"
                         {
 			  /* Error during parsing.  Return NULL command. */
 			  global_command = (COMMAND *)NULL;
@@ -2049,11 +2031,11 @@ yyreduce:
 			      YYABORT;
 			    }
 			}
-#line 2053 "y.tab.c"
+#line 2035 "y.tab.c"
     break;
 
   case 7: /* inputunit: error yacc_EOF  */
-#line 472 "parse.y"
+#line 454 "parse.y"
                         {
 			  /* EOF after an error.  Do ignoreeof or not.  Really
 			     only interesting in non-interactive shells */
@@ -2070,11 +2052,11 @@ yyreduce:
 			      YYABORT;
 			    }
 			}
-#line 2074 "y.tab.c"
+#line 2056 "y.tab.c"
     break;
 
   case 8: /* inputunit: error $end  */
-#line 489 "parse.y"
+#line 471 "parse.y"
                         {
 			  global_command = (COMMAND *)NULL;
 			  if (last_command_exit_value == 0)
@@ -2089,11 +2071,11 @@ yyreduce:
 			      YYABORT;
 			    }
 			}
-#line 2093 "y.tab.c"
+#line 2075 "y.tab.c"
     break;
 
   case 9: /* inputunit: yacc_EOF  */
-#line 504 "parse.y"
+#line 486 "parse.y"
                         {
 			  /* Case of EOF seen by itself.  Do ignoreeof or
 			     not. */
@@ -2101,499 +2083,499 @@ yyreduce:
 			  handle_eof_input_unit ();
 			  YYACCEPT;
 			}
-#line 2105 "y.tab.c"
+#line 2087 "y.tab.c"
     break;
 
   case 10: /* word_list: WORD  */
-#line 514 "parse.y"
+#line 496 "parse.y"
                         { (yyval.word_list) = make_word_list ((yyvsp[0].word), (WORD_LIST *)NULL); }
-#line 2111 "y.tab.c"
+#line 2093 "y.tab.c"
     break;
 
   case 11: /* word_list: word_list WORD  */
-#line 516 "parse.y"
+#line 498 "parse.y"
                         { (yyval.word_list) = make_word_list ((yyvsp[0].word), (yyvsp[-1].word_list)); }
-#line 2117 "y.tab.c"
+#line 2099 "y.tab.c"
     break;
 
   case 12: /* redirection: '>' WORD  */
-#line 520 "parse.y"
+#line 502 "parse.y"
                         {
 			  source.dest = 1;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_output_direction, redir, 0);
 			}
-#line 2127 "y.tab.c"
+#line 2109 "y.tab.c"
     break;
 
   case 13: /* redirection: '<' WORD  */
-#line 526 "parse.y"
+#line 508 "parse.y"
                         {
 			  source.dest = 0;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_input_direction, redir, 0);
 			}
-#line 2137 "y.tab.c"
+#line 2119 "y.tab.c"
     break;
 
   case 14: /* redirection: NUMBER '>' WORD  */
-#line 532 "parse.y"
+#line 514 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_output_direction, redir, 0);
 			}
-#line 2147 "y.tab.c"
+#line 2129 "y.tab.c"
     break;
 
   case 15: /* redirection: NUMBER '<' WORD  */
-#line 538 "parse.y"
+#line 520 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_input_direction, redir, 0);
 			}
-#line 2157 "y.tab.c"
+#line 2139 "y.tab.c"
     break;
 
   case 16: /* redirection: REDIR_WORD '>' WORD  */
-#line 544 "parse.y"
+#line 526 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_output_direction, redir, REDIR_VARASSIGN);
 			}
-#line 2167 "y.tab.c"
+#line 2149 "y.tab.c"
     break;
 
   case 17: /* redirection: REDIR_WORD '<' WORD  */
-#line 550 "parse.y"
+#line 532 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_input_direction, redir, REDIR_VARASSIGN);
 			}
-#line 2177 "y.tab.c"
+#line 2159 "y.tab.c"
     break;
 
   case 18: /* redirection: GREATER_GREATER WORD  */
-#line 556 "parse.y"
+#line 538 "parse.y"
                         {
 			  source.dest = 1;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_appending_to, redir, 0);
 			}
-#line 2187 "y.tab.c"
+#line 2169 "y.tab.c"
     break;
 
   case 19: /* redirection: NUMBER GREATER_GREATER WORD  */
-#line 562 "parse.y"
+#line 544 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_appending_to, redir, 0);
 			}
-#line 2197 "y.tab.c"
+#line 2179 "y.tab.c"
     break;
 
   case 20: /* redirection: REDIR_WORD GREATER_GREATER WORD  */
-#line 568 "parse.y"
+#line 550 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_appending_to, redir, REDIR_VARASSIGN);
 			}
-#line 2207 "y.tab.c"
+#line 2189 "y.tab.c"
     break;
 
   case 21: /* redirection: GREATER_BAR WORD  */
-#line 574 "parse.y"
+#line 556 "parse.y"
                         {
 			  source.dest = 1;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_output_force, redir, 0);
 			}
-#line 2217 "y.tab.c"
+#line 2199 "y.tab.c"
     break;
 
   case 22: /* redirection: NUMBER GREATER_BAR WORD  */
-#line 580 "parse.y"
+#line 562 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_output_force, redir, 0);
 			}
-#line 2227 "y.tab.c"
+#line 2209 "y.tab.c"
     break;
 
   case 23: /* redirection: REDIR_WORD GREATER_BAR WORD  */
-#line 586 "parse.y"
+#line 568 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_output_force, redir, REDIR_VARASSIGN);
 			}
-#line 2237 "y.tab.c"
+#line 2219 "y.tab.c"
     break;
 
   case 24: /* redirection: LESS_GREATER WORD  */
-#line 592 "parse.y"
+#line 574 "parse.y"
                         {
 			  source.dest = 0;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_input_output, redir, 0);
 			}
-#line 2247 "y.tab.c"
+#line 2229 "y.tab.c"
     break;
 
   case 25: /* redirection: NUMBER LESS_GREATER WORD  */
-#line 598 "parse.y"
+#line 580 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_input_output, redir, 0);
 			}
-#line 2257 "y.tab.c"
+#line 2239 "y.tab.c"
     break;
 
   case 26: /* redirection: REDIR_WORD LESS_GREATER WORD  */
-#line 604 "parse.y"
+#line 586 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_input_output, redir, REDIR_VARASSIGN);
 			}
-#line 2267 "y.tab.c"
+#line 2249 "y.tab.c"
     break;
 
   case 27: /* redirection: LESS_LESS WORD  */
-#line 610 "parse.y"
+#line 592 "parse.y"
                         {
 			  source.dest = 0;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_reading_until, redir, 0);
 			  push_heredoc ((yyval.redirect));
 			}
-#line 2278 "y.tab.c"
+#line 2260 "y.tab.c"
     break;
 
   case 28: /* redirection: NUMBER LESS_LESS WORD  */
-#line 617 "parse.y"
+#line 599 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_reading_until, redir, 0);
 			  push_heredoc ((yyval.redirect));
 			}
-#line 2289 "y.tab.c"
+#line 2271 "y.tab.c"
     break;
 
   case 29: /* redirection: REDIR_WORD LESS_LESS WORD  */
-#line 624 "parse.y"
+#line 606 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_reading_until, redir, REDIR_VARASSIGN);
 			  push_heredoc ((yyval.redirect));
 			}
-#line 2300 "y.tab.c"
+#line 2282 "y.tab.c"
     break;
 
   case 30: /* redirection: LESS_LESS_MINUS WORD  */
-#line 631 "parse.y"
+#line 613 "parse.y"
                         {
 			  source.dest = 0;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_deblank_reading_until, redir, 0);
 			  push_heredoc ((yyval.redirect));
 			}
-#line 2311 "y.tab.c"
+#line 2293 "y.tab.c"
     break;
 
   case 31: /* redirection: NUMBER LESS_LESS_MINUS WORD  */
-#line 638 "parse.y"
+#line 620 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_deblank_reading_until, redir, 0);
 			  push_heredoc ((yyval.redirect));
 			}
-#line 2322 "y.tab.c"
+#line 2304 "y.tab.c"
     break;
 
   case 32: /* redirection: REDIR_WORD LESS_LESS_MINUS WORD  */
-#line 645 "parse.y"
+#line 627 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_deblank_reading_until, redir, REDIR_VARASSIGN);
 			  push_heredoc ((yyval.redirect));
 			}
-#line 2333 "y.tab.c"
+#line 2315 "y.tab.c"
     break;
 
   case 33: /* redirection: LESS_LESS_LESS WORD  */
-#line 652 "parse.y"
+#line 634 "parse.y"
                         {
 			  source.dest = 0;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_reading_string, redir, 0);
 			}
-#line 2343 "y.tab.c"
+#line 2325 "y.tab.c"
     break;
 
   case 34: /* redirection: NUMBER LESS_LESS_LESS WORD  */
-#line 658 "parse.y"
+#line 640 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_reading_string, redir, 0);
 			}
-#line 2353 "y.tab.c"
+#line 2335 "y.tab.c"
     break;
 
   case 35: /* redirection: REDIR_WORD LESS_LESS_LESS WORD  */
-#line 664 "parse.y"
+#line 646 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_reading_string, redir, REDIR_VARASSIGN);
 			}
-#line 2363 "y.tab.c"
+#line 2345 "y.tab.c"
     break;
 
   case 36: /* redirection: LESS_AND NUMBER  */
-#line 670 "parse.y"
+#line 652 "parse.y"
                         {
 			  source.dest = 0;
 			  redir.dest = (yyvsp[0].number);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_input, redir, 0);
 			}
-#line 2373 "y.tab.c"
+#line 2355 "y.tab.c"
     break;
 
   case 37: /* redirection: NUMBER LESS_AND NUMBER  */
-#line 676 "parse.y"
+#line 658 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.dest = (yyvsp[0].number);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_input, redir, 0);
 			}
-#line 2383 "y.tab.c"
+#line 2365 "y.tab.c"
     break;
 
   case 38: /* redirection: REDIR_WORD LESS_AND NUMBER  */
-#line 682 "parse.y"
+#line 664 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.dest = (yyvsp[0].number);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_input, redir, REDIR_VARASSIGN);
 			}
-#line 2393 "y.tab.c"
+#line 2375 "y.tab.c"
     break;
 
   case 39: /* redirection: GREATER_AND NUMBER  */
-#line 688 "parse.y"
+#line 670 "parse.y"
                         {
 			  source.dest = 1;
 			  redir.dest = (yyvsp[0].number);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_output, redir, 0);
 			}
-#line 2403 "y.tab.c"
+#line 2385 "y.tab.c"
     break;
 
   case 40: /* redirection: NUMBER GREATER_AND NUMBER  */
-#line 694 "parse.y"
+#line 676 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.dest = (yyvsp[0].number);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_output, redir, 0);
 			}
-#line 2413 "y.tab.c"
+#line 2395 "y.tab.c"
     break;
 
   case 41: /* redirection: REDIR_WORD GREATER_AND NUMBER  */
-#line 700 "parse.y"
+#line 682 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.dest = (yyvsp[0].number);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_output, redir, REDIR_VARASSIGN);
 			}
-#line 2423 "y.tab.c"
+#line 2405 "y.tab.c"
     break;
 
   case 42: /* redirection: LESS_AND WORD  */
-#line 706 "parse.y"
+#line 688 "parse.y"
                         {
 			  source.dest = 0;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_input_word, redir, 0);
 			}
-#line 2433 "y.tab.c"
+#line 2415 "y.tab.c"
     break;
 
   case 43: /* redirection: NUMBER LESS_AND WORD  */
-#line 712 "parse.y"
+#line 694 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_input_word, redir, 0);
 			}
-#line 2443 "y.tab.c"
+#line 2425 "y.tab.c"
     break;
 
   case 44: /* redirection: REDIR_WORD LESS_AND WORD  */
-#line 718 "parse.y"
+#line 700 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_input_word, redir, REDIR_VARASSIGN);
 			}
-#line 2453 "y.tab.c"
+#line 2435 "y.tab.c"
     break;
 
   case 45: /* redirection: GREATER_AND WORD  */
-#line 724 "parse.y"
+#line 706 "parse.y"
                         {
 			  source.dest = 1;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_output_word, redir, 0);
 			}
-#line 2463 "y.tab.c"
+#line 2445 "y.tab.c"
     break;
 
   case 46: /* redirection: NUMBER GREATER_AND WORD  */
-#line 730 "parse.y"
+#line 712 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_output_word, redir, 0);
 			}
-#line 2473 "y.tab.c"
+#line 2455 "y.tab.c"
     break;
 
   case 47: /* redirection: REDIR_WORD GREATER_AND WORD  */
-#line 736 "parse.y"
+#line 718 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_duplicating_output_word, redir, REDIR_VARASSIGN);
 			}
-#line 2483 "y.tab.c"
+#line 2465 "y.tab.c"
     break;
 
   case 48: /* redirection: GREATER_AND '-'  */
-#line 742 "parse.y"
+#line 724 "parse.y"
                         {
 			  source.dest = 1;
 			  redir.dest = 0;
 			  (yyval.redirect) = make_redirection (source, r_close_this, redir, 0);
 			}
-#line 2493 "y.tab.c"
+#line 2475 "y.tab.c"
     break;
 
   case 49: /* redirection: NUMBER GREATER_AND '-'  */
+#line 730 "parse.y"
+                        {
+			  source.dest = (yyvsp[-2].number);
+			  redir.dest = 0;
+			  (yyval.redirect) = make_redirection (source, r_close_this, redir, 0);
+			}
+#line 2485 "y.tab.c"
+    break;
+
+  case 50: /* redirection: REDIR_WORD GREATER_AND '-'  */
+#line 736 "parse.y"
+                        {
+			  source.filename = (yyvsp[-2].word);
+			  redir.dest = 0;
+			  (yyval.redirect) = make_redirection (source, r_close_this, redir, REDIR_VARASSIGN);
+			}
+#line 2495 "y.tab.c"
+    break;
+
+  case 51: /* redirection: LESS_AND '-'  */
+#line 742 "parse.y"
+                        {
+			  source.dest = 0;
+			  redir.dest = 0;
+			  (yyval.redirect) = make_redirection (source, r_close_this, redir, 0);
+			}
+#line 2505 "y.tab.c"
+    break;
+
+  case 52: /* redirection: NUMBER LESS_AND '-'  */
 #line 748 "parse.y"
                         {
 			  source.dest = (yyvsp[-2].number);
 			  redir.dest = 0;
 			  (yyval.redirect) = make_redirection (source, r_close_this, redir, 0);
 			}
-#line 2503 "y.tab.c"
+#line 2515 "y.tab.c"
     break;
 
-  case 50: /* redirection: REDIR_WORD GREATER_AND '-'  */
+  case 53: /* redirection: REDIR_WORD LESS_AND '-'  */
 #line 754 "parse.y"
                         {
 			  source.filename = (yyvsp[-2].word);
 			  redir.dest = 0;
 			  (yyval.redirect) = make_redirection (source, r_close_this, redir, REDIR_VARASSIGN);
 			}
-#line 2513 "y.tab.c"
-    break;
-
-  case 51: /* redirection: LESS_AND '-'  */
-#line 760 "parse.y"
-                        {
-			  source.dest = 0;
-			  redir.dest = 0;
-			  (yyval.redirect) = make_redirection (source, r_close_this, redir, 0);
-			}
-#line 2523 "y.tab.c"
-    break;
-
-  case 52: /* redirection: NUMBER LESS_AND '-'  */
-#line 766 "parse.y"
-                        {
-			  source.dest = (yyvsp[-2].number);
-			  redir.dest = 0;
-			  (yyval.redirect) = make_redirection (source, r_close_this, redir, 0);
-			}
-#line 2533 "y.tab.c"
-    break;
-
-  case 53: /* redirection: REDIR_WORD LESS_AND '-'  */
-#line 772 "parse.y"
-                        {
-			  source.filename = (yyvsp[-2].word);
-			  redir.dest = 0;
-			  (yyval.redirect) = make_redirection (source, r_close_this, redir, REDIR_VARASSIGN);
-			}
-#line 2543 "y.tab.c"
+#line 2525 "y.tab.c"
     break;
 
   case 54: /* redirection: AND_GREATER WORD  */
-#line 778 "parse.y"
+#line 760 "parse.y"
                         {
 			  source.dest = 1;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_err_and_out, redir, 0);
 			}
-#line 2553 "y.tab.c"
+#line 2535 "y.tab.c"
     break;
 
   case 55: /* redirection: AND_GREATER_GREATER WORD  */
-#line 784 "parse.y"
+#line 766 "parse.y"
                         {
 			  source.dest = 1;
 			  redir.filename = (yyvsp[0].word);
 			  (yyval.redirect) = make_redirection (source, r_append_err_and_out, redir, 0);
 			}
-#line 2563 "y.tab.c"
+#line 2545 "y.tab.c"
     break;
 
   case 56: /* simple_command_element: WORD  */
-#line 792 "parse.y"
+#line 774 "parse.y"
                         { (yyval.element).word = (yyvsp[0].word); (yyval.element).redirect = 0; }
-#line 2569 "y.tab.c"
+#line 2551 "y.tab.c"
     break;
 
   case 57: /* simple_command_element: ASSIGNMENT_WORD  */
-#line 794 "parse.y"
+#line 776 "parse.y"
                         { (yyval.element).word = (yyvsp[0].word); (yyval.element).redirect = 0; }
-#line 2575 "y.tab.c"
+#line 2557 "y.tab.c"
     break;
 
   case 58: /* simple_command_element: redirection  */
-#line 796 "parse.y"
+#line 778 "parse.y"
                         {
 			  if (simplecmd_lineno == -1)
 			    simplecmd_lineno = line_number;	/* XXX */
 			  (yyval.element).redirect = (yyvsp[0].redirect); (yyval.element).word = 0;
 			}
-#line 2585 "y.tab.c"
+#line 2567 "y.tab.c"
     break;
 
   case 59: /* redirection_list: redirection  */
-#line 804 "parse.y"
+#line 786 "parse.y"
                         {
 			  (yyval.redirect) = (yyvsp[0].redirect);
 			}
-#line 2593 "y.tab.c"
+#line 2575 "y.tab.c"
     break;
 
   case 60: /* redirection_list: redirection_list redirection  */
-#line 808 "parse.y"
+#line 790 "parse.y"
                         {
 			  register REDIRECT *t;
 
@@ -2602,35 +2584,35 @@ yyreduce:
 			  t->next = (yyvsp[0].redirect);
 			  (yyval.redirect) = (yyvsp[-1].redirect);
 			}
-#line 2606 "y.tab.c"
+#line 2588 "y.tab.c"
     break;
 
   case 61: /* simple_command: simple_command_element  */
-#line 819 "parse.y"
+#line 801 "parse.y"
                         { (yyval.command) = make_simple_command ((yyvsp[0].element), (COMMAND *)NULL, simplecmd_lineno); }
-#line 2612 "y.tab.c"
+#line 2594 "y.tab.c"
     break;
 
   case 62: /* simple_command: simple_command simple_command_element  */
-#line 821 "parse.y"
+#line 803 "parse.y"
                         { (yyval.command) = make_simple_command ((yyvsp[0].element), (yyvsp[-1].command), line_number); }
-#line 2618 "y.tab.c"
+#line 2600 "y.tab.c"
     break;
 
   case 63: /* command: simple_command  */
-#line 825 "parse.y"
+#line 807 "parse.y"
                         { (yyval.command) = clean_simple_command ((yyvsp[0].command)); simplecmd_lineno = -1; }
-#line 2624 "y.tab.c"
+#line 2606 "y.tab.c"
     break;
 
   case 64: /* command: shell_command  */
-#line 827 "parse.y"
+#line 809 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
-#line 2630 "y.tab.c"
+#line 2612 "y.tab.c"
     break;
 
   case 65: /* command: shell_command redirection_list  */
-#line 829 "parse.y"
+#line 811 "parse.y"
                         {
 			  COMMAND *tc;
 
@@ -2646,104 +2628,104 @@ yyreduce:
 			    tc->redirects = (yyvsp[0].redirect);
 			  (yyval.command) = (yyvsp[-1].command);
 			}
-#line 2650 "y.tab.c"
+#line 2632 "y.tab.c"
     break;
 
   case 66: /* command: function_def  */
-#line 845 "parse.y"
+#line 827 "parse.y"
+                        { (yyval.command) = (yyvsp[0].command); }
+#line 2638 "y.tab.c"
+    break;
+
+  case 67: /* command: coproc  */
+#line 829 "parse.y"
+                        { (yyval.command) = (yyvsp[0].command); }
+#line 2644 "y.tab.c"
+    break;
+
+  case 68: /* shell_command: for_command  */
+#line 833 "parse.y"
+                        { (yyval.command) = (yyvsp[0].command); }
+#line 2650 "y.tab.c"
+    break;
+
+  case 69: /* shell_command: case_command  */
+#line 835 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
 #line 2656 "y.tab.c"
     break;
 
-  case 67: /* command: coproc  */
-#line 847 "parse.y"
-                        { (yyval.command) = (yyvsp[0].command); }
-#line 2662 "y.tab.c"
-    break;
-
-  case 68: /* shell_command: for_command  */
-#line 851 "parse.y"
-                        { (yyval.command) = (yyvsp[0].command); }
-#line 2668 "y.tab.c"
-    break;
-
-  case 69: /* shell_command: case_command  */
-#line 853 "parse.y"
-                        { (yyval.command) = (yyvsp[0].command); }
-#line 2674 "y.tab.c"
-    break;
-
   case 70: /* shell_command: WHILE compound_list DO compound_list DONE  */
-#line 855 "parse.y"
+#line 837 "parse.y"
                         {
 			  (yyval.command) = make_while_command ((yyvsp[-3].command), (yyvsp[-1].command));
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2683 "y.tab.c"
+#line 2665 "y.tab.c"
     break;
 
   case 71: /* shell_command: UNTIL compound_list DO compound_list DONE  */
-#line 860 "parse.y"
+#line 842 "parse.y"
                         {
 			  (yyval.command) = make_until_command ((yyvsp[-3].command), (yyvsp[-1].command));
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2692 "y.tab.c"
+#line 2674 "y.tab.c"
     break;
 
   case 72: /* shell_command: select_command  */
-#line 865 "parse.y"
+#line 847 "parse.y"
+                        { (yyval.command) = (yyvsp[0].command); }
+#line 2680 "y.tab.c"
+    break;
+
+  case 73: /* shell_command: if_command  */
+#line 849 "parse.y"
+                        { (yyval.command) = (yyvsp[0].command); }
+#line 2686 "y.tab.c"
+    break;
+
+  case 74: /* shell_command: subshell  */
+#line 851 "parse.y"
+                        { (yyval.command) = (yyvsp[0].command); }
+#line 2692 "y.tab.c"
+    break;
+
+  case 75: /* shell_command: group_command  */
+#line 853 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
 #line 2698 "y.tab.c"
     break;
 
-  case 73: /* shell_command: if_command  */
-#line 867 "parse.y"
+  case 76: /* shell_command: arith_command  */
+#line 855 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
 #line 2704 "y.tab.c"
     break;
 
-  case 74: /* shell_command: subshell  */
-#line 869 "parse.y"
+  case 77: /* shell_command: cond_command  */
+#line 857 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
 #line 2710 "y.tab.c"
     break;
 
-  case 75: /* shell_command: group_command  */
-#line 871 "parse.y"
+  case 78: /* shell_command: arith_for_command  */
+#line 859 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
 #line 2716 "y.tab.c"
     break;
 
-  case 76: /* shell_command: arith_command  */
-#line 873 "parse.y"
-                        { (yyval.command) = (yyvsp[0].command); }
-#line 2722 "y.tab.c"
-    break;
-
-  case 77: /* shell_command: cond_command  */
-#line 875 "parse.y"
-                        { (yyval.command) = (yyvsp[0].command); }
-#line 2728 "y.tab.c"
-    break;
-
-  case 78: /* shell_command: arith_for_command  */
-#line 877 "parse.y"
-                        { (yyval.command) = (yyvsp[0].command); }
-#line 2734 "y.tab.c"
-    break;
-
   case 79: /* for_command: FOR WORD newline_list DO compound_list DONE  */
-#line 881 "parse.y"
+#line 863 "parse.y"
                         {
 			  (yyval.command) = make_for_command ((yyvsp[-4].word), add_string_to_list ("\"$@\"", (WORD_LIST *)NULL), (yyvsp[-1].command), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2743 "y.tab.c"
+#line 2725 "y.tab.c"
     break;
 
   case 80: /* for_command: FOR WORD newline_list '{' compound_list '}'  */
-#line 886 "parse.y"
+#line 868 "parse.y"
                         {
 			  int l;
 			  l = (compoundcmd_top > 0) ? compoundcmd_lineno[compoundcmd_top - 1].lineno
@@ -2752,20 +2734,20 @@ yyreduce:
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* FOR */
 			}
-#line 2756 "y.tab.c"
+#line 2738 "y.tab.c"
     break;
 
   case 81: /* for_command: FOR WORD ';' newline_list DO compound_list DONE  */
-#line 895 "parse.y"
+#line 877 "parse.y"
                         {
 			  (yyval.command) = make_for_command ((yyvsp[-5].word), add_string_to_list ("\"$@\"", (WORD_LIST *)NULL), (yyvsp[-1].command), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2765 "y.tab.c"
+#line 2747 "y.tab.c"
     break;
 
   case 82: /* for_command: FOR WORD ';' newline_list '{' compound_list '}'  */
-#line 900 "parse.y"
+#line 882 "parse.y"
                         {
 			  int l;
 			  l = (compoundcmd_top > 0) ? compoundcmd_lineno[compoundcmd_top - 1].lineno
@@ -2774,20 +2756,20 @@ yyreduce:
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* FOR */
 			}
-#line 2778 "y.tab.c"
+#line 2760 "y.tab.c"
     break;
 
   case 83: /* for_command: FOR WORD newline_list IN word_list list_terminator newline_list DO compound_list DONE  */
-#line 909 "parse.y"
+#line 891 "parse.y"
                         {
 			  (yyval.command) = make_for_command ((yyvsp[-8].word), REVERSE_LIST ((yyvsp[-5].word_list), WORD_LIST *), (yyvsp[-1].command), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2787 "y.tab.c"
+#line 2769 "y.tab.c"
     break;
 
   case 84: /* for_command: FOR WORD newline_list IN word_list list_terminator newline_list '{' compound_list '}'  */
-#line 914 "parse.y"
+#line 896 "parse.y"
                         {
 			  int l;
 			  l = (compoundcmd_top > 0) ? compoundcmd_lineno[compoundcmd_top - 1].lineno
@@ -2796,20 +2778,20 @@ yyreduce:
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* FOR */
 			}
-#line 2800 "y.tab.c"
+#line 2782 "y.tab.c"
     break;
 
   case 85: /* for_command: FOR WORD newline_list IN list_terminator newline_list DO compound_list DONE  */
-#line 923 "parse.y"
+#line 905 "parse.y"
                         {
 			  (yyval.command) = make_for_command ((yyvsp[-7].word), (WORD_LIST *)NULL, (yyvsp[-1].command), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2809 "y.tab.c"
+#line 2791 "y.tab.c"
     break;
 
   case 86: /* for_command: FOR WORD newline_list IN list_terminator newline_list '{' compound_list '}'  */
-#line 928 "parse.y"
+#line 910 "parse.y"
                         {
 			  int l;
 			  l = (compoundcmd_top > 0) ? compoundcmd_lineno[compoundcmd_top - 1].lineno
@@ -2818,62 +2800,62 @@ yyreduce:
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* FOR */
 			}
-#line 2822 "y.tab.c"
+#line 2804 "y.tab.c"
     break;
 
   case 87: /* arith_for_command: FOR ARITH_FOR_EXPRS list_terminator newline_list DO compound_list DONE  */
-#line 939 "parse.y"
+#line 921 "parse.y"
                                 {
 				  (yyval.command) = make_arith_for_command ((yyvsp[-5].word_list), (yyvsp[-1].command), arith_for_lineno);
 				  if ((yyval.command) == 0) YYERROR;
 				  if (compoundcmd_top >= 0) compoundcmd_top--;
 				}
-#line 2832 "y.tab.c"
+#line 2814 "y.tab.c"
     break;
 
   case 88: /* arith_for_command: FOR ARITH_FOR_EXPRS list_terminator newline_list '{' compound_list '}'  */
-#line 945 "parse.y"
+#line 927 "parse.y"
                                 {
 				  (yyval.command) = make_arith_for_command ((yyvsp[-5].word_list), (yyvsp[-1].command), arith_for_lineno);
 				  if ((yyval.command) == 0) YYERROR;
 				  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 				  if (compoundcmd_top >= 0) compoundcmd_top--;	/* FOR */
 				}
-#line 2843 "y.tab.c"
+#line 2825 "y.tab.c"
     break;
 
   case 89: /* arith_for_command: FOR ARITH_FOR_EXPRS DO compound_list DONE  */
-#line 952 "parse.y"
+#line 934 "parse.y"
                                 {
 				  (yyval.command) = make_arith_for_command ((yyvsp[-3].word_list), (yyvsp[-1].command), arith_for_lineno);
 				  if ((yyval.command) == 0) YYERROR;
 				  if (compoundcmd_top >= 0) compoundcmd_top--;
 				}
-#line 2853 "y.tab.c"
+#line 2835 "y.tab.c"
     break;
 
   case 90: /* arith_for_command: FOR ARITH_FOR_EXPRS '{' compound_list '}'  */
-#line 958 "parse.y"
+#line 940 "parse.y"
                                 {
 				  (yyval.command) = make_arith_for_command ((yyvsp[-3].word_list), (yyvsp[-1].command), arith_for_lineno);
 				  if ((yyval.command) == 0) YYERROR;
 				  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 				  if (compoundcmd_top >= 0) compoundcmd_top--;	/* FOR */
 				}
-#line 2864 "y.tab.c"
+#line 2846 "y.tab.c"
     break;
 
   case 91: /* select_command: SELECT WORD newline_list DO compound_list DONE  */
-#line 967 "parse.y"
+#line 949 "parse.y"
                         {
 			  (yyval.command) = make_select_command ((yyvsp[-4].word), add_string_to_list ("\"$@\"", (WORD_LIST *)NULL), (yyvsp[-1].command), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2873 "y.tab.c"
+#line 2855 "y.tab.c"
     break;
 
   case 92: /* select_command: SELECT WORD newline_list '{' compound_list '}'  */
-#line 972 "parse.y"
+#line 954 "parse.y"
                         {
 			  int l;
 			  l = (compoundcmd_top > 0) ? compoundcmd_lineno[compoundcmd_top - 1].lineno
@@ -2882,20 +2864,20 @@ yyreduce:
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* SELECT */
 			}
-#line 2886 "y.tab.c"
+#line 2868 "y.tab.c"
     break;
 
   case 93: /* select_command: SELECT WORD ';' newline_list DO compound_list DONE  */
-#line 981 "parse.y"
+#line 963 "parse.y"
                         {
 			  (yyval.command) = make_select_command ((yyvsp[-5].word), add_string_to_list ("\"$@\"", (WORD_LIST *)NULL), (yyvsp[-1].command), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2895 "y.tab.c"
+#line 2877 "y.tab.c"
     break;
 
   case 94: /* select_command: SELECT WORD ';' newline_list '{' compound_list '}'  */
-#line 986 "parse.y"
+#line 968 "parse.y"
                         {
 			  int l;
 			  l = (compoundcmd_top > 0) ? compoundcmd_lineno[compoundcmd_top - 1].lineno
@@ -2904,20 +2886,20 @@ yyreduce:
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* SELECT */
 			}
-#line 2908 "y.tab.c"
+#line 2890 "y.tab.c"
     break;
 
   case 95: /* select_command: SELECT WORD newline_list IN word_list list_terminator newline_list DO compound_list DONE  */
-#line 995 "parse.y"
+#line 977 "parse.y"
                         {
 			  (yyval.command) = make_select_command ((yyvsp[-8].word), REVERSE_LIST ((yyvsp[-5].word_list), WORD_LIST *), (yyvsp[-1].command), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2917 "y.tab.c"
+#line 2899 "y.tab.c"
     break;
 
   case 96: /* select_command: SELECT WORD newline_list IN word_list list_terminator newline_list '{' compound_list '}'  */
-#line 1000 "parse.y"
+#line 982 "parse.y"
                         {
 			  int l;
 			  l = (compoundcmd_top > 0) ? compoundcmd_lineno[compoundcmd_top - 1].lineno
@@ -2926,20 +2908,20 @@ yyreduce:
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* SELECT */
 			}
-#line 2930 "y.tab.c"
+#line 2912 "y.tab.c"
     break;
 
   case 97: /* select_command: SELECT WORD newline_list IN list_terminator newline_list DO compound_list DONE  */
-#line 1009 "parse.y"
+#line 991 "parse.y"
                         {
 			  (yyval.command) = make_select_command ((yyvsp[-7].word), (WORD_LIST *)NULL, (yyvsp[-1].command), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 2939 "y.tab.c"
+#line 2921 "y.tab.c"
     break;
 
   case 98: /* select_command: SELECT WORD newline_list IN list_terminator newline_list '{' compound_list '}'  */
-#line 1014 "parse.y"
+#line 996 "parse.y"
                         {
 			  int l;
 			  l = (compoundcmd_top > 0) ? compoundcmd_lineno[compoundcmd_top - 1].lineno
@@ -2948,68 +2930,68 @@ yyreduce:
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* SELECT */
 			}
-#line 2952 "y.tab.c"
+#line 2934 "y.tab.c"
     break;
 
   case 99: /* case_command: CASE WORD newline_list IN newline_list ESAC  */
-#line 1025 "parse.y"
+#line 1007 "parse.y"
                         {
 			  (yyval.command) = make_case_command ((yyvsp[-4].word), (PATTERN_LIST *)NULL, compoundcmd_lineno[compoundcmd_top].lineno);
+			  if (compoundcmd_top >= 0) compoundcmd_top--;
+			}
+#line 2943 "y.tab.c"
+    break;
+
+  case 100: /* case_command: CASE WORD newline_list IN case_clause_sequence newline_list ESAC  */
+#line 1012 "parse.y"
+                        {
+			  (yyval.command) = make_case_command ((yyvsp[-5].word), (yyvsp[-2].pattern), compoundcmd_lineno[compoundcmd_top].lineno);
+			  if (compoundcmd_top >= 0) compoundcmd_top--;
+			}
+#line 2952 "y.tab.c"
+    break;
+
+  case 101: /* case_command: CASE WORD newline_list IN case_clause ESAC  */
+#line 1017 "parse.y"
+                        {
+			  (yyval.command) = make_case_command ((yyvsp[-4].word), (yyvsp[-1].pattern), compoundcmd_lineno[compoundcmd_top].lineno);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
 #line 2961 "y.tab.c"
     break;
 
-  case 100: /* case_command: CASE WORD newline_list IN case_clause_sequence newline_list ESAC  */
-#line 1030 "parse.y"
-                        {
-			  (yyval.command) = make_case_command ((yyvsp[-5].word), (yyvsp[-2].pattern), compoundcmd_lineno[compoundcmd_top].lineno);
-			  if (compoundcmd_top >= 0) compoundcmd_top--;
-			}
-#line 2970 "y.tab.c"
-    break;
-
-  case 101: /* case_command: CASE WORD newline_list IN case_clause ESAC  */
-#line 1035 "parse.y"
-                        {
-			  (yyval.command) = make_case_command ((yyvsp[-4].word), (yyvsp[-1].pattern), compoundcmd_lineno[compoundcmd_top].lineno);
-			  if (compoundcmd_top >= 0) compoundcmd_top--;
-			}
-#line 2979 "y.tab.c"
-    break;
-
   case 102: /* function_def: WORD '(' ')' newline_list function_body  */
-#line 1042 "parse.y"
+#line 1024 "parse.y"
                         { (yyval.command) = make_function_def ((yyvsp[-4].word), (yyvsp[0].command), function_dstart, function_bstart); function_dstart = save_dstart; simplecmd_lineno = -1; }
-#line 2985 "y.tab.c"
+#line 2967 "y.tab.c"
     break;
 
   case 103: /* function_def: FUNCTION WORD '(' ')' newline_list function_body  */
-#line 1044 "parse.y"
+#line 1026 "parse.y"
                         { (yyval.command) = make_function_def ((yyvsp[-4].word), (yyvsp[0].command), function_dstart, function_bstart); function_dstart = save_dstart; }
-#line 2991 "y.tab.c"
+#line 2973 "y.tab.c"
     break;
 
   case 104: /* function_def: FUNCTION WORD function_body  */
-#line 1046 "parse.y"
+#line 1028 "parse.y"
                         { (yyval.command) = make_function_def ((yyvsp[-1].word), (yyvsp[0].command), function_dstart, function_bstart); function_dstart = save_dstart; }
-#line 2997 "y.tab.c"
+#line 2979 "y.tab.c"
     break;
 
   case 105: /* function_def: FUNCTION WORD '\n' newline_list function_body  */
-#line 1048 "parse.y"
+#line 1030 "parse.y"
                         { (yyval.command) = make_function_def ((yyvsp[-3].word), (yyvsp[0].command), function_dstart, function_bstart); function_dstart = save_dstart; }
-#line 3003 "y.tab.c"
+#line 2985 "y.tab.c"
     break;
 
   case 106: /* function_body: shell_command  */
-#line 1052 "parse.y"
+#line 1034 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
-#line 3009 "y.tab.c"
+#line 2991 "y.tab.c"
     break;
 
   case 107: /* function_body: shell_command redirection_list  */
-#line 1054 "parse.y"
+#line 1036 "parse.y"
                         {
 			  COMMAND *tc;
 
@@ -3038,62 +3020,62 @@ yyreduce:
 			    tc->redirects = (yyvsp[0].redirect);
 			  (yyval.command) = (yyvsp[-1].command);
 			}
-#line 3042 "y.tab.c"
+#line 3024 "y.tab.c"
     break;
 
   case 108: /* subshell: '(' compound_list ')'  */
-#line 1085 "parse.y"
+#line 1067 "parse.y"
                         {
 			  (yyval.command) = make_subshell_command ((yyvsp[-1].command));
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL;
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RPAREN */
 			}
-#line 3052 "y.tab.c"
+#line 3034 "y.tab.c"
     break;
 
   case 109: /* comsub: DOLPAREN compound_list ')'  */
-#line 1093 "parse.y"
+#line 1075 "parse.y"
                         {
 			  (yyval.command) = (yyvsp[-1].command);
 			}
-#line 3060 "y.tab.c"
+#line 3042 "y.tab.c"
     break;
 
   case 110: /* comsub: DOLPAREN newline_list ')'  */
-#line 1097 "parse.y"
+#line 1079 "parse.y"
                         {
 			  (yyval.command) = (COMMAND *)NULL;
 			}
-#line 3068 "y.tab.c"
+#line 3050 "y.tab.c"
     break;
 
   case 111: /* funsub: DOLBRACE compound_list '}'  */
-#line 1103 "parse.y"
+#line 1085 "parse.y"
                         {
 			  (yyval.command) = (yyvsp[-1].command);
 			}
-#line 3076 "y.tab.c"
+#line 3058 "y.tab.c"
     break;
 
   case 112: /* funsub: DOLBRACE newline_list '}'  */
-#line 1107 "parse.y"
+#line 1089 "parse.y"
                         {
 			  (yyval.command) = (COMMAND *)NULL;
 			}
-#line 3084 "y.tab.c"
+#line 3066 "y.tab.c"
     break;
 
   case 113: /* coproc: COPROC shell_command  */
-#line 1113 "parse.y"
+#line 1095 "parse.y"
                         {
 			  (yyval.command) = make_coproc_command ("COPROC", (yyvsp[0].command));
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
-#line 3093 "y.tab.c"
+#line 3075 "y.tab.c"
     break;
 
   case 114: /* coproc: COPROC shell_command redirection_list  */
-#line 1118 "parse.y"
+#line 1100 "parse.y"
                         {
 			  COMMAND *tc;
 
@@ -3110,21 +3092,21 @@ yyreduce:
 			  (yyval.command) = make_coproc_command ("COPROC", (yyvsp[-1].command));
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
-#line 3114 "y.tab.c"
+#line 3096 "y.tab.c"
     break;
 
   case 115: /* coproc: COPROC WORD shell_command  */
-#line 1135 "parse.y"
+#line 1117 "parse.y"
                         {
 			  (yyval.command) = make_coproc_command ((yyvsp[-1].word)->word, (yyvsp[0].command));
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			  dispose_word ((yyvsp[-1].word));
 			}
-#line 3124 "y.tab.c"
+#line 3106 "y.tab.c"
     break;
 
   case 116: /* coproc: COPROC WORD shell_command redirection_list  */
-#line 1141 "parse.y"
+#line 1123 "parse.y"
                         {
 			  COMMAND *tc;
 
@@ -3142,284 +3124,284 @@ yyreduce:
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			  dispose_word ((yyvsp[-2].word));
 			}
-#line 3146 "y.tab.c"
+#line 3128 "y.tab.c"
     break;
 
   case 117: /* coproc: COPROC simple_command  */
-#line 1159 "parse.y"
+#line 1141 "parse.y"
                         {
 			  (yyval.command) = make_coproc_command ("COPROC", clean_simple_command ((yyvsp[0].command)));
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
-#line 3155 "y.tab.c"
+#line 3137 "y.tab.c"
     break;
 
   case 118: /* if_command: IF compound_list THEN compound_list FI  */
-#line 1166 "parse.y"
+#line 1148 "parse.y"
                         {
 			  (yyval.command) = make_if_command ((yyvsp[-3].command), (yyvsp[-1].command), (COMMAND *)NULL);
   			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 3164 "y.tab.c"
+#line 3146 "y.tab.c"
     break;
 
   case 119: /* if_command: IF compound_list THEN compound_list ELSE compound_list FI  */
-#line 1171 "parse.y"
+#line 1153 "parse.y"
                         {
 			  (yyval.command) = make_if_command ((yyvsp[-5].command), (yyvsp[-3].command), (yyvsp[-1].command));
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 3173 "y.tab.c"
+#line 3155 "y.tab.c"
     break;
 
   case 120: /* if_command: IF compound_list THEN compound_list elif_clause FI  */
-#line 1176 "parse.y"
+#line 1158 "parse.y"
                         {
 			  (yyval.command) = make_if_command ((yyvsp[-4].command), (yyvsp[-2].command), (yyvsp[-1].command));
 			  if (compoundcmd_top >= 0) compoundcmd_top--;
 			}
-#line 3182 "y.tab.c"
+#line 3164 "y.tab.c"
     break;
 
   case 121: /* group_command: '{' compound_list '}'  */
-#line 1184 "parse.y"
+#line 1166 "parse.y"
                         {
 			  (yyval.command) = make_group_command ((yyvsp[-1].command));
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* RBRACE */
 			}
-#line 3191 "y.tab.c"
+#line 3173 "y.tab.c"
     break;
 
   case 122: /* arith_command: ARITH_CMD  */
-#line 1191 "parse.y"
+#line 1173 "parse.y"
                         { (yyval.command) = make_arith_command ((yyvsp[0].word_list)); }
-#line 3197 "y.tab.c"
+#line 3179 "y.tab.c"
     break;
 
   case 123: /* cond_command: COND_START COND_CMD COND_END  */
-#line 1195 "parse.y"
+#line 1177 "parse.y"
                         {
 			  (yyval.command) = (yyvsp[-1].command);
 			  if (compoundcmd_top >= 0) compoundcmd_top--;	/* COND_END */
 			}
-#line 3206 "y.tab.c"
+#line 3188 "y.tab.c"
     break;
 
   case 124: /* elif_clause: ELIF compound_list THEN compound_list  */
-#line 1202 "parse.y"
+#line 1184 "parse.y"
                         { (yyval.command) = make_if_command ((yyvsp[-2].command), (yyvsp[0].command), (COMMAND *)NULL); }
-#line 3212 "y.tab.c"
+#line 3194 "y.tab.c"
     break;
 
   case 125: /* elif_clause: ELIF compound_list THEN compound_list ELSE compound_list  */
-#line 1204 "parse.y"
+#line 1186 "parse.y"
                         { (yyval.command) = make_if_command ((yyvsp[-4].command), (yyvsp[-2].command), (yyvsp[0].command)); }
-#line 3218 "y.tab.c"
+#line 3200 "y.tab.c"
     break;
 
   case 126: /* elif_clause: ELIF compound_list THEN compound_list elif_clause  */
-#line 1206 "parse.y"
+#line 1188 "parse.y"
                         { (yyval.command) = make_if_command ((yyvsp[-3].command), (yyvsp[-1].command), (yyvsp[0].command)); }
-#line 3224 "y.tab.c"
+#line 3206 "y.tab.c"
     break;
 
   case 128: /* case_clause: case_clause_sequence pattern_list  */
-#line 1211 "parse.y"
+#line 1193 "parse.y"
                         { (yyvsp[0].pattern)->next = (yyvsp[-1].pattern); (yyval.pattern) = (yyvsp[0].pattern); }
-#line 3230 "y.tab.c"
+#line 3212 "y.tab.c"
     break;
 
   case 129: /* pattern_list: newline_list pattern ')' compound_list  */
-#line 1215 "parse.y"
+#line 1197 "parse.y"
                         { (yyval.pattern) = make_pattern_list ((yyvsp[-2].word_list), (yyvsp[0].command)); }
-#line 3236 "y.tab.c"
+#line 3218 "y.tab.c"
     break;
 
   case 130: /* pattern_list: newline_list pattern ')' newline_list  */
-#line 1217 "parse.y"
+#line 1199 "parse.y"
                         { (yyval.pattern) = make_pattern_list ((yyvsp[-2].word_list), (COMMAND *)NULL); }
-#line 3242 "y.tab.c"
+#line 3224 "y.tab.c"
     break;
 
   case 131: /* pattern_list: newline_list '(' pattern ')' compound_list  */
-#line 1219 "parse.y"
+#line 1201 "parse.y"
                         { (yyval.pattern) = make_pattern_list ((yyvsp[-2].word_list), (yyvsp[0].command)); }
-#line 3248 "y.tab.c"
+#line 3230 "y.tab.c"
     break;
 
   case 132: /* pattern_list: newline_list '(' pattern ')' newline_list  */
-#line 1221 "parse.y"
+#line 1203 "parse.y"
                         { (yyval.pattern) = make_pattern_list ((yyvsp[-2].word_list), (COMMAND *)NULL); }
-#line 3254 "y.tab.c"
+#line 3236 "y.tab.c"
     break;
 
   case 133: /* case_clause_sequence: pattern_list SEMI_SEMI  */
-#line 1225 "parse.y"
+#line 1207 "parse.y"
                         { (yyval.pattern) = (yyvsp[-1].pattern); }
-#line 3260 "y.tab.c"
+#line 3242 "y.tab.c"
     break;
 
   case 134: /* case_clause_sequence: case_clause_sequence pattern_list SEMI_SEMI  */
-#line 1227 "parse.y"
+#line 1209 "parse.y"
                         { (yyvsp[-1].pattern)->next = (yyvsp[-2].pattern); (yyval.pattern) = (yyvsp[-1].pattern); }
-#line 3266 "y.tab.c"
+#line 3248 "y.tab.c"
     break;
 
   case 135: /* case_clause_sequence: pattern_list SEMI_AND  */
-#line 1229 "parse.y"
+#line 1211 "parse.y"
                         { (yyvsp[-1].pattern)->flags |= CASEPAT_FALLTHROUGH; (yyval.pattern) = (yyvsp[-1].pattern); }
-#line 3272 "y.tab.c"
+#line 3254 "y.tab.c"
     break;
 
   case 136: /* case_clause_sequence: case_clause_sequence pattern_list SEMI_AND  */
-#line 1231 "parse.y"
+#line 1213 "parse.y"
                         { (yyvsp[-1].pattern)->flags |= CASEPAT_FALLTHROUGH; (yyvsp[-1].pattern)->next = (yyvsp[-2].pattern); (yyval.pattern) = (yyvsp[-1].pattern); }
-#line 3278 "y.tab.c"
+#line 3260 "y.tab.c"
     break;
 
   case 137: /* case_clause_sequence: pattern_list SEMI_SEMI_AND  */
-#line 1233 "parse.y"
+#line 1215 "parse.y"
                         { (yyvsp[-1].pattern)->flags |= CASEPAT_TESTNEXT; (yyval.pattern) = (yyvsp[-1].pattern); }
-#line 3284 "y.tab.c"
+#line 3266 "y.tab.c"
     break;
 
   case 138: /* case_clause_sequence: case_clause_sequence pattern_list SEMI_SEMI_AND  */
-#line 1235 "parse.y"
+#line 1217 "parse.y"
                         { (yyvsp[-1].pattern)->flags |= CASEPAT_TESTNEXT; (yyvsp[-1].pattern)->next = (yyvsp[-2].pattern); (yyval.pattern) = (yyvsp[-1].pattern); }
-#line 3290 "y.tab.c"
+#line 3272 "y.tab.c"
     break;
 
   case 139: /* pattern: WORD  */
-#line 1239 "parse.y"
+#line 1221 "parse.y"
                         { (yyval.word_list) = make_word_list ((yyvsp[0].word), (WORD_LIST *)NULL); }
-#line 3296 "y.tab.c"
+#line 3278 "y.tab.c"
     break;
 
   case 140: /* pattern: pattern '|' WORD  */
-#line 1241 "parse.y"
+#line 1223 "parse.y"
                         { (yyval.word_list) = make_word_list ((yyvsp[0].word), (yyvsp[-2].word_list)); }
-#line 3302 "y.tab.c"
+#line 3284 "y.tab.c"
     break;
 
   case 141: /* compound_list: newline_list list0  */
-#line 1250 "parse.y"
+#line 1232 "parse.y"
                         {
 			  (yyval.command) = (yyvsp[0].command);
 			  if (need_here_doc && last_read_token == '\n')
 			    gather_here_documents ();
 			 }
-#line 3312 "y.tab.c"
+#line 3294 "y.tab.c"
     break;
 
   case 142: /* compound_list: newline_list list1  */
-#line 1256 "parse.y"
+#line 1238 "parse.y"
                         {
 			  (yyval.command) = (yyvsp[0].command);
 			}
-#line 3320 "y.tab.c"
+#line 3302 "y.tab.c"
     break;
 
   case 144: /* list0: list1 '&' newline_list  */
-#line 1263 "parse.y"
+#line 1245 "parse.y"
                         {
 			  if ((yyvsp[-2].command)->type == cm_connection)
 			    (yyval.command) = connect_async_list ((yyvsp[-2].command), (COMMAND *)NULL, '&');
 			  else
 			    (yyval.command) = command_connect ((yyvsp[-2].command), (COMMAND *)NULL, '&');
 			}
-#line 3331 "y.tab.c"
+#line 3313 "y.tab.c"
     break;
 
   case 146: /* list1: list1 AND_AND newline_list list1  */
-#line 1274 "parse.y"
+#line 1256 "parse.y"
                         { (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), AND_AND); }
-#line 3337 "y.tab.c"
+#line 3319 "y.tab.c"
     break;
 
   case 147: /* list1: list1 OR_OR newline_list list1  */
-#line 1276 "parse.y"
+#line 1258 "parse.y"
                         { (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), OR_OR); }
-#line 3343 "y.tab.c"
+#line 3325 "y.tab.c"
     break;
 
   case 148: /* list1: list1 '&' newline_list list1  */
-#line 1278 "parse.y"
+#line 1260 "parse.y"
                         {
 			  if ((yyvsp[-3].command)->type == cm_connection)
 			    (yyval.command) = connect_async_list ((yyvsp[-3].command), (yyvsp[0].command), '&');
 			  else
 			    (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), '&');
 			}
-#line 3354 "y.tab.c"
+#line 3336 "y.tab.c"
     break;
 
   case 149: /* list1: list1 ';' newline_list list1  */
-#line 1285 "parse.y"
+#line 1267 "parse.y"
                         { (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), ';'); }
-#line 3360 "y.tab.c"
+#line 3342 "y.tab.c"
     break;
 
   case 150: /* list1: list1 '\n' newline_list list1  */
-#line 1287 "parse.y"
+#line 1269 "parse.y"
                         {
 			  if (parser_state & PST_CMDSUBST)
 			    (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), '\n');
 			  else
 			    (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), ';');
 			}
-#line 3371 "y.tab.c"
+#line 3353 "y.tab.c"
     break;
 
   case 151: /* list1: pipeline_command  */
-#line 1294 "parse.y"
+#line 1276 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
-#line 3377 "y.tab.c"
+#line 3359 "y.tab.c"
     break;
 
   case 152: /* simple_list_terminator: '\n'  */
-#line 1298 "parse.y"
+#line 1280 "parse.y"
                 { (yyval.number) = '\n'; }
-#line 3383 "y.tab.c"
+#line 3365 "y.tab.c"
     break;
 
   case 153: /* simple_list_terminator: yacc_EOF  */
-#line 1300 "parse.y"
+#line 1282 "parse.y"
+                { (yyval.number) = yacc_EOF; }
+#line 3371 "y.tab.c"
+    break;
+
+  case 154: /* list_terminator: '\n'  */
+#line 1286 "parse.y"
+                { (yyval.number) = '\n'; }
+#line 3377 "y.tab.c"
+    break;
+
+  case 155: /* list_terminator: ';'  */
+#line 1288 "parse.y"
+                { (yyval.number) = ';'; }
+#line 3383 "y.tab.c"
+    break;
+
+  case 156: /* list_terminator: yacc_EOF  */
+#line 1290 "parse.y"
                 { (yyval.number) = yacc_EOF; }
 #line 3389 "y.tab.c"
     break;
 
-  case 154: /* list_terminator: '\n'  */
-#line 1304 "parse.y"
-                { (yyval.number) = '\n'; }
+  case 157: /* nullcmd_terminator: list_terminator  */
+#line 1294 "parse.y"
+                { (yyval.number) = (yyvsp[0].number); }
 #line 3395 "y.tab.c"
     break;
 
-  case 155: /* list_terminator: ';'  */
-#line 1306 "parse.y"
-                { (yyval.number) = ';'; }
+  case 158: /* nullcmd_terminator: '&'  */
+#line 1296 "parse.y"
+                { (yyval.number) = '&'; }
 #line 3401 "y.tab.c"
     break;
 
-  case 156: /* list_terminator: yacc_EOF  */
-#line 1308 "parse.y"
-                { (yyval.number) = yacc_EOF; }
-#line 3407 "y.tab.c"
-    break;
-
-  case 157: /* nullcmd_terminator: list_terminator  */
-#line 1312 "parse.y"
-                { (yyval.number) = (yyvsp[0].number); }
-#line 3413 "y.tab.c"
-    break;
-
-  case 158: /* nullcmd_terminator: '&'  */
-#line 1314 "parse.y"
-                { (yyval.number) = '&'; }
-#line 3419 "y.tab.c"
-    break;
-
   case 161: /* simple_list: simple_list1  */
-#line 1328 "parse.y"
+#line 1310 "parse.y"
                         {
 			  (yyval.command) = (yyvsp[0].command);
 			  if (need_here_doc)
@@ -3434,11 +3416,11 @@ INTERNAL_DEBUG (("LEGACY: parser: command substitution simple_list1 -> simple_li
 			      YYACCEPT;
 			    }
 			}
-#line 3438 "y.tab.c"
+#line 3420 "y.tab.c"
     break;
 
   case 162: /* simple_list: simple_list1 '&'  */
-#line 1343 "parse.y"
+#line 1325 "parse.y"
                         {
 			  if ((yyvsp[-1].command)->type == cm_connection)
 			    (yyval.command) = connect_async_list ((yyvsp[-1].command), (COMMAND *)NULL, '&');
@@ -3456,11 +3438,11 @@ INTERNAL_DEBUG (("LEGACY: parser: command substitution simple_list1 '&' -> simpl
 			      YYACCEPT;
 			    }
 			}
-#line 3460 "y.tab.c"
+#line 3442 "y.tab.c"
     break;
 
   case 163: /* simple_list: simple_list1 ';'  */
-#line 1361 "parse.y"
+#line 1343 "parse.y"
                         {
 			  (yyval.command) = (yyvsp[-1].command);
 			  if (need_here_doc)
@@ -3475,72 +3457,72 @@ INTERNAL_DEBUG (("LEGACY: parser: command substitution simple_list1 ';' -> simpl
 			      YYACCEPT;
 			    }
 			}
-#line 3479 "y.tab.c"
+#line 3461 "y.tab.c"
     break;
 
   case 164: /* simple_list1: simple_list1 AND_AND newline_list simple_list1  */
-#line 1378 "parse.y"
+#line 1360 "parse.y"
                         { (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), AND_AND); }
-#line 3485 "y.tab.c"
+#line 3467 "y.tab.c"
     break;
 
   case 165: /* simple_list1: simple_list1 OR_OR newline_list simple_list1  */
-#line 1380 "parse.y"
+#line 1362 "parse.y"
                         { (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), OR_OR); }
-#line 3491 "y.tab.c"
+#line 3473 "y.tab.c"
     break;
 
   case 166: /* simple_list1: simple_list1 '&' simple_list1  */
-#line 1382 "parse.y"
+#line 1364 "parse.y"
                         {
 			  if ((yyvsp[-2].command)->type == cm_connection)
 			    (yyval.command) = connect_async_list ((yyvsp[-2].command), (yyvsp[0].command), '&');
 			  else
 			    (yyval.command) = command_connect ((yyvsp[-2].command), (yyvsp[0].command), '&');
 			}
-#line 3502 "y.tab.c"
+#line 3484 "y.tab.c"
     break;
 
   case 167: /* simple_list1: simple_list1 ';' simple_list1  */
-#line 1389 "parse.y"
+#line 1371 "parse.y"
                         { (yyval.command) = command_connect ((yyvsp[-2].command), (yyvsp[0].command), ';'); }
-#line 3508 "y.tab.c"
+#line 3490 "y.tab.c"
     break;
 
   case 168: /* simple_list1: pipeline_command  */
-#line 1392 "parse.y"
+#line 1374 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
-#line 3514 "y.tab.c"
+#line 3496 "y.tab.c"
     break;
 
   case 169: /* pipeline_command: pipeline  */
-#line 1396 "parse.y"
+#line 1378 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
-#line 3520 "y.tab.c"
+#line 3502 "y.tab.c"
     break;
 
   case 170: /* pipeline_command: BANG pipeline_command  */
-#line 1398 "parse.y"
+#line 1380 "parse.y"
                         {
 			  if ((yyvsp[0].command))
 			    (yyvsp[0].command)->flags ^= CMD_INVERT_RETURN;	/* toggle */
 			  (yyval.command) = (yyvsp[0].command);
 			}
-#line 3530 "y.tab.c"
+#line 3512 "y.tab.c"
     break;
 
   case 171: /* pipeline_command: timespec pipeline_command  */
-#line 1404 "parse.y"
+#line 1386 "parse.y"
                         {
 			  if ((yyvsp[0].command))
 			    (yyvsp[0].command)->flags |= (yyvsp[-1].number);
 			  (yyval.command) = (yyvsp[0].command);
 			}
-#line 3540 "y.tab.c"
+#line 3522 "y.tab.c"
     break;
 
   case 172: /* pipeline_command: timespec nullcmd_terminator  */
-#line 1410 "parse.y"
+#line 1392 "parse.y"
                         {
 			  ELEMENT x;
 
@@ -3563,11 +3545,11 @@ INTERNAL_DEBUG (("LEGACY: parser: command substitution simple_list1 ';' -> simpl
 			    token_to_read = '&';
 			  parser_state &= ~PST_REDIRLIST;	/* make_simple_command sets this */
 			}
-#line 3567 "y.tab.c"
+#line 3549 "y.tab.c"
     break;
 
   case 173: /* pipeline_command: BANG nullcmd_terminator  */
-#line 1433 "parse.y"
+#line 1415 "parse.y"
                         {
 			  ELEMENT x;
 
@@ -3591,17 +3573,17 @@ INTERNAL_DEBUG (("LEGACY: parser: command substitution simple_list1 ';' -> simpl
 			    token_to_read = '&';
 			  parser_state &= ~PST_REDIRLIST;	/* make_simple_command sets this */
 			}
-#line 3595 "y.tab.c"
+#line 3577 "y.tab.c"
     break;
 
   case 174: /* pipeline: pipeline '|' newline_list pipeline  */
-#line 1459 "parse.y"
+#line 1441 "parse.y"
                         { (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), '|'); }
-#line 3601 "y.tab.c"
+#line 3583 "y.tab.c"
     break;
 
   case 175: /* pipeline: pipeline BAR_AND newline_list pipeline  */
-#line 1461 "parse.y"
+#line 1443 "parse.y"
                         {
 			  /* Make cmd1 |& cmd2 equivalent to cmd1 2>&1 | cmd2 */
 			  COMMAND *tc;
@@ -3624,41 +3606,41 @@ INTERNAL_DEBUG (("LEGACY: parser: command substitution simple_list1 ';' -> simpl
 
 			  (yyval.command) = command_connect ((yyvsp[-3].command), (yyvsp[0].command), '|');
 			}
-#line 3628 "y.tab.c"
+#line 3610 "y.tab.c"
     break;
 
   case 176: /* pipeline: command  */
-#line 1484 "parse.y"
+#line 1466 "parse.y"
                         { (yyval.command) = (yyvsp[0].command); }
-#line 3634 "y.tab.c"
+#line 3616 "y.tab.c"
     break;
 
   case 177: /* timespec: TIME  */
-#line 1488 "parse.y"
+#line 1470 "parse.y"
                         { (yyval.number) = CMD_TIME_PIPELINE; }
-#line 3640 "y.tab.c"
+#line 3622 "y.tab.c"
     break;
 
   case 178: /* timespec: TIME TIMEOPT  */
-#line 1490 "parse.y"
+#line 1472 "parse.y"
                         { (yyval.number) = CMD_TIME_PIPELINE|CMD_TIME_POSIX; }
-#line 3646 "y.tab.c"
+#line 3628 "y.tab.c"
     break;
 
   case 179: /* timespec: TIME TIMEIGN  */
-#line 1492 "parse.y"
+#line 1474 "parse.y"
                         { (yyval.number) = CMD_TIME_PIPELINE|CMD_TIME_POSIX; }
-#line 3652 "y.tab.c"
+#line 3634 "y.tab.c"
     break;
 
   case 180: /* timespec: TIME TIMEOPT TIMEIGN  */
-#line 1494 "parse.y"
+#line 1476 "parse.y"
                         { (yyval.number) = CMD_TIME_PIPELINE|CMD_TIME_POSIX; }
-#line 3658 "y.tab.c"
+#line 3640 "y.tab.c"
     break;
 
 
-#line 3662 "y.tab.c"
+#line 3644 "y.tab.c"
 
       default: break;
     }
@@ -3851,7 +3833,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 1496 "parse.y"
+#line 1478 "parse.y"
 
 
 /* Initial size to allocate for tokens, and the
@@ -5169,25 +5151,6 @@ discard_until (int character)
   if (c != EOF)
     shell_ungetc (c);
   return (c);
-}
-
-void
-execute_variable_command (const char *command, const char *vname)
-{
-  char *last_lastarg;
-  sh_parser_state_t ps;
-
-  save_parser_state (&ps);
-  last_lastarg = save_lastarg ();
-
-  parse_and_execute (savestring (command), vname, SEVAL_NONINT|SEVAL_NOOPTIMIZE|SEVAL_NOTIFY);
-
-  restore_parser_state (&ps);
-  bind_lastarg (last_lastarg);
-  FREE (last_lastarg);
-
-  if (token_to_read == '\n')	/* reset_parser was called */
-    token_to_read = 0;
 }
 
 void
@@ -8137,13 +8100,11 @@ prompt_again (int force)
   ps1_prompt = get_string_value ("PS1");
   ps2_prompt = get_string_value ("PS2");
 
-  ps0_prompt = get_string_value ("PS0");
-
   if (!prompt_string_pointer)
     prompt_string_pointer = &ps1_prompt;
 
   temp_prompt = *prompt_string_pointer
-			? decode_prompt_string (*prompt_string_pointer, 1)
+			? expand_prompt (*prompt_string_pointer)
 			: (char *)NULL;
 
   if (temp_prompt == 0)
@@ -8182,424 +8143,19 @@ print_prompt (void)
 }
 
 
-/* Return a string which will be printed as a prompt.  The string
-   may contain special characters which are decoded as follows:
-
-	\a	bell (ascii 07)
-	\d	the date in Day Mon Date format
-	\e	escape (ascii 033)
-	\h	the hostname up to the first `.'
-	\H	the hostname
-	\j	the number of active jobs
-	\l	the basename of the shell's tty device name
-	\n	CRLF
-	\r	CR
-	\s	the name of the shell
-	\t	the time in 24-hour hh:mm:ss format
-	\T	the time in 12-hour hh:mm:ss format
-	\@	the time in 12-hour hh:mm am/pm format
-	\A	the time in 24-hour hh:mm format
-	\D{fmt}	the result of passing FMT to strftime(3)
-	\u	your username
-	\v	the version of bash (e.g., 2.00)
-	\V	the release of bash, version + patchlevel (e.g., 2.00.0)
-	\w	the current working directory
-	\W	the last element of $PWD
-	\!	the history number of this command
-	\#	the command number of this command
-	\$	a $ or a # if you are root
-	\nnn	character code nnn in octal
-	\\	a backslash
-	\[	begin a sequence of non-printing chars
-	\]	end a sequence of non-printing chars
-
-  IS_PROMPT is non-zero if we are decoding one of the PS[0124] prompt strings
-  instead of an arbitrary string applying the @P transformation.
-*/
-#define PROMPT_GROWTH 48
+/* Return a newly allocated copy of the prompt string STRING (PS1, PS2 or
+   PS4) after parameter and variable expansion, command substitution,
+   arithmetic expansion and quote removal, as POSIX specifies for PS1. There
+   are no backslash escapes. */
 char *
-decode_prompt_string (char *string, int is_prompt)
+expand_prompt (char *string)
 {
   WORD_LIST *list;
-  char *result, *t, *last_lastarg;
+  char *result, *last_lastarg;
   struct dstack save_dstack;
   int last_exit_value, last_comsub_pid, last_comsub_status;
-#if defined (PROMPT_STRING_DECODE)
-  size_t result_size;
-  size_t result_index;
-  int c, n, i;
-  char *temp, *t_host, octal_string[4];
-  struct tm *tm;  
-  time_t the_time;
-  char timebuf[128];
-  char *timefmt;
-  size_t tslen;
-  static char *decoding_prompt;
 
-  result = (char *)xmalloc (result_size = PROMPT_GROWTH);
-  result[result_index = 0] = 0;
-  temp = (char *)NULL;
-
-  /* Keep track of which (real) prompt string is being decoded so that we can
-     process embedded ${var@P} expansions correctly. */
-  if (is_prompt)
-    decoding_prompt = string;
-
-  while (c = *string++)
-    {
-      if (posixly_correct && c == '!')
-	{
-	  if (*string == '!')
-	    {
-	      temp = savestring ("!");
-	      goto add_string;
-	    }
-	  else
-	    {
-		temp = savestring ("1");
-		string--;	/* add_string increments string again. */
-		goto add_string;
-	    }
-	}
-      if (c == '\\')
-	{
-	  c = *string;
-
-	  switch (c)
-	    {
-	    case '0':
-	    case '1':
-	    case '2':
-	    case '3':
-	    case '4':
-	    case '5':
-	    case '6':
-	    case '7':
-	      strncpy (octal_string, string, 3);
-	      octal_string[3] = '\0';
-
-	      n = read_octal (octal_string);
-	      temp = (char *)xmalloc (3);
-
-	      if (n == CTLESC || n == CTLNUL)
-		{
-		  temp[0] = CTLESC;
-		  temp[1] = n;
-		  temp[2] = '\0';
-		}
-	      else if (n == -1)
-		{
-		  temp[0] = '\\';
-		  temp[1] = '\0';
-		}
-	      else
-		{
-		  temp[0] = n;
-		  temp[1] = '\0';
-		}
-
-	      for (c = 0; n != -1 && c < 3 && ISOCTAL (*string); c++)
-		string++;
-
-	      c = 0;		/* tested at add_string: */
-	      goto add_string;
-
-	    case 'd':
-	    case 't':
-	    case 'T':
-	    case '@':
-	    case 'A':
-	      /* Make the current time/date into a string. */
-	      the_time = getnow ();
-#if defined (HAVE_TZSET)
-	      sv_tz ("TZ");		/* XXX -- just make sure */
-#endif
-	      tm = localtime (&the_time);
-	      if (tm == 0)
-		{
-		  strcpy (timebuf, "??");
-		  tslen = 2;
-		}
-	      else if (c == 'd')
-		tslen = strftime (timebuf, sizeof (timebuf), "%a %b %d", tm);
-	      else if (c == 't')
-		tslen = strftime (timebuf, sizeof (timebuf), "%H:%M:%S", tm);
-	      else if (c == 'T')
-		tslen = strftime (timebuf, sizeof (timebuf), "%I:%M:%S", tm);
-	      else if (c == '@')
-		tslen = strftime (timebuf, sizeof (timebuf), "%I:%M %p", tm);
-	      else if (c == 'A')
-		tslen = strftime (timebuf, sizeof (timebuf), "%H:%M", tm);
-
-	      if (tslen == 0)
-		timebuf[0] = '\0';
-	      else
-		timebuf[sizeof(timebuf) - 1] = '\0';
-
-	      temp = savestring (timebuf);
-	      goto add_string;
-
-	    case 'D':		/* strftime format */
-	      if (string[1] != '{')		/* } */
-		goto not_escape;
-
-	      the_time = getnow ();
-	      tm = localtime (&the_time);
-	      string += 2;			/* skip { */
-	      t = string;
-	      while (*string && *string != '}')
-		string++;
-	      c = *string;	/* tested at add_string */
-	      if (tm)
-		{
-		  size_t tflen;
-		  tflen = string - t;
-		  timefmt = xmalloc (tflen + 3);
-		  memcpy (timefmt, t, tflen);
-		  timefmt[tflen] = '\0';
-
-		  if (timefmt[0] == '\0')
-		    {
-		      timefmt[0] = '%';
-		      timefmt[1] = 'X';	/* locale-specific current time */
-		      timefmt[2] = '\0';
-		    }
-
-		  tslen = strftime (timebuf, sizeof (timebuf), timefmt, tm);
-		  free (timefmt);
-		}
-	      else
-		{
-		  strcpy (timebuf, "??");
-		  tslen = 2;
-		}
-
-	      if (tslen == 0)
-		timebuf[0] = '\0';
-	      else
-		timebuf[sizeof(timebuf) - 1] = '\0';
-
-	      if (promptvars || posixly_correct)
-		/* Make sure that expand_prompt_string is called with a
-		   second argument of Q_DOUBLE_QUOTES if we use this
-		   function here. */
-		temp = sh_backslash_quote_for_double_quotes (timebuf, 0);
-	      else
-		temp = savestring (timebuf);
-	      goto add_string;
-	      
-	    case 'n':
-	      temp = (char *)xmalloc (2);
-	      temp[0] = '\n';
-	      temp[1] = '\0';
-	      goto add_string;
-
-	    case 's':
-	      temp = base_pathname (shell_name);
-	      /* Try to quote anything the user can set in the file system */
-	      if (promptvars || posixly_correct)
-		{
-		  t = sh_strvis (temp);
-		  temp = sh_backslash_quote_for_double_quotes (t, 0);
-		  free (t);
-		}
-	      else
-		temp = sh_strvis (temp);
-	      goto add_string;
-
-	    case 'v':
-	    case 'V':
-	      temp = (char *)xmalloc (16);
-	      if (c == 'v')
-		strcpy (temp, dist_version);
-	      else
-		sprintf (temp, "%s.%d", dist_version, patch_level);
-	      goto add_string;
-
-	    case 'w':
-	    case 'W':
-	      {
-		/* Use the value of PWD because it is much more efficient. */
-		char t_string[PATH_MAX];
-		int tlen;
-
-		temp = get_string_value ("PWD");
-
-		if (temp == 0)
-		  {
-		    if (getcwd (t_string, sizeof(t_string)) == 0)
-		      {
-			t_string[0] = '.';
-			tlen = 1;
-		      }
-		    else
-		      tlen = strlen (t_string);
-		  }
-		else
-		  {
-		    tlen = sizeof (t_string) - 1;
-		    strncpy (t_string, temp, tlen);
-		  }
-		t_string[tlen] = '\0';
-
-#if defined (MACOSX)
-		/* Convert from "fs" format to "input" format */
-		temp = fnx_fromfs (t_string, strlen (t_string));
-		if (temp != t_string)
-		  strcpy (t_string, temp);
-#endif
-
-#define ROOT_PATH(x)	((x)[0] == '/' && (x)[1] == 0)
-#define DOUBLE_SLASH_ROOT(x)	((x)[0] == '/' && (x)[1] == '/' && (x)[2] == 0)
-		/* Abbreviate \W as ~ if $PWD == $HOME */
-		if (c == 'W' && (((t = get_string_value ("HOME")) == 0) || STREQ (t, t_string) == 0))
-		  {
-		    if (ROOT_PATH (t_string) == 0 && DOUBLE_SLASH_ROOT (t_string) == 0)
-		      {
-			t = strrchr (t_string, '/');
-			if (t)
-			  memmove (t_string, t + 1, strlen (t));	/* strlen(t) to copy NULL */
-		      }
-		  }
-#undef ROOT_PATH
-#undef DOUBLE_SLASH_ROOT
-		else
-		  {
-		    /* polite_directory_format is guaranteed to return a string
-		       no longer than PATH_MAX - 1 characters. */
-		    temp = polite_directory_format (t_string);
-		    if (temp != t_string)
-		      strcpy (t_string, temp);
-		  }
-
-		temp = trim_pathname (t_string, PATH_MAX - 1);
-		/* If we're going to be expanding the prompt string later,
-		   quote the directory name. */
-		if (promptvars || posixly_correct)
-		  /* Make sure that expand_prompt_string is called with a
-		     second argument of Q_DOUBLE_QUOTES if we use this
-		     function here. */
-		  {
-		    t = sh_strvis (t_string);
-		    temp = sh_backslash_quote_for_double_quotes (t, 0);
-		    free (t);
-		  }
-		else
-		  temp = sh_strvis (t_string);
-
-		goto add_string;
-	      }
-
-	    case 'u':
-	      if (current_user.user_name == 0)
-		get_current_user_info ();
-	      if (promptvars || posixly_correct)
-		/* Make sure that expand_prompt_string is called with a
-		   second argument of Q_DOUBLE_QUOTES if we use this
-		   function here. */
-		temp = sh_backslash_quote_for_double_quotes (current_user.user_name, 0);
-	      else
-		temp = savestring (current_user.user_name);
-	      goto add_string;
-
-	    case 'h':
-	    case 'H':
-	      t_host = savestring (current_host_name);
-	      if (c == 'h' && (t = (char *)strchr (t_host, '.')))
-		*t = '\0';
-	      if (promptvars || posixly_correct)
-		/* Make sure that expand_prompt_string is called with a
-		   second argument of Q_DOUBLE_QUOTES if we use this
-		   function here. */
-		temp = sh_backslash_quote_for_double_quotes (t_host, 0);
-	      else
-		temp = savestring (t_host);
-	      free (t_host);
-	      goto add_string;
-
-	    case '#':
-	      n = current_command_number;
-	      /* If we have already incremented current_command_number (PS4,
-		 ${var@P}), compensate */
-	      if (decoding_prompt != ps0_prompt && decoding_prompt != ps1_prompt && decoding_prompt != ps2_prompt)
-		n--;
-	      temp = itos (n);
-	      goto add_string;
-
-	    case '!':
-	      temp = savestring ("1");
-	      goto add_string;
-
-	    case '$':
-	      t = temp = (char *)xmalloc (3);
-	      if ((promptvars || posixly_correct) && (current_user.euid != 0))
-		*t++ = '\\';
-	      *t++ = current_user.euid == 0 ? '#' : '$';
-	      *t = '\0';
-	      goto add_string;
-
-	    case 'j':
-	      temp = itos (count_all_jobs ());
-	      goto add_string;
-
-	    case 'l':
-#if defined (HAVE_TTYNAME)
-	      temp = (char *)ttyname (fileno (stdin));
-	      t = temp ? base_pathname (temp) : "tty";
-	      temp = savestring (t);
-#else
-	      temp = savestring ("tty");
-#endif /* !HAVE_TTYNAME */
-	      goto add_string;
-
-
-	    case '\\':
-	    case 'a':
-	    case 'e':
-	    case 'r':
-	      temp = (char *)xmalloc (2);
-	      if (c == 'a')
-		temp[0] = '\07';
-	      else if (c == 'e')
-		temp[0] = '\033';
-	      else if (c == 'r')
-		temp[0] = '\r';
-	      else			/* (c == '\\') */
-	        temp[0] = c;
-	      temp[1] = '\0';
-	      goto add_string;
-
-	    default:
-not_escape:
-	      temp = (char *)xmalloc (3);
-	      temp[0] = '\\';
-	      temp[1] = c;
-	      temp[2] = '\0';
-
-	    add_string:
-	      if (c)
-		string++;
-	      result =
-		sub_append_string (temp, result, &result_index, &result_size);
-	      temp = (char *)NULL; /* Freed in sub_append_string (). */
-	      result[result_index] = '\0';
-	      break;
-	    }
-	}
-      else
-	{
-	  RESIZE_MALLOCED_BUFFER (result, result_index, 3, result_size, PROMPT_GROWTH);
-	  /* dequote_string should take care of removing this if we are not
-	     performing the rest of the word expansions. */
-	  if (c == CTLESC || c == CTLNUL)
-	    result[result_index++] = CTLESC;
-	  result[result_index++] = c;
-	  result[result_index] = '\0';
-	}
-    }
-#else /* !PROMPT_STRING_DECODE */
   result = savestring (string);
-#endif /* !PROMPT_STRING_DECODE */
 
   /* Save the delimiter stack and point `dstack' to temp space so any
      command substitutions in the prompt string won't result in screwing
@@ -8608,36 +8164,21 @@ not_escape:
   dstack = temp_dstack;
   dstack.delimiter_depth = 0;
 
-  /* Perform variable and parameter expansion and command substitution on
-     the prompt string. */
-  if (promptvars || posixly_correct)
-    {
-      last_exit_value = last_command_exit_value;
-      last_comsub_pid = last_command_subst_pid;
-      last_comsub_status = last_command_subst_status;
-      last_lastarg = save_lastarg ();
-      list = expand_prompt_string (result, Q_DOUBLE_QUOTES, 0);
-      free (result);
-      result = string_list (list);
-      dispose_words (list);
-      bind_lastarg (last_lastarg);
-      free (last_lastarg);
-      last_command_exit_value = last_exit_value;
-      last_command_subst_pid = last_comsub_pid;
-      last_command_subst_status = last_comsub_status;
-    }
-  else
-    {
-      t = dequote_string (result);
-      free (result);
-      result = t;
-    }
+  last_exit_value = last_command_exit_value;
+  last_comsub_pid = last_command_subst_pid;
+  last_comsub_status = last_command_subst_status;
+  last_lastarg = save_lastarg ();
+  list = expand_prompt_string (result, Q_DOUBLE_QUOTES, 0);
+  free (result);
+  result = string_list (list);
+  dispose_words (list);
+  bind_lastarg (last_lastarg);
+  free (last_lastarg);
+  last_command_exit_value = last_exit_value;
+  last_command_subst_pid = last_comsub_pid;
+  last_command_subst_status = last_comsub_status;
 
   dstack = save_dstack;
-#if defined (PROMPT_STRING_DECODE)
-  if (is_prompt)
-    decoding_prompt = (char *)NULL;
-#endif
 
   return (result);
 }

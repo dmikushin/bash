@@ -96,7 +96,6 @@ extern int errno;
 extern char **environ;	/* used if no third argument to main() */
 #endif
 
-extern int gnu_error_format;
 
 /* Non-zero means that this shell has already been run; i.e. you should
    call shell_reinitialize () if you need to start afresh. */
@@ -182,9 +181,6 @@ char *shell_name = (char *)NULL;
 /* time in seconds when the shell was started */
 time_t shell_start_time;
 struct timeval shellstart;
-
-/* Are we running in an emacs shell window? */
-int running_under_emacs;
 
 /* Do we have /dev/fd? */
 #ifdef HAVE_DEV_FD
@@ -570,47 +566,6 @@ main (int argc, char **argv, char **env)
 
   set_default_lang ();
   set_default_locale_vars ();
-
-  /*
-   * M-x term -> TERM=eterm-color INSIDE_EMACS='251,term:0.96' (eterm)
-   * M-x shell -> TERM='dumb' INSIDE_EMACS='25.1,comint' (no line editing)
-   *
-   * Older versions of Emacs may set EMACS to 't' or to something like
-   * '22.1 (term:0.96)' instead of (or in addition to) setting INSIDE_EMACS.
-   * They may set TERM to 'eterm' instead of 'eterm-color'.  They may have
-   * a now-obsolete command that sets neither EMACS nor INSIDE_EMACS:
-   * M-x terminal -> TERM='emacs-em7955' (line editing)
-   */
-  if (interactive_shell)
-    {
-      char *term, *emacs, *inside_emacs;
-      int emacs_term, in_emacs;
-
-      term = get_string_value ("TERM");
-      emacs = get_string_value ("EMACS");
-      inside_emacs = get_string_value ("INSIDE_EMACS");
-
-      if (inside_emacs)
-	{
-	  emacs_term = strstr (inside_emacs, ",term:") != 0;
-	  in_emacs = 1;
-	}
-      else if (emacs)
-	{
-	  /* Infer whether we are in an older Emacs. */
-	  emacs_term = strstr (emacs, " (term:") != 0;
-	  in_emacs = emacs_term || STREQ (emacs, "t");
-	}
-      else
-	in_emacs = emacs_term = 0;
-
-      /* running_under_emacs == 2 for `eterm' */
-      running_under_emacs = in_emacs || STREQN (term, "emacs", 5);
-      running_under_emacs += emacs_term && STREQN (term, "eterm", 5);
-
-      if (running_under_emacs)
-	gnu_error_format = 1;
-    }
 
   compat_init ();
 

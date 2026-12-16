@@ -74,11 +74,6 @@
    FIFO support.  This currently include NeXT and Alliant. */
 #cmakedefine PROCESS_SUBSTITUTION @PROCESS_SUBSTITUTION@
 
-/* Define PROMPT_STRING_DECODE if you want the backslash-escaped special
-   characters in PS1 and PS2 expanded.  Variable expansion will still be
-   performed. */
-#cmakedefine PROMPT_STRING_DECODE @PROMPT_STRING_DECODE@
-
 /* Define SELECT_COMMAND if you want the Korn-shell style `select' command:
 	select word in word_list; do command_list; done */
 #cmakedefine SELECT_COMMAND @SELECT_COMMAND@

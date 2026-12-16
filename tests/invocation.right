@@ -72,9 +72,9 @@ Shell options:
 this-bash this-bash
 $- for -c includes c
 bash: line 0: badopt: invalid shell option name
-checkwinsize:extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:promptvars:sourcepath
-checkhash:checkwinsize:extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:promptvars:sourcepath
-extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:promptvars:sourcepath
+checkwinsize:extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:sourcepath
+checkhash:checkwinsize:extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:sourcepath
+extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:sourcepath
 ./invocation1.sub: line 40: BASHOPTS: readonly variable
 braceexpand:hashall:interactive-comments
 braceexpand:hashall:interactive-comments

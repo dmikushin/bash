@@ -111,7 +111,6 @@ extern int current_command_number;
 extern int indirection_level;
 extern int shell_compatibility_level;
 extern const int default_compatibility_level;
-extern int running_under_emacs;
 
 extern int pretty_print_mode;
 
@@ -170,8 +169,8 @@ extern struct user_info current_user;
 
 #define HEREDOC_MAX 16
 
-/* Structure in which to save partial parsing state when doing things like
-   PROMPT_COMMAND and bash_execute_unix_command execution. */
+/* Structure in which to save partial parsing state when running commands
+   in the middle of a parse (traps, command substitution). */
 
 typedef struct _sh_parser_state_t
 {

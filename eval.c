@@ -49,7 +49,6 @@
 #  include "jobs.h"
 #endif
 
-static void send_pwd_to_eterm (void);
 static sighandler alrm_catcher (int);
 
 /* Read and execute commands until EOF is reached.  This assumes that
@@ -153,25 +152,6 @@ reader_loop (void)
 	    {
 	      global_command = (COMMAND *)NULL;
 
-	      /* If the shell is interactive, expand and display $PS0 after reading a
-		 command (possibly a list or pipeline) and before executing it. */
-	      if (interactive && ps0_prompt)
-		{
-		  char *ps0_string;
-		  int old_eof;
-
-		  old_eof = EOF_Reached;
-		  EOF_Reached = 0;
-		  ps0_string = decode_prompt_string (ps0_prompt, 1);
-		  if (ps0_string && *ps0_string)
-		    {
-		      fprintf (stderr, "%s", ps0_string);
-		      fflush (stderr);
-		    }
-		  free (ps0_string);
-		  EOF_Reached = old_eof;
-		}
-
 	      current_command_number++;
 
 	      executing = 1;
@@ -262,75 +242,9 @@ alrm_catcher(int i)
   SIGRETURN (0);
 }
 
-/* Send an escape sequence to emacs term mode to tell it the
-   current working directory. */
-static void
-send_pwd_to_eterm (void)
-{
-  char *pwd, *f;
-
-  f = 0;
-  pwd = get_string_value ("PWD");
-  if (pwd == 0)
-    f = pwd = get_working_directory ("eterm");
-  fprintf (stderr, "\032/%s\n", pwd);
-  free (f);
-}
-
-#if defined (ARRAY_VARS)
-/* Caller ensures that A has a non-zero number of elements */
-int
-execute_array_command (ARRAY *a, void *v)
-{
-  char *tag;
-  char **argv;
-  int argc, i;
-
-  tag = (char *)v;
-  argc = 0;
-  argv = array_to_argv (a, &argc);
-  for (i = 0; i < argc; i++)
-    {
-      if (argv[i] && argv[i][0])
-	execute_variable_command (argv[i], tag);
-    }
-  strvec_dispose (argv);
-  return 0;
-}
-#endif
-  
-static void
-execute_prompt_command (void)
-{
-  char *command_to_execute;
-  SHELL_VAR *pcv;
-#if defined (ARRAY_VARS)
-  ARRAY *pcmds;
-#endif
-
-  pcv = find_variable ("PROMPT_COMMAND");
-  if (pcv  == 0 || var_isset (pcv) == 0 || invisible_p (pcv))
-    return;
-#if defined (ARRAY_VARS)
-  if (array_p (pcv))
-    {
-      if ((pcmds = array_cell (pcv)) && array_num_elements (pcmds) > 0)
-	execute_array_command (pcmds, "PROMPT_COMMAND");
-      return;
-    }
-  else if (assoc_p (pcv))
-    return;	/* currently don't allow associative arrays here */
-#endif
-
-  command_to_execute = value_cell (pcv);
-  if (command_to_execute && *command_to_execute)
-    execute_variable_command (command_to_execute, "PROMPT_COMMAND");
-}
-
 /* Call the YACC-generated parser and return the status of the parse.
    Input is read from the current input stream (bash_input).  yyparse
-   leaves the parsed command in the global variable GLOBAL_COMMAND.
-   This is where PROMPT_COMMAND is executed. */
+   leaves the parsed command in the global variable GLOBAL_COMMAND. */
 int
 parse_command (void)
 {
@@ -340,21 +254,14 @@ parse_command (void)
   if ((parser_state & (PST_CMDSUBST|PST_FUNSUBST)) == 0)
     run_pending_traps ();
 
-  /* Allow the execution of a random command just before the printing
-     of each primary prompt.  If the shell variable PROMPT_COMMAND
-     is set then its value (array or string) is the command(s) to execute. */
-  /* The tests are a combination of SHOULD_PROMPT() and prompt_again() 
-     from parse.y, which are the conditions under which the prompt is
-     actually printed. */
+  /* Report finished jobs before the primary prompt.  The tests are a
+     combination of SHOULD_PROMPT() and prompt_again() from parse.y, which
+     are the conditions under which the prompt is actually printed. */
   if (interactive && bash_input.type != st_string && parser_expanding_alias() == 0)
     {
 #if defined (JOB_CONTROL)
       notify_and_cleanup (-1);
 #endif
-        execute_prompt_command ();
-
-      if (running_under_emacs == 2)
-	send_pwd_to_eterm ();	/* Yuck */
     }
 
   old_parsing = parsing_command;

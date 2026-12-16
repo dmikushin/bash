@@ -23,7 +23,6 @@ echo "var=$var" | sed -n l
 echo "declare -- var=\"$var\"" | sed -n l
 
 recho ${var@Q}
-recho ${var@P}
 echo -E ${var@A}
 
 unset array

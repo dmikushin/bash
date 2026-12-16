@@ -8351,9 +8351,6 @@ string_transform (int xc, SHELL_VAR *v, char *s)
       case 'E':
 	ret = ansicstr (s, strlen (s), 0, 0, 0);
 	break;
-      case 'P':
-	ret = decode_prompt_string (s, 0);
-	break;
       case 'Q':
 	ret = sh_quote_reusable (s, 0);
 	break;
@@ -8494,7 +8491,6 @@ valid_parameter_transform (const char *xform)
     case 'K':		/* expand assoc array to list of key/value pairs */
     case 'k':		/* XXX - for now */
     case 'E':		/* expand like $'...' */
-    case 'P':		/* expand like prompt string */
     case 'Q':		/* quote reusably */
     case 'U':		/* transform to uppercase */
     case 'u':		/* transform by capitalizing */

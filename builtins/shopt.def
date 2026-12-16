@@ -69,7 +69,7 @@ $END
 extern int allow_null_glob_expansion, fail_glob_expansion, glob_dot_filenames;
 extern int cdable_vars, source_uses_path;
 extern int no_exit_on_failed_exec, print_shift_error;
-extern int check_hashed_filenames, promptvars;
+extern int check_hashed_filenames;
 extern int cdspelling, expand_aliases;
 extern int extended_quote;
 extern int check_window_size;
@@ -199,7 +199,6 @@ static struct {
   { "noexpand_translation", &singlequote_translations, (shopt_set_func_t *)NULL },
   { "nullglob",	&allow_null_glob_expansion, (shopt_set_func_t *)NULL },
   { "patsub_replacement", &patsub_replacement, (shopt_set_func_t *)NULL },
-  { "promptvars", &promptvars, (shopt_set_func_t *)NULL },
 #if defined (RESTRICTED_SHELL)
   { "restricted_shell", &restricted_shell, set_restricted_shell },
 #endif
@@ -311,7 +310,7 @@ reset_shopt_options (void)
   localvar_inherit = localvar_unset = 0;
   glob_ignore_case = match_ignore_case = 0;
   print_shift_error = 0;
-  source_uses_path = promptvars = 1;
+  source_uses_path = 1;
   varassign_redir_autoclose = 0;
   singlequote_translations = 0;
   patsub_replacement = PATSUB_REPLACE_DEFAULT;

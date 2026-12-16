@@ -104,11 +104,6 @@
 #  undef DEFAULT_ECHO_TO_XPG
 #endif
 
-#if !defined (PROMPT_STRING_DECODE)
-#  undef PPROMPT
-#  define PPROMPT "$ "
-#endif
-
 /************************************************/
 /* check multibyte capability for I18N code	*/
 /************************************************/

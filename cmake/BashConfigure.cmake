@@ -143,7 +143,6 @@ option(BASH_JOB_CONTROL "enable job control features" ${_on})
 option(BASH_MULTIBYTE "enable multibyte characters if OS supports them" ON)
 option(BASH_NET_REDIRECTIONS "enable /dev/tcp/host/port redirection" ${_on})
 option(BASH_PROCESS_SUBSTITUTION "enable process substitution" ${_on})
-option(BASH_PROMPT_STRING_DECODING "turn on escape character decoding in prompts" ${_on})
 option(BASH_RESTRICTED "enable a restricted shell" ${_on})
 option(BASH_SELECT "include select command" ${_on})
 option(BASH_SEPARATE_HELPFILES "use external files for help builtin documentation" OFF)
@@ -198,7 +197,7 @@ endif()
 
 foreach(_pair
     "BASH_ALIAS;ALIAS" "BASH_DIRECTORY_STACK;PUSHD_AND_POPD" "BASH_RESTRICTED;RESTRICTED_SHELL"
-    "BASH_PROCESS_SUBSTITUTION;PROCESS_SUBSTITUTION" "BASH_PROMPT_STRING_DECODING;PROMPT_STRING_DECODE"
+    "BASH_PROCESS_SUBSTITUTION;PROCESS_SUBSTITUTION"
     "BASH_SELECT;SELECT_COMMAND" "BASH_HELP_BUILTIN;HELP_BUILTIN" "BASH_ARRAY_VARIABLES;ARRAY_VARS"
     "BASH_DPAREN_ARITHMETIC;DPAREN_ARITHMETIC" "BASH_BRACE_EXPANSION;BRACE_EXPANSION"
     "BASH_DISABLED_BUILTINS;DISABLED_BUILTINS" "BASH_COMMAND_TIMING;COMMAND_TIMING"

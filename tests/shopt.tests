@@ -27,7 +27,6 @@ shopt -u huponexit
 shopt -s interactive_comments
 shopt -u nocaseglob
 shopt -u nullglob
-shopt -s promptvars
 shopt -u shift_verbose
 shopt -s sourcepath
 shopt -u xpg_echo

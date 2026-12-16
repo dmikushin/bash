@@ -3229,7 +3229,6 @@ itrace("wait_for: blocking wait for %d returns %d child = %p", (int)pid, r, chil
 	 around it.
 
 	 Things that don't:
-		$PROMPT_COMMAND execution
 		process substitution
        */
 #if 0

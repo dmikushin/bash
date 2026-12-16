@@ -348,7 +348,6 @@ extern char *make_absolute (const char *, const char *);
 extern char *base_pathname (char *);
 extern char *full_pathname (char *);
 extern char *polite_directory_format (char *);
-extern char *trim_pathname (char *, int);
 extern char *printable_filename (char *, int);
 
 extern char *extract_colon_unit (char *, int *);
