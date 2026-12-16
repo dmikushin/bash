@@ -1,0 +1,93 @@
+# libbuiltins: the shell builtins. mkbuiltins turns each .def file into its
+# C source, and all of them together into builtins.c (the table) and
+# builtext.h (the declarations).
+set(BASH_DEFS
+  alias.def bind.def break.def builtin.def caller.def cd.def colon.def
+  command.def declare.def echo.def enable.def eval.def getopts.def
+  exec.def exit.def fc.def fg_bg.def hash.def help.def history.def
+  jobs.def kill.def let.def read.def return.def set.def setattr.def
+  shift.def source.def suspend.def test.def times.def trap.def type.def
+  ulimit.def umask.def wait.def reserved.def pushd.def shopt.def
+  printf.def complete.def mapfile.def)
+list(TRANSFORM BASH_DEFS PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE _def_paths)
+
+set(_includes
+  "${CMAKE_CURRENT_BINARY_DIR}" "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}"
+  "${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/lib" "${CMAKE_CURRENT_SOURCE_DIR}"
+  ${BASH_INTL_INCLUDES})
+
+# The build tools of this directory, compiled like its objects.
+function(bash_builtins_tool name)
+  add_executable(${name} ${ARGN})
+  target_compile_definitions(${name} PRIVATE SHELL)
+  target_include_directories(${name} PRIVATE ${_includes})
+  target_compile_options(${name} PRIVATE ${STYLE_CFLAGS} ${DEBUG})
+endfunction()
+bash_builtins_tool(mkbuiltins mkbuiltins.c)
+
+# --enable-separate-helpfiles: the long help texts live in files under
+# HELPDIR instead of in the shell; --disable-single-help-strings splits each
+# into lines.
+set(_helpdir_define "")
+if(BASH_SEPARATE_HELPFILES)
+  set(BASH_HELPDIR "${CMAKE_INSTALL_FULL_DATADIR}/bash/helpfiles" CACHE PATH
+    "where the help builtin finds its help files")
+  set(_helpdir_define -H "${BASH_HELPDIR}")
+endif()
+set(_helpstrings "")
+if(NOT BASH_SINGLE_HELP_STRINGS)
+  set(_helpstrings -S)
+endif()
+
+add_custom_command(OUTPUT builtext.h builtins.c
+  COMMAND mkbuiltins -externfile builtext.h -includefile builtext.h
+    -structfile builtins.c -noproduction -D "${CMAKE_CURRENT_SOURCE_DIR}"
+    ${_helpdir_define} ${_helpstrings} ${_def_paths}
+  DEPENDS mkbuiltins ${_def_paths}
+  COMMENT "Generating builtins.c and builtext.h")
+
+set(_generated "")
+foreach(_def IN LISTS BASH_DEFS)
+  if(_def STREQUAL "reserved.def")
+    continue()   # documentation only: no functions, no object
+  endif()
+  string(REGEX REPLACE "\\.def$" ".c" _c "${_def}")
+  add_custom_command(OUTPUT ${_c}
+    COMMAND mkbuiltins -D "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/${_def}"
+    DEPENDS mkbuiltins ${_def}
+    COMMENT "Generating builtins/${_c}")
+  list(APPEND _generated "${CMAKE_CURRENT_BINARY_DIR}/${_c}")
+endforeach()
+
+# pipesize.h: psize.sh measures the pipe buffer with psize.aux.
+bash_builtins_tool(psize.aux psize.c)
+add_custom_command(OUTPUT pipesize.h
+  COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/psize.sh" > pipesize.h
+  DEPENDS psize.aux psize.sh
+  COMMENT "Generating pipesize.h")
+
+add_library(builtins STATIC
+  "${CMAKE_CURRENT_BINARY_DIR}/builtins.c" ${_generated}
+  common.c evalfile.c evalstring.c getopt.c bashgetopt.c
+  "${CMAKE_CURRENT_BINARY_DIR}/builtext.h" "${CMAKE_CURRENT_BINARY_DIR}/pipesize.h")
+target_compile_definitions(builtins PRIVATE SHELL)
+target_include_directories(builtins PRIVATE ${_includes})
+target_compile_options(builtins PRIVATE ${STYLE_CFLAGS} ${DEBUG})
+add_dependencies(builtins bash-generated-headers)
+
+if(BASH_SEPARATE_HELPFILES)
+  # gen-helpfiles writes one file per builtin from a table mkbuiltins makes
+  # without the functions.
+  add_custom_command(OUTPUT tmpbuiltins.c tmpbuiltins.h
+    COMMAND mkbuiltins -externfile tmpbuiltins.h -structfile tmpbuiltins.c
+      -noproduction -nofunctions -D "${CMAKE_CURRENT_SOURCE_DIR}" ${_helpstrings} ${_def_paths}
+    DEPENDS mkbuiltins ${_def_paths})
+  bash_builtins_tool(gen-helpfiles gen-helpfiles.c
+    "${CMAKE_CURRENT_BINARY_DIR}/tmpbuiltins.c" "${CMAKE_CURRENT_BINARY_DIR}/tmpbuiltins.h")
+  add_custom_command(OUTPUT helpfiles.stamp
+    COMMAND gen-helpfiles ${_helpdir_define}
+    COMMAND ${CMAKE_COMMAND} -E touch helpfiles.stamp
+    DEPENDS gen-helpfiles)
+  add_custom_target(helpdoc ALL DEPENDS helpfiles.stamp)
+  install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/helpfiles/" DESTINATION "${BASH_HELPDIR}")
+endif()

@@ -27,21 +27,15 @@ see the file COPYING.
 A number of frequently-asked questions are answered in the file
 `doc/FAQ'. (That file is no longer updated.)
 
-To compile Bash, type `./configure', then `make'.  Bash auto-configures
-the build process, so no further intervention should be necessary. Bash
-builds with `gcc' by default if it is available.  If you want to use `cc'
-instead, type
+To compile Bash, type `cmake -S . -B build', then `cmake --build build'.
+The configuration step checks what the system provides, so no further
+intervention should be necessary.  To use a particular compiler, name
+it the first time you configure:
 
-	CC=cc ./configure
-
-if you are using a Bourne-style shell.  If you are not, the following
-may work:
-
-	env CC=cc ./configure
+	CC=cc cmake -S . -B build
 
 Read the file INSTALL in this directory for more information about how
-to customize and control the build process, including how to build in a
-directory different from the source directory. The file NOTES contains
+to customize and control the build process. The file NOTES contains
 platform-specific installation and configuration information.
 
 If you are a csh user and wish to convert your csh aliases to Bash

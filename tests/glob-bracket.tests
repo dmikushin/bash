@@ -35,7 +35,7 @@ cd $WORK_DIR || {
 	exit 1
 }
 
-eval $(grep -E '^(CC |SHOBJ_).*=' $BUILD_DIR/examples/loadables/Makefile | sed -e 's/[ ]*=[ ]*/="/' -e 's/\$@/strmatch/' -e 's/$/"/' )
+eval $(grep -E '^(CC |SHOBJ_).*=' $BUILD_DIR/examples/loadables/Makefile.inc | sed -e 's/[ ]*=[ ]*/="/' -e 's/\$@/strmatch/' -e 's/$/"/' )
 
 if [ "$SHOBJ_STATUS" != "supported" ]; then
 	echo "glob-bracket: shared objects not supported, cannot continue" >&2

@@ -7,7 +7,6 @@
 CWRU		d
 CWRU/misc	d
 builtins	d
-cross-build	d
 doc	d
 examples	d
 #examples/obashdb	d
@@ -35,11 +34,37 @@ lib/readline/examples d
 lib/sh		d
 lib/termcap	d
 lib/tilde	d
-m4		d
 po		d
 support		d
 tests		d
 tests/misc	d
+CMakeLists.txt	f
+config.h.cmake	f
+buildconf.h.cmake	f
+version.h.in	f
+cmake	d
+cmake/checks	d
+cmake/AutoconfChecks.cmake	f
+cmake/BashConfigure.cmake	f
+cmake/BashGettextChecks.cmake	f
+cmake/BashSystemChecks.cmake	f
+cmake/checks/c_stack_direction.c	f
+cmake/checks/func_chown_works.c	f
+cmake/checks/func_iconv_works.c	f
+cmake/checks/func_mmap_fixed_mapped.c	f
+cmake/checks/func_working_mktime.c	f
+cmake/checks/pthread_rwlock_rdlock_prefer_writer.c	f
+builtins/CMakeLists.txt	f
+doc/CMakeLists.txt	f
+examples/loadables/CMakeLists.txt	f
+lib/glob/CMakeLists.txt	f
+lib/intl/CMakeLists.txt	f
+lib/malloc/CMakeLists.txt	f
+lib/readline/CMakeLists.txt	f
+lib/sh/CMakeLists.txt	f
+lib/termcap/CMakeLists.txt	f
+lib/tilde/CMakeLists.txt	f
+support/CMakeLists.txt	f
 ABOUT-NLS	f
 ChangeLog	c CWRU/changelog
 CHANGES		f
@@ -54,13 +79,8 @@ README		f
 RBASH		f
 AUTHORS		f
 Y2K		f
-configure.ac	f
-configure	f	755
-Makefile.in	f
 config-top.h	f
 config-bot.h	f
-config.h.in	f
-aclocal.m4	f
 array.c		f
 array2.c	f
 arrayfunc.c	f
@@ -149,12 +169,10 @@ bashtypes.h	f
 mailcheck.h	f
 xmalloc.h	f
 pathnames.h.in	f
-buildconf.h.in	f
 # order is important here
 y.tab.c		F
 y.tab.h		F
 parser-built	F
-builtins/Makefile.in	f
 builtins/alias.def	f
 builtins/bind.def	f
 builtins/break.def	f
@@ -211,11 +229,6 @@ builtins/psize.sh	f
 builtins/bashgetopt.c	f
 builtins/common.h	f
 builtins/bashgetopt.h	f
-#cross-build/cygwin32.cache	f
-cross-build/msys32.cache	f
-cross-build/x86-beos.cache	f
-cross-build/opennt.cache	f
-cross-build/qnx.cache	f
 include/ansi_stdlib.h	f
 include/chartypes.h	f
 include/filecntl.h	f
@@ -241,7 +254,6 @@ include/timer.h		f
 include/typemax.h	f
 include/unionwait.h	f
 include/unlocked-io.h	f
-lib/glob/Makefile.in	f
 lib/glob/sm_loop.c	f
 lib/glob/smatch.c	f
 lib/glob/strmatch.c	f
@@ -255,7 +267,6 @@ lib/glob/xmbsrtowcs.c	f
 lib/glob/collsyms.h	f
 lib/glob/doc/Makefile	f
 lib/glob/doc/glob.texi	f
-lib/intl/Makefile.in	f
 lib/intl/VERSION	f
 lib/intl/ref-add.sin	f
 lib/intl/ref-del.sin	f
@@ -327,7 +338,6 @@ lib/intl/vasnwprintf.h	f
 lib/intl/verify.h	f
 lib/intl/wprintf-parse.h	f
 lib/intl/xsize.h	f
-lib/malloc/Makefile.in	f
 lib/malloc/getpagesize.h	f
 lib/malloc/imalloc.h	f
 lib/malloc/mstats.h	f
@@ -347,7 +357,6 @@ lib/malloc/stub.c	f
 lib/malloc/i386-alloca.s	f
 lib/malloc/x386-alloca.s	f
 lib/readline/COPYING	f
-lib/readline/Makefile.in	f
 lib/readline/ChangeLog	f
 lib/readline/README	f
 lib/readline/STANDALONE f
@@ -433,7 +442,6 @@ lib/readline/examples/rl-callbacktest.c	f
 lib/readline/examples/rl.c	f
 lib/readline/examples/rlcat.c	f
 lib/readline/examples/Inputrc	f
-lib/sh/Makefile.in	f
 lib/sh/anonfile.c	f
 lib/sh/casemod.c	f
 lib/sh/clktck.c		f
@@ -515,63 +523,16 @@ lib/sh/zgetline.c	f
 lib/sh/zmapfd.c		f
 lib/sh/zread.c		f
 lib/sh/zwrite.c		f
-lib/termcap/Makefile.in	f
 lib/termcap/ltcap.h	f
 lib/termcap/termcap.c	f
 lib/termcap/termcap.h	f
 lib/termcap/tparam.c	f
 lib/termcap/version.c	f
 lib/tilde/README	f
-lib/tilde/Makefile.in	f
 lib/tilde/tilde.c	f
 lib/tilde/tilde.h	f
 lib/tilde/shell.c	f
-m4/unlocked-io.m4	f
-m4/strtoimax.m4		f
-m4/stat-time.m4		f
-m4/timespec.m4		f
-m4/bison.m4		f
-m4/c-bool.m4		f
-m4/codeset.m4		f
-m4/d-type.m4		f
-m4/extern-inline.m4	f
-m4/fcntl-o.m4		f
-m4/flexmember.m4	f
-m4/gettext.m4		f
-m4/glibc2.m4		f
-m4/glibc21.m4		f
-m4/host-cpu-c-abi.m4	f
-m4/iconv.m4		f
-m4/intdiv0.m4		f
-m4/intl-thread-locale.m4	f
-m4/intl.m4		f
-m4/intlmacosx.m4	f
-m4/intmax.m4		f
-m4/inttypes-pri.m4	f
-m4/inttypes.m4		f
-m4/inttypes_h.m4	f
-m4/lcmessage.m4		f
-m4/lib-ld.m4		f
-m4/lib-link.m4		f
-m4/lib-prefix.m4	f
-m4/locale_h.m4		f
-m4/lock.m4		f
-m4/nls.m4		f
-m4/po.m4		f
-m4/printf-posix.m4	f
-m4/progtest.m4		f
-m4/pthread_rwlock_rdlock.m4	f
-m4/size_max.m4		f
-m4/stdint_h.m4		f
-m4/threadlib.m4		f
-m4/uintmax_t.m4		f
-m4/ulonglong.m4		f
-m4/visibility.m4	f
-m4/wchar_t.m4		f
-m4/wint_t.m4		f
-m4/xsize.m4		f
 po/LINGUAS		f
-po/Makefile.in.in	f
 po/Makevars		f
 po/POTFILES.in		f
 po/README		f
@@ -676,7 +637,6 @@ CWRU/README		f
 CWRU/changelog		f
 CWRU/sh-redir-hack	f
 doc/FAQ		f
-doc/Makefile.in	f
 doc/bash.1	f
 doc/bashbug.1	f
 doc/builtins.1	f
@@ -714,22 +674,13 @@ doc/rose94.pdf	f
 doc/aosa-bash.pdf	f
 doc/aosa-bash-full.pdf	f
 #
-support/Makefile.in	f
 support/bash.pc.in	f
 support/bashversion.c	f
 #support/checkbashisms	f	755
-support/config.guess	f
-support/config.rpath	f	755
-support/config.sub	f
 support/printenv.sh	f	755
 support/printenv.c	f
 support/bash.xbm	f
-support/missing		f	755
 support/mkclone		f	755
-support/mkconffiles	f	755
-support/mkdirs		f	755
-support/mkinstalldirs	f	755
-support/mkversion.sh	f	755
 support/mksignames.c	f
 support/signames.c	f
 support/siglen.c	f
@@ -741,11 +692,8 @@ support/zecho.c		f
 support/xcase.c		f
 support/SYMLINKS	f
 support/fixlinks	f	755
-support/install-sh	f	755
 support/texi2dvi	f	755
-support/texi2html	f	755
 #support/xenix-link.sh	f	755
-support/shobj-conf	f	755
 support/rlvers.sh	f	755
 examples/INDEX.txt	f
 examples/INDEX.html	f
@@ -766,7 +714,6 @@ examples/complete/bashcc-1.0.1.tar.gz	f
 examples/loadables/README	f
 examples/loadables/template.c	f
 examples/loadables/loadables.h	f
-examples/loadables/Makefile.in	f
 examples/loadables/Makefile.inc.in	f
 examples/loadables/Makefile.sample.in	f
 examples/loadables/necho.c	f
@@ -815,7 +762,6 @@ examples/loadables/ln.c		f
 examples/loadables/mypid.c	f
 examples/loadables/unlink.c	f
 examples/loadables/stat.c	f
-examples/loadables/perl/Makefile.in	f
 examples/loadables/perl/README	f
 examples/loadables/perl/bperl.c	f
 examples/loadables/perl/iperl.c	f
