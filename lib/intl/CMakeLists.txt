@@ -57,6 +57,8 @@ set_target_properties(bash-intl PROPERTIES OUTPUT_NAME intl)
 target_compile_definitions(bash-intl PRIVATE
   LOCALEDIR="${BASH_LOCALEDIR}" LOCALE_ALIAS_PATH="${BASH_LOCALEDIR}"
   LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}" IN_LIBINTL BUILDING_LIBINTL SHELL)
+# The top Makefile handed LOCAL_CFLAGS to this one as XCFLAGS.
+target_compile_options(bash-intl PRIVATE ${LOCAL_CFLAGS})
 target_include_directories(bash-intl PRIVATE
   "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}"
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}")

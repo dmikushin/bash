@@ -87,7 +87,7 @@ endif()
 # configure's STYLE_CFLAGS: with GCC and the default CFLAGS, silence the two
 # warnings bash's style triggers everywhere.
 set(STYLE_CFLAGS "")
-if(BASH_AUTO_CFLAGS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+if(BASH_AUTO_CFLAGS AND BASH_GCC)
   set(STYLE_CFLAGS -Wno-parentheses -Wno-format-security)
 endif()
 # configure's PROFILE_FLAGS: compiled into the shell and the libraries whose
@@ -100,7 +100,7 @@ if(BASH_PROFILING)
   set(MALLOC_DEBUG "")
 endif()
 # The Makefile's STATIC_LD: -static on every link with GCC.
-if(BASH_STATIC_LINK AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+if(BASH_STATIC_LINK AND BASH_GCC)
   add_link_options(-static)
 endif()
 
@@ -121,6 +121,26 @@ set(BASH_SYSTEM_DEFINITIONS
 if(USE_INCLUDED_LIBINTL)
   add_subdirectory(lib/intl)
 endif()
+
+# How a loadable builtin is compiled and linked, for bash.pc and the
+# loadables' Makefile.inc: support/shobj-conf's values, from CMake's
+# knowledge of the platform, with shobj-conf's own for macOS.
+macro(bash_shobj_flags)
+  set(SHOBJ_CC "${CMAKE_C_COMPILER}")
+  set(SHOBJ_LD "\${CC}")
+  set(SHOBJ_XLDFLAGS "")
+  set(SHOBJ_LIBS "")
+  if(APPLE)
+    set(SHOBJ_CFLAGS -fno-common)
+    set(SHOBJ_LDFLAGS "-dynamiclib -dynamic -undefined dynamic_lookup")
+  else()
+    set(SHOBJ_CFLAGS "${CMAKE_SHARED_LIBRARY_C_FLAGS}")
+    set(SHOBJ_LDFLAGS "${CMAKE_SHARED_LIBRARY_CREATE_C_FLAGS}")
+    if(CMAKE_SHARED_LIBRARY_SONAME_C_FLAG)
+      string(APPEND SHOBJ_LDFLAGS " ${CMAKE_SHARED_LIBRARY_SONAME_C_FLAG}$@")
+    endif()
+  endif()
+endmacro()
 
 # Host tools: programs bash's build runs to generate sources, compiled like
 # the top directory's objects but without profiling (CCFLAGS_FOR_BUILD).
@@ -242,11 +262,13 @@ list(APPEND BASH_LINK ${TERMCAP_LIB} bash-tilde)
 if(TARGET bash-malloc)
   list(APPEND BASH_LINK bash-malloc)
 endif()
+# The Makefile's INTL_LIB, then LIBICONV, which lib/sh needs on its own.
 if(USE_INCLUDED_LIBINTL)
   list(APPEND BASH_LINK bash-intl ${LIBICONV} ${LIBTHREAD})
 else()
   list(APPEND BASH_LINK ${LIBINTL})
 endif()
+list(APPEND BASH_LINK ${LIBICONV})
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})
 target_link_libraries(bash PRIVATE ${BASH_LINK})
 

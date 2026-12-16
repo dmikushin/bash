@@ -89,7 +89,8 @@ LIBC=musl
       set(host_vendor pc)
     endif()
   elseif(CMAKE_SYSTEM_NAME STREQUAL "HP-UX")
-    string(REGEX REPLACE "^[^.]*\\.[0B]*" "" _rev "${CMAKE_SYSTEM_VERSION}")
+    # config.guess: sed 's/[^.]*.[0B]*//', the first match only.
+    string(REGEX REPLACE "^[^.]*.[0B]*(.*)$" "\\1" _rev "${CMAKE_SYSTEM_VERSION}")
     set(host_os "hpux${_rev}")
     set(host_vendor hp)
   elseif(CMAKE_SYSTEM_NAME STREQUAL "AIX")
@@ -155,6 +156,14 @@ option(BASH_STRICT_POSIX_DEFAULT "configure bash to be posix-conformant by defau
 option(BASH_TRANSLATABLE_STRINGS "include support for $\"...\" translatable strings" ${_on})
 option(BASH_XPG_ECHO_DEFAULT "make the echo builtin expand escape sequences by default" OFF)
 
+# configure's GCC: any compiler that defines __GNUC__ (Clang does).
+bash_egrep_cpp(_bash_not_gnuc "not_gnuc" "#ifndef __GNUC__\n not_gnuc\n#endif\n")
+if(_bash_not_gnuc)
+  set(BASH_GCC OFF)
+else()
+  set(BASH_GCC ON)
+endif()
+
 # Options that alter how bash is compiled and linked.
 set(_memscramble ON)
 if(host_os MATCHES "^sco3\\.2v[45]")
@@ -170,7 +179,7 @@ endif()
 # configure put -static into LDFLAGS before its checks (with GCC, except on
 # Solaris, and on Linux not when profiling), so the checks link statically
 # too: a static program has no weak fputs, for one.
-if(BASH_STATIC_LINK AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND NOT host_os MATCHES "^solaris2")
+if(BASH_STATIC_LINK AND BASH_GCC AND NOT host_os MATCHES "^solaris2")
   if(NOT (host_os MATCHES "^linux" AND BASH_PROFILING))
     set(BASH_CHECK_LINK_OPTIONS -static)
   endif()
@@ -471,22 +480,26 @@ if(NOT ac_cv_c_const)
 endif()
 
 # AC_C_INLINE: the first keyword that works; nothing to define for "inline".
-foreach(_kw inline __inline__ __inline)
-  bash_try(COMPILE ac_cv_c_inline_${_kw} "#ifndef __cplusplus
+if(NOT DEFINED CACHE{ac_cv_c_inline})
+  set(_inline no)
+  foreach(_kw inline __inline__ __inline)
+    bash_try(COMPILE _bash_inline_${_kw} "#ifndef __cplusplus
 typedef int foo_t;
 static ${_kw} foo_t static_foo (void) {return 0; }
 ${_kw} foo_t foo (void) {return 0; }
 #endif
 ")
-  if(ac_cv_c_inline_${_kw})
-    if(NOT _kw STREQUAL "inline")
-      bash_define(inline ${_kw})
+    if(_bash_inline_${_kw})
+      set(_inline ${_kw})
+      break()
     endif()
-    break()
-  endif()
-endforeach()
-if(NOT ac_cv_c_inline_inline AND NOT ac_cv_c_inline___inline__ AND NOT ac_cv_c_inline___inline)
+  endforeach()
+  set(ac_cv_c_inline ${_inline} CACHE INTERNAL "")
+endif()
+if(ac_cv_c_inline STREQUAL "no")
   bash_define(inline "")
+elseif(NOT ac_cv_c_inline STREQUAL "inline")
+  bash_define(inline ${ac_cv_c_inline})
 endif()
 
 # AC_C_BIGENDIAN: CMake knows the byte order; ac_cv_c_bigendian overrides.
@@ -538,10 +551,10 @@ endif()
 
 # AC_C_RESTRICT: the first spelling that works, preferring the ones a C++
 # compiler also accepts.
-set(_restrict "")
-foreach(_kw __restrict__ __restrict _Restrict restrict)
-  string(MAKE_C_IDENTIFIER "${_kw}" _id)
-  bash_program(_text "typedef int *int_ptr;
+if(NOT DEFINED CACHE{ac_cv_c_restrict})
+  set(_restrict no)
+  foreach(_kw __restrict__ __restrict _Restrict restrict)
+    bash_program(_text "typedef int *int_ptr;
 	   int foo (int_ptr ${_kw} ip) { return ip[0]; }
 	   int bar (int [${_kw}]); /* Catch GCC bug 14050.  */
 	   int bar (int ip[${_kw}]) { return ip[0]; }
@@ -550,16 +563,18 @@ foreach(_kw __restrict__ __restrict _Restrict restrict)
 	   t[0] = 0;
 	   return foo (t) + bar (t);
 ")
-  bash_try(COMPILE ac_cv_c_restrict_${_id} "${_text}")
-  if(ac_cv_c_restrict_${_id})
-    set(_restrict "${_kw}")
-    break()
-  endif()
-endforeach()
-if(_restrict STREQUAL "")
+    bash_try(COMPILE _bash_restrict_${_kw} "${_text}")
+    if(_bash_restrict_${_kw})
+      set(_restrict ${_kw})
+      break()
+    endif()
+  endforeach()
+  set(ac_cv_c_restrict ${_restrict} CACHE INTERNAL "")
+endif()
+if(ac_cv_c_restrict STREQUAL "no")
   bash_define(restrict "/**/")
-elseif(NOT _restrict STREQUAL "restrict")
-  bash_define(restrict "${_restrict}")
+elseif(NOT ac_cv_c_restrict STREQUAL "restrict")
+  bash_define(restrict "${ac_cv_c_restrict}")
 endif()
 
 # gl_C_BOOL

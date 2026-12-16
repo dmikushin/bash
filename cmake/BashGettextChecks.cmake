@@ -17,7 +17,7 @@ bash_egrep_cpp(ac_cv_gnu_library_2 "Lucky GNU user" [[#include <features.h>
 
 # gl_VISIBILITY
 set(HAVE_VISIBILITY 0)
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+if(BASH_GCC)
   bash_program(_text "" "")
   set(BASH_TRY_FLAGS -Werror)
   bash_try(COMPILE gl_cv_cc_vis_werror "${_text}")
