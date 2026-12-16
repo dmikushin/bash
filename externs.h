@@ -140,7 +140,6 @@ extern int set_locale_var (const char *, const char *);
 extern int set_lang (const char *, const char *);
 extern void set_default_lang (void);
 extern char *get_locale_var (const char *);
-extern char *localetrans (const char *, int, size_t *);
 extern char *mk_msgstr (char *, int *);
 extern char *locale_expand (const char *, int, int, int, size_t *);
 #ifndef locale_decpoint

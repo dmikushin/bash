@@ -47,7 +47,6 @@ extern int errno;
 extern const char *locale_charset (void);
 #endif
 
-extern void init_notfound_str (void);	/* from execute_cmd.c */
 
 extern int dump_translatable_strings, dump_po_strings;
 
@@ -59,10 +58,6 @@ int singlequote_translations = 0;	/* single-quote output of $"..." */
 
 /* The current locale when the program begins */
 static char *default_locale;
-
-/* The current domain for textdomain(3). */
-static char *default_domain;
-static char *default_dir;
 
 /* tracks the value of LC_ALL; used to override values for other locale
    categories */
@@ -91,8 +86,6 @@ set_default_locale (void)
 #else
   default_locale = savestring ("C");
 #endif /* HAVE_SETLOCALE */
-  bindtextdomain (PACKAGE, LOCALEDIR);
-  textdomain (PACKAGE);
 
   locale_mb_cur_max = MB_CUR_MAX;
   locale_utf8locale = locale_isutf8 (default_locale);
@@ -158,25 +151,6 @@ set_default_locale_vars (void)
 
 #endif /* HAVE_SETLOCALE */
 
-  val = get_string_value ("TEXTDOMAIN");
-  if (val && *val)
-    {
-      FREE (default_domain);
-      default_domain = savestring (val);
-      if (default_dir && *default_dir)
-	bindtextdomain (default_domain, default_dir);
-    }
-
-  val = get_string_value ("TEXTDOMAINDIR");
-  if (val && *val)
-    {
-      FREE (default_dir);
-      default_dir = savestring (val);
-      if (default_domain && *default_domain)
-	bindtextdomain (default_domain, default_dir);
-    }
-
-  init_notfound_str ();		/* force a gettext call early on */
 }
 
 /* Set one of the locale categories (specified by VAR) to VALUE.  Returns 1
@@ -189,26 +163,9 @@ set_locale_var (const char *var, const char *value)
 
   x = "";
   errno = 0;
-  if (var[0] == 'T' && var[10] == 0)		/* TEXTDOMAIN */
-    {
-      FREE (default_domain);
-      default_domain = value ? savestring (value) : (char *)NULL;
-      if (default_dir && *default_dir)
-	bindtextdomain (default_domain, default_dir);
-      return (1);
-    }
-  else if (var[0] == 'T')			/* TEXTDOMAINDIR */
-    {
-      FREE (default_dir);
-      default_dir = value ? savestring (value) : (char *)NULL;
-      if (default_domain && *default_domain)
-	bindtextdomain (default_domain, default_dir);
-      return (1);
-    }
-
   /* var[0] == 'L' && var[1] == 'C' && var[2] == '_' */
 
-  else if (var[3] == 'A')			/* LC_ALL */
+  if (var[3] == 'A')			/* LC_ALL */
     {
       FREE (lc_all);
       if (value)
@@ -419,16 +376,12 @@ reset_locale_vars (void)
 }
 
 #if defined (TRANSLATABLE_STRINGS)
-/* Translate the contents of STRING, a $"..." quoted string, according
-   to the current locale.  In the `C' or `POSIX' locale, or if gettext()
-   is not available, the passed string is returned unchanged.  The
-   length of the translated string is returned in LENP, if non-null. */
-char *
+/* $"..." strings are not translated (there is no Native Language Support):
+   return a copy of STRING, LEN bytes long, and its length in LENP. */
+static char *
 localetrans (const char *string, int len, size_t *lenp)
 {
-  char *locale, *t;
-  char *translated;
-  size_t tlen;
+  char *t;
 
   /* Don't try to translate null strings. */
   if (string == 0 || *string == 0)
@@ -438,42 +391,10 @@ localetrans (const char *string, int len, size_t *lenp)
       return ((char *)NULL);
     }
 
-  locale = get_locale_var ("LC_MESSAGES");
-
-  /* If we don't have setlocale() or the current locale is `C' or `POSIX',
-     just return the string.  If we don't have gettext(), there's no use
-     doing anything else. */
-  if (locale == 0 || locale[0] == '\0' ||
-      (locale[0] == 'C' && locale[1] == '\0') || STREQ (locale, "POSIX"))
-    {
-      t = (char *)xmalloc (len + 1);
-      strcpy (t, string);
-      if (lenp)
-	*lenp = len;
-      return (t);
-    }
-
-  /* Now try to translate it. */
-  if (default_domain && *default_domain)
-    translated = dgettext (default_domain, string);
-  else
-    translated = (char *)string;
-
-  if (translated == string)	/* gettext returns its argument if untranslatable */
-    {
-      t = (char *)xmalloc (len + 1);
-      strcpy (t, string);
-      if (lenp)
-	*lenp = len;
-    }
-  else
-    {
-      tlen = strlen (translated);
-      t = (char *)xmalloc (tlen + 1);
-      strcpy (t, translated);
-      if (lenp)
-	*lenp = tlen;
-    }
+  t = (char *)xmalloc (len + 1);
+  strcpy (t, string);
+  if (lenp)
+    *lenp = len;
   return (t);
 }
 
@@ -521,9 +442,7 @@ mk_msgstr (char *string, int *foundnlp)
   return result;
 }
 
-/* $"..." -- Translate the portion of STRING between START and END
-   according to current locale using gettext (if available) and return
-   the result.  The caller will take care of leaving the quotes intact.
+/* $"..." -- the portion of STRING between START and END, untranslated.  The caller will take care of leaving the quotes intact.
    The string will be left without the leading `$' by the caller.
    If translation is performed, the translated string will be double-quoted
    by the caller.  The length of the translated string is returned in LENP,

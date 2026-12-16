@@ -14,7 +14,7 @@ list(TRANSFORM BASH_DEFS PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE 
 set(_includes
   "${CMAKE_CURRENT_BINARY_DIR}" "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}"
   "${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/lib" "${CMAKE_CURRENT_SOURCE_DIR}"
-  ${BASH_INTL_INCLUDES})
+ )
 
 # The build tools of this directory, compiled like its objects.
 function(bash_builtins_tool name)

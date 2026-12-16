@@ -20,5 +20,5 @@ target_compile_definitions(bash-sh PRIVATE SHELL)
 target_include_directories(bash-sh PRIVATE
   "${CMAKE_CURRENT_BINARY_DIR}" "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}"
   "${PROJECT_SOURCE_DIR}/lib" "${PROJECT_SOURCE_DIR}/include" "${CMAKE_CURRENT_SOURCE_DIR}"
-  ${BASH_INTL_INCLUDES})
+ )
 target_compile_options(bash-sh PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})

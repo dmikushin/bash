@@ -5655,8 +5655,6 @@ static struct name_and_function special_vars[] = {
   { "POSIXLY_CORRECT", sv_strict_posix },
 
 
-  { "TEXTDOMAIN", sv_locale },
-  { "TEXTDOMAINDIR", sv_locale },
 
 #if defined (HAVE_TZSET)
   { "TZ", sv_tz },
@@ -5892,7 +5890,7 @@ sv_locale (const char *name)
   if (name[0] == 'L' && name[1] == 'A')	/* LANG */
     r = set_lang (name, v);
   else
-    r = set_locale_var (name, v);		/* LC_*, TEXTDOMAIN* */
+    r = set_locale_var (name, v);		/* LC_* */
 
 #if 1
   if (r == 0 && posixly_correct)

@@ -121,18 +121,6 @@ Here is a complete list of them.
      systems for which this should be turned off, and the build
      disables this option automatically for a number of systems.
 
-‘-DCMAKE_PREFIX_PATH=PREFIX’ (libintl)
-     Look for a locally-installed libintl in PREFIX as well.  Bash uses
-     the C library's GNU gettext, else an installed libintl, else the
-     one in ‘lib/intl’.
-
-‘-DBASH_INCLUDED_GETTEXT=ON’
-     Build and use the gettext in ‘lib/intl’ even when the system has
-     one.
-
-‘-DBASH_NLS=OFF’
-     Build without Native Language Support: no translated messages.
-
 ‘-DCMAKE_PREFIX_PATH=PREFIX’ (libiconv)
      Define this to make Bash look for libiconv in PREFIX instead of the
      standard system locations.  The Bash distribution does not include

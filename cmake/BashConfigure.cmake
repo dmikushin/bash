@@ -165,7 +165,7 @@ if(host_os MATCHES "^sco3\\.2v[45]")
 endif()
 option(BASH_MEM_SCRAMBLE "scramble memory on calls to malloc and free" ${_memscramble})
 option(BASH_PROFILING "allow profiling with gprof" OFF)
-# Packages: --with-bash-malloc, --with-afs, --with-included-gettext.
+# Packages: --with-bash-malloc, --with-afs.
 set(_bash_malloc ON)
 foreach(_pattern "^alpha" "[Cc]ray" "-osf1" "-dgux" "^sparc-svr4" "^m68k-sysv$"
     "-bsdi2\\.1$" "-bsdi3\\.." "-opennt" "-interix" "-beos" "^sparc-linux" "-aix"
@@ -178,7 +178,6 @@ foreach(_pattern "^alpha" "[Cc]ray" "-osf1" "-dgux" "^sparc-svr4" "^m68k-sysv$"
 endforeach()
 option(BASH_MALLOC "use the Bash version of malloc" ${_bash_malloc})
 option(BASH_AFS "if you are running AFS" OFF)
-option(BASH_INCLUDED_GETTEXT "use the GNU gettext library included here (lib/intl)" OFF)
 
 set(DEBUGGER_START_FILE "${CMAKE_INSTALL_FULL_DATADIR}/bashdb/bashdb-main.inc" CACHE STRING
   "location of bash debugger initialization file")
@@ -551,8 +550,8 @@ if(gl_cv_c_bool)
   bash_define(HAVE_C_BOOL)
 endif()
 
-# --- BASH_GNU_GETTEXT and the gnulib checks it pulls in ----------------------
-include(BashGettextChecks)
+# --- the libc checks configure's gettext section made -------------------------
+include(BashLibcChecks)
 
 # --- header files ------------------------------------------------------------
 
@@ -733,16 +732,9 @@ if(NOT ac_cv_func_working_mktime)
   list(APPEND BASH_LIBOBJS mktime)
 endif()
 
-# Checks for lib/intl and related code.
-bash_check_headers(argz.h errno.h fcntl.h malloc.h stdio_ext.h)
-bash_define(HAVE_MALLOC)
-bash_func_mmap()
-bash_check_funcs(__argz_count __argz_next __argz_stringify dcgettext
-  locale_charset mempcpy
-  munmap mremap stpcpy strcspn)
-if(USE_INCLUDED_LIBINTL)
-  bash_define(HAVE_LOCALE_CHARSET 1)
-endif()
+
+# lib/malloc grows blocks in place with mremap.
+bash_check_funcs(mremap)
 
 # --- BASH_CHECK_MULTIBYTE ------------------------------------------------------
 bash_check_headers(wctype.h)
@@ -816,7 +808,7 @@ if(bash_cv_wcwidth_broken)
 endif()
 if(am_cv_func_iconv STREQUAL "yes")
   set(_save "${BASH_CHECK_LIBS}")
-  list(APPEND BASH_CHECK_LIBS ${LIBINTL} ${LIBICONV})
+  list(APPEND BASH_CHECK_LIBS ${LIBICONV})
   bash_check_funcs(locale_charset)
   set(BASH_CHECK_LIBS "${_save}")
 endif()

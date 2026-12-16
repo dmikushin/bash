@@ -91,8 +91,7 @@ if(BASH_AUTO_CFLAGS AND BASH_GCC)
   set(STYLE_CFLAGS -Wno-parentheses -Wno-format-security)
 endif()
 # configure's PROFILE_FLAGS: compiled into the shell and the libraries whose
-# Makefiles named it (not intl or the
-# top-level build tools), and linked into bash.
+# Makefiles named it (not the top-level build tools), and linked into bash.
 set(BASH_PROFILE_FLAGS "")
 if(BASH_PROFILING)
   set(BASH_PROFILE_FLAGS -pg)
@@ -102,7 +101,6 @@ endif()
 
 # Every compilation sees config.h; the compile definitions configure passed
 # on every command line.
-set(BASH_LOCALEDIR "${CMAKE_INSTALL_FULL_LOCALEDIR}")
 add_compile_definitions(HAVE_CONFIG_H)
 
 # The definitions the top-level Makefile gave its own objects (SYSTEM_FLAGS
@@ -110,13 +108,7 @@ add_compile_definitions(HAVE_CONFIG_H)
 set(BASH_SYSTEM_DEFINITIONS
   PROGRAM="bash" CONF_HOSTTYPE="${host_cpu}" CONF_OSTYPE="${host_os}"
   CONF_MACHTYPE="${host}" CONF_VENDOR="${host_vendor}"
-  LOCALEDIR="${BASH_LOCALEDIR}" PACKAGE="${PACKAGE_NAME}")
-
-# lib/intl first when it is built: everything else, the host tools included,
-# finds libintl.h through BASH_INTL_INCLUDES.
-if(USE_INCLUDED_LIBINTL)
-  add_subdirectory(lib/intl)
-endif()
+  PACKAGE="${PACKAGE_NAME}")
 
 # Host tools: programs bash's build runs to generate sources, compiled like
 # the top directory's objects but without profiling (CCFLAGS_FOR_BUILD).
@@ -128,7 +120,7 @@ function(bash_build_tool name)
   target_compile_definitions(bash-${name} PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
   target_include_directories(bash-${name} PRIVATE
     "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
-    "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
+    "${PROJECT_SOURCE_DIR}/lib")
   target_compile_options(bash-${name} PRIVATE ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
 endfunction()
 
@@ -157,7 +149,7 @@ add_library(bash-buildversion OBJECT version.c)
 target_compile_definitions(bash-buildversion PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL BUILDTOOL)
 target_include_directories(bash-buildversion PRIVATE
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
-  "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
+  "${PROJECT_SOURCE_DIR}/lib")
 target_compile_options(bash-buildversion PRIVATE ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
 bash_build_tool(bashversion support/bashversion.c $<TARGET_OBJECTS:bash-buildversion>)
 
@@ -194,23 +186,18 @@ add_dependencies(bash bash-generated-headers)
 target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
 target_include_directories(bash PRIVATE
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
-  "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
+  "${PROJECT_SOURCE_DIR}/lib")
 target_compile_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
 target_link_options(bash PRIVATE ${BASH_PROFILE_FLAGS})
 target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
 
 # The link order of the Makefile's LIBS: builtins, glob, sh, tilde, malloc,
-# intl, iconv, the local libraries, and what configure added (-ldl ...).
+# iconv, the local libraries, and what configure added.
 set(BASH_LINK bash-builtins bash-glob bash-sh bash-tilde)
 if(TARGET bash-malloc)
   list(APPEND BASH_LINK bash-malloc)
 endif()
-# The Makefile's INTL_LIB, then LIBICONV, which lib/sh needs on its own.
-if(USE_INCLUDED_LIBINTL)
-  list(APPEND BASH_LINK bash-intl ${LIBICONV} ${LIBTHREAD})
-else()
-  list(APPEND BASH_LINK ${LIBINTL})
-endif()
+# LIBICONV: lib/sh converts \u escapes with iconv.
 list(APPEND BASH_LINK ${LIBICONV})
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})
 target_link_libraries(bash PRIVATE ${BASH_LINK})
@@ -269,16 +256,5 @@ install(CODE "
 set(BASH_HTMLDIR "${CMAKE_INSTALL_DOCDIR}" CACHE PATH "install bash.html and bashref.html here (empty: do not)")
 if(BASH_HTMLDIR)
   install(FILES doc/bash.html doc/bashref.html DESTINATION "${BASH_HTMLDIR}")
-endif()
-if(USE_NLS)
-  # The message catalogs ship compiled (po/*.gmo).
-  file(STRINGS po/LINGUAS _linguas REGEX "^[^#]")
-  string(REPLACE " " ";" _linguas "${_linguas}")
-  foreach(_lang IN LISTS _linguas)
-    if(_lang AND EXISTS "${PROJECT_SOURCE_DIR}/po/${_lang}.gmo")
-      install(FILES po/${_lang}.gmo DESTINATION ${CMAKE_INSTALL_LOCALEDIR}/${_lang}/LC_MESSAGES
-        RENAME bash.mo)
-    endif()
-  endforeach()
 endif()
 

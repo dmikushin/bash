@@ -146,8 +146,6 @@
 /* Define AFS if you are using Transarc's AFS. */
 #cmakedefine AFS @AFS@
 
-#cmakedefine ENABLE_NLS @ENABLE_NLS@
-
 /* End of configuration settings controllable by autoconf. */
 /* Other settable options appear in config-top.h. */
 
@@ -1131,86 +1129,12 @@
 /* Support for $"..." translatable strings. */
 #cmakedefine TRANSLATABLE_STRINGS @TRANSLATABLE_STRINGS@
 
-/* Additional defines for configuring lib/intl, maintained by autoscan/autoheader */
+/* Additional libc defines */
 
-/* System characteristics */
-#cmakedefine HAVE_LC_MESSAGE @HAVE_LC_MESSAGE@
-#cmakedefine HAVE_LOCALE_NULL @HAVE_LOCALE_NULL@
-#cmakedefine HAVE_NAMELESS_LOCALES @HAVE_NAMELESS_LOCALES@
-#cmakedefine HAVE_PER_THREAD_LOCALE @HAVE_PER_THREAD_LOCALE@
-#cmakedefine HAVE_SOLARIS114_LOCALES @HAVE_SOLARIS114_LOCALES@
-
-/* Compiler characteristics */
-#cmakedefine FLEXIBLE_ARRAY_MEMBER @FLEXIBLE_ARRAY_MEMBER@
-
-@BASH_CONFIG_LINE_HAVE_VISIBILITY@
-
-#cmakedefine HAVE_BUILTIN_EXPECT @HAVE_BUILTIN_EXPECT@
-
-#cmakedefine HAVE_WEAK_SYMBOLS @HAVE_WEAK_SYMBOLS@
-
-#define _GL_ATTRIBUTE_MALLOC
-#define _GL_ATTRIBUTE_DEALLOC_FREE
-#define _GL_ATTRIBUTE_FALLTHROUGH
-#define _GL_ATTRIBUTE_PURE
-#define _GL_UNUSED
-
-#define _GL_INLINE_HEADER_BEGIN
-#define _GL_INLINE_HEADER_END
-#define _GL_EXTERN_INLINE
-
-/* Define if you have the <argz.h> header file. */
-#cmakedefine HAVE_ARGZ_H @HAVE_ARGZ_H@
-
-/* Define if you have the <errno.h> header file. */
-#cmakedefine HAVE_ERRNO_H @HAVE_ERRNO_H@
-
-/* Define if you have the <fcntl.h> header file. */
-#cmakedefine HAVE_FCNTL_H @HAVE_FCNTL_H@
-
-#cmakedefine HAVE_INTTYPES_H_WITH_UINTMAX @HAVE_INTTYPES_H_WITH_UINTMAX@
-
-/* Define if you have the <malloc.h> header file. */
-#cmakedefine HAVE_MALLOC_H @HAVE_MALLOC_H@
-
-#cmakedefine HAVE_STDINT_H_WITH_UINTMAX @HAVE_STDINT_H_WITH_UINTMAX@
-
-/* Define if you have the <stdio_ext.h> header file. */
-#cmakedefine HAVE_STDIO_EXT_H @HAVE_STDIO_EXT_H@
-
-/* Define if you have the <threads.h> header file. */
-#cmakedefine HAVE_THREADS_H @HAVE_THREADS_H@
-
-/* Define if you have the <xlocale.h> header file.  */
-#cmakedefine HAVE_XLOCALE_H @HAVE_XLOCALE_H@
-
-/* Declarations */
-@BASH_CONFIG_LINE_HAVE_DECL_FEOF_UNLOCKED@
-@BASH_CONFIG_LINE_HAVE_DECL_FGETS_UNLOCKED@
-@BASH_CONFIG_LINE_HAVE_DECL__SNPRINTF@
-@BASH_CONFIG_LINE_HAVE_DECL__SNWPRINTF@
-
-/* Define if you have the `dcgettext' function. */
-#cmakedefine HAVE_DCGETTEXT @HAVE_DCGETTEXT@
-
-#cmakedefine HAVE_GETUID @HAVE_GETUID@
-#cmakedefine HAVE_GETEUID @HAVE_GETEUID@
-
-#cmakedefine HAVE_GETGID @HAVE_GETGID@
-#cmakedefine HAVE_GETEGID @HAVE_GETEGID@
-
-#cmakedefine HAVE_GETLOCALENAME_L @HAVE_GETLOCALENAME_L@
-#cmakedefine HAVE_GOOD_USELOCALE @HAVE_GOOD_USELOCALE@
 #cmakedefine HAVE_ICONV @HAVE_ICONV@
 
 /* Define if you have the `localeconv' function. */
 #cmakedefine HAVE_LOCALECONV @HAVE_LOCALECONV@
-
-/* Define if your system has a working `malloc' function. */
-/* #undef HAVE_MALLOC */
-
-/* Define if you have the `mempcpy' function. */
-#cmakedefine HAVE_MEMPCPY @HAVE_MEMPCPY@
 
 /* Define if you have a working `mmap' system call. */
 #cmakedefine HAVE_MMAP @HAVE_MMAP@
@@ -1218,67 +1142,12 @@
 /* Define if you have the `mremap' function. */
 #cmakedefine HAVE_MREMAP @HAVE_MREMAP@
 
-/* Define if you have the `munmap' function. */
-#cmakedefine HAVE_MUNMAP @HAVE_MUNMAP@
-
 /* Define if you have the `nanosleep' function. */
 #cmakedefine HAVE_NANOSLEEP @HAVE_NANOSLEEP@
-
-/* Define if you have the `newlocale' function. */
-#cmakedefine HAVE_NEWLOCALE @HAVE_NEWLOCALE@
 
 /* Define if you have the `nl_langinfo' function. */
 #cmakedefine HAVE_NL_LANGINFO @HAVE_NL_LANGINFO@
 
-#cmakedefine HAVE_POSIX_PRINTF @HAVE_POSIX_PRINTF@
-
-#cmakedefine HAVE_PTHREAD_API @HAVE_PTHREAD_API@
-#cmakedefine HAVE_PTHREAD_MUTEX_RECURSIVE @HAVE_PTHREAD_MUTEX_RECURSIVE@
-#cmakedefine HAVE_PTHREAD_RWLOCK @HAVE_PTHREAD_RWLOCK@
-#cmakedefine HAVE_PTHREAD_RWLOCK_RDLOCK_PREFER_WRITER @HAVE_PTHREAD_RWLOCK_RDLOCK_PREFER_WRITER@
-
-#cmakedefine HAVE_SNPRINTF_RETVAL_C99 @HAVE_SNPRINTF_RETVAL_C99@
-#cmakedefine HAVE_SNPRINTF_TRUNCATION_C99 @HAVE_SNPRINTF_TRUNCATION_C99@
-
-/* Define if you have the `stpcpy' function. */
-#cmakedefine HAVE_STPCPY @HAVE_STPCPY@
-
-/* Define if you have the `strcspn' function. */
-#cmakedefine HAVE_STRCSPN @HAVE_STRCSPN@
-
-/* Define if you have the `strdup' function. */
-#cmakedefine HAVE_STRDUP @HAVE_STRDUP@
-
-#cmakedefine HAVE_TSEARCH @HAVE_TSEARCH@
-
-/* Define if you have the `uselocale' function. */
-#cmakedefine HAVE_USELOCALE @HAVE_USELOCALE@
-#cmakedefine HAVE_WORKING_USELOCALE @HAVE_WORKING_USELOCALE@
-
-#cmakedefine HAVE_WCSLEN @HAVE_WCSLEN@
-#cmakedefine HAVE_WCSNLEN @HAVE_WCSNLEN@
-
-/* Define if you have the `wprintf' function. */
-#cmakedefine HAVE_WPRINTF @HAVE_WPRINTF@
-
-/* Define if you have the `__argz_count' function. */
-#cmakedefine HAVE___ARGZ_COUNT @HAVE___ARGZ_COUNT@
-
-/* Define if you have the `__argz_next' function. */
-#cmakedefine HAVE___ARGZ_NEXT @HAVE___ARGZ_NEXT@
-
-/* Define if you have the `__argz_stringify' function. */
-#cmakedefine HAVE___ARGZ_STRINGIFY @HAVE___ARGZ_STRINGIFY@
-
-#cmakedefine HAVE___FSETLOCKING @HAVE___FSETLOCKING@
-
-/* macOS specific defines */
-
-#cmakedefine HAVE_CFLOCALECOPYPREFERREDLANGUAGES @HAVE_CFLOCALECOPYPREFERREDLANGUAGES@
-
-#cmakedefine HAVE_CFPREFERENCESCOPYAPPVALUE @HAVE_CFPREFERENCESCOPYAPPVALUE@
-
-/* End additions for lib/intl */
 
 #include "config-bot.h"
 

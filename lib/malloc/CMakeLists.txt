@@ -14,5 +14,5 @@ set_target_properties(bash-malloc PROPERTIES OUTPUT_NAME malloc)
 target_compile_definitions(bash-malloc PRIVATE SHELL RCHECK botch=programming_error)
 target_include_directories(bash-malloc PRIVATE
   "${CMAKE_CURRENT_BINARY_DIR}" "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}"
-  "${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
+  "${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/lib")
 target_compile_options(bash-malloc PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${MALLOC_DEBUG} ${STYLE_CFLAGS})
