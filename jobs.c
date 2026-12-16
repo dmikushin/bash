@@ -76,9 +76,6 @@
 #include "builtins/builtext.h"
 #include "builtins/common.h"
 
-#if defined (READLINE)
-# include <readline/readline.h>
-#endif
 
 #if !defined (errno)
 extern int errno;
@@ -3285,19 +3282,6 @@ if (job == NO_JOB)
 		get_new_window_size (0, (int *)0, (int *)0);
 	    }
 	  else
-#if defined (READLINE)
-	    /* We don't want to get the entire tty state if we are running
-	       while readline is active or has changed the terminal, but we
-	       can handle window size changes during programmable completion,
-	       traps while readline is active, or a command bound using
-	       `bind -x'. */
-	    if (RL_ISSTATE(RL_STATE_COMPLETING|RL_STATE_DISPATCHING|RL_STATE_TERMPREPPED) != 0)
-	      {
-		if (check_window_size)
-		  get_new_window_size (0, (int *)0, (int *)0);
-	      }
-	    else
-#endif
 	    get_tty_state ();
 
 	  /* If job control is enabled, the job was started with job
@@ -3905,11 +3889,6 @@ start_job (int job, int foreground)
   /* Save the tty settings before we start the job in the foreground. */
   if (foreground)
     {
-#if defined (READLINE)
-      /* Don't fetch the terminal attributes if we're doing this from a key
-         binding or programmable completion. */
-      if (RL_ISSTATE(RL_STATE_COMPLETING|RL_STATE_DISPATCHING|RL_STATE_TERMPREPPED) == 0)
-#endif
 	get_tty_state ();
       save_stty = shell_tty_info;
       jobs[job]->flags &= ~J_ASYNC;	/* no longer async */

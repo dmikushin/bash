@@ -24,10 +24,7 @@ shopt -u dotglob
 shopt -u execfail
 shopt -s expand_aliases
 shopt -u extglob
-shopt -u histreedit
 shopt -u histappend
-shopt -u histverify
-shopt -s hostcomplete
 shopt -u huponexit
 shopt -s interactive_comments
 shopt -u lithist
@@ -77,8 +74,6 @@ set -o history
 set +o ignoreeof
 set -o interactive-comments
 set +o posix
-set -o emacs
-set +o vi
 
 # list 'em all
 builtin printf -- "--\n"

@@ -116,7 +116,6 @@ extern int running_under_emacs;
 extern int pretty_print_mode;
 
 extern int posixly_correct;
-extern int no_line_editing;
 
 extern char *shell_name;
 extern char *current_host_name;

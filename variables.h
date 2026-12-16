@@ -454,12 +454,6 @@ extern void sv_xtracefd (const char *);
 extern void sv_shcompat (const char *);
 extern void sv_globsort (const char *);
 
-#if defined (READLINE)
-extern void sv_comp_wordbreaks (const char *);
-extern void sv_terminal (const char *);
-extern void sv_hostfile (const char *);
-extern void sv_winsize (const char *);
-#endif
 
 #if defined (__CYGWIN__)
 extern void sv_home (const char *);

@@ -147,7 +147,6 @@ option(BASH_NET_REDIRECTIONS "enable /dev/tcp/host/port redirection" ${_on})
 option(BASH_PROCESS_SUBSTITUTION "enable process substitution" ${_on})
 option(BASH_PROGCOMP "enable programmable completion and the complete builtin" ${_on})
 option(BASH_PROMPT_STRING_DECODING "turn on escape character decoding in prompts" ${_on})
-option(BASH_READLINE "turn on command line editing" ${_on})
 option(BASH_RESTRICTED "enable a restricted shell" ${_on})
 option(BASH_SELECT "include select command" ${_on})
 option(BASH_SEPARATE_HELPFILES "use external files for help builtin documentation" OFF)
@@ -175,8 +174,7 @@ option(BASH_PROFILING "allow profiling with gprof" OFF)
 # symbols of the builtins `enable -f` loads (no dynamic symbol table), and
 # loading shared objects is not optional.
 
-# Packages: --with-bash-malloc, --with-afs, --with-curses,
-# --with-installed-readline, --with-included-gettext.
+# Packages: --with-bash-malloc, --with-afs, --with-included-gettext.
 set(_bash_malloc ON)
 foreach(_pattern "^alpha" "[Cc]ray" "-osf1" "-dgux" "^sparc-svr4" "^m68k-sysv$"
     "-bsdi2\\.1$" "-bsdi3\\.." "-opennt" "-interix" "-beos" "^sparc-linux" "-aix"
@@ -189,8 +187,6 @@ foreach(_pattern "^alpha" "[Cc]ray" "-osf1" "-dgux" "^sparc-svr4" "^m68k-sysv$"
 endforeach()
 option(BASH_MALLOC "use the Bash version of malloc" ${_bash_malloc})
 option(BASH_AFS "if you are running AFS" OFF)
-option(BASH_CURSES "use the curses library instead of the termcap library" OFF)
-option(BASH_INSTALLED_READLINE "use a version of the readline library that is already installed" OFF)
 option(BASH_INCLUDED_GETTEXT "use the GNU gettext library included here (lib/intl)" OFF)
 
 set(DEBUGGER_START_FILE "${CMAKE_INSTALL_FULL_DATADIR}/bashdb/bashdb-main.inc" CACHE STRING
@@ -397,12 +393,7 @@ if(BASH_LARGEFILE OR BASH_YEAR2038)
   endif()
 endif()
 
-# --- the readline and history section ----------------------------------------
-if(BASH_READLINE)
-  bash_define(READLINE)
-  # BASH_INSTALLED_READLINE: which version it is, RL_LIB_READLINE_VERSION
-  # asks once the termcap library is known (BashSystemChecks.cmake).
-endif()
+# --- the history section -------------------------------------------------------
 if(BASH_HISTORY OR BASH_BANG_HISTORY)
   if(BASH_HISTORY)
     bash_define(HISTORY)
@@ -615,7 +606,7 @@ endif()
 
 bash_check_headers(inttypes.h)
 bash_check_headers(unistd.h stdlib.h varargs.h limits.h string.h
-  memory.h locale.h termcap.h termio.h termios.h
+  memory.h locale.h termio.h termios.h
   stddef.h stdint.h netdb.h pwd.h grp.h strings.h
   stdckdint.h
   regex.h syslog.h ulimit.h)

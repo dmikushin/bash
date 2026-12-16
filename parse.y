@@ -59,10 +59,6 @@
 
 #include "shmbutil.h"
 
-#if defined (READLINE)
-#  include "bashline.h"
-#  include <readline/readline.h>
-#endif /* READLINE */
 
 #if defined (HISTORY)
 #  include "bashhist.h"
@@ -165,10 +161,6 @@ static void dump_pflags (int);
 static int yy_getc (void);
 static int yy_ungetc (int);
 
-#if defined (READLINE)
-static int yy_readline_get (void);
-static int yy_readline_unget (int);
-#endif
 
 static int yy_string_get (void);
 static int yy_string_unget (int);
@@ -1647,114 +1639,12 @@ input_file_descriptor (void)
 /*								    */
 /* **************************************************************** */
 
-#if defined (READLINE)
-char *current_readline_prompt = (char *)NULL;
-char *current_readline_line = (char *)NULL;
-int current_readline_line_index = 0;
-
-static int
-yy_readline_get (void)
-{
-  SigHandler *old_sigint;
-  size_t line_len;
-  unsigned char c;
-
-  if (current_readline_line == 0)
-    {
-      if (bash_readline_initialized == 0)
-	initialize_readline ();
-
-#if defined (JOB_CONTROL)
-      if (job_control)
-	give_terminal_to (shell_pgrp, 0);
-#endif /* JOB_CONTROL */
-
-      old_sigint = IMPOSSIBLE_TRAP_HANDLER;
-      if (signal_is_ignored (SIGINT) == 0)
-	{
-	  rl_clear_signals ();		/* reset to known state, usually a no-op */
-	  old_sigint = (SigHandler *)set_signal_handler (SIGINT, sigint_sighandler);
-	}
-
-      sh_unset_nodelay_mode (fileno (rl_instream));	/* just in case */
-      current_readline_line = readline (current_readline_prompt ?
-      					  current_readline_prompt : "");
-
-      CHECK_TERMSIG;
-      if (signal_is_ignored (SIGINT) == 0)
-	{
-	  if (old_sigint != IMPOSSIBLE_TRAP_HANDLER)
-	    set_signal_handler (SIGINT, old_sigint);
-	}
-
-#if 0
-      /* Reset the prompt to the decoded value of prompt_string_pointer. */
-      reset_readline_prompt ();
-#endif
-
-      if (current_readline_line == 0)
-	return (EOF);
-
-      current_readline_line_index = 0;
-      line_len = strlen (current_readline_line);
-
-      current_readline_line = (char *)xrealloc (current_readline_line, 2 + line_len);
-      current_readline_line[line_len++] = '\n';
-      current_readline_line[line_len] = '\0';
-    }
-
-  if (current_readline_line[current_readline_line_index] == 0)
-    {
-      free (current_readline_line);
-      current_readline_line = (char *)NULL;
-      return (yy_readline_get ());
-    }
-  else
-    {
-      c = current_readline_line[current_readline_line_index++];
-      return (c);
-    }
-}
-
-static int
-yy_readline_unget (int c)
-{
-  if (current_readline_line_index && current_readline_line)
-    current_readline_line[--current_readline_line_index] = c;
-  return (c);
-}
-
-void
-with_input_from_stdin (void)
-{
-  INPUT_STREAM location;
-
-  if (bash_input.type != st_stdin && stream_on_stack (st_stdin) == 0)
-    {
-      location.string = current_readline_line;
-      init_yy_io (yy_readline_get, yy_readline_unget,
-		  st_stdin, "readline stdin", location);
-    }
-}
-
-/* Will we be collecting another input line and printing a prompt? This uses
-   different conditions than SHOULD_PROMPT(), since readline allows a user to
-   embed a newline in the middle of the line it collects, which the parser
-   will interpret as a line break and command delimiter. */
-int
-parser_will_prompt (void)
-{
-  return (current_readline_line == 0 || current_readline_line[current_readline_line_index] == 0);
-}
-  
-#else  /* !READLINE */
 
 void
 with_input_from_stdin (void)
 {
   with_input_from_stream (stdin, "stdin");
 }
-#endif	/* !READLINE */
 
 /* **************************************************************** */
 /*								    */
@@ -2200,11 +2090,7 @@ read_a_line (int remove_quoted_newline)
   static size_t buffer_size = 0;
   int indx, c, peekc, pass_next;
 
-#if defined (READLINE)
-  if (no_line_editing && SHOULD_PROMPT ())
-#else
   if (SHOULD_PROMPT ())
-#endif
     print_prompt ();
 
   pass_next = indx = 0;
@@ -2536,11 +2422,7 @@ shell_getc (int remove_quoted_newline)
 #endif /* !JOB_CONTROL */
 	}
 
-#if defined (READLINE)
-      if (no_line_editing && SHOULD_PROMPT())
-#else
       if (SHOULD_PROMPT())
-#endif
 	print_prompt ();
 
       if (bash_input.type == st_stream)
@@ -5967,32 +5849,6 @@ parser_in_command_position (void)
 }
 
 #if 0
-#if defined (READLINE)
-/* Called after each time readline is called.  This insures that whatever
-   the new prompt string is gets propagated to readline's local prompt
-   variable. */
-static void
-reset_readline_prompt (void)
-{
-  char *temp_prompt;
-
-  if (prompt_string_pointer)
-    {
-      temp_prompt = (*prompt_string_pointer)
-			? decode_prompt_string (*prompt_string_pointer, 1)
-			: (char *)NULL;
-
-      if (temp_prompt == 0)
-	{
-	  temp_prompt = (char *)xmalloc (1);
-	  temp_prompt[0] = '\0';
-	}
-
-      FREE (current_readline_prompt);
-      current_readline_prompt = temp_prompt;
-    }
-}
-#endif /* READLINE */
 #endif /* 0 */
 
 #if defined (HISTORY)
@@ -6168,14 +6024,6 @@ prompt_again (int force)
   current_prompt_string = *prompt_string_pointer;
   prompt_string_pointer = &ps2_prompt;
 
-#if defined (READLINE)
-  if (!no_line_editing)
-    {
-      FREE (current_readline_prompt);
-      current_readline_prompt = temp_prompt;
-    }
-  else
-#endif	/* READLINE */
     {
       FREE (current_decoded_prompt);
       current_decoded_prompt = temp_prompt;
@@ -6437,10 +6285,9 @@ decode_prompt_string (char *string, int is_prompt)
 	      goto add_string;
 	      
 	    case 'n':
-	      temp = (char *)xmalloc (3);
-	      temp[0] = no_line_editing ? '\n' : '\r';
-	      temp[1] = no_line_editing ? '\0' : '\n';
-	      temp[2] = '\0';
+	      temp = (char *)xmalloc (2);
+	      temp[0] = '\n';
+	      temp[1] = '\0';
 	      goto add_string;
 
 	    case 's':
@@ -6605,23 +6452,6 @@ decode_prompt_string (char *string, int is_prompt)
 #endif /* !HAVE_TTYNAME */
 	      goto add_string;
 
-#if defined (READLINE)
-	    case '[':
-	    case ']':
-	      if (no_line_editing)
-		{
-		  string++;
-		  break;
-		}
-	      temp = (char *)xmalloc (3);
-	      n = (c == '[') ? RL_PROMPT_START_IGNORE : RL_PROMPT_END_IGNORE;
-	      i = 0;
-	      if (n == CTLESC || n == CTLNUL)
-		temp[i++] = CTLESC;
-	      temp[i++] = n;
-	      temp[i] = '\0';
-	      goto add_string;
-#endif /* READLINE */
 
 	    case '\\':
 	    case 'a':

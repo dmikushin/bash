@@ -12,7 +12,7 @@
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 # since we look at functions below, remove all functions now
-funcs=$(compgen -A function)
+funcs=$(declare -F | { while read -r _ _ f; do echo "$f"; done; })
 if [ -n "$funcs" ]; then
 	unset -f $funcs
 fi

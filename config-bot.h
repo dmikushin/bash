@@ -105,13 +105,9 @@
 #  define HISTORY
 #endif /* BANG_HISTORY && !HISTORY */
 
-#if defined (READLINE) && !defined (HISTORY)
-#  define HISTORY
-#endif
-
-#if defined (PROGRAMMABLE_COMPLETION) && !defined (READLINE)
-#  undef PROGRAMMABLE_COMPLETION
-#endif
+/* Programmable completion works through readline, which this shell does not
+   have. */
+#undef PROGRAMMABLE_COMPLETION
 
 #if !defined (V9_ECHO)
 #  undef DEFAULT_ECHO_TO_XPG

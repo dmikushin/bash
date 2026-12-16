@@ -1140,9 +1140,6 @@
 /* Define if you have <sys/wait.h> that is POSIX.1 compatible.  */
 #cmakedefine HAVE_SYS_WAIT_H @HAVE_SYS_WAIT_H@
 
-/* Define if you have the <termcap.h> header file.  */
-#cmakedefine HAVE_TERMCAP_H @HAVE_TERMCAP_H@
-
 /* Define if you have the <termio.h> header file.  */
 #cmakedefine HAVE_TERMIO_H @HAVE_TERMIO_H@
 

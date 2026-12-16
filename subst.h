@@ -342,11 +342,6 @@ extern int skip_to_delim (const char *, int, const char *, int);
 extern int skip_to_histexp (const char *, int, const char *, int);
 #endif
 
-#if defined (READLINE)
-extern int char_is_quoted (char *, int);
-extern int unclosed_pair (char *, int, char *);
-extern WORD_LIST *split_at_delims (const char *, int, const char *, int, int, int *, int *);
-#endif
 
 /* Variables used to keep track of the characters in IFS. */
 extern SHELL_VAR *ifs_var;

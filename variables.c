@@ -63,12 +63,7 @@
 #include "builtins/common.h"
 #include "builtins/builtext.h"
 
-#if defined (READLINE)
-#  include "bashline.h"
-#  include <readline/readline.h>
-#else
 #  include <tilde/tilde.h>
-#endif
 
 #if defined (HISTORY)
 #  include "bashhist.h"
@@ -178,9 +173,6 @@ char **export_env = (char **)NULL;
 static int export_env_index;
 static size_t export_env_size;
 
-#if defined (READLINE)
-static int winsize_assignment;		/* currently assigning to LINES or COLUMNS */
-#endif
 
 SHELL_VAR nameref_invalid_value;
 static SHELL_VAR nameref_maxloop_value;
@@ -245,10 +237,6 @@ static void set_argv0 (void);
 static SHELL_VAR *get_histcmd (SHELL_VAR *);
 #endif
 
-#if defined (READLINE)
-static SHELL_VAR *get_comp_wordbreaks (SHELL_VAR *);
-static SHELL_VAR *assign_comp_wordbreaks (SHELL_VAR *, char *, arrayind_t, char *);
-#endif
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
 static SHELL_VAR *assign_dirstack (SHELL_VAR *, char *, arrayind_t, char *);
@@ -683,13 +671,6 @@ initialize_shell_variables (char **env, int privmode)
     }
 #endif /* HISTORY */
 
-#if defined (READLINE) && defined (STRICT_POSIX)
-  /* POSIXLY_CORRECT will be 1 here if the shell was compiled
-     -DSTRICT_POSIX or if POSIXLY_CORRECT was supplied in the shell's
-     environment */
-  if (interactive_shell && posixly_correct && no_line_editing == 0)
-    rl_prefer_env_winsize = 1;
-#endif /* READLINE && STRICT_POSIX */
 
   /* Get the user's real and effective user ids. */
   uidset ();
@@ -1041,11 +1022,6 @@ sh_set_lines_and_columns (int lines, int cols)
 {
   char val[INT_STRLEN_BOUND(int) + 1], *v;
 
-#if defined (READLINE)
-  /* If we are currently assigning to LINES or COLUMNS, don't do anything. */
-  if (winsize_assignment)
-    return;
-#endif
 
   v = inttostr (lines, val, sizeof (val));
   bind_variable ("LINES", v, 0);
@@ -1581,31 +1557,6 @@ get_histcmd (SHELL_VAR *var)
 }
 #endif
 
-#if defined (READLINE)
-/* When this function returns, VAR->value points to malloced memory. */
-static SHELL_VAR *
-get_comp_wordbreaks (SHELL_VAR *var)
-{
-  /* If we don't have anything yet, assign a default value. */
-  if (rl_completer_word_break_characters == 0 && bash_readline_initialized == 0)
-    enable_hostname_completion (perform_hostname_completion);
-
-  return (set_string_value (var, rl_completer_word_break_characters, 0));
-}
-
-/* When this function returns, rl_completer_word_break_characters points to
-   malloced memory. */
-static SHELL_VAR *
-assign_comp_wordbreaks (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
-{
-  if (rl_completer_word_break_characters &&
-      rl_completer_word_break_characters != rl_basic_word_break_characters)
-    free ((void *)rl_completer_word_break_characters);
-
-  rl_completer_word_break_characters = savestring (value);
-  return self;
-}
-#endif /* READLINE */
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
 static SHELL_VAR *
@@ -1874,9 +1825,6 @@ initialize_dynamic_variables (void)
   VSETATTR (v, att_integer);
 #endif
 
-#if defined (READLINE)
-  INIT_DYNAMIC_VAR ("COMP_WORDBREAKS", (char *)NULL, get_comp_wordbreaks, assign_comp_wordbreaks);
-#endif
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
   v = init_dynamic_array_var ("DIRSTACK", get_dirstack, assign_dirstack, 0);
@@ -5764,12 +5712,6 @@ static struct name_and_function special_vars[] = {
   { "CHILD_MAX", sv_childmax },
 #endif
 
-#if defined (READLINE)
-#  if defined (STRICT_POSIX)
-  { "COLUMNS", sv_winsize },
-#  endif
-  { "COMP_WORDBREAKS", sv_comp_wordbreaks },
-#endif
 
   { "EXECIGNORE", sv_execignore },
 
@@ -5790,9 +5732,6 @@ static struct name_and_function special_vars[] = {
   { "HOME", sv_home },
 #endif
 
-#if defined (READLINE)
-  { "HOSTFILE", sv_hostfile },
-#endif
 
   { "IFS", sv_ifs },
   { "IGNOREEOF", sv_ignoreeof },
@@ -5805,9 +5744,6 @@ static struct name_and_function special_vars[] = {
   { "LC_NUMERIC", sv_locale },
   { "LC_TIME", sv_locale },
 
-#if defined (READLINE) && defined (STRICT_POSIX)
-  { "LINES", sv_winsize },
-#endif
 
   { "MAIL", sv_mail },
   { "MAILCHECK", sv_mail },
@@ -5819,11 +5755,6 @@ static struct name_and_function special_vars[] = {
   { "PATH", sv_path },
   { "POSIXLY_CORRECT", sv_strict_posix },
 
-#if defined (READLINE)
-  { "TERM", sv_terminal },
-  { "TERMCAP", sv_terminal },
-  { "TERMINFO", sv_terminal },
-#endif /* READLINE */
 
   { "TEXTDOMAIN", sv_locale },
   { "TEXTDOMAINDIR", sv_locale },
@@ -5898,9 +5829,6 @@ stupidly_hack_special_variables (const char *name)
 void
 reinit_special_variables (void)
 {
-#if defined (READLINE)
-  sv_comp_wordbreaks ("COMP_WORDBREAKS");
-#endif
   sv_globignore ("GLOBIGNORE");
   sv_opterr ("OPTERR");
 }
@@ -5978,71 +5906,6 @@ sv_globsort (const char *name)
   setup_globsort (name);
 }
 
-#if defined (READLINE)
-void
-sv_comp_wordbreaks (const char *name)
-{
-  SHELL_VAR *sv;
-
-  sv = find_variable (name);
-  if (sv == 0)
-    reset_completer_word_break_chars ();
-}
-
-/* What to do just after one of the TERMxxx variables has changed.
-   If we are an interactive shell, then try to reset the terminal
-   information in readline. */
-void
-sv_terminal (const char *name)
-{
-  if (interactive_shell && no_line_editing == 0)
-    rl_reset_terminal (get_string_value ("TERM"));
-}
-
-void
-sv_hostfile (const char *name)
-{
-  SHELL_VAR *v;
-
-  v = find_variable (name);
-  if (v == 0)
-    clear_hostname_list ();
-  else
-    hostname_list_initialized = 0;
-}
-
-#if defined (STRICT_POSIX)
-/* In strict posix mode, we allow assignments to LINES and COLUMNS (and values
-   found in the initial environment) to override the terminal size reported by
-   the kernel. */
-void
-sv_winsize (const char *name)
-{
-  SHELL_VAR *v;
-  intmax_t xd;
-  int d;
-
-  if (posixly_correct == 0 || interactive_shell == 0 || no_line_editing)
-    return;
-
-  v = find_variable (name);
-  if (v == 0 || var_isset (v) == 0)
-    rl_reset_screen_size ();
-  else
-    {
-      if (valid_number (value_cell (v), &xd) == 0)
-	return;
-      winsize_assignment = 1;
-      d = xd;			/* truncate */
-      if (name[0] == 'L')	/* LINES */
-	rl_set_screen_size (d, -1);
-      else			/* COLUMNS */
-	rl_set_screen_size (-1, d);
-      winsize_assignment = 0;
-    }
-}
-#endif /* STRICT_POSIX */
-#endif /* READLINE */
 
 /* Update the value of HOME in the export environment so tilde expansion will
    work on cygwin. */
@@ -6261,10 +6124,6 @@ sv_strict_posix (const char *name)
   var = find_variable (name);
   posixly_correct = var && var_isset (var);
   posix_initialize (posixly_correct);
-#if defined (READLINE)
-  if (interactive_shell)
-    posix_readline_initialize (posixly_correct);
-#endif /* READLINE */
   set_shellopts ();	/* make sure `posix' is/is not in $SHELLOPTS */
 }
 

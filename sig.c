@@ -46,10 +46,6 @@
 #include "builtins/common.h"
 #include "builtins/builtext.h"
 
-#if defined (READLINE)
-#  include "bashline.h"
-#  include <readline/readline.h>
-#endif
 
 #if defined (HISTORY)
 #  include "bashhist.h"
@@ -448,15 +444,6 @@ throw_to_top_level (void)
 
   reset_parser ();
 
-#if defined (READLINE)
-  if (interactive)
-    {
-      if (RL_ISSTATE (RL_STATE_SIGHANDLER) == 0)
-	rl_cleanup_after_signal ();
-      bashline_reset ();
-    }
-      
-#endif /* READLINE */
 
 #if defined (PROCESS_SUBSTITUTION)
   unlink_fifo_list ();
@@ -561,27 +548,12 @@ termsig_sighandler (int sig)
     {
 #if defined (HISTORY)
       /* XXX - will inhibit history file being written */
-#  if defined (READLINE)
-      if (interactive_shell == 0 || interactive == 0 || (sig != SIGHUP && sig != SIGTERM) || no_line_editing || (RL_ISSTATE (RL_STATE_READCMD) == 0))
-#  endif
         history_lines_this_session = 0;
 #endif
       terminate_immediately = 0;
       termsig_handler (sig);
     }
 
-#if defined (READLINE)
-  /* Set the event hook so readline will call it after the signal handlers
-     finish executing, so if this interrupted character input we can get
-     quick response.  If readline is active or has modified the terminal we
-     need to set this no matter what the signal is; the check for
-     RL_STATE_TERMPREPPED is to handle the cases where we get a terminating
-     signal that readline *doesn't* handle while readline is executing. */
-  if (RL_ISSTATE (RL_STATE_SIGHANDLER) || RL_ISSTATE (RL_STATE_TERMPREPPED))
-    bashline_set_event_hook ();
-  else if (RL_ISSTATE (RL_STATE_COMPLETING|RL_STATE_DISPATCHING))
-    bashline_set_event_hook ();
-#endif
 
   SIGRETURN (0);
 }
@@ -728,15 +700,6 @@ sigint_sighandler (int sig)
       throw_to_top_level ();
     }
 
-#if defined (READLINE)
-  /* Set the event hook so readline will call it after the signal handlers
-     finish executing, so if this interrupted character input we can get
-     quick response. */
-  else if (RL_ISSTATE (RL_STATE_SIGHANDLER))
-    bashline_set_event_hook ();
-  else if (RL_ISSTATE (RL_STATE_COMPLETING|RL_STATE_DISPATCHING))
-    bashline_set_event_hook ();
-#endif
 
   SIGRETURN (0);
 }

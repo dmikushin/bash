@@ -354,9 +354,6 @@ parse_command (void)
 #if defined (JOB_CONTROL)
       notify_and_cleanup (-1);
 #endif
-#if defined (READLINE)
-      if (no_line_editing || (bash_input.type == st_stdin && parser_will_prompt ()))
-#endif
         execute_prompt_command ();
 
       if (running_under_emacs == 2)

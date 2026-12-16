@@ -5,7 +5,7 @@
 # templates configure substituted are configured with configure_file(), and
 # each directory's Makefile.in became its CMakeLists.txt. The options keep
 # configure's names: --enable-foo-bar is BASH_FOO_BAR, --with-bash-malloc is
-# BASH_MALLOC, --with-installed-readline is BASH_INSTALLED_READLINE.
+# BASH_MALLOC.
 cmake_minimum_required(VERSION 3.25)
 
 # configure's CFLAGS when none were given: "-g -O2", and with GCC the style
@@ -91,7 +91,7 @@ if(BASH_AUTO_CFLAGS AND BASH_GCC)
   set(STYLE_CFLAGS -Wno-parentheses -Wno-format-security)
 endif()
 # configure's PROFILE_FLAGS: compiled into the shell and the libraries whose
-# Makefiles named it (not readline, termcap, intl, the loadables or the
+# Makefiles named it (not history, intl, the loadables or the
 # top-level build tools), and linked into bash.
 set(BASH_PROFILE_FLAGS "")
 if(BASH_PROFILING)
@@ -186,10 +186,8 @@ bash_build_tool(bashversion support/bashversion.c $<TARGET_OBJECTS:bash-buildver
 add_subdirectory(builtins)
 add_subdirectory(lib/glob)
 add_subdirectory(lib/sh)
-if(BASH_READLINE OR BASH_HISTORY OR BASH_BANG_HISTORY)
-  if(NOT BASH_INSTALLED_READLINE)
-    add_subdirectory(lib/readline)
-  endif()
+if(BASH_HISTORY OR BASH_BANG_HISTORY)
+  add_subdirectory(lib/readline)
 endif()
 add_subdirectory(lib/tilde)
 if(BASH_MALLOC)
@@ -197,9 +195,6 @@ if(BASH_MALLOC)
 elseif(NOT ac_cv_func_alloca_works)
   # Without the bash malloc, libmalloc.a carries only the C alloca.
   add_subdirectory(lib/malloc)
-endif()
-if(BASH_BUILD_TERMCAP)
-  add_subdirectory(lib/termcap)
 endif()
 
 # --- bash --------------------------------------------------------------------
@@ -217,7 +212,7 @@ add_executable(bash
   expr.c flags.c ${BASH_JOBS_SOURCE} subst.c hashcmd.c hashlib.c mailcheck.c
   trap.c input.c unwind_prot.c pathexp.c sig.c test.c version.c
   alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c bracecomp.c bashhist.c
-  bashline.c ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
+  ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
   pcomplete.c pcomplib.c "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c)
 add_dependencies(bash bash-generated-headers)
 target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
@@ -226,9 +221,6 @@ target_include_directories(bash PRIVATE
   "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
 target_compile_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
 target_link_options(bash PRIVATE ${BASH_PROFILE_FLAGS})
-if(BASH_INSTALLED_READLINE)
-  target_include_directories(bash PRIVATE "${BASH_READLINE_INCLUDE_DIR}")
-endif()
 # configure's LOCAL_LDFLAGS: -rdynamic (on Linux and the BSDs) exports bash's
 # symbols to the loadable builtins enable -f loads.
 if(LOCAL_LDFLAGS STREQUAL "-rdynamic")
@@ -237,25 +229,13 @@ else()
   target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
 endif()
 
-# The link order of the Makefile's LIBS: builtins, glob, sh, readline,
-# history, termcap, tilde, malloc, intl, iconv, the local libraries, and what
-# configure added (-ldl ...).
+# The link order of the Makefile's LIBS: builtins, glob, sh, history, tilde,
+# malloc, intl, iconv, the local libraries, and what configure added (-ldl ...).
 set(BASH_LINK bash-builtins bash-glob bash-sh)
-if(BASH_READLINE)
-  if(BASH_INSTALLED_READLINE)
-    list(APPEND BASH_LINK ${BASH_READLINE_LIBRARY})
-  else()
-    list(APPEND BASH_LINK bash-readline)
-  endif()
-endif()
 if(BASH_HISTORY OR BASH_BANG_HISTORY)
-  if(BASH_INSTALLED_READLINE)
-    list(APPEND BASH_LINK ${BASH_HISTORY_LIBRARY})
-  else()
-    list(APPEND BASH_LINK bash-history)
-  endif()
+  list(APPEND BASH_LINK bash-history)
 endif()
-list(APPEND BASH_LINK ${TERMCAP_LIB} bash-tilde)
+list(APPEND BASH_LINK bash-tilde)
 if(TARGET bash-malloc)
   list(APPEND BASH_LINK bash-malloc)
 endif()

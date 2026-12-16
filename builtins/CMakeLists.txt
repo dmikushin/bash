@@ -2,7 +2,7 @@
 # C source, and all of them together into builtins.c (the table) and
 # builtext.h (the declarations).
 set(BASH_DEFS
-  alias.def bind.def break.def builtin.def caller.def cd.def colon.def
+  alias.def break.def builtin.def caller.def cd.def colon.def
   command.def declare.def echo.def enable.def eval.def getopts.def
   exec.def exit.def fc.def fg_bg.def hash.def help.def history.def
   jobs.def kill.def let.def read.def return.def set.def setattr.def

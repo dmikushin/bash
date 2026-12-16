@@ -34,7 +34,7 @@ echo "shopt" > "$t1"
 echo "#!${THIS_SH}" > "$t2"
 echo "shopt" >> "$t2"
 
-for o in $(compgen -A shopt)
+for o in $(shopt | { while read -r o _; do echo "$o"; done; })
 do
 	case $o in
 	extdebug)	;;
@@ -43,7 +43,7 @@ do
 done
 diff <("$t1") <("$t2")
 
-for o in $(compgen -A shopt)
+for o in $(shopt | { while read -r o _; do echo "$o"; done; })
 do
 	shopt -u $o;
 done

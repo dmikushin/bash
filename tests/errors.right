@@ -92,7 +92,7 @@ set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]
 ./errors.tests: line 246: enable: bash: not a shell builtin
 ./errors.tests: line 249: shopt: cannot set and unset shell options simultaneously
 ./errors.tests: line 252: read: -x: invalid option
-read: usage: read [-Eers] [-a array] [-d delim] [-i text] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]
+read: usage: read [-rs] [-a array] [-d delim] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]
 ./errors.tests: line 255: read: var: invalid timeout specification
 ./errors.tests: line 258: read: `/bin/sh': not a valid identifier
 ./errors.tests: line 259: read: `/bin/sh': not a valid identifier

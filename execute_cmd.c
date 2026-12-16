@@ -5029,13 +5029,6 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
      to the enclosing environment only for special builtins. */
   isbltinenv = (builtin == source_builtin || builtin == eval_builtin || builtin == unset_builtin || builtin == mapfile_builtin);
   should_keep = isbltinenv && builtin != mapfile_builtin;
-#if defined (HISTORY) && defined (READLINE)
-  if (builtin == fc_builtin || builtin == read_builtin)
-    {
-      isbltinenv = 1;
-      should_keep = 0;
-    }
-#endif
 
   if (isbltinenv)
     {

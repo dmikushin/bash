@@ -9,7 +9,7 @@ set(_texinputs "${PROJECT_SOURCE_DIR}/lib/readline/doc")
 set(_bashref_files
   "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi" "${CMAKE_CURRENT_SOURCE_DIR}/fdl.texi"
   "${CMAKE_CURRENT_SOURCE_DIR}/version.texi"
-  "${_texinputs}/hsuser.texi" "${_texinputs}/rluser.texi")
+  "${_texinputs}/hsuser.texi")
 set(BASH_PAPERSIZE letter CACHE STRING "paper size of the PostScript and PDF documents (letter, a4)")
 set(BASH_PSDPI 600 CACHE STRING "dvips resolution")
 

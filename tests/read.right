@@ -89,16 +89,6 @@ FOO
 0
 0
 1
-timeout 1: ok
-unset or null 1
-timeout 2: ok
-unset or null 2
-timeout 3: ok
-unset or null 3
-timeout 4: ok
-abcde
-abcde
-
 one
 two three four
 one

@@ -127,22 +127,6 @@ Here is a complete list of them.
      systems for which this should be turned off, and the build
      disables this option automatically for a number of systems.
 
-‘-DBASH_CURSES=ON’
-     Use the curses library instead of the termcap library.  The build
-     usually chooses this automatically, since most systems include the
-     termcap functions in the curses library.
-
-‘-DBASH_INSTALLED_READLINE=ON’
-     Define this to make Bash link with a locally-installed version of
-     Readline rather than the version in ‘lib/readline’.  This works
-     only with Readline 8.0 and later versions; with an older one the
-     build warns and uses ‘lib/readline’.  CMake looks for it in the
-     standard system include and library directories and in
-     ‘CMAKE_PREFIX_PATH’ (include files in PREFIX/‘include’ and the
-     library in PREFIX/‘lib’).  The Bash default is to link with a
-     static library built in the ‘lib/readline’ subdirectory of the
-     build directory.
-
 ‘-DCMAKE_PREFIX_PATH=PREFIX’ (libintl)
      Look for a locally-installed libintl in PREFIX as well.  Bash uses
      the C library's GNU gettext, else an installed libintl, else the
@@ -341,10 +325,6 @@ does not provide the necessary support.
      characters in the ‘$PS0’, ‘$PS1’, ‘$PS2’, and ‘$PS4’ prompt
      strings.  See *note Controlling the Prompt::, for a complete list
      of prompt string escape sequences.
-
-‘-DBASH_READLINE=ON’
-     Include support for command-line editing and history with the Bash
-     version of the Readline library (*note Command Line Editing::).
 
 ‘-DBASH_RESTRICTED=ON’
      Include support for a “restricted shell”.  If this is enabled, Bash

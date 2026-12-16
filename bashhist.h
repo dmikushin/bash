@@ -55,9 +55,6 @@ extern int hist_last_line_pushed;
 
 extern int dont_save_function_defs;
 
-#  if defined (READLINE)
-extern int hist_verify;
-#  endif
 
 #  if defined (BANG_HISTORY)
 extern int history_expansion_inhibited;

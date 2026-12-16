@@ -133,9 +133,7 @@ NPS1='\[\001\][\j]\w\$\040'
 recho "${NPS1@P}"
 
 NPS1='\[\a\][\j:\!]\w\\\$\040'
-set -o emacs
 recho "${NPS1@P}"
-set +o emacs
 
 cd /
 # no longer abbreviate as ~

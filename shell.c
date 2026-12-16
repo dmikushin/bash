@@ -81,10 +81,6 @@ extern int get_tty_state (void);
 #  include <readline/history.h>
 #endif
 
-#if defined (READLINE)
-#  include <readline/readline.h>
-#  include "bashline.h"
-#endif
 
 #include <tilde/tilde.h>
 #include <glob/strmatch.h>
@@ -223,11 +219,9 @@ static int make_login_shell;		/* Make this shell be a `-bash' shell. */
 static int want_initial_help;		/* --help option */
 
 int debugging_mode = 0;		/* In debugging mode with --debugger */
-#if defined (READLINE)
-int no_line_editing = 0;	/* non-zero -> don't do fancy line editing. */
-#else
-int no_line_editing = 1;	/* can't have line editing without readline */
-#endif
+/* --noediting is still accepted (callers such as dario-agent pass it); there
+   is no line editing, so it has no effect. */
+static int no_line_editing;
 #if defined (TRANSLATABLE_STRINGS)
 int dump_translatable_strings;	/* Dump strings in $"...", don't execute. */
 int dump_po_strings;		/* Dump strings in $"..." in po format */
@@ -615,10 +609,6 @@ main (int argc, char **argv, char **env)
       else
 	in_emacs = emacs_term = 0;
 
-      /* Not sure any emacs terminal emulator sets TERM=emacs any more */
-      no_line_editing |= STREQ (term, "emacs");
-      no_line_editing |= in_emacs && STREQ (term, "dumb");
-
       /* running_under_emacs == 2 for `eterm' */
       running_under_emacs = in_emacs || STREQN (term, "emacs", 5);
       running_under_emacs += emacs_term && STREQN (term, "eterm", 5);
@@ -988,10 +978,6 @@ exit_shell (int s)
   fflush (stderr);
 
   /* Clean up the terminal if we are in a state where it's been modified. */
-#if defined (READLINE)
-  if (bash_readline_initialized && RL_ISSTATE (RL_STATE_TERMPREPPED) && rl_deprep_term_function)
-    (*rl_deprep_term_function) ();
-#endif
   if (read_tty_modified ())
     read_tty_cleanup ();
 
@@ -2046,9 +2032,6 @@ shell_reinitialize (void)
 
   reinit_special_variables ();
 
-#if defined (READLINE)
-  bashline_reinitialize ();
-#endif
 
   shell_reinitialized = 1;
 }

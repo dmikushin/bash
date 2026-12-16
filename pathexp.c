@@ -467,27 +467,6 @@ shell_glob_filename (const char *pathname, int qflags)
   return (results);
 }
 
-#if defined (READLINE) && defined (PROGRAMMABLE_COMPLETION)
-char **
-noquote_glob_filename (char *pathname)
-{
-  char **results;
-  int gflags;
-
-  noglob_dot_filenames = glob_dot_filenames == 0;
-  gflags = glob_star ? GX_GLOBSTAR : 0;
-
-  results = glob_filename (pathname, gflags);
-
-  if (results && GLOB_FAILED (results))
-    results = (char **)NULL;
-
-  if (results && results[0])
-    sh_sortglob (results);
-
-  return (results);
-}
-#endif
 
 /* Stuff for GLOBIGNORE. */
 

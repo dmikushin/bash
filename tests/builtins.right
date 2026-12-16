@@ -342,45 +342,43 @@ Use `man -k' or `info' to find out more about commands not in this list.
 
 A star (*) next to a name means that the command is disabled.
 
- ! PIPELINE                              history [-c] [-d offset] [n] or hist>
- job_spec [&]                            if COMMANDS; then COMMANDS; [ elif C>
- (( expression ))                        jobs [-lnprs] [jobspec ...] or jobs >
- . [-p path] filename [arguments]        kill [-s sigspec | -n signum | -sigs>
- :                                       let arg [arg ...]
- [ arg... ]                              local [option] name[=value] ...
- [[ expression ]]                        logout [n]
- alias [-p] [name[=value] ... ]          mapfile [-d delim] [-n count] [-O or>
- bg [job_spec ...]                       popd [-n] [+N | -N]
- bind [-lpsvPSVX] [-m keymap] [-f file>  printf [-v var] format [arguments]
- break [n]                               pushd [-n] [+N | -N | dir]
- builtin [shell-builtin [arg ...]]       pwd [-LP]
- caller [expr]                           read [-Eers] [-a array] [-d delim] [>
- case WORD in [PATTERN [| PATTERN]...)>  readarray [-d delim] [-n count] [-O >
- cd [-L|[-P [-e]]] [-@] [dir]            readonly [-aAf] [name[=value] ...] o>
- command [-pVv] command [arg ...]        return [n]
- compgen [-V varname] [-abcdefgjksuv] >  select NAME [in WORDS ... ;] do COMM>
- complete [-abcdefgjksuv] [-pr] [-DEI]>  set [-abefhkmnptuvxBCEHPT] [-o optio>
- compopt [-o|+o option] [-DEI] [name .>  shift [n]
- continue [n]                            shopt [-pqsu] [-o] [optname ...]
- coproc [NAME] command [redirections]    source [-p path] filename [argument>
- declare [-aAfFgiIlnrtux] [name[=value>  suspend [-f]
- dirs [-clpv] [+N] [-N]                  test [expr]
- disown [-h] [-ar] [jobspec ... | pid >  time [-p] pipeline
- echo [-neE] [arg ...]                   times
- enable [-a] [-dnps] [-f filename] [na>  trap [-Plp] [[action] signal_spec ..>
- eval [arg ...]                          true
- exec [-cl] [-a name] [command [argume>  type [-afptP] name [name ...]
- exit [n]                                typeset [-aAfFgiIlnrtux] name[=value>
- export [-fn] [name[=value] ...] or ex>  ulimit [-SHabcdefiklmnpqrstuvxPRT] [>
- false                                   umask [-p] [-S] [mode]
- fc [-e ename] [-lnr] [first] [last] o>  unalias [-a] name [name ...]
- fg [job_spec]                           unset [-f] [-v] [-n] [name ...]
- for NAME [in WORDS ... ] ; do COMMAND>  until COMMANDS; do COMMANDS-2; done
- for (( exp1; exp2; exp3 )); do COMMAN>  variables - Names and meanings of so>
- function name { COMMANDS ; } or name >  wait [-fn] [-p var] [id ...]
- getopts optstring name [arg ...]        while COMMANDS; do COMMANDS-2; done
- hash [-lr] [-p pathname] [-dt] [name >  { COMMANDS ; }
- help [-dms] [pattern ...]
+ ! PIPELINE                              jobs [-lnprs] [jobspec ...] or jobs >
+ job_spec [&]                            kill [-s sigspec | -n signum | -sigs>
+ (( expression ))                        let arg [arg ...]
+ . [-p path] filename [arguments]        local [option] name[=value] ...
+ :                                       logout [n]
+ [ arg... ]                              mapfile [-d delim] [-n count] [-O or>
+ [[ expression ]]                        popd [-n] [+N | -N]
+ alias [-p] [name[=value] ... ]          printf [-v var] format [arguments]
+ bg [job_spec ...]                       pushd [-n] [+N | -N | dir]
+ break [n]                               pwd [-LP]
+ builtin [shell-builtin [arg ...]]       read [-rs] [-a array] [-d delim] [-n>
+ caller [expr]                           readarray [-d delim] [-n count] [-O >
+ case WORD in [PATTERN [| PATTERN]...)>  readonly [-aAf] [name[=value] ...] o>
+ cd [-L|[-P [-e]]] [-@] [dir]            return [n]
+ command [-pVv] command [arg ...]        select NAME [in WORDS ... ;] do COMM>
+ continue [n]                            set [-abefhkmnptuvxBCEHPT] [-o optio>
+ coproc [NAME] command [redirections]    shift [n]
+ declare [-aAfFgiIlnrtux] [name[=value>  shopt [-pqsu] [-o] [optname ...]
+ dirs [-clpv] [+N] [-N]                  source [-p path] filename [argument>
+ disown [-h] [-ar] [jobspec ... | pid >  suspend [-f]
+ echo [-neE] [arg ...]                   test [expr]
+ enable [-a] [-dnps] [-f filename] [na>  time [-p] pipeline
+ eval [arg ...]                          times
+ exec [-cl] [-a name] [command [argume>  trap [-Plp] [[action] signal_spec ..>
+ exit [n]                                true
+ export [-fn] [name[=value] ...] or ex>  type [-afptP] name [name ...]
+ false                                   typeset [-aAfFgiIlnrtux] name[=value>
+ fc [-e ename] [-lnr] [first] [last] o>  ulimit [-SHabcdefiklmnpqrstuvxPRT] [>
+ fg [job_spec]                           umask [-p] [-S] [mode]
+ for NAME [in WORDS ... ] ; do COMMAND>  unalias [-a] name [name ...]
+ for (( exp1; exp2; exp3 )); do COMMAN>  unset [-f] [-v] [-n] [name ...]
+ function name { COMMANDS ; } or name >  until COMMANDS; do COMMANDS-2; done
+ getopts optstring name [arg ...]        variables - Names and meanings of so>
+ hash [-lr] [-p pathname] [-dt] [name >  wait [-fn] [-p var] [id ...]
+ help [-dms] [pattern ...]               while COMMANDS; do COMMANDS-2; done
+ history [-c] [-d offset] [n] or histo>  { COMMANDS ; }
+ if COMMANDS; then COMMANDS; [ elif CO>
 help: help [-dms] [pattern ...]
 shift - Shift positional parameters.
 shift: shift [n]
@@ -395,10 +393,10 @@ builtin: builtin [shell-builtin [arg ...]]
 shift: shift [n]
 Shell commands matching keyword `read*'
 
-read: read [-Eers] [-a array] [-d delim] [-i text] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]
+read: read [-rs] [-a array] [-d delim] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]
 readarray: readarray [-d delim] [-n count] [-O origin] [-s count] [-t] [-u fd] [-C callback] [-c quantum] [array]
 readonly: readonly [-aAf] [name[=value] ...] or readonly -p
-read: read [-Eers] [-a array] [-d delim] [-i text] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]
+read: read [-rs] [-a array] [-d delim] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]
 readarray: readarray [-d delim] [-n count] [-O origin] [-s count] [-t] [-u fd] [-C callback] [-c quantum] [array]
 readonly: readonly [-aAf] [name[=value] ...] or readonly -p
 :: :
@@ -435,45 +433,43 @@ Use `man -k' or `info' to find out more about commands not in this list.
 
 A star (*) next to a name means that the command is disabled.
 
- ! PIPELINE                              history [-c] [-d offset] [n] or hist>
- job_spec [&]                            if COMMANDS; then COMMANDS; [ elif C>
- (( expression ))                        jobs [-lnprs] [jobspec ...] or jobs >
- . [-p path] filename [arguments]        kill [-s sigspec | -n signum | -sigs>
- :                                       let arg [arg ...]
- [ arg... ]                              local [option] name[=value] ...
- [[ expression ]]                        logout [n]
- alias [-p] [name[=value] ... ]          mapfile [-d delim] [-n count] [-O or>
- bg [job_spec ...]                       popd [-n] [+N | -N]
- bind [-lpsvPSVX] [-m keymap] [-f file>  printf [-v var] format [arguments]
- break [n]                               pushd [-n] [+N | -N | dir]
- builtin [shell-builtin [arg ...]]       pwd [-LP]
- caller [expr]                           read [-Eers] [-a array] [-d delim] [>
- case WORD in [PATTERN [| PATTERN]...)>  readarray [-d delim] [-n count] [-O >
- cd [-L|[-P [-e]]] [-@] [dir]            readonly [-aAf] [name[=value] ...] o>
- command [-pVv] command [arg ...]        return [n]
- compgen [-V varname] [-abcdefgjksuv] >  select NAME [in WORDS ... ;] do COMM>
- complete [-abcdefgjksuv] [-pr] [-DEI]>  set [-abefhkmnptuvxBCEHPT] [-o optio>
- compopt [-o|+o option] [-DEI] [name .>  shift [n]
- continue [n]                            shopt [-pqsu] [-o] [optname ...]
- coproc [NAME] command [redirections]    source [-p path] filename [argument>
- declare [-aAfFgiIlnrtux] [name[=value>  suspend [-f]
- dirs [-clpv] [+N] [-N]                  test [expr]
- disown [-h] [-ar] [jobspec ... | pid >  time [-p] pipeline
- echo [-neE] [arg ...]                   times
- enable [-a] [-dnps] [-f filename] [na>  trap [-Plp] [[action] signal_spec ..>
- eval [arg ...]                          true
- exec [-cl] [-a name] [command [argume>  type [-afptP] name [name ...]
- exit [n]                                typeset [-aAfFgiIlnrtux] name[=value>
- export [-fn] [name[=value] ...] or ex>  ulimit [-SHabcdefiklmnpqrstuvxPRT] [>
- false                                   umask [-p] [-S] [mode]
- fc [-e ename] [-lnr] [first] [last] o>  unalias [-a] name [name ...]
- fg [job_spec]                           unset [-f] [-v] [-n] [name ...]
- for NAME [in WORDS ... ] ; do COMMAND>  until COMMANDS; do COMMANDS-2; done
- for (( exp1; exp2; exp3 )); do COMMAN>  variables - Names and meanings of so>
- function name { COMMANDS ; } or name >  wait [-fn] [-p var] [id ...]
- getopts optstring name [arg ...]        while COMMANDS; do COMMANDS-2; done
- hash [-lr] [-p pathname] [-dt] [name >  { COMMANDS ; }
- help [-dms] [pattern ...]
+ ! PIPELINE                              jobs [-lnprs] [jobspec ...] or jobs >
+ job_spec [&]                            kill [-s sigspec | -n signum | -sigs>
+ (( expression ))                        let arg [arg ...]
+ . [-p path] filename [arguments]        local [option] name[=value] ...
+ :                                       logout [n]
+ [ arg... ]                              mapfile [-d delim] [-n count] [-O or>
+ [[ expression ]]                        popd [-n] [+N | -N]
+ alias [-p] [name[=value] ... ]          printf [-v var] format [arguments]
+ bg [job_spec ...]                       pushd [-n] [+N | -N | dir]
+ break [n]                               pwd [-LP]
+ builtin [shell-builtin [arg ...]]       read [-rs] [-a array] [-d delim] [-n>
+ caller [expr]                           readarray [-d delim] [-n count] [-O >
+ case WORD in [PATTERN [| PATTERN]...)>  readonly [-aAf] [name[=value] ...] o>
+ cd [-L|[-P [-e]]] [-@] [dir]            return [n]
+ command [-pVv] command [arg ...]        select NAME [in WORDS ... ;] do COMM>
+ continue [n]                            set [-abefhkmnptuvxBCEHPT] [-o optio>
+ coproc [NAME] command [redirections]    shift [n]
+ declare [-aAfFgiIlnrtux] [name[=value>  shopt [-pqsu] [-o] [optname ...]
+ dirs [-clpv] [+N] [-N]                  source [-p path] filename [argument>
+ disown [-h] [-ar] [jobspec ... | pid >  suspend [-f]
+ echo [-neE] [arg ...]                   test [expr]
+ enable [-a] [-dnps] [-f filename] [na>  time [-p] pipeline
+ eval [arg ...]                          times
+ exec [-cl] [-a name] [command [argume>  trap [-Plp] [[action] signal_spec ..>
+ exit [n]                                true
+ export [-fn] [name[=value] ...] or ex>  type [-afptP] name [name ...]
+ false                                   typeset [-aAfFgiIlnrtux] name[=value>
+ fc [-e ename] [-lnr] [first] [last] o>  ulimit [-SHabcdefiklmnpqrstuvxPRT] [>
+ fg [job_spec]                           umask [-p] [-S] [mode]
+ for NAME [in WORDS ... ] ; do COMMAND>  unalias [-a] name [name ...]
+ for (( exp1; exp2; exp3 )); do COMMAN>  unset [-f] [-v] [-n] [name ...]
+ function name { COMMANDS ; } or name >  until COMMANDS; do COMMANDS-2; done
+ getopts optstring name [arg ...]        variables - Names and meanings of so>
+ hash [-lr] [-p pathname] [-dt] [name >  wait [-fn] [-p var] [id ...]
+ help [-dms] [pattern ...]               while COMMANDS; do COMMANDS-2; done
+ history [-c] [-d offset] [n] or histo>  { COMMANDS ; }
+ if COMMANDS; then COMMANDS; [ elif CO>
 ./builtins10.sub: line 39: help: no help topics match `bash'.  Try `help help' or `man -k bash' or `info bash'.
 unlimited
 unlimited

@@ -55,10 +55,6 @@
 #include <glob/glob.h>
 #include <glob/strmatch.h>
 
-#if defined (READLINE)
-#  include "bashline.h"
-extern int rl_done, rl_dispatching;	/* should really include readline.h */
-#endif
 
 #ifndef HISTSIZE_DEFAULT
 #  define HISTSIZE_DEFAULT "500"
@@ -177,17 +173,6 @@ int hist_last_line_added;
    entry. */
 int hist_last_line_pushed;
 
-#if defined (READLINE)
-/* If non-zero, and readline is being used, the user is offered the
-   chance to re-edit a failed history expansion. */
-int history_reediting;
-
-/* If non-zero, and readline is being used, don't directly execute a
-   line with history substitution.  Reload it into the editing buffer
-   instead and let the user further edit and confirm with a newline. */
-int hist_verify;
-
-#endif /* READLINE */
 
 /* Non-zero means to not save function definitions in the history list. */
 int dont_save_function_defs;
@@ -198,9 +183,6 @@ int dont_save_function_defs;
 static char *bash_history_no_expand_chars = " \t\n\r=;&|()<>";
 
 static int bash_history_inhibit_expansion (char *, int);
-#endif
-#if defined (READLINE)
-static void re_edit (char *);
 #endif
 static int history_expansion_p (char *);
 static int shell_comment (char *);
@@ -529,15 +511,6 @@ maybe_save_shell_history (void)
   return (result);
 }
 
-#if defined (READLINE)
-/* Tell readline () that we have some text for it to edit. */
-static void
-re_edit (char *text)
-{
-  if (bash_input.type == st_stdin)
-    bash_re_edit (text);
-}
-#endif /* READLINE */
 
 /* Return 1 if this line needs history expansion. */
 static int
@@ -592,43 +565,21 @@ pre_process_line (char *line, int print_changes, int addit)
 	    {
 	      if (expanded < 0)
 		internal_error ("%s", history_value);
-#if defined (READLINE)
-	      else if (hist_verify == 0 || expanded == 2)
-#else
 	      else
-#endif
 		fprintf (stderr, "%s\n", history_value);
 	    }
 
 	  /* If there was an error, return NULL. */
 	  if (expanded < 0 || expanded == 2)	/* 2 == print only */
 	    {
-#    if defined (READLINE)
-	      if (expanded == 2 && rl_dispatching == 0 && *history_value)
-#    else	      
 	      if (expanded == 2 && *history_value)
-#    endif /* !READLINE */
 		maybe_add_history (history_value);
 
 	      free (history_value);
 
-#    if defined (READLINE)
-	      /* New hack.  We can allow the user to edit the
-		 failed history expansion. */
-	      if (history_reediting && expanded < 0 && rl_done)
-		re_edit (line);
-#    endif /* READLINE */
 	      return ((char *)NULL);
 	    }
 
-#    if defined (READLINE)
-	  if (hist_verify && expanded == 1)
-	    {
-	      re_edit (history_value);
-	      free (history_value);
-	      return ((char *)NULL);
-	    }
-#    endif
 	}
 
       /* Let other expansions know that return_value can be free'ed,
