@@ -105,9 +105,6 @@
 #  define HISTORY
 #endif /* BANG_HISTORY && !HISTORY */
 
-/* Programmable completion works through readline, which this shell does not
-   have. */
-#undef PROGRAMMABLE_COMPLETION
 
 #if !defined (V9_ECHO)
 #  undef DEFAULT_ECHO_TO_XPG

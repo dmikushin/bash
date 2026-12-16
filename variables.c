@@ -70,9 +70,6 @@
 #  include <readline/history.h>
 #endif /* HISTORY */
 
-#if defined (PROGRAMMABLE_COMPLETION)
-#  include "pcomplete.h"
-#endif
 
 #define VARIABLES_HASH_BUCKETS	1024	/* must be power of two */
 #define FUNCTIONS_HASH_BUCKETS	512
@@ -3433,9 +3430,6 @@ bind_function (const char *name, COMMAND *value)
   if (exported_p (entry))
     array_needs_making = 1;
 
-#if defined (PROGRAMMABLE_COMPLETION)
-  set_itemlist_dirty (&it_functions);
-#endif
 
   return (entry);
 }
@@ -3836,9 +3830,6 @@ unbind_func (const char *name)
   if (elt == 0)
     return -1;
 
-#if defined (PROGRAMMABLE_COMPLETION)
-  set_itemlist_dirty (&it_functions);
-#endif
 
   func = (SHELL_VAR *)elt->data;
   if (func)

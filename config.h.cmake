@@ -142,10 +142,6 @@
    socket connections when used in redirections */
 #cmakedefine NETWORK_REDIRECTIONS @NETWORK_REDIRECTIONS@
 
-/* Define PROGRAMMABLE_COMPLETION for the programmable completion features
-   and the complete builtin. */
-#cmakedefine PROGRAMMABLE_COMPLETION @PROGRAMMABLE_COMPLETION@
-
 /* Define NO_MULTIBYTE_SUPPORT to not compile in support for multibyte
    characters, even if the OS supports them. */
 #cmakedefine NO_MULTIBYTE_SUPPORT @NO_MULTIBYTE_SUPPORT@

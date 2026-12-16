@@ -10,8 +10,6 @@ builtins	d
 doc	d
 examples	d
 #examples/obashdb	d
-examples/bash-completion	d
-examples/complete	d
 examples/functions d
 examples/scripts d
 #examples/scripts.v2	d
@@ -119,8 +117,6 @@ bracecomp.c	f
 nojobs.c	f
 error.c		f
 xmalloc.c	f
-pcomplete.c	f
-pcomplib.c	f
 mksyntax.c	f
 alias.h		f
 builtins.h	f
@@ -141,7 +137,6 @@ shell.h		f
 syntax.h	f
 pathexp.h	f
 parser.h	f
-pcomplete.h	f
 sig.h		f
 test.h		f
 trap.h		f
@@ -176,7 +171,6 @@ builtins/caller.def	f
 builtins/cd.def		f
 builtins/colon.def	f
 builtins/command.def	f
-builtins/complete.def	f
 builtins/common.c	f
 builtins/declare.def	f
 builtins/echo.def	f
@@ -635,16 +629,10 @@ examples/INDEX.html	f
 #examples/obashdb/README	f
 #examples/obashdb/bashdb		f
 #examples/obashdb/bashdb.el	f
-examples/bash-completion/README	f
-examples/bash-completion/bash-completion-2.5.tar.xz	f
-examples/complete/bash_completion	f
-examples/complete/cdfunc	f
-examples/complete/complete-examples	f
 #examples/complete/complete.ianmac	f
 #examples/complete/complete2.ianmac	f
 #examples/complete/complete.freebsd	f
 #examples/complete/complete.gnu-longopt	f
-examples/complete/bashcc-1.0.1.tar.gz	f
 examples/loadables/README	f
 examples/loadables/template.c	f
 examples/loadables/loadables.h	f

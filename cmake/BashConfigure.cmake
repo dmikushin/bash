@@ -145,7 +145,6 @@ option(BASH_JOB_CONTROL "enable job control features" ${_on})
 option(BASH_MULTIBYTE "enable multibyte characters if OS supports them" ON)
 option(BASH_NET_REDIRECTIONS "enable /dev/tcp/host/port redirection" ${_on})
 option(BASH_PROCESS_SUBSTITUTION "enable process substitution" ${_on})
-option(BASH_PROGCOMP "enable programmable completion and the complete builtin" ${_on})
 option(BASH_PROMPT_STRING_DECODING "turn on escape character decoding in prompts" ${_on})
 option(BASH_RESTRICTED "enable a restricted shell" ${_on})
 option(BASH_SELECT "include select command" ${_on})
@@ -221,7 +220,7 @@ endif()
 foreach(_pair
     "BASH_COND_COMMAND;COND_COMMAND" "BASH_COND_REGEXP;COND_REGEXP"
     "BASH_COPROCESSES;COPROCESS_SUPPORT" "BASH_ARITH_FOR_COMMAND;ARITH_FOR_COMMAND"
-    "BASH_NET_REDIRECTIONS;NETWORK_REDIRECTIONS" "BASH_PROGCOMP;PROGRAMMABLE_COMPLETION")
+    "BASH_NET_REDIRECTIONS;NETWORK_REDIRECTIONS")
   list(GET _pair 0 _option)
   list(GET _pair 1 _name)
   if(${_option})

@@ -315,11 +315,6 @@ does not provide the necessary support.
      This enables process substitution (*note Process Substitution::) if
      the operating system provides the necessary support.
 
-‘-DBASH_PROGCOMP=ON’
-     Enable the programmable completion facilities (*note Programmable
-     Completion::).  If Readline is not enabled, this option has no
-     effect.
-
 ‘-DBASH_PROMPT_STRING_DECODING=ON’
      Turn on the interpretation of a number of backslash-escaped
      characters in the ‘$PS0’, ‘$PS1’, ‘$PS2’, and ‘$PS4’ prompt

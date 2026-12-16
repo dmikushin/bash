@@ -73,9 +73,6 @@ $END
 #include "bashgetopt.h"
 #include "findcmd.h"
 
-#if defined (PROGRAMMABLE_COMPLETION)
-#  include "../pcomplete.h"
-#endif
 
 #define ENABLED  1
 #define DISABLED 2
@@ -178,11 +175,6 @@ enable_builtin (WORD_LIST *list)
       result = dyn_load_builtin (list, filter, filename);
       if (result != EXECUTION_SUCCESS)
 	result = EXECUTION_FAILURE;	/* normalize return value */
-#if defined (PROGRAMMABLE_COMPLETION)
-      set_itemlist_dirty (&it_builtins);
-      set_itemlist_dirty (&it_enabled);
-      set_itemlist_dirty (&it_disabled);
-#endif
     }
   else if (flags & DFLAG)
     {
@@ -193,11 +185,6 @@ enable_builtin (WORD_LIST *list)
 	    result = EXECUTION_FAILURE;
 	  list = list->next;
 	}
-#if defined (PROGRAMMABLE_COMPLETION)
-      set_itemlist_dirty (&it_builtins);
-      set_itemlist_dirty (&it_enabled);
-      set_itemlist_dirty (&it_disabled);
-#endif
     }
   else
     {
@@ -226,11 +213,6 @@ enable_builtin (WORD_LIST *list)
 	      list->next = next;
 	      if (r == EXECUTION_SUCCESS)
 		opt = r;
-#if defined (PROGRAMMABLE_COMPLETION)
-	      set_itemlist_dirty (&it_builtins);
-	      set_itemlist_dirty (&it_enabled);
-	      set_itemlist_dirty (&it_disabled);
-#endif
 	    }
 
 	  if (opt == EX_NOTFOUND)
@@ -294,10 +276,6 @@ enable_shell_command (char *name, int disable_p)
   else
     b->flags |= BUILTIN_ENABLED;
 
-#if defined (PROGRAMMABLE_COMPLETION)
-  set_itemlist_dirty (&it_enabled);
-  set_itemlist_dirty (&it_disabled);
-#endif
 
   return (EXECUTION_SUCCESS);
 }

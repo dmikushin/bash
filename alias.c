@@ -38,9 +38,6 @@
 #include "externs.h"
 #include "alias.h"
 
-#if defined (PROGRAMMABLE_COMPLETION)
-#  include "pcomplete.h"
-#endif
 
 #if defined (HAVE_MBSTR_H) && defined (HAVE_MBSCHR)
 #  include <mbstr.h>		/* mbschr */
@@ -142,9 +139,6 @@ add_alias (const char *name, const char *value)
 
       elt = hash_insert (savestring (name), aliases, HASH_NOSRCH);
       elt->data = temp;
-#if defined (PROGRAMMABLE_COMPLETION)
-      set_itemlist_dirty (&it_aliases);
-#endif
     }
 }
 
@@ -181,9 +175,6 @@ remove_alias (const char *name)
       free_alias_data (elt->data);
       free (elt->key);		/* alias name */
       free (elt);		/* XXX */
-#if defined (PROGRAMMABLE_COMPLETION)
-      set_itemlist_dirty (&it_aliases);
-#endif
       return (aliases->nentries);
     }
   return (-1);
@@ -199,9 +190,6 @@ delete_all_aliases (void)
   hash_flush (aliases, free_alias_data);
   hash_dispose (aliases);
   aliases = (HASH_TABLE *)NULL;
-#if defined (PROGRAMMABLE_COMPLETION)
-  set_itemlist_dirty (&it_aliases);
-#endif
 }
 
 /* Return an array of aliases that satisfy the conditions tested by FUNCTION.

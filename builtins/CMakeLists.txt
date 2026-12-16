@@ -8,7 +8,7 @@ set(BASH_DEFS
   jobs.def kill.def let.def read.def return.def set.def setattr.def
   shift.def source.def suspend.def test.def times.def trap.def type.def
   ulimit.def umask.def wait.def reserved.def pushd.def shopt.def
-  printf.def complete.def mapfile.def)
+  printf.def mapfile.def)
 list(TRANSFORM BASH_DEFS PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE _def_paths)
 
 set(_includes

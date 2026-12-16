@@ -213,7 +213,7 @@ add_executable(bash
   trap.c input.c unwind_prot.c pathexp.c sig.c test.c version.c
   alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c bracecomp.c bashhist.c
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
-  pcomplete.c pcomplib.c "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c)
+  "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c)
 add_dependencies(bash bash-generated-headers)
 target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
 target_include_directories(bash PRIVATE
