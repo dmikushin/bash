@@ -44,7 +44,7 @@ string(REGEX REPLACE "(#if HAVE_WORKING_USELOCALE[^\n]*\n)" "\\1${_export}" _hea
 string(REPLACE "@HAVE_VISIBILITY@" "${HAVE_VISIBILITY}" _header "${_header}")
 file(CONFIGURE OUTPUT localename-table.h CONTENT "${_header}" @ONLY)
 
-add_library(intl STATIC
+add_library(bash-intl STATIC
   bindtextdom.c dcgettext.c dgettext.c gettext.c
   finddomain.c hash-string.c loadmsgcat.c localealias.c
   textdomain.c l10nflist.c explodename.c dcigettext.c
@@ -53,10 +53,11 @@ add_library(intl STATIC
   localename.c localename-table.c log.c printf.c setlocale.c
   setlocale-lock.c setlocale_null.c version.c xsize.c osdep.c
   intl-compat.c)
-target_compile_definitions(intl PRIVATE
+set_target_properties(bash-intl PROPERTIES OUTPUT_NAME intl)
+target_compile_definitions(bash-intl PRIVATE
   LOCALEDIR="${BASH_LOCALEDIR}" LOCALE_ALIAS_PATH="${BASH_LOCALEDIR}"
   LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}" IN_LIBINTL BUILDING_LIBINTL SHELL)
-target_include_directories(intl PRIVATE
+target_include_directories(bash-intl PRIVATE
   "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}"
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}")
 

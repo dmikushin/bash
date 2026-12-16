@@ -2,10 +2,11 @@
 
 # man2html turns the manual pages into HTML; built with the shell, as
 # `make all` did.
-add_executable(man2html man2html.c)
-target_compile_definitions(man2html PRIVATE SHELL)
-target_include_directories(man2html PRIVATE "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}")
-target_compile_options(man2html PRIVATE ${STYLE_CFLAGS})
+add_executable(bash-man2html man2html.c)
+set_target_properties(bash-man2html PROPERTIES OUTPUT_NAME man2html)
+target_compile_definitions(bash-man2html PRIVATE SHELL)
+target_include_directories(bash-man2html PRIVATE "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}")
+target_compile_options(bash-man2html PRIVATE ${BASH_PROFILE_FLAGS} ${STYLE_CFLAGS} ${LOCAL_CFLAGS})
 
 # bashbug: the bug report script, with this build's description and patch
 # level filled in.
@@ -41,4 +42,4 @@ set(SHOBJ_XLDFLAGS "")
 set(SHOBJ_LIBS "")
 configure_file(bash.pc.in "${PROJECT_BINARY_DIR}/bash.pc" @ONLY)
 install(FILES "${PROJECT_BINARY_DIR}/bash.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
-  COMPONENT headers)
+  COMPONENT headers ${_headers_exclude})

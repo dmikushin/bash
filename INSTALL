@@ -35,11 +35,15 @@ The configuration step checks what the system provides, the way the
 ‘configure’ script of earlier releases did, with the same test programs
 (‘cmake/BashConfigure.cmake’).  It creates ‘config.h’ in the build
 directory, and the build files of the generator in use.  The results of
-the checks are kept in ‘build/CMakeCache.txt’, under the names
-‘configure’ used for its cache: ‘bash_cv_dev_fd’, ‘ac_cv_func_mkfifo’
-and so on.  A check can be overridden by setting its variable, for
-example ‘cmake -S . -B build -Dbash_cv_dev_fd=absent’; delete the build
-directory to redo every check.
+the checks are kept in ‘build/CMakeCache.txt’, under the names and with
+the values ‘configure’ used for its cache: ‘bash_cv_dev_fd’ (‘standard’,
+‘whacky’, ‘absent’), ‘bash_cv_job_control_missing’ (‘present’,
+‘missing’), ‘ac_cv_func_mkfifo’ (‘yes’, ‘no’) and so on.  A check can be
+overridden by setting its variable, for example ‘cmake -S . -B build
+-Dbash_cv_dev_fd=absent’; delete the build directory to redo every
+check.  The checks are compiled with the compiler flags of the build,
+including those of ‘CMAKE_BUILD_TYPE’, as ‘configure’ compiled them with
+‘CFLAGS’.
 
 To see the options and their current values, use ‘cmake -LH build’ or
 ‘ccmake build’ (*note Optional Features::).
@@ -64,6 +68,14 @@ Bash is compiled with ‘-g -O2’, and with GCC or Clang the warnings
 Bash builds and runs programs that generate parts of its source
 (‘mksignames’, ‘mksyntax’, ‘mkbuiltins’, ‘psize.aux’), so it is not
 cross-compiled: build it on the system it is for.
+
+The former ‘make’ targets for special builds are compiler options now:
+‘asan’, ‘ubsan’ and ‘lsan’ are ‘-DCMAKE_C_FLAGS=-fsanitize=address’
+(‘undefined’, ‘leak’) with the same ‘-DCMAKE_EXE_LINKER_FLAGS’; ‘gcov’
+is ‘--coverage’; ‘valgrind’ is ‘-DCMAKE_C_FLAGS=-DDISABLE_MALLOC_WRAPPERS’;
+‘lint’ is a set of warning options in ‘CMAKE_C_FLAGS’.  ‘strip’ and
+‘install-strip’ are ‘cmake --install build --strip’; there is no
+‘uninstall’: ‘build/install_manifest.txt’ lists what was installed.
 
 Installation Names
 ==================
@@ -167,7 +179,17 @@ installed, rather than changing run-time features.
 
 ‘-DBASH_SEPARATE_HELPFILES=ON’
      Use external files for the documentation displayed by the ‘help’
-     builtin instead of storing the text internally.
+     builtin instead of storing the text internally.  They are installed
+     into ‘BASH_HELPDIR’, by default ‘DATADIR/bash/helpfiles’.
+
+‘-DBASH_YEAR2038=ON’
+     Enable support for timestamps after 2038 if the operating system
+     requires special compiler options for it.
+
+‘-DBASH_LOADABLES=OFF’
+     Do not build and install the example loadable builtins (and the
+     header files for developing them).  They are built where the system
+     has ‘dlopen’.
 
 ‘-DBASH_STATIC_LINK=ON’
      This causes Bash to be linked statically, if ‘gcc’ is being used.

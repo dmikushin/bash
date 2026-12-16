@@ -21,8 +21,11 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   bash_program(_text "" "")
   set(BASH_TRY_FLAGS -Werror)
   bash_try(COMPILE gl_cv_cc_vis_werror "${_text}")
-  if(NOT gl_cv_cc_vis_werror)
-    set(BASH_TRY_FLAGS "")
+  # -Werror catches the compilers (Cygwin 1.7) that only warn that the
+  # attribute is ignored at the first function definition.
+  set(BASH_TRY_FLAGS -fvisibility=hidden)
+  if(gl_cv_cc_vis_werror)
+    list(APPEND BASH_TRY_FLAGS -Werror)
   endif()
   bash_program(_text "extern __attribute__((__visibility__(\"hidden\"))) int hiddenvar;
               extern __attribute__((__visibility__(\"default\"))) int exportedvar;
@@ -112,19 +115,53 @@ else()
 endif()
 
 # gl_WEAK_SYMBOLS
-bash_program(_text "extern void xyzzy ();\n#pragma weak xyzzy" "xyzzy();")
-bash_try(LINK _bash_weak_xyzzy_links "${_text}")
-if(NOT _bash_weak_xyzzy_links)
-  set(gl_cv_have_weak no)
-else()
-  bash_try(RUN _bash_weak_fputs [[#include <stdio.h>
+if(NOT DEFINED CACHE{gl_cv_have_weak})
+  if(host_os MATCHES "^cygwin")
+    # weak references crash at runtime there (Cygwin 3.2.0, gcc 10.2)
+    set(_weak no)
+  else()
+    set(_weak no)
+    bash_program(_text "extern void xyzzy ();\n#pragma weak xyzzy" "xyzzy();")
+    bash_try(LINK _bash_weak_xyzzy_links "${_text}")
+    if(_bash_weak_xyzzy_links)
+      bash_try(RUN _bash_weak_fputs [[#include <stdio.h>
 #pragma weak fputs
 int main ()
 {
   return (fputs == NULL);
 }
 ]])
-  set(gl_cv_have_weak ${_bash_weak_fputs})
+      set(_weak ${_bash_weak_fputs})
+    endif()
+  endif()
+  # When linking statically, weak symbols don't work.
+  if("-static" IN_LIST BASH_CHECK_LINK_OPTIONS)
+    set(_weak no)
+  endif()
+  # FreeBSD 11: a weak symbol fails to link against a shared library that
+  # depends on the library defining it.
+  if(_weak AND host_os MATCHES "^(freebsd|dragonfly|midnightbsd)")
+    set(_dir "${CMAKE_BINARY_DIR}/CMakeFiles/bash-weak")
+    file(MAKE_DIRECTORY "${_dir}")
+    file(WRITE "${_dir}/conftest1.c" "")
+    file(WRITE "${_dir}/conftest2.c" [[#include <pthread.h>
+#pragma weak pthread_mutexattr_gettype
+int main ()
+{
+  return (pthread_mutexattr_gettype != NULL);
+}
+]])
+    separate_arguments(_flags NATIVE_COMMAND "${CMAKE_C_FLAGS}")
+    execute_process(COMMAND ${CMAKE_C_COMPILER} ${_flags} -fPIC -shared -o libempty.so conftest1.c -lpthread
+      WORKING_DIRECTORY "${_dir}" OUTPUT_QUIET ERROR_QUIET)
+    execute_process(COMMAND ${CMAKE_C_COMPILER} ${_flags} -o conftest conftest2.c libempty.so
+      WORKING_DIRECTORY "${_dir}" RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+    file(REMOVE_RECURSE "${_dir}")
+    if(NOT _rc EQUAL 0)
+      set(_weak no)
+    endif()
+  endif()
+  set(gl_cv_have_weak ${_weak} CACHE INTERNAL "")
 endif()
 if(gl_cv_have_weak)
   bash_define(HAVE_WEAK_SYMBOLS)
@@ -193,58 +230,78 @@ return !x;
   endif()
 endif()
 
-# AM_ICONV
+# AM_ICONV: iconv in libc, else in an installed libiconv; whether it works;
+# whether its declaration needs const.
 set(LIBICONV "")
-bash_program(_text "#include <stdlib.h>\n#include <iconv.h>" "iconv_t cd = iconv_open(\"\",\"\");
+bash_program(_iconv_link "#include <stdlib.h>\n#include <iconv.h>" "iconv_t cd = iconv_open(\"\",\"\");
            iconv(cd,NULL,NULL,NULL,NULL);
            iconv_close(cd);")
-bash_try(LINK _bash_iconv_in_libc "${_text}")
-set(am_cv_func_iconv ${_bash_iconv_in_libc})
-if(NOT am_cv_func_iconv)
-  find_library(BASH_ICONV_LIBRARY iconv)
-  if(BASH_ICONV_LIBRARY)
+find_library(BASH_ICONV_LIBRARY iconv)
+if(NOT DEFINED CACHE{am_cv_func_iconv})
+  set(_iconv "no, consider installing GNU libiconv")
+  set(_lib no)
+  bash_try(LINK _bash_iconv_in_libc "${_iconv_link}")
+  if(_bash_iconv_in_libc)
+    set(_iconv yes)
+  elseif(BASH_ICONV_LIBRARY)
     set(_save "${BASH_CHECK_LIBS}")
     list(APPEND BASH_CHECK_LIBS ${BASH_ICONV_LIBRARY})
-    bash_try(LINK am_cv_lib_iconv "${_text}")
+    bash_try(LINK _bash_iconv_in_libiconv "${_iconv_link}")
     set(BASH_CHECK_LIBS "${_save}")
-    if(am_cv_lib_iconv)
-      set(am_cv_func_iconv yes)
-      set(LIBICONV ${BASH_ICONV_LIBRARY})
+    if(_bash_iconv_in_libiconv)
+      set(_iconv yes)
+      set(_lib yes)
     endif()
   endif()
+  set(am_cv_func_iconv "${_iconv}" CACHE INTERNAL "")
+  set(am_cv_lib_iconv ${_lib} CACHE INTERNAL "")
 endif()
-if(am_cv_func_iconv)
-  set(_save "${BASH_CHECK_LIBS}")
-  list(APPEND BASH_CHECK_LIBS ${LIBICONV})
-  bash_check_source(_iconv func_iconv_works.c)
-  set(am_cv_func_iconv_works no)
-  foreach(_const "" const)
-    string(REPLACE "@BASH_ICONV_CONST_TRY@" "${_const}" _text "${_iconv}")
-    bash_try(RUN _bash_iconv_works_${_const} "${_text}")
-    if(_bash_iconv_works_${_const})
-      set(am_cv_func_iconv_works yes)
-      break()
-    endif()
-  endforeach()
-  set(BASH_CHECK_LIBS "${_save}")
-  if(am_cv_func_iconv_works)
-    bash_define(HAVE_ICONV)
-    bash_program(_text "#include <stdlib.h>
+if(am_cv_lib_iconv)
+  set(LIBICONV ${BASH_ICONV_LIBRARY})
+endif()
+if(am_cv_func_iconv STREQUAL "yes")
+  if(NOT DEFINED CACHE{am_cv_func_iconv_works})
+    set(_save "${BASH_CHECK_LIBS}")
+    list(APPEND BASH_CHECK_LIBS ${LIBICONV})
+    bash_check_source(_iconv func_iconv_works.c)
+    set(_works no)
+    foreach(_const "" const)
+      string(REPLACE "@BASH_ICONV_CONST_TRY@" "${_const}" _text "${_iconv}")
+      bash_try(RUN _bash_iconv_works_${_const} "${_text}")
+      if(_bash_iconv_works_${_const})
+        set(_works yes)
+        break()
+      endif()
+    endforeach()
+    set(BASH_CHECK_LIBS "${_save}")
+    set(am_cv_func_iconv_works ${_works} CACHE INTERNAL "")
+  endif()
+  if(am_cv_func_iconv_works STREQUAL "no")
+    set(am_cv_func_iconv no)
+  endif()
+endif()
+if(am_cv_func_iconv STREQUAL "yes")
+  bash_define(HAVE_ICONV)
+else()
+  set(LIBICONV "")
+endif()
+if(am_cv_func_iconv STREQUAL "yes")
+  bash_program(_text "#include <stdlib.h>
 #include <iconv.h>
 extern
 #ifdef __cplusplus
 \"C\"
 #endif
 size_t iconv (iconv_t cd, char * *inbuf, size_t *inbytesleft, char * *outbuf, size_t *outbytesleft);" "")
-    bash_try(COMPILE gl_cv_iconv_nonconst "${_text}")
-    if(gl_cv_iconv_nonconst)
-      bash_define(ICONV_CONST "")
-    else()
-      bash_define(ICONV_CONST const)
-    endif()
-  else()
-    set(am_cv_func_iconv no)
-  endif()
+  bash_try(COMPILE gl_cv_iconv_nonconst "${_text}")
+else()
+  # the POSIX declaration, without const, when there is no iconv
+  set(gl_cv_iconv_nonconst yes)
+endif()
+if(gl_cv_iconv_nonconst)
+  bash_define(ICONV_CONST "")
+else()
+  bash_define(ICONV_CONST const)
 endif()
 
 # gl_BUILTIN_EXPECT
@@ -450,7 +507,21 @@ set(USE_INCLUDED_LIBINTL OFF)
 set(LIBINTL "")
 if(USE_NLS)
   if(NOT BASH_INCLUDED_GETTEXT)
-    set(_gettext_test [[#include <libintl.h>
+    # configure.ac asks for need-ngettext: gettext API version 2, which tests
+    # ngettext and no revision.
+    set(_gettext_main [[
+int
+main (void)
+{
+
+bindtextdomain ("", "");
+return * gettext ("") + * ngettext ("", "", 0) + __GNU_GETTEXT_SYMBOL_EXPRESSION
+
+  ;
+  return 0;
+}
+]])
+    bash_try(LINK gt_cv_func_gnugettext2_libc "#include <libintl.h>
 #ifndef __GNU_GETTEXT_SUPPORTED_REVISION
 extern int _nl_msg_cat_cntr;
 extern int *_nl_domain_bindings;
@@ -459,31 +530,44 @@ extern int *_nl_domain_bindings;
 #define __GNU_GETTEXT_SYMBOL_EXPRESSION 0
 #endif
 
-#ifndef __GNU_GETTEXT_SUPPORTED_REVISION
-#define __GNU_GETTEXT_SUPPORTED_REVISION(major) ((major) == 0 ? 0 : -1)
-#endif
-typedef int array [2 * (__GNU_GETTEXT_SUPPORTED_REVISION(0) >= 1) - 1];
-
-int
-main (void)
-{
-bindtextdomain ("", "");
-return * gettext ("") + * ngettext ("", "", 0) + __GNU_GETTEXT_SYMBOL_EXPRESSION
-  ;
-  return 0;
-}
-]])
-    bash_try(LINK gt_cv_func_gnugettext2_libc "${_gettext_test}")
+${_gettext_main}")
     if(NOT gt_cv_func_gnugettext2_libc)
       find_library(BASH_INTL_LIBRARY intl)
-      if(BASH_INTL_LIBRARY)
+      if(BASH_INTL_LIBRARY AND NOT DEFINED CACHE{gt_cv_func_gnugettext2_libintl})
+        set(_libintl_test "#include <libintl.h>
+#ifndef __GNU_GETTEXT_SUPPORTED_REVISION
+extern int _nl_msg_cat_cntr;
+extern
+#ifdef __cplusplus
+\"C\"
+#endif
+const char *_nl_expand_alias (const char *);
+#define __GNU_GETTEXT_SYMBOL_EXPRESSION (_nl_msg_cat_cntr + *_nl_expand_alias (\"\"))
+#else
+#define __GNU_GETTEXT_SYMBOL_EXPRESSION 0
+#endif
+
+${_gettext_main}")
+        # libintl alone, then libintl with libiconv.
         set(_save "${BASH_CHECK_LIBS}")
-        list(APPEND BASH_CHECK_LIBS ${BASH_INTL_LIBRARY} ${LIBICONV})
-        bash_try(LINK gt_cv_func_gnugettext2_libintl "${_gettext_test}")
-        set(BASH_CHECK_LIBS "${_save}")
-        if(gt_cv_func_gnugettext2_libintl)
-          set(LIBINTL ${BASH_INTL_LIBRARY} ${LIBICONV})
+        list(APPEND BASH_CHECK_LIBS ${BASH_INTL_LIBRARY})
+        bash_try(LINK _bash_libintl_alone "${_libintl_test}")
+        set(_libintl_libs ${BASH_INTL_LIBRARY})
+        if(NOT _bash_libintl_alone AND LIBICONV)
+          list(APPEND BASH_CHECK_LIBS ${LIBICONV})
+          bash_try(LINK _bash_libintl_with_iconv "${_libintl_test}")
+          list(APPEND _libintl_libs ${LIBICONV})
         endif()
+        set(BASH_CHECK_LIBS "${_save}")
+        if(_bash_libintl_alone OR _bash_libintl_with_iconv)
+          set(gt_cv_func_gnugettext2_libintl yes CACHE INTERNAL "")
+          set(BASH_LIBINTL_LIBS "${_libintl_libs}" CACHE INTERNAL "")
+        else()
+          set(gt_cv_func_gnugettext2_libintl no CACHE INTERNAL "")
+        endif()
+      endif()
+      if(gt_cv_func_gnugettext2_libintl)
+        set(LIBINTL ${BASH_LIBINTL_LIBS})
       endif()
     endif()
   endif()

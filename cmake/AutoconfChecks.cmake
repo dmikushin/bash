@@ -15,6 +15,16 @@ include_guard(GLOBAL)
 
 set(BASH_CONFDEFS "")
 set(BASH_CHECK_LIBS "")
+# configure compiled its tests with the CFLAGS the shell is compiled with:
+# a build type's flags count (try_compile takes them from the configuration
+# named here, policy CMP0066). The -O2 decides some answers: a reference to
+# sys_errlist that -O2 removes links where glibc no longer exports it.
+if(CMAKE_BUILD_TYPE)
+  set(CMAKE_TRY_COMPILE_CONFIGURATION ${CMAKE_BUILD_TYPE})
+endif()
+# Linker options every linked test gets (configure's LDFLAGS: -static for a
+# statically linked bash).
+set(BASH_CHECK_LINK_OPTIONS "")
 
 # The headers AC_INCLUDES_DEFAULT includes, guarded by what has been found.
 set(BASH_INCLUDES_DEFAULT [[#include <stddef.h>
@@ -90,12 +100,12 @@ function(bash_try kind var text)
   elseif(kind STREQUAL "LINK")
     try_compile(ok SOURCE_FROM_CONTENT conftest.c "${source}" NO_CACHE
       COMPILE_DEFINITIONS ${BASH_TRY_FLAGS}
-      LINK_LIBRARIES ${BASH_CHECK_LIBS} OUTPUT_VARIABLE log)
+      LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS} LINK_LIBRARIES ${BASH_CHECK_LIBS} OUTPUT_VARIABLE log)
   elseif(kind STREQUAL "RUN")
     _bash_run_directory(dir)
     try_run(status ok SOURCE_FROM_CONTENT conftest.c "${source}" NO_CACHE
       COMPILE_DEFINITIONS ${BASH_TRY_FLAGS}
-      LINK_LIBRARIES ${BASH_CHECK_LIBS}
+      LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS} LINK_LIBRARIES ${BASH_CHECK_LIBS}
       WORKING_DIRECTORY "${dir}"
       COMPILE_OUTPUT_VARIABLE log RUN_OUTPUT_VARIABLE run_log)
     if(ok AND NOT status EQUAL 0)
@@ -113,6 +123,21 @@ function(bash_try kind var text)
   endif()
 endfunction()
 
+# bash_try, with configure's values for the result instead of yes/no: VAR is
+# cached as YES_VALUE when the test succeeds, NO_VALUE when it fails, under
+# configure's cache name, so `-DVAR=...` overrides the check as it did.
+function(bash_try_value kind var yes_value no_value text)
+  if(DEFINED CACHE{${var}})
+    return()
+  endif()
+  bash_try(${kind} _bash_try_${var} "${text}")
+  if(_bash_try_${var})
+    set(${var} "${yes_value}" CACHE INTERNAL "")
+  else()
+    set(${var} "${no_value}" CACHE INTERNAL "")
+  endif()
+endfunction()
+
 # Run a test program and cache its exit status in VAR (AC_RUN_IFELSE with
 # `$?` as the result, as BASH_STRUCT_WEXITSTATUS_OFFSET and
 # BASH_SIZEOF_RLIMIT use it).
@@ -123,7 +148,7 @@ function(bash_try_run_status var text)
   _bash_source(source "${text}")
   _bash_run_directory(dir)
   try_run(status ok SOURCE_FROM_CONTENT conftest.c "${source}" NO_CACHE
-    LINK_LIBRARIES ${BASH_CHECK_LIBS} WORKING_DIRECTORY "${dir}"
+    LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS} LINK_LIBRARIES ${BASH_CHECK_LIBS} WORKING_DIRECTORY "${dir}"
     COMPILE_OUTPUT_VARIABLE log)
   if(NOT ok)
     message(FATAL_ERROR "bash_try_run_status: ${var}: the test did not build:\n${log}")
@@ -142,7 +167,8 @@ function(bash_egrep_cpp var regex text)
   # would find it.
   set(file "${CMAKE_BINARY_DIR}/CMakeFiles/bash-egrep/conftest.c")
   file(WRITE "${file}" "${source}")
-  separate_arguments(flags NATIVE_COMMAND "${CMAKE_C_FLAGS}")
+  string(TOUPPER "${CMAKE_BUILD_TYPE}" config)
+  separate_arguments(flags NATIVE_COMMAND "${CMAKE_C_FLAGS} ${CMAKE_C_FLAGS_${config}}")
   execute_process(COMMAND ${CMAKE_C_COMPILER} ${flags} -E "${file}"
     OUTPUT_VARIABLE out ERROR_QUIET RESULT_VARIABLE rc)
   file(REMOVE "${file}")
@@ -372,7 +398,7 @@ return ${func} ();
 }
 ")
   try_compile(ok SOURCE_FROM_CONTENT conftest.c "${source}" NO_CACHE
-    LINK_LIBRARIES ${library} ${ARGN} ${BASH_CHECK_LIBS})
+    LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS} LINK_LIBRARIES ${library} ${ARGN} ${BASH_CHECK_LIBS})
   if(ok)
     set(${var} yes CACHE INTERNAL "")
   else()

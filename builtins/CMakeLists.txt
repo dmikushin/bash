@@ -18,10 +18,11 @@ set(_includes
 
 # The build tools of this directory, compiled like its objects.
 function(bash_builtins_tool name)
-  add_executable(${name} ${ARGN})
-  target_compile_definitions(${name} PRIVATE SHELL)
-  target_include_directories(${name} PRIVATE ${_includes})
-  target_compile_options(${name} PRIVATE ${STYLE_CFLAGS} ${DEBUG})
+  add_executable(bash-${name} ${ARGN})
+  set_target_properties(bash-${name} PROPERTIES OUTPUT_NAME ${name})
+  target_compile_definitions(bash-${name} PRIVATE SHELL)
+  target_include_directories(bash-${name} PRIVATE ${_includes})
+  target_compile_options(bash-${name} PRIVATE ${BASH_PROFILE_FLAGS} ${STYLE_CFLAGS} ${LOCAL_CFLAGS} ${DEBUG})
 endfunction()
 bash_builtins_tool(mkbuiltins mkbuiltins.c)
 
@@ -40,10 +41,10 @@ if(NOT BASH_SINGLE_HELP_STRINGS)
 endif()
 
 add_custom_command(OUTPUT builtext.h builtins.c
-  COMMAND mkbuiltins -externfile builtext.h -includefile builtext.h
+  COMMAND bash-mkbuiltins -externfile builtext.h -includefile builtext.h
     -structfile builtins.c -noproduction -D "${CMAKE_CURRENT_SOURCE_DIR}"
     ${_helpdir_define} ${_helpstrings} ${_def_paths}
-  DEPENDS mkbuiltins ${_def_paths}
+  DEPENDS bash-mkbuiltins ${_def_paths}
   COMMENT "Generating builtins.c and builtext.h")
 
 set(_generated "")
@@ -53,8 +54,8 @@ foreach(_def IN LISTS BASH_DEFS)
   endif()
   string(REGEX REPLACE "\\.def$" ".c" _c "${_def}")
   add_custom_command(OUTPUT ${_c}
-    COMMAND mkbuiltins -D "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/${_def}"
-    DEPENDS mkbuiltins ${_def}
+    COMMAND bash-mkbuiltins -D "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/${_def}"
+    DEPENDS bash-mkbuiltins ${_def}
     COMMENT "Generating builtins/${_c}")
   list(APPEND _generated "${CMAKE_CURRENT_BINARY_DIR}/${_c}")
 endforeach()
@@ -62,32 +63,34 @@ endforeach()
 # pipesize.h: psize.sh measures the pipe buffer with psize.aux.
 bash_builtins_tool(psize.aux psize.c)
 add_custom_command(OUTPUT pipesize.h
-  COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/psize.sh" > pipesize.h
-  DEPENDS psize.aux psize.sh
+  COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/psize.sh" > "${CMAKE_CURRENT_BINARY_DIR}/pipesize.h"
+  WORKING_DIRECTORY $<TARGET_FILE_DIR:bash-psize.aux>
+  DEPENDS bash-psize.aux psize.sh
   COMMENT "Generating pipesize.h")
 
-add_library(builtins STATIC
+add_library(bash-builtins STATIC
   "${CMAKE_CURRENT_BINARY_DIR}/builtins.c" ${_generated}
   common.c evalfile.c evalstring.c getopt.c bashgetopt.c
   "${CMAKE_CURRENT_BINARY_DIR}/builtext.h" "${CMAKE_CURRENT_BINARY_DIR}/pipesize.h")
-target_compile_definitions(builtins PRIVATE SHELL)
-target_include_directories(builtins PRIVATE ${_includes})
-target_compile_options(builtins PRIVATE ${STYLE_CFLAGS} ${DEBUG})
-add_dependencies(builtins bash-generated-headers)
+set_target_properties(bash-builtins PROPERTIES OUTPUT_NAME builtins)
+target_compile_definitions(bash-builtins PRIVATE SHELL)
+target_include_directories(bash-builtins PRIVATE ${_includes})
+target_compile_options(bash-builtins PRIVATE ${BASH_PROFILE_FLAGS} ${STYLE_CFLAGS} ${LOCAL_CFLAGS} ${DEBUG})
+add_dependencies(bash-builtins bash-generated-headers)
 
 if(BASH_SEPARATE_HELPFILES)
   # gen-helpfiles writes one file per builtin from a table mkbuiltins makes
   # without the functions.
   add_custom_command(OUTPUT tmpbuiltins.c tmpbuiltins.h
-    COMMAND mkbuiltins -externfile tmpbuiltins.h -structfile tmpbuiltins.c
+    COMMAND bash-mkbuiltins -externfile tmpbuiltins.h -structfile tmpbuiltins.c
       -noproduction -nofunctions -D "${CMAKE_CURRENT_SOURCE_DIR}" ${_helpstrings} ${_def_paths}
-    DEPENDS mkbuiltins ${_def_paths})
+    DEPENDS bash-mkbuiltins ${_def_paths})
   bash_builtins_tool(gen-helpfiles gen-helpfiles.c
     "${CMAKE_CURRENT_BINARY_DIR}/tmpbuiltins.c" "${CMAKE_CURRENT_BINARY_DIR}/tmpbuiltins.h")
   add_custom_command(OUTPUT helpfiles.stamp
-    COMMAND gen-helpfiles ${_helpdir_define}
+    COMMAND bash-gen-helpfiles ${_helpdir_define}
     COMMAND ${CMAKE_COMMAND} -E touch helpfiles.stamp
-    DEPENDS gen-helpfiles)
-  add_custom_target(helpdoc ALL DEPENDS helpfiles.stamp)
+    DEPENDS bash-gen-helpfiles)
+  add_custom_target(bash-helpdoc ALL DEPENDS helpfiles.stamp)
   install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/helpfiles/" DESTINATION "${BASH_HELPDIR}")
 endif()

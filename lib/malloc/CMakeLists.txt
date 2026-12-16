@@ -9,9 +9,10 @@ if(BASH_MALLOC)
 else()
   set(_sources alloca.c)
 endif()
-add_library(malloc STATIC ${_sources})
-target_compile_definitions(malloc PRIVATE SHELL RCHECK botch=programming_error)
-target_include_directories(malloc PRIVATE
+add_library(bash-malloc STATIC ${_sources})
+set_target_properties(bash-malloc PROPERTIES OUTPUT_NAME malloc)
+target_compile_definitions(bash-malloc PRIVATE SHELL RCHECK botch=programming_error)
+target_include_directories(bash-malloc PRIVATE
   "${CMAKE_CURRENT_BINARY_DIR}" "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}"
   "${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
-target_compile_options(malloc PRIVATE ${DEBUG} ${MALLOC_DEBUG} ${STYLE_CFLAGS})
+target_compile_options(bash-malloc PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${MALLOC_DEBUG} ${STYLE_CFLAGS})

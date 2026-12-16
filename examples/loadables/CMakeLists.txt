@@ -22,8 +22,8 @@ function(bash_loadable name)
   if(name STREQUAL "pushd")
     # The builtin's own source, compiled as a loadable.
     add_custom_command(OUTPUT pushd.c
-      COMMAND mkbuiltins -D "${PROJECT_SOURCE_DIR}/builtins" "${PROJECT_SOURCE_DIR}/builtins/pushd.def"
-      DEPENDS mkbuiltins "${PROJECT_SOURCE_DIR}/builtins/pushd.def")
+      COMMAND bash-mkbuiltins -D "${PROJECT_SOURCE_DIR}/builtins" "${PROJECT_SOURCE_DIR}/builtins/pushd.def"
+      DEPENDS bash-mkbuiltins "${PROJECT_SOURCE_DIR}/builtins/pushd.def")
     add_library(${target} MODULE "${CMAKE_CURRENT_BINARY_DIR}/pushd.c")
     target_compile_definitions(${target} PRIVATE PUSHD_AND_POPD LOADABLE_BUILTIN)
     target_compile_options(${target} PRIVATE -Wno-format-security)
@@ -36,7 +36,15 @@ function(bash_loadable name)
   # suffix.
   set_target_properties(${target} PROPERTIES PREFIX "" SUFFIX "" OUTPUT_NAME ${name} DEFINE_SYMBOL "")
   target_include_directories(${target} PRIVATE ${_includes})
-  add_dependencies(${target} bash-generated-headers builtins)
+  # support/shobj-conf's link: named for itself (-soname on ELF), and on
+  # macOS resolving bash's symbols when it is loaded.
+  if(CMAKE_SHARED_LIBRARY_SONAME_C_FLAG)
+    target_link_options(${target} PRIVATE "${CMAKE_SHARED_LIBRARY_SONAME_C_FLAG}${name}")
+  endif()
+  if(APPLE)
+    target_link_options(${target} PRIVATE -undefined dynamic_lookup)
+  endif()
+  add_dependencies(${target} bash-generated-headers bash-builtins)
 endfunction()
 
 foreach(_name IN LISTS BASH_LOADABLES_SUPPORTED BASH_LOADABLES_OTHERS)

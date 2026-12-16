@@ -29,7 +29,7 @@ if(bash_cv_dup2_broken)
 endif()
 
 # BASH_SYS_PGRP_SYNC: can a pgrp not be the pid of a zombie? (exit 0 = no)
-bash_try(RUN _bash_pgrp_needs_no_sync [[
+bash_try_value(RUN bash_cv_pgrp_pipe no yes [[
 #ifdef HAVE_UNISTD_H
 #  include <unistd.h>
 #endif
@@ -83,40 +83,52 @@ main()
 	exit(ok ? 0 : 5);
 }
 ]])
-if(NOT _bash_pgrp_needs_no_sync)
+if(bash_cv_pgrp_pipe STREQUAL "yes")
   bash_define(PGRP_PIPE)
 endif()
 
 # BASH_SYS_SIGNAL_VINTAGE: posix, 4.2bsd, svr3 or v7 signal functions.
-bash_program(_text "\n#include <signal.h>\n" "
+if(NOT DEFINED CACHE{bash_cv_signal_vintage})
+  bash_program(_text "\n#include <signal.h>\n" "
     sigset_t ss;
     struct sigaction sa;
     sigemptyset(&ss); sigsuspend(&ss);
     sigaction(SIGINT, &sa, (struct sigaction *) 0);
     sigprocmask(SIG_BLOCK, &ss, (sigset_t *) 0);
 ")
-bash_try(LINK bash_cv_posix_signals "${_text}")
-if(bash_cv_posix_signals)
-  bash_define(HAVE_POSIX_SIGNALS)
-else()
-  bash_program(_text "\n#include <signal.h>\n" "
+  bash_try(LINK bash_cv_posix_signals "${_text}")
+  if(bash_cv_posix_signals)
+    set(_vintage posix)
+  else()
+    bash_program(_text "\n#include <signal.h>\n" "
 int mask = sigmask(SIGINT);
 sigsetmask(mask); sigblock(mask); sigpause(mask);
 ")
-  bash_try(LINK bash_cv_bsd_signals "${_text}")
-  if(bash_cv_bsd_signals)
-    bash_define(HAVE_BSD_SIGNALS)
-  else()
-    bash_program(_text "\n#include <signal.h>\nvoid foo() { }\n" "
+    bash_try(LINK bash_cv_bsd_signals "${_text}")
+    if(bash_cv_bsd_signals)
+      set(_vintage 4.2bsd)
+    else()
+      bash_program(_text "\n#include <signal.h>\nvoid foo() { }\n" "
 int mask = sigmask(SIGINT);
 sigset(SIGINT, foo); sigrelse(SIGINT);
 sighold(SIGINT); sigpause(SIGINT);
 ")
-    bash_try(LINK bash_cv_sysv_signals "${_text}")
-    if(bash_cv_sysv_signals)
-      bash_define(HAVE_USG_SIGHOLD)
+      bash_try(LINK bash_cv_sysv_signals "${_text}")
+      if(bash_cv_sysv_signals)
+        set(_vintage svr3)
+      else()
+        set(_vintage v7)
+      endif()
     endif()
   endif()
+  set(bash_cv_signal_vintage ${_vintage} CACHE INTERNAL "")
+endif()
+if(bash_cv_signal_vintage STREQUAL "posix")
+  bash_define(HAVE_POSIX_SIGNALS)
+elseif(bash_cv_signal_vintage STREQUAL "4.2bsd")
+  bash_define(HAVE_BSD_SIGNALS)
+elseif(bash_cv_signal_vintage STREQUAL "svr3")
+  bash_define(HAVE_USG_SIGHOLD)
 endif()
 
 # BASH_SYS_ERRLIST
@@ -204,8 +216,10 @@ bash_program(_text "
 #include <sys/types.h>
 #include <sys/resource.h>" "rlim_t xxx;")
 bash_try(COMPILE _bash_have_rlim_t "${_text}")
-if(_bash_have_rlim_t)
-  set(bash_cv_type_rlimit rlim_t)
+if(DEFINED CACHE{bash_cv_type_rlimit})
+  # given on the command line
+elseif(_bash_have_rlim_t)
+  set(bash_cv_type_rlimit rlim_t CACHE INTERNAL "")
 else()
   bash_try_run_status(bash_cv_sizeof_rlim_cur [[
 #ifdef HAVE_SYS_TIME_H
@@ -242,16 +256,17 @@ exit (0);
 }
 ]])
   if(bash_cv_sizeof_rlim_cur EQUAL SIZEOF_LONG)
-    set(bash_cv_type_rlimit "unsigned long")
+    set(_rlimit "unsigned long")
   elseif(bash_cv_sizeof_rlim_cur EQUAL SIZEOF_LONG_LONG)
-    set(bash_cv_type_rlimit "unsigned long long")
+    set(_rlimit "unsigned long long")
   elseif(bash_cv_sizeof_rlim_cur EQUAL SIZEOF_INT)
-    set(bash_cv_type_rlimit "unsigned int")
+    set(_rlimit "unsigned int")
   elseif(bash_cv_sizeof_rlim_cur EQUAL bash_cv_sizeof_quad_t)
-    set(bash_cv_type_rlimit quad_t)
+    set(_rlimit quad_t)
   else()
-    set(bash_cv_type_rlimit "unsigned long")
+    set(_rlimit "unsigned long")
   endif()
+  set(bash_cv_type_rlimit "${_rlimit}" CACHE INTERNAL "")
 endif()
 bash_define(RLIMTYPE "${bash_cv_type_rlimit}")
 
@@ -332,9 +347,18 @@ struct winsize x;
 if (sizeof (x) > 0) return (0);
 ")
 bash_try(COMPILE bash_cv_struct_winsize_termios "${_text}")
-if(bash_cv_struct_winsize_ioctl)
+if(NOT DEFINED CACHE{bash_cv_struct_winsize_header})
+  if(bash_cv_struct_winsize_ioctl)
+    set(bash_cv_struct_winsize_header ioctl_h CACHE INTERNAL "")
+  elseif(bash_cv_struct_winsize_termios)
+    set(bash_cv_struct_winsize_header termios_h CACHE INTERNAL "")
+  else()
+    set(bash_cv_struct_winsize_header other CACHE INTERNAL "")
+  endif()
+endif()
+if(bash_cv_struct_winsize_header STREQUAL "ioctl_h")
   bash_define(STRUCT_WINSIZE_IN_SYS_IOCTL)
-elseif(bash_cv_struct_winsize_termios)
+elseif(bash_cv_struct_winsize_header STREQUAL "termios_h")
   bash_define(STRUCT_WINSIZE_IN_TERMIOS)
 endif()
 
@@ -355,11 +379,8 @@ bash_check_member("struct stat" st_blocks)
 bash_program(_text "#include <sys/types.h>\n#include <time.h>\n" "struct tm tm;
 				     int *p = &tm.tm_sec;
 				     return !p;")
-bash_try(COMPILE _bash_tm_in_time_h "${_text}")
-if(_bash_tm_in_time_h)
-  set(ac_cv_struct_tm time.h)
-else()
-  set(ac_cv_struct_tm sys/time.h)
+bash_try_value(COMPILE ac_cv_struct_tm time.h sys/time.h "${_text}")
+if(ac_cv_struct_tm STREQUAL "sys/time.h")
   bash_define(TM_IN_SYS_TIME)
 endif()
 
@@ -380,11 +401,13 @@ extern char *tzname[];
 endif()
 
 # BASH_STRUCT_TIMEZONE
-bash_egrep_cpp(_bash_timezone_in_sys_time "struct timezone" "#include <sys/time.h>\n")
-if(_bash_timezone_in_sys_time)
-  set(bash_cv_struct_timezone yes)
-else()
-  bash_egrep_cpp(bash_cv_struct_timezone "struct timezone" "#include <time.h>\n")
+if(NOT DEFINED CACHE{bash_cv_struct_timezone})
+  bash_egrep_cpp(_bash_timezone_in_sys_time "struct timezone" "#include <sys/time.h>\n")
+  if(_bash_timezone_in_sys_time)
+    set(bash_cv_struct_timezone yes CACHE INTERNAL "")
+  else()
+    bash_egrep_cpp(bash_cv_struct_timezone "struct timezone" "#include <time.h>\n")
+  endif()
 endif()
 if(bash_cv_struct_timezone)
   bash_define(HAVE_STRUCT_TIMEZONE)
@@ -641,7 +664,7 @@ endif()
 bash_define(HAVE_GETCWD)
 
 # BASH_FUNC_POSIX_SETJMP
-bash_try(RUN bash_cv_func_sigsetjmp [[
+bash_try_value(RUN bash_cv_func_sigsetjmp present missing [[
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
 #endif
@@ -691,12 +714,12 @@ exit(1);
 #endif
 }
 ]])
-if(bash_cv_func_sigsetjmp)
+if(bash_cv_func_sigsetjmp STREQUAL "present")
   bash_define(HAVE_POSIX_SIGSETJMP)
 endif()
 
 # BASH_FUNC_STRCOLL
-bash_try(RUN _bash_strcoll_agrees_with_strcmp [[
+bash_try_value(RUN bash_cv_func_strcoll_broken yes no [[
 #include <stdio.h>
 #if defined (HAVE_LOCALE_H)
 #include <locale.h>
@@ -733,7 +756,7 @@ main(int c, char **v)
 	exit (r1 > 0 && r2 > 0);
 }
 ]])
-if(_bash_strcoll_agrees_with_strcmp)
+if(bash_cv_func_strcoll_broken STREQUAL "yes")
   bash_define(STRCOLL_BROKEN)
 endif()
 
@@ -872,7 +895,7 @@ else()
 endif()
 
 # BASH_SYS_REINSTALL_SIGHANDLERS (exit 0: handlers stay installed)
-bash_try(RUN _bash_sighandlers_stay [[
+bash_try_value(RUN bash_cv_must_reinstall_sighandlers no yes [[
 #include <signal.h>
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -915,7 +938,7 @@ main()
 	exit(nsigint != 2);
 }
 ]])
-if(NOT _bash_sighandlers_stay)
+if(bash_cv_must_reinstall_sighandlers STREQUAL "yes")
   bash_define(MUST_REINSTALL_SIGHANDLERS)
 endif()
 
@@ -961,13 +984,13 @@ bash_program(_text [[
 #error
 #endif
 ]] " int x; ")
-bash_try(COMPILE _bash_job_control_present "${_text}")
-if(NOT _bash_job_control_present)
+bash_try_value(COMPILE bash_cv_job_control_missing present missing "${_text}")
+if(bash_cv_job_control_missing STREQUAL "missing")
   bash_define(JOB_CONTROL_MISSING)
 endif()
 
 # BASH_SYS_NAMED_PIPES
-bash_try(RUN _bash_named_pipes_present [[
+bash_try_value(RUN bash_cv_sys_named_pipes present missing [[
 #include <sys/types.h>
 #include <sys/stat.h>
 #ifdef HAVE_UNISTD_H
@@ -1009,7 +1032,7 @@ rmdir ("bash-aclocal");
 exit(0);
 }
 ]])
-if(NOT _bash_named_pipes_present)
+if(bash_cv_sys_named_pipes STREQUAL "missing")
   bash_define(NAMED_PIPES_MISSING)
 endif()
 
@@ -1043,7 +1066,7 @@ foreach(_pair "TIOCSTAT;TIOCSTAT_IN_SYS_IOCTL" "FIONREAD;FIONREAD_IN_SYS_IOCTL")
 endforeach()
 
 # BASH_CHECK_WCONTINUED (exit 0: available and working)
-bash_try(RUN _bash_wcontinued_works [[
+bash_try_value(RUN bash_cv_wcontinued_broken no yes [[
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -1065,7 +1088,7 @@ main()
 		exit (0);
 }
 ]])
-if(NOT _bash_wcontinued_works)
+if(bash_cv_wcontinued_broken STREQUAL "yes")
   bash_define(WCONTINUED_BROKEN)
 endif()
 
@@ -1173,7 +1196,7 @@ if(BASH_READLINE)
     set(bash_cv_termcap_lib ${_termcap} CACHE INTERNAL "")
   endif()
   if(bash_cv_termcap_lib STREQUAL "gnutermcap" AND NOT _prefer_curses)
-    set(TERMCAP_LIB termcap)   # the target lib/termcap builds
+    set(TERMCAP_LIB bash-termcap)   # the target lib/termcap builds
     set(BASH_BUILD_TERMCAP ON)
   elseif(bash_cv_termcap_lib STREQUAL "libtermcap" AND NOT _prefer_curses)
     set(TERMCAP_LIB termcap)
@@ -1184,6 +1207,61 @@ if(BASH_READLINE)
   else()
     # we assume ncurses is installed somewhere the linker can find it
     set(TERMCAP_LIB ncurses)
+  endif()
+endif()
+
+# RL_LIB_READLINE_VERSION: an installed readline is used only from version 8
+# on; it is found in the standard places and in CMAKE_PREFIX_PATH.
+if(BASH_READLINE AND BASH_INSTALLED_READLINE)
+  find_path(BASH_READLINE_INCLUDE_DIR readline/readline.h)
+  find_library(BASH_READLINE_LIBRARY readline)
+  if(BASH_HISTORY OR BASH_BANG_HISTORY)
+    find_library(BASH_HISTORY_LIBRARY history)
+  endif()
+  if(NOT DEFINED CACHE{ac_cv_rl_version})
+    set(_version 0.0)
+    if(BASH_READLINE_INCLUDE_DIR AND BASH_READLINE_LIBRARY)
+      _bash_run_directory(_dir)
+      file(REMOVE "${_dir}/conftest.rlv")
+      _bash_source(_text [[
+#include <stdio.h>
+#include <readline/readline.h>
+#include <stdlib.h>
+
+extern int rl_gnu_readline_p;
+
+int
+main()
+{
+	FILE *fp;
+	fp = fopen("conftest.rlv", "w");
+	if (fp == 0)
+		exit(1);
+	if (rl_gnu_readline_p != 1)
+		fprintf(fp, "0.0\n");
+	else
+		fprintf(fp, "%s\n", rl_library_version ? rl_library_version : "0.0");
+	fclose(fp);
+	exit(0);
+}
+]])
+      try_run(_status _ok SOURCE_FROM_CONTENT conftest.c "${_text}" NO_CACHE
+        CMAKE_FLAGS "-DINCLUDE_DIRECTORIES=${BASH_READLINE_INCLUDE_DIR}"
+        LINK_OPTIONS ${BASH_CHECK_LINK_OPTIONS}
+        LINK_LIBRARIES ${BASH_READLINE_LIBRARY} ${TERMCAP_LIB} ${BASH_CHECK_LIBS}
+        WORKING_DIRECTORY "${_dir}")
+      if(_ok AND _status EQUAL 0 AND EXISTS "${_dir}/conftest.rlv")
+        file(STRINGS "${_dir}/conftest.rlv" _version LIMIT_COUNT 1)
+      endif()
+    endif()
+    set(ac_cv_rl_version "${_version}" CACHE INTERNAL "")
+  endif()
+  message(STATUS "version of installed readline library: ${ac_cv_rl_version}")
+  if(NOT ac_cv_rl_version MATCHES "^(8|9)")
+    message(WARNING "installed readline library is too old to be linked with bash; using private bash version")
+    set(BASH_INSTALLED_READLINE OFF)
+  elseif((BASH_HISTORY OR BASH_BANG_HISTORY) AND NOT BASH_HISTORY_LIBRARY)
+    message(FATAL_ERROR "BASH_INSTALLED_READLINE: readline ${ac_cv_rl_version} found, but no history library")
   endif()
 endif()
 
@@ -1241,7 +1319,7 @@ if(NOT DEFINED CACHE{bash_cv_mail_dir})
 endif()
 bash_define(DEFAULT_MAIL_DIRECTORY "\"${bash_cv_mail_dir}\"")
 
-if(_bash_job_control_present AND BASH_JOB_CONTROL)
+if(bash_cv_job_control_missing STREQUAL "present" AND BASH_JOB_CONTROL)
   bash_define(JOB_CONTROL)
   set(BASH_JOBS_SOURCE jobs.c)
 else()

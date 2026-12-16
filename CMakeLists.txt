@@ -90,16 +90,17 @@ set(STYLE_CFLAGS "")
 if(BASH_AUTO_CFLAGS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   set(STYLE_CFLAGS -Wno-parentheses -Wno-format-security)
 endif()
+# configure's PROFILE_FLAGS: compiled into the shell and the libraries whose
+# Makefiles named it (not readline, termcap, intl, the loadables or the
+# top-level build tools), and linked into bash.
+set(BASH_PROFILE_FLAGS "")
 if(BASH_PROFILING)
-  add_compile_options(-pg)
-  add_link_options(-pg)
-  if(NOT host_os MATCHES "^(solaris2|linux|darwin)")
-    set(BASH_STATIC_LINK ON)
-  endif()
+  set(BASH_PROFILE_FLAGS -pg)
   set(DEBUG "")
   set(MALLOC_DEBUG "")
 endif()
-if(BASH_STATIC_LINK AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND NOT host_os MATCHES "^solaris2")
+# The Makefile's STATIC_LD: -static on every link with GCC.
+if(BASH_STATIC_LINK AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
   add_link_options(-static)
 endif()
 
@@ -107,7 +108,6 @@ endif()
 # on every command line.
 set(BASH_LOCALEDIR "${CMAKE_INSTALL_FULL_LOCALEDIR}")
 add_compile_definitions(HAVE_CONFIG_H)
-add_compile_options(${LOCAL_CFLAGS})
 
 # The definitions the top-level Makefile gave its own objects (SYSTEM_FLAGS
 # and LOCALE_DEFS) and its include path.
@@ -122,25 +122,29 @@ if(USE_INCLUDED_LIBINTL)
   add_subdirectory(lib/intl)
 endif()
 
-# Host tools: programs bash's build runs to generate sources.
+# Host tools: programs bash's build runs to generate sources, compiled like
+# the top directory's objects but without profiling (CCFLAGS_FOR_BUILD).
+# Targets are named bash-<tool>, so that a project bash is added to keeps its
+# own names; the files keep theirs.
 function(bash_build_tool name)
-  add_executable(${name} ${ARGN})
-  target_compile_definitions(${name} PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
-  target_include_directories(${name} PRIVATE
+  add_executable(bash-${name} ${ARGN})
+  set_target_properties(bash-${name} PROPERTIES OUTPUT_NAME ${name})
+  target_compile_definitions(bash-${name} PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
+  target_include_directories(bash-${name} PRIVATE
     "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
     "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
-  target_compile_options(${name} PRIVATE ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
+  target_compile_options(bash-${name} PRIVATE ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
 endfunction()
 
 # mksignames writes signames.h, the table of signal names; it and the
 # BUILDTOOL copy of support/signames.c are compiled for the build host.
 bash_build_tool(mksignames support/mksignames.c support/signames.c)
-target_compile_definitions(mksignames PRIVATE BUILDTOOL)
+target_compile_definitions(bash-mksignames PRIVATE BUILDTOOL)
 # Run as ./mksignames, which it writes into the header's first line.
 add_custom_command(OUTPUT signames.h
-  COMMAND ./$<TARGET_FILE_NAME:mksignames> "${CMAKE_CURRENT_BINARY_DIR}/signames.h"
-  WORKING_DIRECTORY $<TARGET_FILE_DIR:mksignames>
-  DEPENDS mksignames
+  COMMAND ./$<TARGET_FILE_NAME:bash-mksignames> "${CMAKE_CURRENT_BINARY_DIR}/signames.h"
+  WORKING_DIRECTORY $<TARGET_FILE_DIR:bash-mksignames>
+  DEPENDS bash-mksignames
   COMMENT "Generating signames.h")
 
 add_custom_target(bash-generated-headers DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/signames.h")
@@ -148,18 +152,18 @@ add_custom_target(bash-generated-headers DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/si
 # mksyntax writes syntax.c, the character class table.
 bash_build_tool(mksyntax mksyntax.c)
 add_custom_command(OUTPUT syntax.c
-  COMMAND mksyntax -o syntax.c
-  DEPENDS mksyntax
+  COMMAND bash-mksyntax -o syntax.c
+  DEPENDS bash-mksyntax
   COMMENT "Generating syntax.c")
 
 # bashversion prints the version; bashbug and the tests ask it.
-add_library(buildversion OBJECT version.c)
-target_compile_definitions(buildversion PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL BUILDTOOL)
-target_include_directories(buildversion PRIVATE
+add_library(bash-buildversion OBJECT version.c)
+target_compile_definitions(bash-buildversion PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL BUILDTOOL)
+target_include_directories(bash-buildversion PRIVATE
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
   "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
-target_compile_options(buildversion PRIVATE ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
-bash_build_tool(bashversion support/bashversion.c $<TARGET_OBJECTS:buildversion>)
+target_compile_options(bash-buildversion PRIVATE ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
+bash_build_tool(bashversion support/bashversion.c $<TARGET_OBJECTS:bash-buildversion>)
 
 # --- the libraries -----------------------------------------------------------
 add_subdirectory(builtins)
@@ -203,7 +207,8 @@ target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
 target_include_directories(bash PRIVATE
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
   "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
-target_compile_options(bash PRIVATE ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
+target_compile_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
+target_link_options(bash PRIVATE ${BASH_PROFILE_FLAGS})
 if(BASH_INSTALLED_READLINE)
   target_include_directories(bash PRIVATE "${BASH_READLINE_INCLUDE_DIR}")
 endif()
@@ -218,33 +223,44 @@ endif()
 # The link order of the Makefile's LIBS: builtins, glob, sh, readline,
 # history, termcap, tilde, malloc, intl, iconv, the local libraries, and what
 # configure added (-ldl ...).
-set(BASH_LINK builtins glob sh)
+set(BASH_LINK bash-builtins bash-glob bash-sh)
 if(BASH_READLINE)
   if(BASH_INSTALLED_READLINE)
     list(APPEND BASH_LINK ${BASH_READLINE_LIBRARY})
   else()
-    list(APPEND BASH_LINK readline)
+    list(APPEND BASH_LINK bash-readline)
   endif()
 endif()
 if(BASH_HISTORY OR BASH_BANG_HISTORY)
   if(BASH_INSTALLED_READLINE)
     list(APPEND BASH_LINK ${BASH_HISTORY_LIBRARY})
   else()
-    list(APPEND BASH_LINK history)
+    list(APPEND BASH_LINK bash-history)
   endif()
 endif()
-list(APPEND BASH_LINK ${TERMCAP_LIB} tilde)
-if(TARGET malloc)
-  list(APPEND BASH_LINK malloc)
+list(APPEND BASH_LINK ${TERMCAP_LIB} bash-tilde)
+if(TARGET bash-malloc)
+  list(APPEND BASH_LINK bash-malloc)
 endif()
 if(USE_INCLUDED_LIBINTL)
-  list(APPEND BASH_LINK intl ${LIBICONV} ${LIBTHREAD})
+  list(APPEND BASH_LINK bash-intl ${LIBICONV} ${LIBTHREAD})
 else()
   list(APPEND BASH_LINK ${LIBINTL})
 endif()
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})
 target_link_libraries(bash PRIVATE ${BASH_LINK})
 
+# The loadable builtins need dlopen; the headers they compile against are
+# installed with them (see the installation section).
+if(ac_cv_func_dlopen)
+  option(BASH_LOADABLES "build and install the example loadable builtins" ON)
+else()
+  set(BASH_LOADABLES OFF)
+endif()
+set(_headers_exclude "")
+if(NOT BASH_LOADABLES)
+  set(_headers_exclude EXCLUDE_FROM_ALL)
+endif()
 add_subdirectory(support)
 
 # Built inside another project (add_subdirectory), bash leaves out what only
@@ -267,7 +283,7 @@ if(BASH_TESTS)
   set(BASH_TESTS_BIN "${PROJECT_BINARY_DIR}/tests")
   foreach(_tool recho zecho printenv xcase)
     bash_build_tool(${_tool} support/${_tool}.c)
-    set_target_properties(${_tool} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BASH_TESTS_BIN}")
+    set_target_properties(bash-${_tool} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BASH_TESTS_BIN}")
   endforeach()
   if(BASH_MINIMAL_CONFIG)
     set(TESTSCRIPT run-minimal)
@@ -284,11 +300,6 @@ if(BASH_TESTS)
 endif()
 
 # --- loadable builtins ---------------------------------------------------------
-if(ac_cv_func_dlopen)
-  option(BASH_LOADABLES "build and install the example loadable builtins" ON)
-else()
-  set(BASH_LOADABLES OFF)
-endif()
 if(BASH_LOADABLES)
   add_subdirectory(examples/loadables)
 endif()
@@ -322,8 +333,12 @@ if(USE_NLS)
   endforeach()
 endif()
 
-# The headers loadable builtins compile against (`make install-headers`).
+# The headers loadable builtins compile against: installed with the loadable
+# builtins, as `make install` did through their install-dev, and on their
+# own with `cmake --install build --component headers` (`make
+# install-headers`).
 set(BASH_HEADERSDIR "${CMAKE_INSTALL_INCLUDEDIR}/${PACKAGE_NAME}")
+
 install(FILES
   shell.h bashjmp.h command.h syntax.h general.h error.h
   variables.h array.h assoc.h arrayfunc.h quit.h dispose_cmd.h
@@ -334,7 +349,7 @@ install(FILES
   execute_cmd.h y.tab.h
   "${PROJECT_BINARY_DIR}/signames.h" "${PROJECT_BINARY_DIR}/config.h"
   "${PROJECT_BINARY_DIR}/pathnames.h" "${PROJECT_BINARY_DIR}/version.h"
-  DESTINATION ${BASH_HEADERSDIR} COMPONENT headers)
+  DESTINATION ${BASH_HEADERSDIR} COMPONENT headers ${_headers_exclude})
 install(FILES
   include/posixstat.h include/ansi_stdlib.h include/filecntl.h include/posixdir.h
   include/memalloc.h include/stdc.h include/posixjmp.h include/posixwait.h
@@ -342,7 +357,7 @@ install(FILES
   include/shtty.h include/typemax.h include/ocache.h include/chartypes.h
   include/gettext.h include/shmbchar.h include/shmbutil.h include/stat-time.h
   include/posixselect.h include/timer.h include/unlocked-io.h
-  DESTINATION ${BASH_HEADERSDIR}/include COMPONENT headers)
+  DESTINATION ${BASH_HEADERSDIR}/include COMPONENT headers ${_headers_exclude})
 install(FILES builtins/bashgetopt.h builtins/common.h builtins/getopt.h
   "${PROJECT_BINARY_DIR}/builtins/builtext.h"
-  DESTINATION ${BASH_HEADERSDIR}/builtins COMPONENT headers)
+  DESTINATION ${BASH_HEADERSDIR}/builtins COMPONENT headers ${_headers_exclude})

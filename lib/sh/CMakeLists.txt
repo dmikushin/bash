@@ -1,6 +1,6 @@
 # libsh: the shell's portability and utility functions, with the replacements
 # for what the C library lacks (configure's LIBOBJS).
-add_library(sh STATIC
+add_library(bash-sh STATIC
   clktck.c clock.c getenv.c oslib.c setlinebuf.c strnlen.c
   itos.c zread.c zwrite.c shtty.c shmatch.c eaccess.c
   netconn.c netopen.c timeval.c makepath.c pathcanon.c
@@ -13,11 +13,12 @@ add_library(sh STATIC
   utf8.c random.c gettimeofday.c timers.c wcsnwidth.c)
 list(REMOVE_DUPLICATES BASH_LIBOBJS)
 foreach(_object IN LISTS BASH_LIBOBJS)
-  target_sources(sh PRIVATE ${_object}.c)
+  target_sources(bash-sh PRIVATE ${_object}.c)
 endforeach()
-target_compile_definitions(sh PRIVATE SHELL)
-target_include_directories(sh PRIVATE
+set_target_properties(bash-sh PROPERTIES OUTPUT_NAME sh)
+target_compile_definitions(bash-sh PRIVATE SHELL)
+target_include_directories(bash-sh PRIVATE
   "${CMAKE_CURRENT_BINARY_DIR}" "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}"
   "${PROJECT_SOURCE_DIR}/lib" "${PROJECT_SOURCE_DIR}/include" "${CMAKE_CURRENT_SOURCE_DIR}"
   ${BASH_INTL_INCLUDES})
-target_compile_options(sh PRIVATE ${STYLE_CFLAGS} ${DEBUG})
+target_compile_options(bash-sh PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})

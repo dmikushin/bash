@@ -74,9 +74,9 @@ foreach(_page bash builtins rbash)
   list(APPEND _pdf ${_page}.pdf)
 endforeach()
 add_custom_command(OUTPUT bash.html
-  COMMAND $<TARGET_FILE:man2html> "${CMAKE_CURRENT_SOURCE_DIR}/bash.1"
+  COMMAND $<TARGET_FILE:bash-man2html> "${CMAKE_CURRENT_SOURCE_DIR}/bash.1"
     | sh "${CMAKE_CURRENT_SOURCE_DIR}/htmlpost.sh" > bash.html
-  DEPENDS man2html "${CMAKE_CURRENT_SOURCE_DIR}/bash.1" htmlpost.sh)
+  DEPENDS bash-man2html "${CMAKE_CURRENT_SOURCE_DIR}/bash.1" htmlpost.sh)
 list(APPEND _html bash.html)
 
 # The papers.
