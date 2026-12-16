@@ -100,7 +100,6 @@ enum command_type { cm_for, cm_case, cm_while, cm_if, cm_simple, cm_select,
 #define W_ARRAYIND	(1 << 24)	/* word is an array index being expanded */
 #define W_ASSNGLOBAL	(1 << 25)	/* word is a global assignment to declare (declare/typeset -g) */
 #define W_NOBRACE	(1 << 26)	/* Don't perform brace expansion */
-#define W_COMPLETE	(1 << 27)	/* word is being expanded for completion */
 #define W_CHKLOCAL	(1 << 28)	/* check for local vars on assignment */
 #define W_FORCELOCAL	(1 << 29)	/* force assignments to be to local variables, non-fatal on assignment errors */
 /* UNUSED		(1 << 30)	*/
@@ -111,7 +110,6 @@ enum command_type { cm_for, cm_case, cm_while, cm_if, cm_simple, cm_select,
 #define PF_IGNUNBOUND	0x02	/* ignore unbound vars even if -u set */
 #define PF_NOSPLIT2	0x04	/* same as W_NOSPLIT2 */
 #define PF_ASSIGNRHS	0x08	/* same as W_ASSIGNRHS */
-#define PF_COMPLETE	0x10	/* same as W_COMPLETE, sets SX_COMPLETE */
 #define PF_EXPANDRHS	0x20	/* same as W_EXPANDRHS */
 #define PF_ALLINDS	0x40	/* array, act as if [@] was supplied */
 #define PF_BACKQUOTE	0x80	/* differentiate `` from $() for command_substitute */

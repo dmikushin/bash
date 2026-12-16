@@ -1083,8 +1083,7 @@ tilde_initialize (void)
   tilde_expansion_preexpansion_hook = bash_special_tilde_expansions;
 
   /* Tell the tilde expander about special strings which start a tilde
-     expansion, and the special strings that end one.  Only do this once.
-     tilde_initialize () is called from within bashline_reinitialize (). */
+     expansion, and the special strings that end one.  Only do this once. */
   if (times_called++ == 0)
     {
       bash_tilde_prefixes = strvec_create (3);

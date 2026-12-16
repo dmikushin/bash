@@ -71,7 +71,6 @@ extern char *quote_globbing_chars (const char *);
    whether or not we've already performed quote removal. */
 extern char **shell_glob_filename (const char *, int);
 
-extern char **noquote_glob_filename (char *);
 
 /* Filename completion ignore.  Used to implement the "fignore" facility of
    tcsh, GLOBIGNORE (like ksh-93 FIGNORE), and EXECIGNORE.

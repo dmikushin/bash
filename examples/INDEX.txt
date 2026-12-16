@@ -1,7 +1,6 @@
 Path	Description	X-Ref
 ./obashdb	Deprecated sample implementation of a bash debugger	
 
-./complete	Shell completion code	
 
 ./functions	Example functions	
 ./functions/array-stuff	Various array functions (ashift, array_sort, reverse).	
@@ -17,7 +16,6 @@ Path	Description	X-Ref
 ./functions/exitstat	Display the exit status of processes.	
 ./functions/external	Like 'command' but FORCES use of external command.	
 ./functions/fact	Recursive factorial function.	
-./functions/fstty	Front end to sync TERM changes to both stty(1) and readline 'bind'.	stty.bash
 ./functions/inetaddr	Internet address conversion (inet2hex & hex2inet).	
 ./functions/inpath	Return zero if the argument is in the path and executable.	inpath
 ./functions/isnum2	Test user input on numeric values, with floating point.	

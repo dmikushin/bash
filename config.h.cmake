@@ -42,12 +42,6 @@
    shell execution with `set +o braceexpand'. */
 #cmakedefine BRACE_EXPANSION @BRACE_EXPANSION@
 
-/* Define this if you want completion that puts all alternatives into
-   a brace expansion shell expression. */
-#if defined (BRACE_EXPANSION) && defined (READLINE)
-#  define BRACE_COMPLETION
-#endif /* BRACE_EXPANSION */
-
 /* Define DEFAULT_ECHO_TO_XPG if you want the echo builtin to interpret
    the backslash-escape characters by default, like the XPG Single Unix
    Specification V2 for echo.

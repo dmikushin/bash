@@ -90,7 +90,6 @@ extern BASH_INPUT bash_input;
 extern void initialize_bash_input (void);
 extern void init_yy_io (sh_cget_func_t *, sh_cunget_func_t *, enum stream_type, const char *, INPUT_STREAM);
 extern char *yy_input_name (void);
-extern void with_input_from_stdin (void);
 extern void with_input_from_string (char *, const char *);
 extern void with_input_from_stream (FILE *, const char *);
 extern void push_stream (int);

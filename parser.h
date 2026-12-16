@@ -55,7 +55,7 @@
 #define PST_FUNSUBST	0x4000000	/* parsing a foreground command substitution */
 #define PST_FORCMD	0x8000000	/* parsing for command -- not used yet */
 
-/* Definition of the delimiter stack.  Needed by parse.y and bashhist.c. */
+/* Definition of the delimiter stack.  Needed by parse.y. */
 struct dstack {
 /* DELIMITERS is a stack of the nested delimiters that we have
    encountered so far. */

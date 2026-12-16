@@ -203,9 +203,6 @@ static void report_syntax_error (const char *);
 
 static void handle_eof_input_unit (void);
 static void prompt_again (int);
-#if 0
-static void reset_readline_prompt (void);
-#endif
 static void print_prompt (void);
 
 #if defined (HANDLE_MULTIBYTE)
@@ -296,8 +293,7 @@ static int save_bstart = -1;
 /* The line number in a script at which an arithmetic for command starts. */
 static int arith_for_lineno;
 
-/* The decoded prompt string.  Used if READLINE is not defined or if
-   editing is turned off.  Analogous to current_readline_prompt. */
+/* The expanded prompt string. */
 static char *current_decoded_prompt;
 
 /* The last read token, or NULL.  read_token () uses this for context
@@ -1612,19 +1608,6 @@ input_file_descriptor (void)
 
 /* **************************************************************** */
 /*								    */
-/*		  Let input be read from readline ().		    */
-/*								    */
-/* **************************************************************** */
-
-
-void
-with_input_from_stdin (void)
-{
-  with_input_from_stream (stdin, "stdin");
-}
-
-/* **************************************************************** */
-/*								    */
 /*   Let input come from STRING.  STRING is zero terminated.	    */
 /*								    */
 /* **************************************************************** */
@@ -2283,7 +2266,7 @@ STRING_INT_ALIST other_token_alist[] = {
 */
 
 /* These are used by read_token_word, but appear up here so that shell_getc
-   can use them to decide when to add otherwise blank lines to the history. */
+   can see them. */
 
 /* The primary delimiter stack. */
 struct dstack dstack = {  (char *)NULL, 0, 0 };
@@ -4261,8 +4244,7 @@ parse_comsub (int qc, int open, int close, size_t *lenp, int flags)
 
   /* State flags we don't want to persist into command substitutions. */
   parser_state &= ~(PST_REGEXP|PST_EXTPAT|PST_CONDCMD|PST_CONDEXPR|PST_COMPASSIGN);
-  /* Could do PST_CASESTMT too, but that also affects history. Ditto for
-     PST_FORCMD. Setting expecting_in_token and expecting_in_command below
+  /* Could do PST_CASESTMT too. Ditto for PST_FORCMD. Setting expecting_in_token and expecting_in_command below
      should take care of the parsing requirements.
      Unsetting PST_REDIRLIST isn't strictly necessary because of how we set
      token_to_read below, but we do it anyway. */
@@ -5272,11 +5254,9 @@ read_token_word (int character)
 		}
 	      else if (peek_char == '(')		/* ) */
 		{
-		  /* XXX - push and pop the `(' as a delimiter for use by
-		     the command-oriented-history code.  This way newlines
-		     appearing in the $(...) string get added to the
-		     history literally rather than causing a possibly-
-		     incorrect `;' to be added. ) */
+		  /* XXX - push and pop the `(' as a delimiter, so the
+		     parser's delimiter stack shows that we are inside
+		     $(...). ) */
 		  push_delimiter (dstack, peek_char);
 		  ttok = parse_comsub (cd, '(', ')', &ttoklen, P_COMMAND);
 		  pop_delimiter (dstack);
@@ -6086,9 +6066,7 @@ handle_eof_input_unit (void)
 {
   if (interactive)
     {
-      /* shell.c may use this to decide whether or not to write out the
-	 history, among other things.  We use it only for error reporting
-	 in this file. */
+      /* We use this only for error reporting in this file. */
       if (EOF_Reached)
 	EOF_Reached = 0;
 
@@ -6105,7 +6083,6 @@ handle_eof_input_unit (void)
     }
   else
     {
-      /* We don't write history files, etc., for non-interactive shells. */
       EOF_Reached = 1;
     }
 }

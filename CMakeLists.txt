@@ -208,7 +208,7 @@ add_executable(bash
   dispose_cmd.c execute_cmd.c variables.c copy_cmd.c error.c
   expr.c flags.c ${BASH_JOBS_SOURCE} subst.c hashcmd.c hashlib.c
   trap.c input.c unwind_prot.c pathexp.c sig.c test.c version.c
-  alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c bracecomp.c
+  alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
   "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c)
 add_dependencies(bash bash-generated-headers)

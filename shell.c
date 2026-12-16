@@ -321,8 +321,6 @@ static int run_wordexp (char *);
 
 static int uidget (void);
 
-static void set_option_defaults (void);
-static void reset_option_defaults (void);
 
 static void init_interactive (void);
 static void init_noninteractive (void);
@@ -859,9 +857,7 @@ parse_shell_options (char **argv, int arg_start, int arg_end)
 	      o_option = argv[next_arg];
 	      if (o_option == 0)
 		{
-		  set_option_defaults ();
 		  list_minus_o_opts (-1, (on_or_off == '-') ? 0 : 1);
-		  reset_option_defaults ();
 		  break;
 		}
 	      if (set_minus_o_option (on_or_off, o_option) != EXECUTION_SUCCESS)
@@ -1652,10 +1648,7 @@ set_bash_input (void)
   else
     sh_unset_nodelay_mode (fileno (stdin));
 
-  /* with_input_from_stdin really means `with_input_from_readline' */
-  if (interactive && no_line_editing == 0)
-    with_input_from_stdin ();
-  else if (interactive == 0)
+  if (interactive == 0)
     {
       errno = 0;
       with_input_from_buffered_stream (default_buffered_input, dollar_vars[0]);
@@ -1721,21 +1714,6 @@ set_shell_name (char *argv0)
      If so, default the name of this shell to our name. */
   if (!shell_name || !*shell_name || (shell_name[0] == '-' && !shell_name[1]))
     shell_name = PROGRAM;
-}
-
-/* Some options are initialized to -1 so we have a way to determine whether
-   they were set on the command line. This is an issue when listing the option
-   values at invocation (`bash -o'), so we set the defaults here and reset
-   them after the call to list_minus_o_options (). */
-/* XXX - could also do this for histexp_flag, jobs_m_flag */
-static void
-set_option_defaults (void)
-{
-}
-
-static void
-reset_option_defaults (void)
-{
 }
 
 static void

@@ -533,11 +533,6 @@ dump_word_flags (int flags)
       f &= ~W_HASDOLLAR;
       fprintf (stderr, "W_HASDOLLAR%s", f ? "|" : "");
     }
-  if (f & W_COMPLETE)
-    {
-      f &= ~W_COMPLETE;
-      fprintf (stderr, "W_COMPLETE%s", f ? "|" : "");
-    }
   if (f & W_CHKLOCAL)
     {
       f &= ~W_CHKLOCAL;
@@ -10360,7 +10355,7 @@ param_expand (char *string, size_t *sindex, int quoted,
 	{
 	  /* We have to extract the contents of this command substitution. */
 	  t_index = zindex + 1;
-	  temp = extract_function_subst (string, &t_index, quoted, (pflags&PF_COMPLETE) ? SX_COMPLETE : 0);
+	  temp = extract_function_subst (string, &t_index, quoted, 0);
 	  zindex = t_index;
 
 	  /* This is basically the same as the comsub code. */
@@ -10416,7 +10411,7 @@ param_expand (char *string, size_t *sindex, int quoted,
       t_index = zindex + 1;
       /* XXX - might want to check for string[t_index+2] == LPAREN and parse
 	 as arithmetic substitution immediately. */
-      temp = extract_command_subst (string, &t_index, (pflags&PF_COMPLETE) ? SX_COMPLETE : 0);
+      temp = extract_command_subst (string, &t_index, 0);
       zindex = t_index;
 
       /* For Posix.2-style `$(( ))' arithmetic substitution,
@@ -11107,8 +11102,6 @@ add_string:
 	    pflags |= PF_NOSPLIT2;
 	  if (word->flags & W_ASSIGNRHS)
 	    pflags |= PF_ASSIGNRHS;
-	  if (word->flags & W_COMPLETE)
-	    pflags |= PF_COMPLETE;
 
 	  tword = param_expand (string, &sindex, quoted, expanded_something,
 			       &temp_has_dollar_at, &quoted_dollar_at,
@@ -11155,7 +11148,7 @@ add_string:
 	  {
 	    t_index = sindex++;
 
-	    temp = string_extract (string, &sindex, "`", (word->flags & W_COMPLETE) ? SX_COMPLETE : SX_REQMATCH);
+	    temp = string_extract (string, &sindex, "`", SX_REQMATCH);
 	    /* The test of sindex against t_index is to allow bare instances of
 	       ` to pass through, for backwards compatibility. */
 	    if (temp == &extract_string_error || temp == &extract_string_fatal)
@@ -11272,7 +11265,7 @@ add_twochars:
 	    goto add_character;
 
 	  t_index = ++sindex;
-	  temp = string_extract_double_quoted (string, &sindex, (word->flags & W_COMPLETE) ? SX_COMPLETE : 0);
+	  temp = string_extract_double_quoted (string, &sindex, 0);
 
 	  /* If the quotes surrounded the entire string, then the
 	     whole word was quoted. */
@@ -11287,8 +11280,6 @@ add_twochars:
 
 	      if (word->flags & W_ASSIGNARG)
 		tword->flags |= word->flags & (W_ASSIGNARG|W_ASSIGNRHS); /* affects $@ */
-	      if (word->flags & W_COMPLETE)
-		tword->flags |= W_COMPLETE;	/* for command substitutions */
 	      if (word->flags & W_NOCOMSUB)
 		tword->flags |= W_NOCOMSUB;
 	      if (word->flags & W_NOPROCSUB)

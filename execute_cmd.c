@@ -5026,6 +5026,14 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
      to the enclosing environment only for special builtins. */
   isbltinenv = (builtin == source_builtin || builtin == eval_builtin || builtin == unset_builtin || builtin == mapfile_builtin);
   should_keep = isbltinenv && builtin != mapfile_builtin;
+  /* read assigns its variables inside the builtin's temporary scope, so
+     that `x=v read x' leaves x as it was: what bash does when it is built
+     with readline and history, which is how it is normally built. */
+  if (builtin == read_builtin)
+    {
+      isbltinenv = 1;
+      should_keep = 0;
+    }
 
   if (isbltinenv)
     {

@@ -108,14 +108,12 @@ execute_cmd.c	f
 findcmd.c	f
 redir.c		f
 braces.c	f
-bracecomp.c	f
 nojobs.c	f
 error.c		f
 xmalloc.c	f
 mksyntax.c	f
 alias.h		f
 builtins.h	f
-bashline.h	f
 conftypes.h	f
 patchlevel.h	f
 variables.h	f
@@ -581,7 +579,6 @@ support/SYMLINKS	f
 support/fixlinks	f	755
 support/texi2dvi	f	755
 #support/xenix-link.sh	f	755
-support/rlvers.sh	f	755
 examples/INDEX.txt	f
 examples/INDEX.html	f
 #examples/obashdb/PERMISSION	f
@@ -669,7 +666,6 @@ examples/functions/dirstack	f
 examples/functions/exitstat	f
 examples/functions/external	f
 examples/functions/fact		f
-examples/functions/fstty	f
 examples/functions/func		f
 #examples/functions/gethtml	f
 #examples/functions/getoptx.bash	f

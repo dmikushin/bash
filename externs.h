@@ -116,7 +116,6 @@ extern void reset_readahead_token (void);
 extern void unset_readahead_token (void);
 extern WORD_LIST *parse_string_to_word_list (char *, int, const char *);
 
-extern int parser_will_prompt (void);
 extern int parser_in_command_position (void);
 
 extern void free_pushed_string_input (void);

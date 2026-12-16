@@ -140,9 +140,8 @@ recho ""
 expect '<>'
 recho ''
 
-# Test command substitution with (disabled) history substitution
+# Test command substitution with a ! in it
 expect '<Hello World!>'
-# set +H
 recho "`echo \"Hello world!\"`"
 
 # Test some shell special characters

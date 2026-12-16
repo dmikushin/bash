@@ -65,7 +65,6 @@ extern alias_t **all_aliases (void);
 extern char *alias_expand_word (const char *);
 
 /* Return a new line, with any aliases expanded. */
-extern char *alias_expand (char *);
 
 /* Helper definition for the parser */
 extern void clear_string_list_expander (alias_t *);

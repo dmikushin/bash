@@ -131,3 +131,6 @@ ${THIS_SH} ./read9.sub
 
 # test behavior of read builtin modifying $IFS
 ${THIS_SH} ./read10.sub
+
+# a temporary assignment to the name read assigns stays temporary
+x=outer; x=temp read x <<< inner; echo "x=$x"

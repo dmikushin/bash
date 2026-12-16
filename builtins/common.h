@@ -227,7 +227,6 @@ extern void optimize_shell_function (COMMAND *);
 extern int maybe_execute_file (const char *, int);
 extern int force_execute_file (const char *, int);
 extern int source_file (const char *, int);
-extern int fc_execute_file (const char *);
 
 /* variables from common.c */
 extern sh_builtin_func_t *this_shell_builtin;
