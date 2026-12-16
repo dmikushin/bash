@@ -14,8 +14,6 @@
 
 # tests of disown -h
 
-set -m
-
 sleep 1&
 sleep 1&
 sleep 1&

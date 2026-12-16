@@ -12,7 +12,6 @@
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 # make sure that jobs -p, %+, and $! all agree
-set -m
 sleep 60 &
 
 FN=$TMPDIR/jobs-pid.$$

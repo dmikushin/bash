@@ -1,7 +1,5 @@
 # tests for traps on SIGCHLD and async commands
 
-set -m
-
 trap 'echo CHLD' SIGCHLD
 
 { echo before ; : ; echo after; } &

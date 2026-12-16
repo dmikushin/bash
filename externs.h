@@ -537,7 +537,6 @@ extern int wcsnwidth (const wchar_t *, size_t, size_t);
 #endif
 
 /* declarations for functions defined in lib/sh/winsize.c */
-extern void get_new_window_size (int, int *, int *);
 
 /* declarations for functions defined in lib/sh/zcatfd.c */
 extern int zcatfd (int, int, const char *);

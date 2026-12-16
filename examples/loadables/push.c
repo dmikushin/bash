@@ -78,11 +78,9 @@ push_builtin (WORD_LIST *list)
 
       last_asynchronous_pid = NO_PID;
 
-      /* Make sure the job control code has the right values for
-	 the shell's process group and tty process group, and that
-	 the signals are set correctly for job control. */
-      initialize_job_control (0);
-      initialize_job_signals ();
+      /* Make sure the job code has the right value for the shell's
+	 process group. */
+      initialize_jobs ();
 
       /* And read commands until exit. */
       reader_loop ();

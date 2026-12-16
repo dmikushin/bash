@@ -87,7 +87,7 @@ source: usage: source [-p path] filename [arguments]
 ./errors.tests: line 240: .: -i: invalid option
 .: usage: . [-p path] filename [arguments]
 ./errors.tests: line 243: set: -q: invalid option
-set: usage: set [-abefhkmnptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
+set: usage: set [-abefhknptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
 ./errors.tests: line 246: enable: sh: not a shell builtin
 ./errors.tests: line 246: enable: bash: not a shell builtin
 ./errors.tests: line 249: shopt: cannot set and unset shell options simultaneously
@@ -121,24 +121,22 @@ trap: usage: trap [-Plp] [[action] signal_spec ...]
 ./errors.tests: line 312: builtin: -x: invalid option
 builtin: usage: builtin [shell-builtin [arg ...]]
 ./errors.tests: line 315: builtin: bash: not a shell builtin
-./errors.tests: line 319: bg: no job control
-./errors.tests: line 320: fg: no job control
 kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]
-./errors.tests: line 324: kill: -s: option requires an argument
-./errors.tests: line 326: kill: S: invalid signal specification
-./errors.tests: line 328: kill: `': not a pid or valid job spec
+./errors.tests: line 319: kill: -s: option requires an argument
+./errors.tests: line 321: kill: S: invalid signal specification
+./errors.tests: line 323: kill: `': not a pid or valid job spec
 kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]
-./errors.tests: line 332: kill: SIGBAD: invalid signal specification
-./errors.tests: line 334: kill: BAD: invalid signal specification
-./errors.tests: line 336: kill: `@12': not a pid or valid job spec
-./errors.tests: line 339: unset: BASH_LINENO: cannot unset
-./errors.tests: line 339: unset: BASH_SOURCE: cannot unset
-./errors.tests: line 342: set: trackall: invalid option name
-./errors.tests: line 343: set: -q: invalid option
-set: usage: set [-abefhkmnptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
-./errors.tests: line 344: set: -i: invalid option
-set: usage: set [-abefhkmnptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
-./errors.tests: line 348: xx: readonly variable
+./errors.tests: line 327: kill: SIGBAD: invalid signal specification
+./errors.tests: line 329: kill: BAD: invalid signal specification
+./errors.tests: line 331: kill: `@12': not a pid or valid job spec
+./errors.tests: line 334: unset: BASH_LINENO: cannot unset
+./errors.tests: line 334: unset: BASH_SOURCE: cannot unset
+./errors.tests: line 337: set: trackall: invalid option name
+./errors.tests: line 338: set: -q: invalid option
+set: usage: set [-abefhknptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
+./errors.tests: line 339: set: -i: invalid option
+set: usage: set [-abefhknptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
+./errors.tests: line 343: xx: readonly variable
 1
 ./errors1.sub: line 14: .: -i: invalid option
 .: usage: . [-p path] filename [arguments]

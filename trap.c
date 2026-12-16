@@ -189,7 +189,11 @@ initialize_traps (void)
       sigmodes[SIGTERM] |= SIG_SPECIAL;
     }
 
-  get_original_tty_job_signals ();
+  /* Record whether the terminal stop signals were ignored on entry, so
+     that `trap' knows a non-interactive shell may not trap them. */
+  get_original_signal (SIGTSTP);
+  get_original_signal (SIGTTIN);
+  get_original_signal (SIGTTOU);
 }
 
 #ifdef DEBUG
@@ -393,7 +397,7 @@ run_pending_traps (void)
 	      run_interrupt_trap (0);
 	      CLRINTERRUPT;	/* interrupts don't stack */
 	    }
-#if defined (JOB_CONTROL) && defined (SIGCHLD)
+#if defined (SIGCHLD)
 	  else if (sig == SIGCHLD &&
 		   trap_list[SIGCHLD] != (char *)IMPOSSIBLE_TRAP_HANDLER &&
 		   (sigmodes[SIGCHLD] & SIG_INPROGRESS) == 0)
@@ -468,9 +472,7 @@ run_pending_traps (void)
 	      save_tempenv = temporary_env;
 	      temporary_env = 0;	/* traps should not run with temporary env */
 
-#if defined (JOB_CONTROL)
 	      save_pipeline (1);	/* XXX only provides one save level */
-#endif
 	      /* XXX - set pending_traps[sig] = 0 here? */
 	      pending_traps[sig] = 0;
 	      evalnest++;
@@ -498,9 +500,7 @@ run_pending_traps (void)
 		}
 
 	      evalnest--;
-#if defined (JOB_CONTROL)
 	      restore_pipeline (1);
-#endif
 
 	      subst_assign_varlist = save_subst_varlist;
 	      restore_parser_state (&pstate);
@@ -590,9 +590,9 @@ trap_handler (int sig)
     {
       oerrno = errno;
 #if defined (MUST_REINSTALL_SIGHANDLERS)
-#  if defined (JOB_CONTROL) && defined (SIGCHLD)
+#  if defined (SIGCHLD)
       if (sig != SIGCHLD)
-#  endif /* JOB_CONTROL && SIGCHLD */
+#  endif /* SIGCHLD */
       set_signal_handler (sig, trap_handler);
 #endif /* MUST_REINSTALL_SIGHANDLERS */
 
@@ -668,7 +668,7 @@ check_signals_and_traps (void)
   run_pending_traps ();
 }
 
-#if defined (JOB_CONTROL) && defined (SIGCHLD)
+#if defined (SIGCHLD)
 
 #ifdef INCLUDE_UNUSED
 /* Make COMMAND_STRING be executed when SIGCHLD is caught. */
@@ -715,7 +715,7 @@ queue_sigchld_trap (int nchild)
       trapped_signal_received = SIGCHLD;
     }
 }
-#endif /* JOB_CONTROL && SIGCHLD */
+#endif /* SIGCHLD */
 
 /* Set a trap for SIG only if SIG is not already trapped. */
 static inline void
@@ -1158,10 +1158,8 @@ _run_trap_internal (int sig, char *tag)
 	  shell_eof_token = 0;
 	}
 
-#if defined (JOB_CONTROL)
       if (sig != DEBUG_TRAP)	/* run_debug_trap does this */
 	save_pipeline (1);	/* XXX only provides one save level */
-#endif
 
       /* XXX - set pending_traps[sig] = 0 here? */
       evalnest++;
@@ -1189,10 +1187,8 @@ _run_trap_internal (int sig, char *tag)
         trap_exit_value = return_catch_value;
       evalnest--;
 
-#if defined (JOB_CONTROL)
       if (sig != DEBUG_TRAP)	/* run_debug_trap does this */
 	restore_pipeline (1);
-#endif
 
       subst_assign_varlist = save_subst_varlist;
       restore_parser_state (&pstate);
@@ -1249,23 +1245,15 @@ run_debug_trap (void)
 {
   int trap_exit_value, old_verbose;
   pid_t save_pgrp;
-#if defined (PGRP_PIPE)
-  int save_pipe[2];
-#endif
 
   /* XXX - question:  should the DEBUG trap inherit the RETURN trap? */
   trap_exit_value = 0;
   if ((sigmodes[DEBUG_TRAP] & SIG_TRAPPED) && ((sigmodes[DEBUG_TRAP] & SIG_IGNORED) == 0) && ((sigmodes[DEBUG_TRAP] & SIG_INPROGRESS) == 0))
     {
-#if defined (JOB_CONTROL)
       save_pgrp = pipeline_pgrp;
       pipeline_pgrp = 0;
       save_pipeline (1);
-#  if defined (PGRP_PIPE)
-      save_pgrp_pipe (save_pipe, 1);
-#  endif
       stop_making_children ();
-#endif
 
       old_verbose = echo_input_at_read;
       echo_input_at_read = suppress_debug_trap_verbose ? 0 : echo_input_at_read;
@@ -1274,20 +1262,9 @@ run_debug_trap (void)
 
       echo_input_at_read = old_verbose;
 
-#if defined (JOB_CONTROL)
       pipeline_pgrp = save_pgrp;
       restore_pipeline (1);
-#  if defined (PGRP_PIPE)
-      close_pgrp_pipe ();
-      restore_pgrp_pipe (save_pipe);
-#  endif
-      /* If the trap command gave the terminal to another process group,
-	 restore it. XXX - check running_in_background? */
-      if (job_control && pipeline_pgrp > 0 && ((subshell_environment & (SUBSHELL_ASYNC|SUBSHELL_PIPE)) == 0))
-	give_terminal_to (pipeline_pgrp, 1);
-
       notify_and_cleanup (-1);
-#endif
       
 #if defined (DEBUGGER)
       /* If we're in the debugger and the DEBUG trap returns 2 while we're in

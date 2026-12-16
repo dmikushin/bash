@@ -4,9 +4,9 @@
 set(BASH_DEFS
   alias.def break.def builtin.def caller.def cd.def colon.def
   command.def declare.def echo.def enable.def eval.def getopts.def
-  exec.def exit.def fg_bg.def hash.def help.def
+  exec.def exit.def hash.def help.def
   jobs.def kill.def let.def read.def return.def set.def setattr.def
-  shift.def source.def suspend.def test.def times.def trap.def type.def
+  shift.def source.def test.def times.def trap.def type.def
   ulimit.def umask.def wait.def reserved.def pushd.def shopt.def
   printf.def mapfile.def)
 list(TRANSFORM BASH_DEFS PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/" OUTPUT_VARIABLE _def_paths)

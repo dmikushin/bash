@@ -139,7 +139,6 @@ option(BASH_EXTENDED_GLOB_DEFAULT "force extended pattern matching to be enabled
 option(BASH_FUNCTION_IMPORT "allow bash to import exported function definitions by default" ON)
 option(BASH_GLOB_ASCIIRANGES_DEFAULT "force bracket range expressions in pattern matching to use the C locale by default" ON)
 option(BASH_HELP_BUILTIN "include the help builtin" ${_on})
-option(BASH_JOB_CONTROL "enable job control features" ${_on})
 option(BASH_MULTIBYTE "enable multibyte characters if OS supports them" ON)
 option(BASH_NET_REDIRECTIONS "enable /dev/tcp/host/port redirection" ${_on})
 option(BASH_PROCESS_SUBSTITUTION "enable process substitution" ${_on})
@@ -596,15 +595,10 @@ bash_check_headers(unistd.h stdlib.h varargs.h limits.h string.h
   stddef.h stdint.h netdb.h pwd.h grp.h strings.h
   stdckdint.h
   regex.h ulimit.h)
-bash_check_headers(sys/pte.h sys/stream.h sys/select.h sys/file.h sys/ioctl.h
+bash_check_headers(sys/select.h sys/file.h sys/ioctl.h
   sys/mman.h sys/param.h sys/random.h sys/socket.h sys/stat.h
   sys/time.h sys/times.h sys/types.h sys/wait.h)
 bash_check_headers(netinet/in.h arpa/inet.h)
-bash_check_headers(sys/ptem.h INCLUDES "
-#if HAVE_SYS_STREAM_H
-#  include <sys/stream.h>
-#endif
-")
 bash_check_headers(sys/resource.h INCLUDES "
 #if HAVE_SYS_TIME_H
 #  include <sys/time.h>
@@ -689,7 +683,7 @@ bash_check_funcs(bcopy bzero clock_gettime confstr faccessat fnmatch
   getaddrinfo gethostbyname getservbyname getservent inet_aton
   imaxdiv memmove pathconf putenv raise random regcomp regexec
   setenv setlinebuf setlocale setvbuf siginterrupt strchr
-  sysconf tcgetattr tcgetwinsize tcsetwinsize
+  sysconf tcgetattr
   times ttyname tzset unsetenv)
 bash_check_funcs(vasprintf asprintf)
 bash_check_funcs(isascii isblank isgraph isprint isspace isxdigit)

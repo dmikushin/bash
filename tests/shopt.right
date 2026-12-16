@@ -9,7 +9,6 @@ shopt -u cdable_vars
 shopt -s cdspell
 shopt -u checkhash
 shopt -u checkjobs
-shopt -u checkwinsize
 shopt -u compat31
 shopt -u compat32
 shopt -u compat40
@@ -47,7 +46,6 @@ shopt -u varredir_close
 shopt -u xpg_echo
 --
 shopt -u huponexit
-shopt -u checkwinsize
 shopt -s sourcepath
 --
 shopt -s cdspell
@@ -66,7 +64,6 @@ shopt -u bash_source_fullpath
 shopt -u cdable_vars
 shopt -u checkhash
 shopt -u checkjobs
-shopt -u checkwinsize
 shopt -u compat31
 shopt -u compat32
 shopt -u compat40
@@ -103,7 +100,6 @@ bash_source_fullpath	off
 cdable_vars         	off
 checkhash           	off
 checkjobs           	off
-checkwinsize        	off
 compat31            	off
 compat32            	off
 compat40            	off
@@ -142,7 +138,6 @@ set -o hashall
 set +o ignoreeof
 set -o interactive-comments
 set +o keyword
-set -o monitor
 set +o noclobber
 set +o noexec
 set +o noglob
@@ -165,7 +160,6 @@ hashall        	on
 ignoreeof      	off
 interactive-comments	on
 keyword        	off
-monitor        	on
 noclobber      	off
 noexec         	off
 noglob         	off
@@ -188,7 +182,6 @@ set -o hashall
 set +o ignoreeof
 set -o interactive-comments
 set +o keyword
-set -o monitor
 set +o noclobber
 set +o noexec
 set +o noglob
@@ -207,7 +200,6 @@ set +o verbose
 set -o braceexpand
 set -o hashall
 set -o interactive-comments
-set -o monitor
 set -o privileged
 --
 set +o allexport
@@ -246,7 +238,7 @@ posix          	off
 verbose        	off
 xtrace         	off
 --
-./shopt.tests: line 93: shopt: xyz1: invalid shell option name
-./shopt.tests: line 94: shopt: xyz1: invalid option name
+./shopt.tests: line 90: shopt: xyz1: invalid shell option name
+./shopt.tests: line 91: shopt: xyz1: invalid option name
 expand_aliases      	on
 expand_aliases      	on

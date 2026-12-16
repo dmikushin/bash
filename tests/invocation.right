@@ -22,7 +22,7 @@ GNU long options:
 	--version
 Shell options:
 	-ilrsD or -c command or -O shopt_option		(invocation only)
-	-abefhkmnptuvxBCEPT or -o option
+	-abefhknptuvxBCEPT or -o option
 bash: --initfile: invalid option
 bash [GNU long option] [option] ...
 bash [GNU long option] [option] script-file ...
@@ -45,7 +45,7 @@ GNU long options:
 	--version
 Shell options:
 	-ilrsD or -c command or -O shopt_option		(invocation only)
-	-abefhkmnptuvxBCEPT or -o option
+	-abefhknptuvxBCEPT or -o option
 bash: -q: invalid option
 bash [GNU long option] [option] ...
 bash [GNU long option] [option] script-file ...
@@ -68,13 +68,13 @@ GNU long options:
 	--version
 Shell options:
 	-ilrsD or -c command or -O shopt_option		(invocation only)
-	-abefhkmnptuvxBCEPT or -o option
+	-abefhknptuvxBCEPT or -o option
 this-bash this-bash
 $- for -c includes c
 bash: line 0: badopt: invalid shell option name
-checkwinsize:extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:sourcepath
-checkhash:checkwinsize:extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:sourcepath
 extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:sourcepath
+checkhash:extquote:globasciiranges:globskipdots:interactive_comments:patsub_replacement:sourcepath
+globasciiranges:globskipdots:interactive_comments:patsub_replacement:sourcepath
 ./invocation1.sub: line 40: BASHOPTS: readonly variable
 braceexpand:hashall:interactive-comments
 braceexpand:hashall:interactive-comments

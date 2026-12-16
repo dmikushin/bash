@@ -49,9 +49,6 @@
 #define JWAIT_NOWAIT		(1 << 2) /* don't waitpid(), just return status if already exited */
 #define JWAIT_WAITING		(1 << 3) /* wait for jobs marked J_WAITING only */
 
-/* flags for wait_for */
-#define JWAIT_NOTERM		(1 << 8) /* wait_for doesn't give terminal away */
-
 /* The max time to sleep while retrying fork() on EAGAIN failure */
 #define FORKSLEEP_MAX	16
 
@@ -117,7 +114,6 @@ typedef enum { JNONE = -1, JRUNNING = 1, JSTOPPED = 2, JDEAD = 4, JMIXED = 8 } J
 /* Values for the FLAGS field in the JOB struct below. */
 #define J_FOREGROUND 0x01 /* Non-zero if this is running in the foreground.  */
 #define J_NOTIFIED   0x02 /* Non-zero if already notified about job state.   */
-#define J_JOBCONTROL 0x04 /* Non-zero if this job started under job control. */
 #define J_NOHUP      0x08 /* Don't send SIGHUP to job if shell gets SIGHUP. */
 #define J_STATSAVED  0x10 /* A process in this job had status saved via $! */
 #define J_ASYNC	     0x20 /* Job was started asynchronously */
@@ -126,7 +122,6 @@ typedef enum { JNONE = -1, JRUNNING = 1, JSTOPPED = 2, JDEAD = 4, JMIXED = 8 } J
 
 #define IS_FOREGROUND(j)	((jobs[j]->flags & J_FOREGROUND) != 0)
 #define IS_NOTIFIED(j)		((jobs[j]->flags & J_NOTIFIED) != 0)
-#define IS_JOBCONTROL(j)	((jobs[j]->flags & J_JOBCONTROL) != 0)
 #define IS_ASYNC(j)		((jobs[j]->flags & J_ASYNC) != 0)
 #define IS_WAITING(j)		((jobs[j]->flags & J_WAITING) != 0)
 
@@ -135,12 +130,10 @@ typedef struct job {
   PROCESS *pipe;   /* The pipeline of processes that make up this job. */
   pid_t pgrp;	   /* The process ID of the process group (necessary). */
   JOB_STATE state; /* The state that this job is in. */
-  int flags;	   /* Flags word: J_NOTIFIED, J_FOREGROUND, or J_JOBCONTROL. */
-#if defined (JOB_CONTROL)
+  int flags;	   /* Flags word: J_NOTIFIED, J_FOREGROUND, ... */
   COMMAND *deferred;	/* Commands that will execute when this job is done. */
   sh_vptrfunc_t *j_cleanup; /* Cleanup function to call when job marked JDEAD */
   PTR_T cleanarg;	/* Argument passed to (*j_cleanup)() */
-#endif /* JOB_CONTROL */
 } JOB;
 
 struct jobstats {
@@ -215,8 +208,6 @@ struct procchain {
 /* flags for make_child () */
 #define FORK_SYNC	0x0		/* normal synchronous process */
 #define FORK_ASYNC	0x1		/* background process */
-#define FORK_NOJOB	0x2		/* don't put process in separate pgrp */
-#define FORK_NOTERM	0x4		/* don't give terminal to any pgrp */
 #define FORK_COMSUB	0x8		/* command substitution */
 #define FORK_PROCSUB	0x10		/* process substitution */
 
@@ -228,13 +219,12 @@ extern pid_t fork (void), getpid (void), getpgrp (void);
 /* Stuff from the jobs.c file. */
 extern struct jobstats js;
 
-extern pid_t original_pgrp, shell_pgrp, pipeline_pgrp;
+extern pid_t shell_pgrp, pipeline_pgrp;
 extern volatile pid_t last_made_pid, last_asynchronous_pid;
 extern int asynchronous_notification;
 extern int want_job_notifications;
 
 extern int already_making_children;
-extern int running_in_background;
 
 extern PROCESS *last_procsub_child;
 extern pid_t last_procsub_pid;
@@ -277,7 +267,6 @@ extern void nohup_all_jobs (int);
 extern int count_all_jobs (void);
 
 extern void terminate_current_pipeline (void);
-extern void terminate_stopped_jobs (void);
 extern void hangup_all_jobs (void);
 extern void kill_current_pipeline (void);
 
@@ -314,11 +303,8 @@ extern void wait_sigint_cleanup (void);
 
 extern void notify_and_cleanup (int);
 extern void reap_dead_jobs (void);
-extern int start_job (int, int);
 extern int kill_pid (pid_t, int, int);
-extern int initialize_job_control (int);
-extern void initialize_job_signals (void);
-extern int give_terminal_to (pid_t, int);
+extern void initialize_jobs (void);
 
 extern void run_sigchld_trap (int);
 
@@ -326,28 +312,12 @@ extern int freeze_jobs_list (int);
 extern int unfreeze_jobs_list (void);
 extern void set_jobs_list_frozen (int);
 extern int jobs_list_frozen_status (void);
-extern int set_job_control (int);
 extern void without_job_control (void);
-extern void end_job_control (void);
-extern void restart_job_control (void);
 extern void set_sigchld_handler (void);
-extern void ignore_tty_job_signals (void);
-extern void default_tty_job_signals (void);
-extern void get_original_tty_job_signals (void);
-extern int job_control_active_p (void);
 
 extern void init_job_stats (void);
 
-extern void close_pgrp_pipe (void);
-extern void save_pgrp_pipe (int *, int);
-extern void restore_pgrp_pipe (int *);
 
 extern void set_maxchild (int);
-
-#ifdef DEBUG
-extern void debug_print_pgrps (void);
-#endif
-
-extern int job_control;		/* set to 0 in nojobs.c */
 
 #endif /* _JOBS_H_ */

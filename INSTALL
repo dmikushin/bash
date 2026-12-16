@@ -38,8 +38,7 @@ The configuration step checks what the system provides, the way the
 directory, and the build files of the generator in use.  The results of
 the checks are kept in ‘build/CMakeCache.txt’, under the names and with
 the values ‘configure’ used for its cache: ‘bash_cv_dev_fd’ (‘standard’,
-‘whacky’, ‘absent’), ‘bash_cv_job_control_missing’ (‘present’,
-‘missing’), ‘ac_cv_func_mkfifo’ (‘yes’, ‘no’) and so on.  A check can be
+‘whacky’, ‘absent’), ‘ac_cv_func_mkfifo’ (‘yes’, ‘no’) and so on.  A check can be
 overridden by setting its variable, for example ‘cmake -S . -B build
 -Dbash_cv_dev_fd=absent’; delete the build directory to redo every
 check.  The checks are compiled with the compiler flags of the build,
@@ -289,10 +288,6 @@ does not provide the necessary support.
 ‘-DBASH_HELP_BUILTIN=ON’
      Include the ‘help’ builtin, which displays help on shell builtins
      and variables (*note Bash Builtins::).
-
-‘-DBASH_JOB_CONTROL=ON’
-     This enables the job control features (*note Job Control::), if the
-     operating system supports them.
 
 ‘-DBASH_MULTIBYTE=ON’
      This enables support for multibyte characters if the operating

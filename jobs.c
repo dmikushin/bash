@@ -182,27 +182,12 @@ JOB **jobs = (JOB **)NULL;
 int job_slots = 0;
 #endif
 
-/* The controlling tty for this shell. */
-int shell_tty = -1;
-
 /* The shell's process group. */
 pid_t shell_pgrp = NO_PID;
-
-/* The terminal's process group. */
-pid_t terminal_pgrp = NO_PID;
-
-/* The process group of the shell's parent. */
-pid_t original_pgrp = NO_PID;
 
 /* The process group of the pipeline currently being made. */
 pid_t pipeline_pgrp = (pid_t)0;
 
-#if defined (PGRP_PIPE)
-/* Pipes which each shell uses to communicate with the process group leader
-   until all of the processes in a pipeline have been started.  Then the
-   process leader is allowed to continue. */
-int pgrp_pipe[2] = { -1, -1 };
-#endif
 
 /* Last child made by the shell.  */
 volatile pid_t last_made_pid = NO_PID;
@@ -216,18 +201,8 @@ PROCESS *the_pipeline = (PROCESS *)NULL;
 /* We are forking this pipeline (process) to perform a command substitution. */
 PROCESS *comsub_pipeline = (PROCESS *)NULL;
 
-/* If this is non-zero, do job control. */
-int job_control = 1;
-
-/* Are we running in background? (terminal_pgrp != shell_pgrp) */
-int running_in_background = 0;
-
 /* Call this when you start making children. */
 int already_making_children = 0;
-
-/* If this is non-zero, $LINES and $COLUMNS are reset after every process
-   exits from get_tty_state(). */
-int check_window_size = CHECKWINSIZE_DEFAULT;
 
 PROCESS *last_procsub_child = (PROCESS *)NULL;
 pid_t last_procsub_pid = NO_PID;
@@ -242,8 +217,6 @@ void debug_print_pgrps (void);
 
 static sighandler wait_sigint_handler (int);
 static sighandler sigchld_handler (int);
-static sighandler sigcont_sighandler (int);
-static sighandler sigstop_sighandler (int);
 
 static int waitchld (pid_t, int);
 
@@ -259,7 +232,6 @@ static char *printable_job_status (int, PROCESS *, int);
 static PROCESS *find_last_proc (int, int);
 static pid_t find_last_pid (int, int);
 
-static int set_new_line_discipline (int);
 static int map_over_jobs (sh_job_map_func_t *, int, int);
 static int job_last_stopped (int);
 static int job_last_running (int);
@@ -288,13 +260,9 @@ static void set_current_job (int);
 static void reset_current (void);
 static void set_job_running (int);
 static void setjstatus (int);
-static int maybe_give_terminal_to (pid_t, pid_t, int);
 static void mark_all_jobs_as_dead (void);
 static void mark_dead_jobs_as_notified (int);
 static void restore_sigint_handler (void);
-#if defined (PGRP_PIPE)
-static void pipe_read (int *);
-#endif
 
 /* Hash table manipulation */
 
@@ -337,8 +305,6 @@ static int queue_sigchld;
 	    } \
 	} while (0)
 
-static SigHandler *old_tstp, *old_ttou, *old_ttin;
-static SigHandler *old_cont = (SigHandler *)SIG_DFL;
 
 /* A place to temporarily save the current pipeline. */
 static struct pipeline_saver *saved_pipeline;
@@ -351,26 +317,6 @@ static struct pipeline_saver *saved_pipeline;
 static int jobs_list_frozen;
 
 static char retcode_name_buffer[64];
-
-#if !defined (_POSIX_VERSION)
-
-/* These are definitions to map POSIX 1003.1 functions onto existing BSD
-   library functions and system calls. */
-#define setpgid(pid, pgrp)	setpgrp (pid, pgrp)
-#define tcsetpgrp(fd, pgrp)	ioctl ((fd), TIOCSPGRP, &(pgrp))
-
-pid_t
-tcgetpgrp (int fd)
-{
-  pid_t pgrp;
-
-  /* ioctl will handle setting errno correctly. */
-  if (ioctl (fd, TIOCGPGRP, &pgrp) < 0)
-    return (-1);
-  return (pgrp);
-}
-
-#endif /* !_POSIX_VERSION */
 
 /* Initialize the global job stats structure and other bookkeeping variables */
 void
@@ -528,24 +474,11 @@ start_pipeline (void)
   if (the_pipeline)
     {
       cleanup_the_pipeline ();
-      /* If job_control == 0, pipeline_pgrp will always be equal to shell_pgrp;
-	 if job_control != 0, pipeline_pgrp == shell_pgrp for command and
-	 process substitution, in which case we want it to be the same as
-	 shell_pgrp for the lifetime of this shell instance. */
+      /* pipeline_pgrp is always equal to shell_pgrp. */
       if (pipeline_pgrp != shell_pgrp)
 	pipeline_pgrp = 0;
-#if defined (PGRP_PIPE)
-      sh_closepipe (pgrp_pipe);
-#endif
     }
 
-#if defined (PGRP_PIPE)
-  if (job_control)
-    {
-      if (pipe (pgrp_pipe) == -1)
-	sys_error (_("start_pipeline: pgrp pipe"));
-    }
-#endif
 }
 
 /* Stop building a pipeline.  Install the process list in the job array.
@@ -561,10 +494,6 @@ stop_pipeline (int async, COMMAND *deferred)
 
   BLOCK_CHILD (set, oset);
 
-#if defined (PGRP_PIPE)
-  /* The parent closes the process group synchronization pipe. */
-  sh_closepipe (pgrp_pipe);
-#endif
 
   cleanup_dead_jobs ();
 
@@ -655,10 +584,6 @@ stop_pipeline (int async, COMMAND *deferred)
       if (pipefail_opt)
 	newjob->flags |= J_PIPEFAIL;
 
-      /* Flag to see if in another pgrp. */
-      if (job_control)
-	newjob->flags |= J_JOBCONTROL;
-
       /* Set the state of this pipeline. */
       p = newjob->pipe;
       any_running = any_stopped = 0;
@@ -711,24 +636,6 @@ stop_pipeline (int async, COMMAND *deferred)
       if (newjob)
 	{
 	  newjob->flags |= J_FOREGROUND;
-	  /*
-	   *		!!!!! NOTE !!!!!  (chet@po.cwru.edu)
-	   *
-	   * The currently-accepted job control wisdom says to set the
-	   * terminal's process group n+1 times in an n-step pipeline:
-	   * once in the parent and once in each child.  This is where
-	   * the parent gives it away.
-	   *
-	   * Don't give the terminal away if this shell is an asynchronous
-	   * subshell or if we're a (presumably non-interactive) shell running
-	   * in the background.
-	   *
-	   */
-	   /* 09/08/2023 - rely on child processes to set the terminal pgrp */
-#if 0
-	  if (job_control && newjob->pgrp && (subshell_environment&SUBSHELL_ASYNC) == 0 && running_in_background == 0)
-	    maybe_give_terminal_to (shell_pgrp, newjob->pgrp, 0);
-#endif
 	}
     }
 
@@ -1757,23 +1664,6 @@ terminate_current_pipeline (void)
     }
 }
 
-/* Cause all stopped jobs to exit. */
-void
-terminate_stopped_jobs (void)
-{
-  register int i;
-
-  /* XXX could use js.j_firstj here */
-  for (i = 0; i < js.j_jobslots; i++)
-    {
-      if (jobs[i] && STOPPED (i))
-	{
-	  killpg (jobs[i]->pgrp, SIGTERM);
-	  killpg (jobs[i]->pgrp, SIGCONT);
-	}
-    }
-}
-
 /* Cause all jobs, running or stopped, to receive a hangup signal.  If
    a job is marked J_NOHUP, don't send the SIGHUP. */
 void
@@ -2361,66 +2251,9 @@ make_child (char *command, int flags)
       /* Restore top-level signal mask, including unblocking SIGTERM */
       restore_sigmask ();
   
-      if (job_control)
-	{
-	  /* All processes in this pipeline belong in the same
-	     process group. */
+      if (pipeline_pgrp == 0)
+	pipeline_pgrp = shell_pgrp;
 
-	  if (pipeline_pgrp == 0)	/* This is the first child. */
-	    pipeline_pgrp = mypid;
-
-	  /* Check for running command in backquotes. */
-	  /* XXX - do this if (flags & FORK_NOJOB)? */
-	  if (pipeline_pgrp == shell_pgrp)
-	    ignore_tty_job_signals ();
-	  else
-	    default_tty_job_signals ();
-
-	  /* Set the process group before trying to mess with the terminal's
-	     process group.  This is mandated by POSIX. */
-	  /* This is in accordance with the Posix 1003.1 standard,
-	     section B.7.2.4, which says that trying to set the terminal
-	     process group with tcsetpgrp() to an unused pgrp value (like
-	     this would have for the first child) is an error.  Section
-	     B.4.3.3, p. 237 also covers this, in the context of job control
-	     shells. */
-	  if ((flags & FORK_NOJOB) == 0 && setpgid (mypid, pipeline_pgrp) < 0)
-	    sys_error (_("child setpgid (%ld to %ld)"), (long)mypid, (long)pipeline_pgrp);
-
-	  /* By convention (and assumption above), if
-	     pipeline_pgrp == shell_pgrp, we are making a child for
-	     command substitution.
-	     In this case, we don't want to give the terminal to the
-	     shell's process group (we could be in the middle of a
-	     pipeline, for example). */
-	  if ((flags & FORK_NOTERM) == 0 && async_p == 0 && pipeline_pgrp != shell_pgrp && ((subshell_environment&(SUBSHELL_ASYNC|SUBSHELL_PIPE)) == 0) && running_in_background == 0)
-	    give_terminal_to (pipeline_pgrp, 0);
-
-#if defined (PGRP_PIPE)
-	  if (pipeline_pgrp == mypid)
-	    pipe_read (pgrp_pipe);
-#endif
-	}
-      else			/* Without job control... */
-	{
-	  if (pipeline_pgrp == 0)
-	    pipeline_pgrp = shell_pgrp;
-
-	  /* If these signals are set to SIG_DFL, we encounter the curious
-	     situation of an interactive ^Z to a running process *working*
-	     and stopping the process, but being unable to do anything with
-	     that process to change its state.  On the other hand, if they
-	     are set to SIG_IGN, jobs started from scripts do not stop when
-	     the shell running the script gets a SIGTSTP and stops. */
-
-	  default_tty_job_signals ();
-	}
-
-#if defined (PGRP_PIPE)
-      /* Release the process group pipe, since our call to setpgid ()
-	 is done.  The last call to sh_closepipe is done in stop_pipeline. */
-      sh_closepipe (pgrp_pipe);
-#endif /* PGRP_PIPE */
 
       /* Don't set last_asynchronous_pid in the child */
 
@@ -2435,30 +2268,10 @@ make_child (char *command, int flags)
       /* In the parent.  Remember the pid of the child just created
 	 as the proper pgrp if this is the first child. */
 
-      if (job_control)
-	{
-	  if (pipeline_pgrp == 0)
-	    {
-	      pipeline_pgrp = pid;
-	      /* Don't twiddle terminal pgrps in the parent!  This is the bug,
-		 not the good thing of twiddling them in the child! */
-	      /* give_terminal_to (pipeline_pgrp, 0); */
-	    }
-	  /* This is done on the recommendation of the Rationale section of
-	     the POSIX 1003.1 standard, where it discusses job control and
-	     shells.  It is done to avoid possible race conditions. (Ref.
-	     1003.1 Rationale, section B.4.3.3, page 236). */
-	  if ((flags & FORK_NOJOB) == 0)
-	    setpgid (pid, pipeline_pgrp);
-	}
-      else
-	{
-	  if (pipeline_pgrp == 0)
-	    pipeline_pgrp = shell_pgrp;
-	}
+      if (pipeline_pgrp == 0)
+	pipeline_pgrp = shell_pgrp;
 
-      /* Place all processes into the jobs array regardless of the
-	 state of job_control. */
+      /* Place all processes into the jobs array. */
       child = add_process (command, pid);
 
       /* Set up the flags based on what the caller provides. */
@@ -2496,191 +2309,6 @@ make_child (char *command, int flags)
     }
 
   return (pid);
-}
-
-/* These two functions are called only in child processes. */
-void
-ignore_tty_job_signals (void)
-{
-  set_signal_handler (SIGTSTP, SIG_IGN);
-  set_signal_handler (SIGTTIN, SIG_IGN);
-  set_signal_handler (SIGTTOU, SIG_IGN);
-}
-
-/* Reset the tty-generated job control signals to SIG_DFL unless that signal
-   was ignored at entry to the shell, in which case we need to set it to
-   SIG_IGN in the child.  We can't rely on resetting traps, since the hard
-   ignored signals can't be trapped. */
-void
-default_tty_job_signals (void)
-{
-  if (signal_is_trapped (SIGTSTP) == 0 && signal_is_hard_ignored (SIGTSTP))
-    set_signal_handler (SIGTSTP, SIG_IGN);
-  else
-    set_signal_handler (SIGTSTP, SIG_DFL);
-
-  if (signal_is_trapped (SIGTTIN) == 0 && signal_is_hard_ignored (SIGTTIN))
-    set_signal_handler (SIGTTIN, SIG_IGN);
-  else
-    set_signal_handler (SIGTTIN, SIG_DFL);
-
-  if (signal_is_trapped (SIGTTOU) == 0 && signal_is_hard_ignored (SIGTTOU))
-    set_signal_handler (SIGTTOU, SIG_IGN);
-  else
-    set_signal_handler (SIGTTOU, SIG_DFL);
-}
-
-/* Called once in a parent process. */
-void
-get_original_tty_job_signals (void)
-{
-  static int fetched = 0;
-
-  if (fetched == 0)
-    {
-      if (interactive_shell)
-	{
-	  set_original_signal (SIGTSTP, SIG_DFL);
-	  set_original_signal (SIGTTIN, SIG_DFL);
-	  set_original_signal (SIGTTOU, SIG_DFL);
-	}
-      else
-	{
-	  get_original_signal (SIGTSTP);
-	  get_original_signal (SIGTTIN);
-	  get_original_signal (SIGTTOU);
-	}
-      fetched = 1;
-    }
-}
-
-/* When we end a job abnormally, or if we stop a job, we set the tty to the
-   state kept in here.  When a job ends normally, we set the state in here
-   to the state of the tty. */
-
-static TTYSTRUCT shell_tty_info;
-
-#if defined (NEW_TTY_DRIVER)
-static struct tchars shell_tchars;
-static struct ltchars shell_ltchars;
-#endif /* NEW_TTY_DRIVER */
-
-#if defined (NEW_TTY_DRIVER) && defined (DRAIN_OUTPUT)
-/* Since the BSD tty driver does not allow us to change the tty modes
-   while simultaneously waiting for output to drain and preserving
-   typeahead, we have to drain the output ourselves before calling
-   ioctl.  We cheat by finding the length of the output queue, and
-   using select to wait for an appropriate length of time.  This is
-   a hack, and should be labeled as such (it's a hastily-adapted
-   mutation of a `usleep' implementation).  It's only reason for
-   existing is the flaw in the BSD tty driver. */
-
-static int ttspeeds[] =
-{
-  0, 50, 75, 110, 134, 150, 200, 300, 600, 1200,
-  1800, 2400, 4800, 9600, 19200, 38400
-};
-
-static void
-draino (int fd, int ospeed)
-{
-  register int delay = ttspeeds[ospeed];
-  int n;
-
-  if (!delay)
-    return;
-
-  while ((ioctl (fd, TIOCOUTQ, &n) == 0) && n)
-    {
-      if (n > (delay / 100))
-	{
-	  struct timeval tv;
-
-	  n *= 10;		/* 2 bits more for conservativeness. */
-	  tv.tv_sec = n / delay;
-	  tv.tv_usec = ((n % delay) * 1000000) / delay;
-	  select (fd, (fd_set *)0, (fd_set *)0, (fd_set *)0, &tv);
-	}
-      else
-	break;
-    }
-}
-#endif /* NEW_TTY_DRIVER && DRAIN_OUTPUT */
-
-/* Return the fd from which we are actually getting input. */
-#define input_tty() (shell_tty != -1) ? shell_tty : fileno (stderr)
-
-/* Fill the contents of shell_tty_info with the current tty info. */
-int
-get_tty_state (void)
-{
-  int tty;
-
-  tty = input_tty ();
-  if (tty != -1)
-    {
-#if defined (NEW_TTY_DRIVER)
-      ioctl (tty, TIOCGETP, &shell_tty_info);
-      ioctl (tty, TIOCGETC, &shell_tchars);
-      ioctl (tty, TIOCGLTC, &shell_ltchars);
-#endif /* NEW_TTY_DRIVER */
-
-#if defined (TERMIO_TTY_DRIVER)
-      ioctl (tty, TCGETA, &shell_tty_info);
-#endif /* TERMIO_TTY_DRIVER */
-
-#if defined (TERMIOS_TTY_DRIVER)
-      if (tcgetattr (tty, &shell_tty_info) < 0)
-	{
-#if 0
-	  /* Only print an error message if we're really interactive at
-	     this time. */
-	  if (interactive)
-	    sys_error ("[%ld: %d (%d)] tcgetattr", (long)getpid (), shell_level, tty);
-#endif
-	  return -1;
-	}
-#endif /* TERMIOS_TTY_DRIVER */
-      if (check_window_size)
-	get_new_window_size (0, (int *)0, (int *)0);
-    }
-  return 0;
-}
-
-/* Make the current tty use the state in shell_tty_info. */
-int
-set_tty_state (void)
-{
-  int tty;
-
-  tty = input_tty ();
-  if (tty != -1)
-    {
-#if defined (NEW_TTY_DRIVER)
-#  if defined (DRAIN_OUTPUT)
-      draino (tty, shell_tty_info.sg_ospeed);
-#  endif /* DRAIN_OUTPUT */
-      ioctl (tty, TIOCSETN, &shell_tty_info);
-      ioctl (tty, TIOCSETC, &shell_tchars);
-      ioctl (tty, TIOCSLTC, &shell_ltchars);
-#endif /* NEW_TTY_DRIVER */
-
-#if defined (TERMIO_TTY_DRIVER)
-      ioctl (tty, TCSETAW, &shell_tty_info);
-#endif /* TERMIO_TTY_DRIVER */
-
-#if defined (TERMIOS_TTY_DRIVER)
-      if (tcsetattr (tty, TCSADRAIN, &shell_tty_info) < 0)
-	{
-	  /* Only print an error message if we're really interactive at
-	     this time. */
-	  if (interactive)
-	    sys_error ("[%ld: %d (%d)] tcsetattr", (long)getpid (), shell_level, tty);
-	  return -1;
-	}
-#endif /* TERMIOS_TTY_DRIVER */
-    }
-  return 0;
 }
 
 /* Given an index into the jobs array JOB, return the PROCESS struct of the last
@@ -3044,7 +2672,6 @@ job_killed_by_signal (int job)
       child = find_pipeline (pid, 0, (int *)NULL); \
       if (child == 0) \
 	{ \
-	  give_terminal_to (shell_pgrp, 0); \
 	  UNBLOCK_CHILD (oset); \
 	  internal_error (_("wait_for: No record of process %ld"), (long)pid); \
 	  restore_sigint_handler (); \
@@ -3071,36 +2698,31 @@ wait_for (pid_t pid, int flags)
   child = 0;
   BLOCK_CHILD (set, oset);
 
-  /* Ignore interrupts while waiting for a job run without job control
-     to finish.  We don't want the shell to exit if an interrupt is
-     received, only if one of the jobs run is killed via SIGINT.  If
-     job control is not set, the job will be run in the same pgrp as
-     the shell, and the shell will see any signals the job gets.  In
-     fact, we want this set every time the waiting shell and the waited-
-     for process are in the same process group, including command
-     substitution. */
+  /* Ignore interrupts while waiting for a job to finish.  We don't want
+     the shell to exit if an interrupt is received, only if one of the jobs
+     run is killed via SIGINT.  Every job runs in the shell's process group,
+     so the shell sees any signals the job gets. */
 
   /* This is possibly a race condition -- should it go in stop_pipeline? */
   wait_sigint_received = child_caught_sigint = 0;
-  if (job_control == 0 || (subshell_environment&SUBSHELL_COMSUB))
-    {
-      SigHandler *temp_sigint_handler;
+  {
+    SigHandler *temp_sigint_handler;
 
-      temp_sigint_handler = old_sigint_handler;
-      old_sigint_handler = set_signal_handler (SIGINT, wait_sigint_handler);
-      if (old_sigint_handler == wait_sigint_handler)
-	{
-	  internal_debug ("wait_for: recursively setting old_sigint_handler to wait_sigint_handler: running_trap = %d", running_trap);
-	  old_sigint_handler = temp_sigint_handler;
-	}
-      waiting_for_child = 0;
-      if (old_sigint_handler == SIG_IGN)
-	set_signal_handler (SIGINT, old_sigint_handler);
-    }
+    temp_sigint_handler = old_sigint_handler;
+    old_sigint_handler = set_signal_handler (SIGINT, wait_sigint_handler);
+    if (old_sigint_handler == wait_sigint_handler)
+      {
+	internal_debug ("wait_for: recursively setting old_sigint_handler to wait_sigint_handler: running_trap = %d", running_trap);
+	old_sigint_handler = temp_sigint_handler;
+      }
+    waiting_for_child = 0;
+    if (old_sigint_handler == SIG_IGN)
+      set_signal_handler (SIGINT, old_sigint_handler);
+  }
 
   termination_state = last_command_exit_value;
 
-  if (interactive && job_control == 0)
+  if (interactive)
     QUIT;
   /* Check for terminating signals and exit the shell if we receive one */
   CHECK_TERMSIG;
@@ -3183,7 +2805,7 @@ itrace("wait_for: blocking wait for %d returns %d child = %p", (int)pid, r, chil
 	 if the foreground process has died due to SIGINT and jump out
 	 of the wait loop if it has.  waitchld has already restored the
 	 old SIGINT signal handler. */
-      if (interactive && job_control == 0)
+      if (interactive)
 	QUIT;
       /* Check for terminating signals and exit the shell if we receive one */
       CHECK_TERMSIG;
@@ -3217,106 +2839,9 @@ itrace("wait_for: blocking wait for %d returns %d child = %p", (int)pid, r, chil
   if ((job != NO_JOB && JOBSTATE (job) == JSTOPPED) || (child && WIFSTOPPED (child->status)))
     termination_state = 128 + WSTOPSIG (child->status);
 
-  if (job == NO_JOB || IS_JOBCONTROL (job))
-    {
-      /* XXX - under what circumstances is a job not present in the jobs
-	 table (job == NO_JOB)?
-	 	1.  command substitution
-
-	 In the case of command substitution, at least, it's probably not
-	 the right thing to give the terminal to the shell's process group,
-	 even though there is code in subst.c:command_substitute to work
-	 around it.
-
-	 Things that don't:
-		process substitution
-       */
-#if 0
-if (job == NO_JOB)
-  itrace("wait_for: job == NO_JOB, giving the terminal to shell_pgrp (%ld)", (long)shell_pgrp);
-#endif
-      /* Don't modify terminal pgrp if we are running in background or a
-	 subshell.  Make sure subst.c:command_substitute uses the same
-	 conditions to determine whether or not it should undo this and
-	 give the terminal to pipeline_pgrp. We don't give the terminal
-	 back to shell_pgrp if an async job in the background exits because
-	 we never gave it to that job in the first place. An async job in
-	 the foreground is one we started in the background and foregrounded
-	 with `fg', and gave it the terminal. */
-      if ((flags & JWAIT_NOTERM) == 0 && running_in_background == 0 &&
-	  (job == NO_JOB || IS_ASYNC (job) == 0 || IS_FOREGROUND (job)) &&
-	  (subshell_environment & (SUBSHELL_ASYNC|SUBSHELL_PIPE)) == 0)
-	give_terminal_to (shell_pgrp, 0);
-    }
-
-  /* If the command did not exit cleanly, or the job is just
-     being stopped, then reset the tty state back to what it
-     was before this command.  Reset the tty state and notify
-     the user of the job termination only if the shell is
-     interactive.  Clean up any dead jobs in either case. */
   if (job != NO_JOB)
     {
-      if (interactive_shell && subshell_environment == 0)
-	{
-	  /* This used to use `child->status'.  That's wrong, however, for
-	     pipelines.  `child' is the first process in the pipeline.  It's
-	     likely that the process we want to check for abnormal termination
-	     or stopping is the last process in the pipeline, especially if
-	     it's long-lived and the first process is short-lived.  Since we
-	     know we have a job here, we can check all the processes in this
-	     job's pipeline and see if one of them stopped or terminated due
-	     to a signal.  We might want to change this later to just check
-	     the last process in the pipeline.  If no process exits due to a
-	     signal, S is left as the status of the last job in the pipeline. */
-	  s = job_signal_status (job);
-
-	  if (WIFSIGNALED (s) || WIFSTOPPED (s))
-	    {
-	      if (running_trap == 0 /* || WIFSTOPPED (s) */)
-		set_tty_state ();
-
-	      /* If the current job was stopped or killed by a signal, and
-		 the user has requested it, get a possibly new window size */
-	      if (check_window_size && (job == js.j_current || IS_FOREGROUND (job)))
-		get_new_window_size (0, (int *)0, (int *)0);
-	    }
-	  else
-	    get_tty_state ();
-
-	  /* If job control is enabled, the job was started with job
-	     control, the job was the foreground job, and it was killed
-	     by SIGINT, then print a newline to compensate for the kernel
-	     printing the ^C without a trailing newline. */
-	  if (job_control && IS_JOBCONTROL (job) && IS_FOREGROUND (job) &&
-		WIFSIGNALED (s) && WTERMSIG (s) == SIGINT)
-	    {
-	      /* If SIGINT is not trapped and the shell is in a for, while,
-		 until, or arithmetic for loop, or is executing a compound list,
-		 act as if the shell received SIGINT as well, so the loop or
-		 list can be broken.  This doesn't call the SIGINT signal
-		 handler; maybe it should. */
-	      if (signal_is_trapped (SIGINT) == 0 && interrupt_execution)
-		ADDINTERRUPT;
-	      /* Call any SIGINT trap handler if the shell is running a loop, so
-		 the loop can be broken.  This seems more useful and matches the
-		 behavior when the shell is running a builtin command in a loop
-		 when it is interrupted.  Change ADDINTERRUPT to
-		 trap_handler (SIGINT) to run the trap without interrupting the
-		 loop. */
-	      else if (signal_is_trapped (SIGINT) && loop_level)
-		ADDINTERRUPT;
-	      /* If an interactive shell with job control enabled is sourcing
-		 a file, allow the interrupt to terminate the file sourcing. */
-	      else if (interactive_shell && signal_is_trapped (SIGINT) == 0 && sourcelevel)
-		ADDINTERRUPT;
-	      else
-		{
-		  putchar ('\n');
-		  fflush (stdout);
-		}
-	    }
-	}
-      else if ((subshell_environment & (SUBSHELL_COMSUB|SUBSHELL_PIPE)) && wait_sigint_received)
+      if ((subshell_environment & (SUBSHELL_COMSUB|SUBSHELL_PIPE)) && wait_sigint_received)
 	{
 	  /* If waiting for a job in a subshell started to do command
 	     substitution or to run a pipeline element that consists of
@@ -3333,26 +2858,6 @@ if (job == NO_JOB)
 		kill (getpid (), SIGINT);
 	    }
 	}
-      else if (interactive_shell == 0 && subshell_environment == 0 && IS_FOREGROUND (job))
-	{
-	  s = job_signal_status (job);
-
-	  /* If we are non-interactive, but job control is enabled, and the job
-	     died due to SIGINT, pretend we got the SIGINT */
-	  if (job_control && IS_JOBCONTROL (job) && WIFSIGNALED (s) && WTERMSIG (s) == SIGINT)
-	    {
-	      ADDINTERRUPT;	/* For now */
-	    }
-
-	  if (check_window_size)
-	    get_new_window_size (0, (int *)0, (int *)0);
-	}
-      else if (interactive_shell && interactive == 0 && check_window_size &&
-		(subshell_environment & (SUBSHELL_PAREN|SUBSHELL_ASYNC)) == SUBSHELL_PAREN &&
-		IS_FOREGROUND (job))
-	/* Make checkwinsize work in foreground subshells started from
-	   interactive shells. */
-	get_new_window_size (0, (int *)0, (int *)0);
 
       /* Moved here from set_job_status_and_cleanup, which is in the SIGCHLD
 	 signal handler path */
@@ -3801,136 +3306,6 @@ set_job_running (int job)
   JOBSTATE (job) = JRUNNING;
 }
 
-/* Start a job.  FOREGROUND if non-zero says to do that.  Otherwise,
-   start the job in the background.  JOB is a zero-based index into
-   JOBS.  Returns -1 if it is unable to start a job, and the return
-   status of the job otherwise. */
-int
-start_job (int job, int foreground)
-{
-  register PROCESS *p;
-  int already_running;
-  sigset_t set, oset;
-  char *wd, *s;
-  static TTYSTRUCT save_stty;
-
-  BLOCK_CHILD (set, oset);
-
-  if ((subshell_environment & SUBSHELL_COMSUB) && (pipeline_pgrp == shell_pgrp))
-    {
-      internal_error (_("%s: no current jobs"), this_command_name);
-      UNBLOCK_CHILD (oset);
-      return (-1);
-    }
-
-  if (DEADJOB (job))
-    {
-      internal_error (_("%s: job has terminated"), this_command_name);
-      UNBLOCK_CHILD (oset);
-      return (-1);
-    }
-
-  already_running = RUNNING (job);
-
-  if (foreground == 0 && already_running)
-    {
-      internal_error (_("%s: job %d already in background"), this_command_name, job + 1);
-      UNBLOCK_CHILD (oset);
-      return (0);		/* XPG6/SUSv3 says this is not an error */
-    }
-
-  wd = current_working_directory ();
-
-  /* You don't know about the state of this job.  Do you? */
-  jobs[job]->flags &= ~J_NOTIFIED;
-
-  if (foreground)
-    {
-      set_current_job (job);
-      jobs[job]->flags |= J_FOREGROUND;
-    }
-
-  /* Tell the outside world what we're doing. */
-  p = jobs[job]->pipe;
-
-  if (foreground == 0)
-    {
-      /* POSIX.2 says `bg' doesn't give any indication about current or
-	 previous job. */
-      if (posixly_correct == 0)
-	s = (job == js.j_current) ? "+ ": ((job == js.j_previous) ? "- " : " ");       
-      else
-	s = " ";
-      printf ("[%d]%s", job + 1, s);
-    }
-
-  do
-    {
-      printf ("%s%s",
-	       p->command ? p->command : "",
-	       p->next != jobs[job]->pipe? " | " : "");
-      p = p->next;
-    }
-  while (p != jobs[job]->pipe);
-
-  if (foreground == 0)
-    printf (" &");
-
-  if (strcmp (wd, jobs[job]->wd) != 0)
-    printf ("	(wd: %s)", polite_directory_format (jobs[job]->wd));
-
-  printf ("\n");
-
-  /* Run the job. */
-  if (already_running == 0)
-    jobs[job]->flags |= J_NOTIFIED;
-
-  /* Save the tty settings before we start the job in the foreground. */
-  if (foreground)
-    {
-	get_tty_state ();
-      save_stty = shell_tty_info;
-      jobs[job]->flags &= ~J_ASYNC;	/* no longer async */
-      /* Give the terminal to this job. */
-      if (IS_JOBCONTROL (job))
-	give_terminal_to (jobs[job]->pgrp, 0);
-    }
-  else
-    {
-      jobs[job]->flags &= ~J_FOREGROUND;
-      jobs[job]->flags |= J_ASYNC;	/* running in background now */
-    }
-
-  /* Change job state to running only if the kill SIGCONT succeeds or if kill
-     says the process has terminated so we clean it up later. */
-  if (killpg (jobs[job]->pgrp, SIGCONT) >= 0 || errno == ESRCH)
-    set_job_running (job);
-
-  if (foreground)
-    {
-      pid_t pid;
-      int st;
-
-      pid = find_last_pid (job, 0);
-      UNBLOCK_CHILD (oset);
-      st = wait_for (pid, 0);
-      shell_tty_info = save_stty;
-      set_tty_state ();
-      return (st);
-    }
-  else
-    {
-#if 0
-      /* XXX TAG:bash-5.4 */
-      set_current_job (job);
-#else
-      reset_current ();
-#endif
-      UNBLOCK_CHILD (oset);
-      return (0);
-    }
-}
-
 /* Give PID SIGNAL.  This determines what job the pid belongs to (if any).
    If PID does belong to a job, and the job is stopped, then CONTinue the
    job after giving it SIGNAL.  Returns -1 on failure.  If GROUP is non-null,
@@ -3967,7 +3342,7 @@ kill_pid (pid_t pid, int sig, int group)
 	    result = killpg (pid, sig);
 	  /* If we're killing using job control notification, for example,
 	     without job control active, we have to do things ourselves. */
-	  else if (jobs[job]->pgrp == shell_pgrp)	/* XXX - IS_JOBCONTROL(job) == 0? */
+	  else if (jobs[job]->pgrp == shell_pgrp)
 	    {
 	      p = jobs[job]->pipe;
 	      do
@@ -4040,7 +3415,6 @@ waitchld (pid_t wpid, int block)
   int ind, sighandler_context;
 
   int call_set_current, last_stopped_job, job, children_exited, waitpid_flags;
-  static int wcontinued = WCONTINUED;	/* run-time fix for glibc problem */
 
   call_set_current = children_exited = 0;
   last_stopped_job = NO_JOB;
@@ -4050,11 +3424,9 @@ waitchld (pid_t wpid, int block)
 
   do
     {
-      /* We don't want to be notified about jobs stopping if job control
-	 is not active.  XXX - was interactive_shell instead of job_control */
-      waitpid_flags = (job_control && subshell_environment == 0)
-			? (WUNTRACED|wcontinued)
-			: 0;
+      /* There is no job control, so we are not notified about jobs
+	 stopping or continuing. */
+      waitpid_flags = 0;
       if (sigchld || block == 0)
 	waitpid_flags |= WNOHANG;
 
@@ -4081,13 +3453,6 @@ if (wpid != -1 && block)
 if (wpid != -1)
   itrace("waitchld: %s waitpid returns %d", block?"blocking":"non-blocking", pid);
 #endif
-      /* WCONTINUED may be rejected by waitpid as invalid even when defined */
-      if (wcontinued && pid < 0 && errno == EINVAL)
-	{
-	  wcontinued = 0;
-	  continue;	/* jump back to the test and retry without WCONTINUED */
-	}
-
       /* The check for WNOHANG is to make sure we decrement sigchld only
 	 if it was non-zero before we called waitpid. */
       if (sigchld > 0 && (waitpid_flags & WNOHANG))
@@ -4268,7 +3633,7 @@ static int
 set_job_status_and_cleanup (int job)
 {
   PROCESS *child;
-  int tstatus, job_state, any_stopped, any_tstped, call_set_current;
+  int tstatus, job_state, any_stopped, call_set_current;
   SigHandler *temp_handler;
 
   child = jobs[job]->pipe;
@@ -4282,7 +3647,7 @@ set_job_status_and_cleanup (int job)
 
   /* If all children are not running, but any of them is  stopped, then
      the job is stopped, not dead. */
-  job_state = any_stopped = any_tstped = 0;
+  job_state = any_stopped = 0;
   do
     {
       job_state |= PRUNNING (child);
@@ -4294,7 +3659,6 @@ set_job_status_and_cleanup (int job)
 #endif
 	{
 	  any_stopped = 1;
-	  any_tstped |= job_control && (WSTOPSIG (child->status) == SIGTSTP);
 	}
       child = child->next;
     }
@@ -4316,9 +3680,6 @@ set_job_status_and_cleanup (int job)
       jobs[job]->state = JSTOPPED;
       jobs[job]->flags &= ~J_FOREGROUND;
       call_set_current++;
-      /* Suspending a job with SIGTSTP breaks all active loops. */
-      if (any_tstped && loop_level)
-	breaking = loop_level;
     }
   else if (job_state != 0)	/* was stopped, now running */
     {
@@ -4387,7 +3748,7 @@ set_job_status_and_cleanup (int job)
 	 now it does this if any process in the pipeline exits due to SIGINT. */
       else if (wait_sigint_received &&
 	      child_caught_sigint == 0 &&
-	      IS_FOREGROUND (job) && IS_JOBCONTROL (job) == 0)
+	      IS_FOREGROUND (job))
 	{
 	  int old_frozen;
 
@@ -4522,22 +3883,12 @@ notify_of_job_status (int wanted)
 {
   register int job, termsig;
   char *dir;
-  sigset_t set, oset;
   WAIT s;
 
   if (jobs == 0 || js.j_jobslots == 0)
     return;
 
-  if (old_ttou != 0)
-    {
-      sigemptyset (&set);
-      sigaddset (&set, SIGCHLD);
-      sigaddset (&set, SIGTTOU);
-      sigemptyset (&oset);
-      sigprocmask (SIG_BLOCK, &set, &oset);
-    }
-  else
-    queue_sigchld++;
+  queue_sigchld++;
 
   /* XXX could use js.j_firstj here */
   for (job = 0, dir = NULL; job < js.j_jobslots; job++)
@@ -4586,7 +3937,7 @@ notify_of_job_status (int wanted)
 	     substitution, so don't print anything.
 	     Otherwise, if the shell is not interactive, POSIX says that `jobs'
 	     is the only way to notify of job status. */
-	  if ((job_control == 0 && interactive_shell) ||
+	  if (interactive_shell ||
 	      (startup_state == 2 && (subshell_environment & SUBSHELL_COMSUB)) ||
 	      (startup_state == 2 && posixly_correct && (subshell_environment & SUBSHELL_COMSUB) == 0))
 	    {
@@ -4643,17 +3994,6 @@ notify_of_job_status (int wanted)
 		     don't report on */
 		  jobs[job]->flags |= J_NOTIFIED;
 		}
-	      else if (job_control)
-		{
-		  /* background jobs with job control, interactive and
-		     non-interactive shells */
-		  if (dir == 0)
-		    dir = current_working_directory ();
-		  pretty_print_job (job, JLIST_STANDARD, stderr);
-		  if (dir && strcmp (dir, jobs[job]->wd) != 0)
-		    fprintf (stderr,
-			     _("(wd now: %s)\n"), polite_directory_format (dir));
-		}
 
 	      /* Interactive shells without job control enabled are handled
 		 above. */
@@ -4685,10 +4025,7 @@ internal_debug("notify_of_job_status: catch-all setting J_NOTIFIED on job %d (%d
 	    }
 	}
     }
-  if (old_ttou != 0)
-    sigprocmask (SIG_SETMASK, &oset, (sigset_t *)NULL);
-  else
-    queue_sigchld--;
+  queue_sigchld--;
 }
 
 /* Use this to determine when to conditionally print job notifications. We
@@ -4705,333 +4042,19 @@ maybe_print_job_notifications (int job)
 }
 
 /* Initialize the job control mechanism, and set up the tty stuff. */
-int
-initialize_job_control (int force)
+void
+initialize_jobs (void)
 {
-  pid_t t;
-  int t_errno, tty_sigs;
-
-  t_errno = -1;
   shell_pgrp = getpgid (0);
 
   if (shell_pgrp == -1)
     {
-      sys_error (_("initialize_job_control: getpgrp failed"));
+      sys_error (_("initialize_jobs: getpgrp failed"));
       exit (1);
     }
 
-  /* We can only have job control if we are interactive unless we force it. */
-  if (interactive == 0 && force == 0)
-    {
-      job_control = 0;
-      original_pgrp = NO_PID;
-      shell_tty = fileno (stderr);
-      terminal_pgrp = tcgetpgrp (shell_tty);	/* for checking later */
-    }
-  else
-    {
-      shell_tty = -1;
-
-      /* If forced_interactive is set, we skip the normal check that stderr
-	 is attached to a tty, so we need to check here.  If it's not, we
-	 need to see whether we have a controlling tty by opening /dev/tty,
-	 since trying to use job control tty pgrp manipulations on a non-tty
-	 is going to fail. */
-      if (forced_interactive && isatty (fileno (stderr)) == 0)
-	shell_tty = open ("/dev/tty", O_RDWR|O_NONBLOCK);
-
-      /* Get our controlling terminal.  If job_control is set, or
-	 interactive is set, then this is an interactive shell no
-	 matter where fd 2 is directed. */
-      if (shell_tty == -1)
-	shell_tty = dup (fileno (stderr));	/* fd 2 */
-
-      if (shell_tty != -1)
-	shell_tty = move_to_high_fd (shell_tty, 1, -1);
-
-      /* Compensate for a bug in systems that compiled the BSD
-	 rlogind with DEBUG defined, like NeXT and Alliant. */
-      if (shell_pgrp == 0)
-	{
-	  shell_pgrp = getpid ();
-	  setpgid (0, shell_pgrp);
-	  if (shell_tty != -1)
-	    tcsetpgrp (shell_tty, shell_pgrp);
-	}
-
-      tty_sigs = 0;
-      while ((terminal_pgrp = tcgetpgrp (shell_tty)) != -1)
-	{
-	  if (shell_pgrp != terminal_pgrp)
-	    {
-	      SigHandler *ottin;
-
-	      CHECK_TERMSIG;
-	      ottin = set_signal_handler (SIGTTIN, SIG_DFL);
-	      kill (0, SIGTTIN);
-	      set_signal_handler (SIGTTIN, ottin);
-	      if (tty_sigs++ > 16)
-		{
-		  sys_error (_("initialize_job_control: no job control in background"));
-		  job_control = 0;
-		  original_pgrp = terminal_pgrp;	/* for eventual give_terminal_to */
-		  goto just_bail;
-		}
-	      continue;
-	    }
-	  break;
-	}
-
-      if (terminal_pgrp == -1)
-	t_errno = errno;
-
-      /* Make sure that we are using the new line discipline. */
-      if (set_new_line_discipline (shell_tty) < 0)
-	{
-	  sys_error (_("initialize_job_control: line discipline"));
-	  job_control = 0;
-	}
-      else
-	{
-	  original_pgrp = shell_pgrp;
-	  shell_pgrp = getpid ();
-
-	  if ((original_pgrp != shell_pgrp) && (setpgid (0, shell_pgrp) < 0))
-	    {
-	      sys_error (_("initialize_job_control: setpgid"));
-	      shell_pgrp = original_pgrp;
-	    }
-
-	  job_control = 1;
-
-	  /* If (and only if) we just set our process group to our pid,
-	     thereby becoming a process group leader, and the terminal
-	     is not in the same process group as our (new) process group,
-	     then set the terminal's process group to our (new) process
-	     group.  If that fails, set our process group back to what it
-	     was originally (so we can still read from the terminal) and
-	     turn off job control.  */
-	  if (shell_pgrp != original_pgrp && shell_pgrp != terminal_pgrp)
-	    {
-	      if (give_terminal_to (shell_pgrp, 0) < 0)
-		{
-		  t_errno = errno;
-		  setpgid (0, original_pgrp);
-		  shell_pgrp = original_pgrp;
-		  errno = t_errno;
-		  sys_error (_("cannot set terminal process group (%d)"), shell_pgrp);
-		  job_control = 0;
-		}
-	    }
-
-	  if (job_control && ((t = tcgetpgrp (shell_tty)) == -1 || t != shell_pgrp))
-	    {
-	      if (t_errno != -1)
-		errno = t_errno;
-	      sys_error (_("cannot set terminal process group (%d)"), t);
-	      job_control = 0;
-	    }
-	}
-      if (job_control == 0)
-	internal_error (_("no job control in this shell"));
-    }
-
-just_bail:
-  running_in_background = terminal_pgrp != shell_pgrp;
-
-  if (shell_tty != fileno (stderr))
-    SET_CLOSE_ON_EXEC (shell_tty);
-
   set_signal_handler (SIGCHLD, sigchld_handler);
-
-  change_flag ('m', job_control ? '-' : '+');
-
-  if (interactive)
-    get_tty_state ();
-
   set_maxchild (0);
-
-  return job_control;
-}
-
-#ifdef DEBUG
-void
-debug_print_pgrps (void)
-{
-  itrace("original_pgrp = %ld shell_pgrp = %ld terminal_pgrp = %ld",
-	 (long)original_pgrp, (long)shell_pgrp, (long)terminal_pgrp);
-  itrace("tcgetpgrp(%d) -> %ld, getpgid(0) -> %ld",
-	 shell_tty, (long)tcgetpgrp (shell_tty), (long)getpgid(0));
-  itrace("pipeline_pgrp -> %ld", (long)pipeline_pgrp);
-}
-#endif
-
-/* Set the line discipline to the best this system has to offer.
-   Return -1 if this is not possible. */
-static int
-set_new_line_discipline (int tty)
-{
-#if defined (NEW_TTY_DRIVER)
-  int ldisc;
-
-  if (ioctl (tty, TIOCGETD, &ldisc) < 0)
-    return (-1);
-
-  if (ldisc != NTTYDISC)
-    {
-      ldisc = NTTYDISC;
-
-      if (ioctl (tty, TIOCSETD, &ldisc) < 0)
-	return (-1);
-    }
-  return (0);
-#endif /* NEW_TTY_DRIVER */
-
-#if defined (TERMIO_TTY_DRIVER)
-#  if defined (TERMIO_LDISC) && (NTTYDISC)
-  if (ioctl (tty, TCGETA, &shell_tty_info) < 0)
-    return (-1);
-
-  if (shell_tty_info.c_line != NTTYDISC)
-    {
-      shell_tty_info.c_line = NTTYDISC;
-      if (ioctl (tty, TCSETAW, &shell_tty_info) < 0)
-	return (-1);
-    }
-#  endif /* TERMIO_LDISC && NTTYDISC */
-  return (0);
-#endif /* TERMIO_TTY_DRIVER */
-
-#if defined (TERMIOS_TTY_DRIVER)
-#  if defined (TERMIOS_LDISC) && defined (NTTYDISC)
-  if (tcgetattr (tty, &shell_tty_info) < 0)
-    return (-1);
-
-  if (shell_tty_info.c_line != NTTYDISC)
-    {
-      shell_tty_info.c_line = NTTYDISC;
-      if (tcsetattr (tty, TCSADRAIN, &shell_tty_info) < 0)
-	return (-1);
-    }
-#  endif /* TERMIOS_LDISC && NTTYDISC */
-  return (0);
-#endif /* TERMIOS_TTY_DRIVER */
-
-#if !defined (NEW_TTY_DRIVER) && !defined (TERMIO_TTY_DRIVER) && !defined (TERMIOS_TTY_DRIVER)
-  return (-1);
-#endif
-}
-
-/* Setup this shell to handle C-C, etc. */
-void
-initialize_job_signals (void)
-{
-  if (interactive)
-    {
-      set_signal_handler (SIGINT, sigint_sighandler);
-      set_signal_handler (SIGTSTP, SIG_IGN);
-      set_signal_handler (SIGTTOU, SIG_IGN);
-      set_signal_handler (SIGTTIN, SIG_IGN);
-    }
-  else if (job_control)
-    {
-      old_tstp = set_signal_handler (SIGTSTP, sigstop_sighandler);
-      old_ttin = set_signal_handler (SIGTTIN, sigstop_sighandler);
-      old_ttou = set_signal_handler (SIGTTOU, sigstop_sighandler);
-    }
-  /* Leave disposition unmodified for non-interactive shells without job
-     control. */
-}
-
-/* Here we handle CONT signals. */
-static sighandler
-sigcont_sighandler (int sig)
-{
-  initialize_job_signals ();
-  set_signal_handler (SIGCONT, old_cont);
-  kill (getpid (), SIGCONT);
-
-  SIGRETURN (0);
-}
-
-/* Here we handle stop signals while we are running not as a login shell. */
-static sighandler
-sigstop_sighandler (int sig)
-{
-  set_signal_handler (SIGTSTP, old_tstp);
-  set_signal_handler (SIGTTOU, old_ttou);
-  set_signal_handler (SIGTTIN, old_ttin);
-
-  old_cont = set_signal_handler (SIGCONT, sigcont_sighandler);
-
-  give_terminal_to (shell_pgrp, 0);
-
-  kill (getpid (), sig);
-
-  SIGRETURN (0);
-}
-
-/* Give the terminal to PGRP.  */
-int
-give_terminal_to (pid_t pgrp, int force)
-{
-  sigset_t set, oset;
-  int r, e;
-
-  r = 0;
-  if (job_control || force)
-    {
-      sigemptyset (&set);
-      sigaddset (&set, SIGTTOU);
-      sigaddset (&set, SIGTTIN);
-      sigaddset (&set, SIGTSTP);
-      sigaddset (&set, SIGCHLD);
-      sigemptyset (&oset);
-      sigprocmask (SIG_BLOCK, &set, &oset);
-
-      if (tcsetpgrp (shell_tty, pgrp) < 0)
-	{
-	  /* Maybe we should print an error message? */
-#if 0
-	  sys_error ("tcsetpgrp(%d) failed: pid %ld to pgrp %ld",
-	    shell_tty, (long)getpid(), (long)pgrp);
-#endif
-	  r = -1;
-	  e = errno;
-	}
-      else
-	terminal_pgrp = pgrp;
-      sigprocmask (SIG_SETMASK, &oset, (sigset_t *)NULL);
-    }
-
-  if (r == -1)
-    errno = e;
-
-  return r;
-}
-
-/* Give terminal to NPGRP iff it's currently owned by OPGRP.  FLAGS are the
-   flags to pass to give_terminal_to(). */
-static int
-maybe_give_terminal_to (pid_t opgrp, pid_t npgrp, int flags)
-{
-  int tpgrp;
-
-  tpgrp = tcgetpgrp (shell_tty);
-  if (tpgrp < 0 && errno == ENOTTY)
-    return -1;
-  if (tpgrp == npgrp)
-    {
-      terminal_pgrp = npgrp;
-      return 0;
-    }
-  else if (tpgrp != opgrp)
-    {
-      internal_debug ("%d: maybe_give_terminal_to: terminal pgrp == %d shell pgrp = %d new pgrp = %d in_background = %d", (int)getpid(), tpgrp, opgrp, npgrp, running_in_background);
-      return -1;
-    }
-  else
-    return (give_terminal_to (npgrp, flags));     
 }
 
 /* Clear out any jobs in the job array.  This is intended to be used by
@@ -5290,89 +4313,14 @@ jobs_list_frozen_status (void)
   return jobs_list_frozen;
 }
 
-/* Allow or disallow job control to take place. Returns the old value
-   of job_control. */
-int
-set_job_control (int arg)
-{
-  int old;
-
-  old = job_control;
-  job_control = arg;
-
-  if (terminal_pgrp == NO_PID && shell_tty >= 0)
-    terminal_pgrp = tcgetpgrp (shell_tty);
-
-  /* If we're turning on job control we're going to want to know the shell's
-     process group. */
-  if (job_control != old && job_control)
-    shell_pgrp = getpgid (0);  
-
-  running_in_background = (terminal_pgrp != shell_pgrp);
-
-#if 0
-  if (interactive_shell == 0 && running_in_background == 0 && job_control != old)
-    {
-      if (job_control)
-	initialize_job_signals ();
-      else
-	default_tty_job_signals ();
-    }
-#endif
-
-  /* If we're turning on job control, reset pipeline_pgrp so make_child will
-     put new child processes into the right pgrp */
-  if (job_control != old && job_control)
-    pipeline_pgrp = 0;
-
-  return (old);
-}
-
-/* Turn off all traces of job control.  This is run by children of the shell
-   which are going to do shellsy things, like wait (), etc. */
+/* Forget the parent's jobs.  This is run by children of the shell which
+   are going to do shellsy things, like wait (), etc. */
 void
 without_job_control (void)
 {
   stop_making_children ();
   start_pipeline ();
-#if defined (PGRP_PIPE)
-  sh_closepipe (pgrp_pipe);
-#endif
   delete_all_jobs (0);
-  set_job_control (0);
-  original_pgrp = NO_PID;
-}
-
-/* If this shell is interactive, terminate all stopped jobs and
-   restore the original terminal process group.  This is done
-   before the `exec' builtin calls shell_execve. */
-void
-end_job_control (void)
-{
-  if (job_control)
-    terminate_stopped_jobs ();
-
-  if (original_pgrp >= 0 && terminal_pgrp != original_pgrp)
-    give_terminal_to (original_pgrp, 1);
-
-  if (original_pgrp >= 0 && setpgid (0, original_pgrp) == 0)
-    shell_pgrp = original_pgrp;
-}
-
-int
-job_control_active_p (void)
-{
-  return (job_control && original_pgrp != shell_pgrp && shell_pgrp == terminal_pgrp);
-}
-
-/* Restart job control by closing shell tty and reinitializing.  This is
-   called after an exec fails in an interactive shell and we do not exit. */
-void
-restart_job_control (void)
-{
-  if (shell_tty != -1)
-    close (shell_tty);
-  initialize_job_control (0);
 }
 
 /* Set the maximum number of background children we keep track of to NCHILD.
@@ -5411,48 +4359,3 @@ set_sigchld_handler (void)
   set_signal_handler (SIGCHLD, sigchld_handler);
 }
 
-#if defined (PGRP_PIPE)
-/* Read from the read end of a pipe.  This is how the process group leader
-   blocks until all of the processes in a pipeline have been made. */
-static void
-pipe_read (int *pp)
-{
-  char ch;
-
-  if (pp[1] >= 0)
-    {
-      close (pp[1]);
-      pp[1] = -1;
-    }
-
-  if (pp[0] >= 0)
-    {
-      while (read (pp[0], &ch, 1) == -1 && errno == EINTR)
-	;
-    }
-}
-
-/* Functional interface closes our local-to-job-control pipes. */
-void
-close_pgrp_pipe (void)
-{
-  sh_closepipe (pgrp_pipe);
-}
-
-void
-save_pgrp_pipe (int *p, int clear)
-{
-  p[0] = pgrp_pipe[0];
-  p[1] = pgrp_pipe[1];
-  if (clear)
-    pgrp_pipe[0] = pgrp_pipe[1] = -1;
-}
-
-void
-restore_pgrp_pipe (int *p)
-{
-  pgrp_pipe[0] = p[0];
-  pgrp_pipe[1] = p[1];
-}
-
-#endif /* PGRP_PIPE */

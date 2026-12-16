@@ -19,14 +19,14 @@ argv[1] = <>
 argv[1] = <>
 aa,bb
 JOBaa bb cc ddCONTROL
-./comsub2.tests: line 68: p: command not found
+./comsub2.tests: line 65: p: command not found
 NOTFOUND
-./comsub2.tests: line 75: p: command not found
-./comsub2.tests: line 75: p: command not found
+./comsub2.tests: line 72: p: command not found
+./comsub2.tests: line 72: p: command not found
 expand_aliases      	off
 expand_aliases      	off
 outside:
-./comsub2.tests: line 79: alias: p: not found
+./comsub2.tests: line 76: alias: p: not found
 alias e='echo inside redefine'
 expand_aliases      	off
 1
@@ -34,7 +34,7 @@ expand_aliases      	on
 2
 expand_aliases      	on
 outside:
-./comsub2.tests: line 89: alias: p: not found
+./comsub2.tests: line 86: alias: p: not found
 expand_aliases      	on
 1
 xx

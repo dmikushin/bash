@@ -1407,8 +1407,5 @@ default_columns (void)
 	return c;
     }
 
-  if (check_window_size)
-    get_new_window_size (0, (int *)0, &c);
-
-  return (c > 0 ? c : 80);
+  return 80;
 }

@@ -205,7 +205,6 @@ use_sigspec:
 	  else
 	    any_succeeded++;
 	}
-#if defined (JOB_CONTROL)
       else if (*list->word->word && *list->word->word != '%')
 	{
 #if 1
@@ -234,11 +233,10 @@ use_sigspec:
 	    }
 
 	  j = get_job_by_jid (job);
-	  /* Job spec used.  Kill the process group. If the job was started
-	     without job control, then its pgrp == shell_pgrp, so we have
-	     to be careful.  We take the pid of the first job in the pipeline
-	     in that case. */
-	  pid = IS_JOBCONTROL (job) ? j->pgrp : j->pipe->pid;
+	  /* Job spec used.  Every job runs in the shell's process group, so
+	     kill_pid signals the job's processes one by one, starting from
+	     the pid of the first process in the pipeline. */
+	  pid = j->pipe->pid;
 
 	  UNBLOCK_CHILD (oset);
 
@@ -254,7 +252,6 @@ use_sigspec:
 	  else
 	    any_succeeded++;
 	}
-#endif /* !JOB_CONTROL */
       else
 	{
 	  sh_badpid (list->word->word);

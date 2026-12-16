@@ -274,7 +274,6 @@ extern int validate_inherited_value (SHELL_VAR *, int);
 
 extern SHELL_VAR *set_if_not (const char *, const char *);
 
-extern void sh_set_lines_and_columns (int, int);
 extern void set_pwd (void);
 extern void set_ppid (void);
 extern void make_funcname_visible (int);
@@ -463,8 +462,6 @@ extern void sv_home (const char *);
 extern void sv_tz (const char *);
 #endif
 
-#if defined (JOB_CONTROL)
 extern void sv_childmax (const char *);
-#endif
 
 #endif /* !_VARIABLES_H_ */

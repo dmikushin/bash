@@ -44,7 +44,7 @@ $PRODUCES set.c
 
 $BUILTIN set
 $FUNCTION set_builtin
-$SHORT_DOC set [-abefhkmnptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
+$SHORT_DOC set [-abefhknptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
 Set or unset values of shell options and positional parameters.
 
 Change the value of shell attributes and positional parameters, or
@@ -58,7 +58,6 @@ Options:
   -h  Remember the location of commands as they are looked up.
   -k  All assignment arguments are placed in the environment for a
       command, not just those that precede the command name.
-  -m  Job control is enabled.
   -n  Read commands but do not execute them.
   -o option-name
       Set the variable corresponding to option-name:
@@ -72,15 +71,10 @@ Options:
           interactive-comments
                        allow comments to appear in interactive commands
           keyword      same as -k
-#if defined (JOB_CONTROL)
-          monitor      same as -m
-#endif
           noclobber    same as -C
           noexec       same as -n
           noglob       same as -f
-#if defined (JOB_CONTROL)
           notify       same as -b
-#endif
           nounset      same as -u
           onecmd       same as -t
           physical     same as -P
@@ -171,15 +165,10 @@ const struct {
   { "ignoreeof", '\0', &ignoreeof, set_ignoreeof, (setopt_get_func_t *)NULL },
   { "interactive-comments", '\0', &interactive_comments, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL },
   { "keyword",    'k', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL  },
-#if defined (JOB_CONTROL)
-  { "monitor",	  'm', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL  },
-#endif
   { "noclobber",  'C', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL  },
   { "noexec",	  'n', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL  },
   { "noglob",	  'f', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL  },
-#if defined (JOB_CONTROL)
   { "notify",	  'b', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL  },
-#endif /* JOB_CONTROL */
   { "nounset",	  'u', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL  },
   { "onecmd",	  't', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL },
   { "physical",   'P', (int *)NULL, (setopt_set_func_t *)NULL, (setopt_get_func_t *)NULL  },

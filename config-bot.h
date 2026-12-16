@@ -71,10 +71,6 @@
 #  undef PROCESS_SUBSTITUTION
 #endif
 
-#if defined (JOB_CONTROL_MISSING)
-#  undef JOB_CONTROL
-#endif
-
 #if defined (STRCOLL_BROKEN)
 #  undef HAVE_STRCOLL
 #endif
@@ -166,9 +162,5 @@
 
 /******************************************************************/
 /* Placeholder for builders to #undef any unwanted features from  */
-/* config-top.h or created by configure (such as the default mail */
-/* file for mail checking).					  */
+/* config-top.h or created by configure.			  */
 /******************************************************************/
-
-/* If you don't want bash to provide a default mail file to check. */
-/* #undef DEFAULT_MAIL_DIRECTORY */

@@ -108,7 +108,6 @@ execute_cmd.c	f
 findcmd.c	f
 redir.c		f
 braces.c	f
-nojobs.c	f
 error.c		f
 xmalloc.c	f
 mksyntax.c	f
@@ -171,7 +170,6 @@ builtins/evalfile.c	f
 builtins/evalstring.c	f
 builtins/exec.def	f
 builtins/exit.def	f
-builtins/fg_bg.def	f
 builtins/gen-helpfiles.c	f
 builtins/getopt.c	f
 builtins/getopt.h	f
@@ -193,7 +191,6 @@ builtins/setattr.def	f
 builtins/shift.def	f
 builtins/shopt.def	f
 builtins/source.def	f
-builtins/suspend.def	f
 builtins/test.def	f
 builtins/times.def	f
 builtins/trap.def	f
@@ -408,7 +405,6 @@ lib/sh/vprint.c		f
 lib/sh/wcsdup.c		f
 lib/sh/wcsnwidth.c	f
 lib/sh/wcswidth.c	f
-lib/sh/winsize.c	f
 lib/sh/zcatfd.c		f
 lib/sh/zgetline.c	f
 lib/sh/zmapfd.c		f

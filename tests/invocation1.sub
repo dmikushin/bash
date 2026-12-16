@@ -22,7 +22,7 @@ ${THIS_SH} -c 'echo $BASHOPTS'
 # now let's turn one of them on (checkhash is not enabled by default)
 ${THIS_SH} -O checkhash -c 'echo $BASHOPTS' bash
 # let's turn one of them off
-${THIS_SH} +O checkwinsize -c 'echo $BASHOPTS' bash
+${THIS_SH} +O extquote -c 'echo $BASHOPTS' bash
 
 # turn on a non-default option
 shopt -s checkhash

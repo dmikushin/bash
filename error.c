@@ -46,10 +46,7 @@ extern int errno;
 
 extern int executing_line_number (void);
 
-#if defined (JOB_CONTROL)
 extern pid_t shell_pgrp;
-extern int give_terminal_to (pid_t, int);
-#endif /* JOB_CONTROL */
 
 #if defined (ARRAY_VARS)
 extern const char * const bash_badsub_errmsg;
@@ -130,10 +127,6 @@ programming_error (const char *format, ...)
 {
   va_list args;
   char *h;
-
-#if defined (JOB_CONTROL)
-  give_terminal_to (shell_pgrp, 0);
-#endif /* JOB_CONTROL */
 
   va_start (args, format);
 

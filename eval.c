@@ -45,9 +45,7 @@
 #include "execute_cmd.h"
 
 
-#if defined (JOB_CONTROL)
 #  include "jobs.h"
-#endif
 
 static sighandler alrm_catcher (int);
 
@@ -259,9 +257,7 @@ parse_command (void)
      are the conditions under which the prompt is actually printed. */
   if (interactive && bash_input.type != st_string && parser_expanding_alias() == 0)
     {
-#if defined (JOB_CONTROL)
       notify_and_cleanup (-1);
-#endif
     }
 
   old_parsing = parsing_command;

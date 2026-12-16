@@ -20,7 +20,6 @@ along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 
 $BUILTIN wait
 $FUNCTION wait_builtin
-$DEPENDS_ON JOB_CONTROL
 $PRODUCES wait.c
 $SHORT_DOC wait [-fn] [-p var] [id ...]
 Wait for job completion and return exit status.
@@ -47,21 +46,6 @@ Exit Status:
 Returns the status of the last ID; fails if ID is invalid or an invalid
 option is given, or if -n is supplied and the shell has no unwaited-for
 children.
-$END
-
-$BUILTIN wait
-$FUNCTION wait_builtin
-$DEPENDS_ON !JOB_CONTROL
-$SHORT_DOC wait [pid ...]
-Wait for process completion and return exit status.
-
-Waits for each process specified by a PID and reports its termination status.
-If PID is not given, waits for all currently active child processes,
-and the return status is zero.  PID must be a process ID.
-
-Exit Status:
-Returns the status of the last PID; fails if PID is invalid or an invalid
-option is given.
 $END
 
 #include <config.h>
@@ -127,7 +111,6 @@ wait_builtin (WORD_LIST *list)
     {
       switch (opt)
 	{
-#if defined (JOB_CONTROL)
 	case 'n':
 	  nflag = 1;
 	  break;
@@ -138,7 +121,6 @@ wait_builtin (WORD_LIST *list)
 	  vname = list_optarg;
 	  vflags = list_optflags;	  
 	  break;	
-#endif
 	CASE_HELPOPT;
 	default:
 	  builtin_usage ();
@@ -183,10 +165,8 @@ wait_builtin (WORD_LIST *list)
       last_command_exit_signal = wait_signal_received;
       status = 128 + wait_signal_received;
       wait_sigint_cleanup ();
-#if defined (JOB_CONTROL)
       if (wflags & JWAIT_WAITING)
 	unset_waitlist ();
-#endif
       WAIT_RETURN (status);
     }
 
@@ -208,7 +188,6 @@ wait_builtin (WORD_LIST *list)
   /* We support jobs or pids.
      wait <pid-or-job> [pid-or-job ...] */
 
-#if defined (JOB_CONTROL)
   if (nflag)
     {
 #if 1	/* TAG:bash-5.3 stevenpelley@gmail.com 01/22/2024 */
@@ -245,7 +224,6 @@ wait_builtin (WORD_LIST *list)
 	unset_waitlist ();
       WAIT_RETURN (status);
     }
-#endif
       
   /* But wait without any arguments means to wait for all of the shell's
      currently active background processes. */
@@ -289,7 +267,6 @@ wait_builtin (WORD_LIST *list)
 	      WAIT_RETURN (EXECUTION_FAILURE);
 	    }
 	}
-#if defined (JOB_CONTROL)
       else if (*w && *w == '%')
 	/* Must be a job spec.  Check it out. */
 	{
@@ -315,7 +292,6 @@ wait_builtin (WORD_LIST *list)
 	  UNBLOCK_CHILD (oset);
 	  status = wait_for_job (job, wflags, &pstat);
 	}
-#endif /* JOB_CONTROL */
       else
 	{
 	  sh_badpid (w);
@@ -342,7 +318,6 @@ wait_builtin (WORD_LIST *list)
   WAIT_RETURN (status);
 }
 
-#if defined (JOB_CONTROL)
 /* Take each valid pid or jobspec in LIST and mark the corresponding job as
    J_WAITING, so wait -n knows which jobs to wait for.
    If we have process substitutions, allow wait -n to wait for procsubs by
@@ -473,4 +448,3 @@ check_nonjobs (WORD_LIST *list, struct procstat *pstat)
 
   return r;
 }
-#endif

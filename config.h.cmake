@@ -25,10 +25,6 @@
 
 /* Configuration feature settings controllable by autoconf. */
 
-/* Define JOB_CONTROL if your operating system supports
-   BSD-like job control. */
-#cmakedefine JOB_CONTROL @JOB_CONTROL@
-
 /* Define ALIAS if you want the alias features. */
 #cmakedefine ALIAS @ALIAS@
 
@@ -209,10 +205,6 @@
 @BASH_CONFIG_LINE_SIZEOF_WCHAR_T@
 
 #cmakedefine HAVE_C_BOOL @HAVE_C_BOOL@
-
-/* System paths */
-
-@BASH_CONFIG_LINE_DEFAULT_MAIL_DIRECTORY@
 
 /* Characteristics of the system's header files and libraries that affect
    the compilation environment. */
@@ -408,11 +400,7 @@
 
 #cmakedefine GWINSZ_IN_SYS_IOCTL @GWINSZ_IN_SYS_IOCTL@
 
-#cmakedefine STRUCT_WINSIZE_IN_SYS_IOCTL @STRUCT_WINSIZE_IN_SYS_IOCTL@
-
 #cmakedefine TM_IN_SYS_TIME @TM_IN_SYS_TIME@
-
-#cmakedefine STRUCT_WINSIZE_IN_TERMIOS @STRUCT_WINSIZE_IN_TERMIOS@
 
 #cmakedefine SPEED_T_IN_SYS_TYPES @SPEED_T_IN_SYS_TYPES@
 
@@ -507,8 +495,6 @@
 #cmakedefine NAMED_PIPES_MISSING @NAMED_PIPES_MISSING@
 
 #cmakedefine OPENDIR_NOT_ROBUST @OPENDIR_NOT_ROBUST@
-
-#cmakedefine PGRP_PIPE @PGRP_PIPE@
 
 #cmakedefine STAT_MACROS_BROKEN @STAT_MACROS_BROKEN@
 
@@ -906,12 +892,6 @@
 /* Define if you have the tcgetpgrp function.  */
 #cmakedefine HAVE_TCGETPGRP @HAVE_TCGETPGRP@
 
-/* Define if you have the tcgetwinsize function.  */
-#cmakedefine HAVE_TCGETWINSIZE @HAVE_TCGETWINSIZE@
-
-/* Define if you have the tcsetwinsize function.  */
-#cmakedefine HAVE_TCSETWINSIZE @HAVE_TCSETWINSIZE@
-
 /* Define if you have the times function.  */
 #cmakedefine HAVE_TIMES @HAVE_TIMES@
 
@@ -1065,11 +1045,7 @@
 #cmakedefine HAVE_SYS_PARAM_H @HAVE_SYS_PARAM_H@
 
 /* Define if you have the <sys/pte.h> header file.  */
-#cmakedefine HAVE_SYS_PTE_H @HAVE_SYS_PTE_H@
-
 /* Define if you have the <sys/ptem.h> header file.  */
-#cmakedefine HAVE_SYS_PTEM_H @HAVE_SYS_PTEM_H@
-
 /* Define if you have the <sys/random.h> header file.  */
 #cmakedefine HAVE_SYS_RANDOM_H @HAVE_SYS_RANDOM_H@
 
@@ -1086,8 +1062,6 @@
 #cmakedefine HAVE_SYS_STAT_H @HAVE_SYS_STAT_H@
 
 /* Define if you have the <sys/stream.h> header file.  */
-#cmakedefine HAVE_SYS_STREAM_H @HAVE_SYS_STREAM_H@
-
 /* Define if you have <sys/time.h> */
 #cmakedefine HAVE_SYS_TIME_H @HAVE_SYS_TIME_H@
 
@@ -1140,9 +1114,6 @@
 
 /* Are we running some version of SVR4? */
 #cmakedefine SVR4 @SVR4@
-
-/* Define if job control is unusable or unsupported. */
-#cmakedefine JOB_CONTROL_MISSING @JOB_CONTROL_MISSING@
 
 /* Do we need to define _KERNEL to get the RLIMIT_* defines from
    <sys/resource.h>? */

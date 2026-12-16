@@ -126,10 +126,8 @@ extern char *the_current_working_directory;
 extern char *get_working_directory (const char *);
 extern void set_working_directory (const char *);
 
-#if defined (JOB_CONTROL)
 extern int get_job_by_name (const char *, int);
 extern int get_job_spec (WORD_LIST *);
-#endif
 extern int display_signal_list (WORD_LIST *, int);
 
 /* It's OK to declare a function as returning a Function * without

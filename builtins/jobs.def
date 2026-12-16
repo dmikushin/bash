@@ -22,7 +22,6 @@ $PRODUCES jobs.c
 
 $BUILTIN jobs
 $FUNCTION jobs_builtin
-$DEPENDS_ON JOB_CONTROL
 $SHORT_DOC jobs [-lnprs] [jobspec ...] or jobs -x command [args]
 Display status of jobs.
 
@@ -48,7 +47,6 @@ $END
 
 #include <config.h>
 
-#if defined (JOB_CONTROL)
 #include "../bashtypes.h"
 #include <signal.h>
 #if defined (HAVE_UNISTD_H)
@@ -215,11 +213,9 @@ execute_list_with_replacements (WORD_LIST *list)
   discard_unwind_frame ("jobs_builtin");
   return (result);
 }
-#endif /* JOB_CONTROL */
 
 $BUILTIN disown
 $FUNCTION disown_builtin
-$DEPENDS_ON JOB_CONTROL
 $SHORT_DOC disown [-h] [-ar] [jobspec ... | pid ...]
 Remove jobs from current shell.
 
@@ -236,7 +232,6 @@ Exit Status:
 Returns success unless an invalid option or JOBSPEC is given.
 $END
 
-#if defined (JOB_CONTROL)
 int
 disown_builtin (WORD_LIST *list)
 {
@@ -306,4 +301,3 @@ disown_builtin (WORD_LIST *list)
 
   return (retval);
 }
-#endif /* JOB_CONTROL */

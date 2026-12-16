@@ -40,9 +40,7 @@
 #include "flags.h"
 #include "input.h"
 
-#if defined (JOB_CONTROL)
 #include "jobs.h"
-#endif
 
 #include "shmbutil.h"
 

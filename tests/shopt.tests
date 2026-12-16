@@ -18,7 +18,6 @@ shopt -z
 shopt -u cdable_vars
 shopt -s cdspell
 shopt -u checkhash
-shopt -u checkwinsize
 shopt -u dotglob
 shopt -u execfail
 shopt -s expand_aliases
@@ -37,7 +36,6 @@ shopt -p	# list 'em all
 builtin printf -- "--\n"
 # test specific variables
 shopt -p huponexit
-shopt -p checkwinsize
 shopt -p sourcepath
 
 builtin printf -- "--\n"
@@ -53,7 +51,6 @@ set -o braceexpand
 set +o errexit
 set -o hashall
 set +o keyword
-set -o monitor
 set +o noclobber
 set +o noexec
 set +o noglob

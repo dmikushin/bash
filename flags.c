@@ -29,9 +29,6 @@
 #include "flags.h"
 
 
-#if defined (JOB_CONTROL)
-extern int set_job_control (int);
-#endif
 
 /* **************************************************************** */
 /*								    */
@@ -83,9 +80,6 @@ int verbose_flag = 0;
 /* Non-zero means type out the command definition after reading, but
    before executing. */
 int echo_command_at_execute = 0;
-
-/* Non-zero means turn on the job control features. */
-int jobs_m_flag = 0;
 
 /* Non-zero means this shell is interactive, even if running under a
    pipe. */
@@ -156,17 +150,12 @@ int pipefail_opt = 0;
 const struct flags_alist shell_flags[] = {
   /* Standard sh flags. */
   { 'a', &mark_modified_vars },
-#if defined (JOB_CONTROL)
   { 'b', &asynchronous_notification },
-#endif /* JOB_CONTROL */
   { 'e', &errexit_flag },
   { 'f', &disallow_filename_globbing },
   { 'h', &hashing_enabled },
   { 'i', &forced_interactive },
   { 'k', &place_keywords_in_env },
-#if defined (JOB_CONTROL)
-  { 'm', &jobs_m_flag },
-#endif /* JOB_CONTROL */
   { 'n', &read_but_dont_execute },
   { 'p', &privileged_mode },
 #if defined (RESTRICTED_SHELL)
@@ -232,12 +221,6 @@ change_flag (int flag, int on_or_off)
   /* Special cases for a few flags. */
   switch (flag)
     {
-
-#if defined (JOB_CONTROL)
-    case 'm':
-      set_job_control (on_or_off == FLAG_ON);
-      break;
-#endif /* JOB_CONTROL */
 
     case 'e':
       if (builtin_ignoring_errexit == 0)
@@ -321,7 +304,7 @@ reset_shell_flags (void)
   mark_modified_vars = disallow_filename_globbing = 0;
   place_keywords_in_env = read_but_dont_execute = just_one_command = 0;
   noclobber = unbound_vars_is_error = 0;
-  echo_command_at_execute = jobs_m_flag = forced_interactive = 0;
+  echo_command_at_execute = forced_interactive = 0;
   no_symbolic_links = 0;
   privileged_mode = pipefail_opt = 0;
 
@@ -332,9 +315,7 @@ reset_shell_flags (void)
 
   hashing_enabled = interactive_comments = 1;
 
-#if defined (JOB_CONTROL)
   asynchronous_notification = 0;
-#endif
 
 
 #if defined (BRACE_EXPANSION)

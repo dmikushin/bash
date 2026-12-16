@@ -265,12 +265,4 @@ SHELLOPTS	A colon-separated list of enabled shell options.
 TERM	The name of the current terminal type.
 TIMEFORMAT	The output format for timing statistics displayed by the
 		`time' reserved word.
-auto_resume	Non-null means a command word appearing on a line by
-		itself is first looked for in the list of currently
-		stopped jobs.  If found there, that job is foregrounded.
-		A value of `exact' means that the command word must
-		exactly match a command in the list of stopped jobs.  A
-		value of `substring' means that the command word must
-		match a substring of the job.  Any other value means that
-		the command must be a prefix of a stopped job.
 $END

@@ -102,8 +102,6 @@ ${THIS_SH} ./trap9.sub
 #
 # show that setting a trap on SIGCHLD is not disastrous.
 #
-set -o monitor
-
 trap 'echo caught a child death' SIGCHLD
 
 sleep 7 & sleep 6 & sleep 5 &

@@ -28,65 +28,6 @@ if(bash_cv_dup2_broken)
   bash_define(DUP2_BROKEN)
 endif()
 
-# BASH_SYS_PGRP_SYNC: can a pgrp not be the pid of a zombie? (exit 0 = no)
-bash_try_value(RUN bash_cv_pgrp_pipe no yes [[
-#ifdef HAVE_UNISTD_H
-#  include <unistd.h>
-#endif
-#ifdef HAVE_SYS_WAIT_H
-#  include <sys/wait.h>
-#endif
-#include <stdlib.h>
-int
-main()
-{
-# ifdef GETPGRP_VOID
-#  define getpgID()	getpgrp()
-# else
-#  define getpgID()	getpgrp(0)
-#  define setpgid(x,y)	setpgrp(x,y)
-# endif
-	int pid1, pid2, fds[2];
-	int status;
-	char ok;
-
-	switch (pid1 = fork()) {
-	  case -1:
-	    exit(1);
-	  case 0:
-	    setpgid(0, getpid());
-	    exit(0);
-	}
-	setpgid(pid1, pid1);
-
-	sleep(2);	/* let first child die */
-
-	if (pipe(fds) < 0)
-	  exit(2);
-
-	switch (pid2 = fork()) {
-	  case -1:
-	    exit(3);
-	  case 0:
-	    setpgid(0, pid1);
-	    ok = getpgID() == pid1;
-	    write(fds[1], &ok, 1);
-	    exit(0);
-	}
-	setpgid(pid2, pid1);
-
-	close(fds[1]);
-	if (read(fds[0], &ok, 1) != 1)
-	  exit(4);
-	wait(&status);
-	wait(&status);
-	exit(ok ? 0 : 5);
-}
-]])
-if(bash_cv_pgrp_pipe STREQUAL "yes")
-  bash_define(PGRP_PIPE)
-endif()
-
 # BASH_SYS_SIGNAL_VINTAGE: posix, 4.2bsd, svr3 or v7 signal functions.
 if(NOT DEFINED CACHE{bash_cv_signal_vintage})
   bash_program(_text "\n#include <signal.h>\n" "
@@ -328,38 +269,6 @@ bash_program(_text "#include <sys/types.h>\n#include <dirent.h>" "struct dirent 
 bash_try(LINK gl_cv_struct_dirent_d_type "${_text}")
 if(gl_cv_struct_dirent_d_type)
   bash_define(HAVE_STRUCT_DIRENT_D_TYPE)
-endif()
-
-# BASH_STRUCT_WINSIZE
-bash_program(_text "
-#include <sys/types.h>
-#include <sys/ioctl.h>
-" "
-struct winsize x;
-if (sizeof (x) > 0) return (0);
-")
-bash_try(COMPILE bash_cv_struct_winsize_ioctl "${_text}")
-bash_program(_text "
-#include <sys/types.h>
-#include <sys/termios.h>
-" "
-struct winsize x;
-if (sizeof (x) > 0) return (0);
-")
-bash_try(COMPILE bash_cv_struct_winsize_termios "${_text}")
-if(NOT DEFINED CACHE{bash_cv_struct_winsize_header})
-  if(bash_cv_struct_winsize_ioctl)
-    set(bash_cv_struct_winsize_header ioctl_h CACHE INTERNAL "")
-  elseif(bash_cv_struct_winsize_termios)
-    set(bash_cv_struct_winsize_header termios_h CACHE INTERNAL "")
-  else()
-    set(bash_cv_struct_winsize_header other CACHE INTERNAL "")
-  endif()
-endif()
-if(bash_cv_struct_winsize_header STREQUAL "ioctl_h")
-  bash_define(STRUCT_WINSIZE_IN_SYS_IOCTL)
-elseif(bash_cv_struct_winsize_header STREQUAL "termios_h")
-  bash_define(STRUCT_WINSIZE_IN_TERMIOS)
 endif()
 
 # BASH_STRUCT_TIMEVAL
@@ -942,53 +851,6 @@ if(bash_cv_must_reinstall_sighandlers STREQUAL "yes")
   bash_define(MUST_REINSTALL_SIGHANDLERS)
 endif()
 
-# BASH_SYS_JOB_CONTROL_MISSING
-bash_program(_text [[
-#include <sys/types.h>
-#ifdef HAVE_SYS_WAIT_H
-#include <sys/wait.h>
-#endif
-#ifdef HAVE_UNISTD_H
-#include <unistd.h>
-#endif
-#include <signal.h>
-
-/* add more tests in here as appropriate */
-
-/* signal type */
-#if !defined (HAVE_POSIX_SIGNALS) && !defined (HAVE_BSD_SIGNALS)
-#error
-#endif
-
-/* signals and tty control. */
-#if !defined (SIGTSTP) || !defined (SIGSTOP) || !defined (SIGCONT)
-#error
-#endif
-
-/* process control */
-#if !defined (WNOHANG) || !defined (WUNTRACED) 
-#error
-#endif
-
-/* Posix systems have tcgetpgrp and waitpid. */
-#if defined (_POSIX_VERSION) && !defined (HAVE_TCGETPGRP)
-#error
-#endif
-
-#if defined (_POSIX_VERSION) && !defined (HAVE_WAITPID)
-#error
-#endif
-
-/* Other systems have TIOCSPGRP/TIOCGPRGP and wait3. */
-#if !defined (_POSIX_VERSION) && !defined (HAVE_WAIT3)
-#error
-#endif
-]] " int x; ")
-bash_try_value(COMPILE bash_cv_job_control_missing present missing "${_text}")
-if(bash_cv_job_control_missing STREQUAL "missing")
-  bash_define(JOB_CONTROL_MISSING)
-endif()
-
 # BASH_SYS_NAMED_PIPES
 bash_try_value(RUN bash_cv_sys_named_pipes present missing [[
 #include <sys/types.h>
@@ -1214,24 +1076,6 @@ if(bash_cv_dev_stdin STREQUAL "present")
   bash_define(HAVE_DEV_STDIN)
 endif()
 
-# BASH_SYS_DEFAULT_MAIL_DIR
-if(NOT DEFINED CACHE{bash_cv_mail_dir})
-  set(bash_cv_mail_dir unknown CACHE INTERNAL "")
-  foreach(_dir /var/mail /var/spool/mail /usr/mail /usr/spool/mail)
-    if(IS_DIRECTORY "${_dir}")
-      set(bash_cv_mail_dir "${_dir}" CACHE INTERNAL "")
-      break()
-    endif()
-  endforeach()
-endif()
-bash_define(DEFAULT_MAIL_DIRECTORY "\"${bash_cv_mail_dir}\"")
-
-if(bash_cv_job_control_missing STREQUAL "present" AND BASH_JOB_CONTROL)
-  bash_define(JOB_CONTROL)
-  set(BASH_JOBS_SOURCE jobs.c)
-else()
-  set(BASH_JOBS_SOURCE nojobs.c)
-endif()
 
 # The section of host-specific definitions and flags.
 set(LOCAL_CFLAGS "")
@@ -1273,9 +1117,6 @@ elseif(host_os MATCHES "^lynxos")
   set(LOCAL_CFLAGS -DRECYCLES_PIDS)
 elseif(host_os MATCHES "^linux")
   set(LOCAL_LDFLAGS -rdynamic)   # allow dynamic loading
-  if(NOT CMAKE_SYSTEM_VERSION MATCHES "^(1\\.|2\\.[0123])")
-    bash_define(PGRP_PIPE)
-  endif()
 elseif(host_os MATCHES "^(netbsd|openbsd)")
   set(LOCAL_CFLAGS -DDEV_FD_STAT_BROKEN)
 elseif(host_os MATCHES "^(freebsd|midnightbsd)")

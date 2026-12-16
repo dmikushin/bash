@@ -102,7 +102,6 @@ do { \
 #endif /* !HAVE_POSIX_SIGNALS */
 
 /* Extern variables */
-extern volatile sig_atomic_t sigwinch_received;
 extern volatile sig_atomic_t sigterm_received;
 
 extern int interrupt_immediately;	/* no longer used */
@@ -122,9 +121,6 @@ extern void throw_to_top_level (void);
 extern void jump_to_top_level (int) __attribute__((__noreturn__));
 extern void restore_sigmask (void);
 
-extern sighandler sigwinch_sighandler (int);
-extern void set_sigwinch_handler (void);
-extern void unset_sigwinch_handler (void);
 
 extern sighandler sigterm_sighandler (int);
 

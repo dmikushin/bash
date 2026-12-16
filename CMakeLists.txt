@@ -206,7 +206,7 @@ endif()
 add_executable(bash
   shell.c eval.c y.tab.c general.c make_cmd.c print_cmd.c
   dispose_cmd.c execute_cmd.c variables.c copy_cmd.c error.c
-  expr.c flags.c ${BASH_JOBS_SOURCE} subst.c hashcmd.c hashlib.c
+  expr.c flags.c jobs.c subst.c hashcmd.c hashlib.c
   trap.c input.c unwind_prot.c pathexp.c sig.c test.c version.c
   alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c

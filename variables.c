@@ -970,21 +970,6 @@ make_vers_array (void)
 }
 #endif /* ARRAY_VARS */
 
-/* Set the environment variables $LINES and $COLUMNS in response to
-   a window size change. */
-void
-sh_set_lines_and_columns (int lines, int cols)
-{
-  char val[INT_STRLEN_BOUND(int) + 1], *v;
-
-
-  v = inttostr (lines, val, sizeof (val));
-  bind_variable ("LINES", v, 0);
-
-  v = inttostr (cols, val, sizeof (val));
-  bind_variable ("COLUMNS", v, 0);
-}
-
 /* **************************************************************** */
 /*								    */
 /*		   Printing variables and values		    */
@@ -5636,9 +5621,7 @@ static struct name_and_function special_vars[] = {
   { "BASH_COMPAT", sv_shcompat },
   { "BASH_XTRACEFD", sv_xtracefd },
 
-#if defined (JOB_CONTROL)
   { "CHILD_MAX", sv_childmax },
-#endif
 
 
   { "EXECIGNORE", sv_execignore },
@@ -6140,7 +6123,6 @@ compat_error:
   set_compatibility_opts ();
 }
 
-#if defined (JOB_CONTROL)
 void
 sv_childmax (const char *name)
 {
@@ -6151,4 +6133,3 @@ sv_childmax (const char *name)
   s = (tt && *tt) ? atoi (tt) : 0;
   set_maxchild (s);
 }
-#endif

@@ -36,9 +36,7 @@
 
 #include "shell.h"
 #include "execute_cmd.h"
-#if defined (JOB_CONTROL)
 #include "jobs.h"
-#endif /* JOB_CONTROL */
 #include "siglist.h"
 #include "sig.h"
 #include "trap.h"
@@ -51,15 +49,9 @@
 extern void initialize_siglist (void);
 extern void set_original_signal (int, SigHandler *);
 
-#if !defined (JOB_CONTROL)
-extern void initialize_job_signals (void);
-#endif
 
 /* Non-zero after SIGINT. */
 volatile sig_atomic_t interrupt_state = 0;
-
-/* Non-zero after SIGWINCH */
-volatile sig_atomic_t sigwinch_received = 0;
 
 /* Non-zero after SIGTERM */
 volatile sig_atomic_t sigterm_received = 0;
@@ -73,20 +65,14 @@ volatile int builtin_catch_sigpipe = 0;
    the case of error return. */
 procenv_t top_level;
 
-#if defined (JOB_CONTROL) || defined (HAVE_POSIX_SIGNALS)
 /* The signal masks that this shell runs with. */
 sigset_t top_level_mask;
-#endif /* JOB_CONTROL */
 
 /* When non-zero, we throw_to_top_level (). */
 int interrupt_immediately = 0;
 
 /* When non-zero, we call the terminating signal handler immediately. */
 int terminate_immediately = 0;
-
-#if defined (SIGWINCH)
-static SigHandler *old_winch = (SigHandler *)SIG_DFL;
-#endif
 
 static void initialize_shell_signals (void);
 static void kill_shell (int);
@@ -95,7 +81,6 @@ void
 initialize_signals (int reinit)
 {
   initialize_shell_signals ();
-  initialize_job_signals ();
 #if !defined (HAVE_SYS_SIGLIST) && !defined (HAVE_UNDER_SYS_SIGLIST) && !defined (HAVE_STRSIGNAL)
   if (reinit == 0)
     initialize_siglist ();
@@ -307,7 +292,6 @@ initialize_shell_signals (void)
   if (interactive)
     initialize_terminating_signals ();
 
-#if defined (JOB_CONTROL) || defined (HAVE_POSIX_SIGNALS)
   /* All shells use the signal mask they inherit, and pass it along
      to child processes.  Children will never block SIGCHLD, though. */
   sigemptyset (&top_level_mask);
@@ -319,7 +303,6 @@ initialize_shell_signals (void)
       sigprocmask (SIG_SETMASK, &top_level_mask, (sigset_t *)NULL);
     }
 #  endif
-#endif /* JOB_CONTROL || HAVE_POSIX_SIGNALS */
 
   /* And, some signals that are specifically ignored by the shell. */
   set_signal_handler (SIGQUIT, SIG_IGN);
@@ -329,7 +312,6 @@ initialize_shell_signals (void)
       set_signal_handler (SIGINT, sigint_sighandler);
       get_original_signal (SIGTERM);
       set_signal_handler (SIGTERM, SIG_IGN);
-      set_sigwinch_handler ();
     }
 }
 
@@ -430,10 +412,6 @@ throw_to_top_level (void)
       running_trap = 0;
     }
 
-#if defined (JOB_CONTROL)
-  give_terminal_to (shell_pgrp, 0);
-#endif /* JOB_CONTROL */
-
   /* This needs to stay because jobs.c:make_child() uses it without resetting
      the signal mask. */
   restore_sigmask ();  
@@ -478,9 +456,7 @@ jump_to_top_level (int value)
 void
 restore_sigmask (void)
 {
-#if defined (JOB_CONTROL) || defined (HAVE_POSIX_SIGNALS)
   sigprocmask (SIG_SETMASK, &top_level_mask, (sigset_t *)NULL);
-#endif
 }
 
 static int handling_termsig = 0;
@@ -573,20 +549,12 @@ termsig_handler (int sig)
   if (this_shell_builtin == read_builtin)
     read_tty_cleanup ();
 
-#if defined (JOB_CONTROL)
   if (sig == SIGHUP && (interactive || (subshell_environment & (SUBSHELL_COMSUB|SUBSHELL_PROCSUB))))
     hangup_all_jobs ();
 
-  /* XXX - should we also suppress this call if SUBSHELL_PIPE? */
-  if ((subshell_environment & (SUBSHELL_COMSUB|SUBSHELL_PROCSUB)) == 0)
-    end_job_control ();
-#endif /* JOB_CONTROL */
-
 #if defined (PROCESS_SUBSTITUTION)
   unlink_all_fifos ();
-#  if defined (JOB_CONTROL)
   procsub_clear ();
-#  endif
 #endif /* PROCESS_SUBSTITUTION */
 
   /* Reset execution context */
@@ -686,34 +654,6 @@ sigint_sighandler (int sig)
 
 
   SIGRETURN (0);
-}
-
-#if defined (SIGWINCH)
-sighandler
-sigwinch_sighandler (int sig)
-{
-#if defined (MUST_REINSTALL_SIGHANDLERS)
-  set_signal_handler (SIGWINCH, sigwinch_sighandler);
-#endif /* MUST_REINSTALL_SIGHANDLERS */
-  sigwinch_received = 1;
-  SIGRETURN (0);
-}
-#endif /* SIGWINCH */
-
-void
-set_sigwinch_handler (void)
-{
-#if defined (SIGWINCH)
- old_winch = set_signal_handler (SIGWINCH, sigwinch_sighandler);
-#endif
-}
-
-void
-unset_sigwinch_handler (void)
-{
-#if defined (SIGWINCH)
-  set_signal_handler (SIGWINCH, old_winch);
-#endif
 }
 
 sighandler

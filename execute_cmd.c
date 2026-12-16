@@ -121,9 +121,7 @@ static void do_piping (int, int);
 static int shell_control_structure (enum command_type);
 static void cleanup_redirects (REDIRECT *);
 
-#if defined (JOB_CONTROL)
 static void uw_restore_signal_mask (void *);
-#endif
 
 static int builtin_status (int);
 
@@ -558,7 +556,6 @@ dispose_partial_redirects (void)
     }
 }
 
-#if defined (JOB_CONTROL)
 /* A function to restore the signal mask to its proper value when the shell
    is interrupted or errors occur while creating a pipeline. */
 static void
@@ -566,7 +563,6 @@ uw_restore_signal_mask (void *set)
 {
   sigprocmask (SIG_SETMASK, set, NULL);
 }
-#endif /* JOB_CONTROL */
 
 #ifdef DEBUG
 /* A debugging function that can be called from gdb, for instance. */
@@ -706,9 +702,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 
       if (paren_pid == 0)
         {
-#if defined (JOB_CONTROL)
 	  FREE (p);		/* child doesn't use pointer */
-#endif
 	  /* We want to run the exit trap for forced {} subshells, and we
 	     want to note this before execute_in_subshell modifies the
 	     COMMAND struct.  Need to keep in mind that execute_in_subshell
@@ -966,13 +960,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 		invert = 0;		/* async commands always succeed */
 	      }
 	    else
-#if !defined (JOB_CONTROL)
-	      /* Do not wait for asynchronous processes started from
-		 startup files. */
-	    if (last_made_pid != NO_PID && last_made_pid != last_asynchronous_pid)
-#else
 	    if (last_made_pid != NO_PID)
-#endif
 	    /* When executing a shell function that executes other
 	       commands, this causes the last simple command in
 	       the function to be waited for twice.  This also causes
@@ -1613,13 +1601,6 @@ execute_in_subshell (COMMAND *command, int asynchronous, int pipe_in, int pipe_o
      async' shell is not interactive, however. */
   if (asynchronous)
     {
-#if defined (JOB_CONTROL)
-      /* If a construct like ( exec xxx yyy ) & is given while job
-	 control is active, we want to prevent exec from putting the
-	 subshell back into the original process group, carefully
-	 undoing all the work we just did in make_child. */
-      original_pgrp = -1;
-#endif /* JOB_CONTROL */
       ois = interactive_shell;
       interactive_shell = 0;
       /* This test is to prevent alias expansion by interactive shells that
@@ -1694,9 +1675,7 @@ execute_in_subshell (COMMAND *command, int asynchronous, int pipe_in, int pipe_o
        execute_subshell_builtin_or_function? */
     set_sigint_handler ();
 
-#if defined (JOB_CONTROL)
   set_sigchld_handler ();
-#endif /* JOB_CONTROL */
 
   /* Delete all traces that there were any jobs running.  This is
      only for subshells. */
@@ -1712,9 +1691,7 @@ execute_in_subshell (COMMAND *command, int asynchronous, int pipe_in, int pipe_o
 #endif
 
 #if defined (PROCESS_SUBSTITUTION)
-#  if defined (JOB_CONTROL)
   procsub_clear ();
-#  endif
   clear_fifo_list ();		/* XXX- we haven't created any FIFOs */
 #endif
 
@@ -1761,7 +1738,7 @@ execute_in_subshell (COMMAND *command, int asynchronous, int pipe_in, int pipe_o
       dispose_redirects (command->redirects);
       command->redirects = (REDIRECT *)NULL;
 #if 1
-#if defined (PROCESS_SUBSTITUTION) && defined (JOB_CONTROL)
+#if defined (PROCESS_SUBSTITUTION)
       if (user_subshell && command->type == cm_subshell)
 	procsub_clear ();
 #endif
@@ -2535,9 +2512,7 @@ execute_coproc (COMMAND *command, int pipe_in, int pipe_out, struct fd_bitmap *f
 	close (oldwfd);
 #endif
 
-#if defined (JOB_CONTROL)
       FREE (p);
-#endif
 
       UNBLOCK_SIGNAL (oset);
       estat = execute_in_subshell (command, 1, wpipe[0], rpipe[1], fds_to_close);
@@ -2622,10 +2597,8 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
   struct fd_bitmap *fd_bitmap;
   pid_t lastpid;
 
-#if defined (JOB_CONTROL)
   sigset_t set, oset;
   BLOCK_CHILD (set, oset);
-#endif /* JOB_CONTROL */
 
   ignore_return = (command->flags & CMD_IGNORE_RETURN) != 0;
   invert = (command->flags & CMD_INVERT_RETURN) != 0;
@@ -2642,11 +2615,9 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
       if (pipe (fildes) < 0)
 	{
 	  sys_error (_("pipe error"));
-#if defined (JOB_CONTROL)
 	  terminate_current_pipeline ();
 	  kill_current_pipeline ();
 	  UNBLOCK_CHILD (oset);
-#endif /* JOB_CONTROL */
 	  last_command_exit_value = EXECUTION_FAILURE;
 	  /* The unwind-protects installed below will take care
 	     of closing all of the open file descriptors. */
@@ -2692,9 +2663,7 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
       dummyfd = fildes[1];
       add_unwind_protect (uw_close, (void *) (intptr_t) dummyfd);
 
-#if defined (JOB_CONTROL)
       add_unwind_protect (uw_restore_signal_mask, &oset);
-#endif /* JOB_CONTROL */
 
       if ((ignore_return || invert) && cmd->value.Connection->first)
 	cmd->value.Connection->first->flags |= CMD_IGNORE_RETURN;
@@ -2729,7 +2698,7 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
   /* prev can be 0 if fd 0 was closed when this function was executed. prev
      will never be 0 at this point if fd 0 was valid when this function was
      executed (though we check above). */
-  if (lastpipe_opt && job_control == 0 && asynchronous == 0 && pipe_out == NO_PIPE && prev >= 0)
+  if (lastpipe_opt && asynchronous == 0 && pipe_out == NO_PIPE && prev >= 0)
     {
       /* -1 is a special value meaning to close stdin */
       lstdin = (prev > 0 && stdin_valid) ? move_to_high_fd (0, 1, -1) : -1;
@@ -2742,9 +2711,7 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
 	  old_frozen = freeze_jobs_list (1);
 	  lastpipe_jid = stop_pipeline (0, (COMMAND *)NULL);	/* XXX */
 	  add_unwind_protect (uw_lastpipe_cleanup, (void *) (intptr_t) old_frozen);
-#if defined (JOB_CONTROL)
 	  UNBLOCK_CHILD (oset);		/* XXX */
-#endif
 	}
       if (cmd)
 	cmd->flags |= CMD_LASTPIPE;
@@ -2760,15 +2727,12 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
   if (lstdin > 0 || lstdin == -1)
     restore_stdin (lstdin);
 
-#if defined (JOB_CONTROL)
   UNBLOCK_CHILD (oset);
-#endif
 
   QUIT;
 
   if (lastpipe_flag)
     {
-#if defined (JOB_CONTROL)
       if (INVALID_JOB (lastpipe_jid) == 0)
         {
           append_process (savestring (the_printed_command_except_trap), dollar_dollar_pid, exec_result, lastpipe_jid);
@@ -2780,11 +2744,7 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
 	  if (lstdin > 256)		/* error sentinel */
 	    lstdin = 127;
 	}
-#else
-      lstdin = wait_for (lastpid, 0);
-#endif
 
-#if defined (JOB_CONTROL)
       /* If wait_for removes the job from the jobs table, use result of last
 	 command as pipeline's exit status as usual.  The jobs list can get
 	 frozen and unfrozen at inconvenient times if there are multiple pipelines
@@ -2794,7 +2754,6 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
       else if (pipefail_opt)
 	exec_result = exec_result | lstdin;	/* XXX */
       /* otherwise we use exec_result */
-#endif
 
       set_jobs_list_frozen (old_frozen);
     }
@@ -2826,15 +2785,9 @@ execute_connection (COMMAND *command, int asynchronous, int pipe_in, int pipe_ou
 	tc->flags |= CMD_IGNORE_RETURN;
       tc->flags |= CMD_AMPERSAND;
 
-      /* If this shell was compiled without job control support,
-	 if we are currently in a subshell via `( xxx )', or if job
-	 control is not active then the standard input for an
+      /* There is no job control, so the standard input for an
 	 asynchronous command is forced to /dev/null. */
-#if defined (JOB_CONTROL)
-      if ((subshell_environment || !job_control) && !stdin_redir)
-#else
       if (!stdin_redir)
-#endif /* JOB_CONTROL */
 	tc->flags |= CMD_STDIN_REDIR;
 
       exec_result = execute_command_internal (tc, 1, pipe_in, pipe_out, fds_to_close);
@@ -2876,10 +2829,6 @@ execute_connection (COMMAND *command, int asynchronous, int pipe_in, int pipe_ou
 #endif
 
       QUIT;
-#if defined (JOB_CONTROL)
-      if (command->value.Connection->connector == ';' && job_control && interactive && posixly_correct == 0)
-        notify_and_cleanup (-1);
-#endif
       optimize_connection_fork (command);			/* XXX */
       exec_result = execute_command_internal (command->value.Connection->second,
 				      asynchronous, pipe_in, pipe_out,
@@ -2970,14 +2919,12 @@ execute_connection (COMMAND *command, int asynchronous, int pipe_in, int pipe_ou
   return exec_result;
 }
 
-/* The test used to be only for interactive_shell, but we don't want to report
-   job status when the shell is not interactive or when job control isn't
-   enabled. */
+/* There is no job control, so job status is never reported here: just clean
+   up dead jobs. */
 #define REAP() \
   do \
     { \
-      if (job_control == 0 || interactive_shell == 0) \
-	reap_dead_jobs (); \
+      reap_dead_jobs (); \
     } \
   while (0)
 
@@ -3806,11 +3753,9 @@ execute_while_or_until (WHILE_COM *while_command, int type)
       return_value = execute_command (while_command->test);
 
       /* Need to handle `break' in the test when we would break out of the
-         loop.  The job control code will set `breaking' to loop_level
-         when a job in a loop is stopped with SIGTSTP.  If the stopped job
-         is in the loop test, `breaking' will not be reset unless we do
-         this, and the shell will cease to execute commands.  The same holds
-         true for `continue'. */
+         loop: `breaking' will not be reset unless we do this, and the shell
+         will cease to execute commands.  The same holds true for
+         `continue'. */
       if (type == CMD_WHILE && return_value != EXECUTION_SUCCESS)
 	{
 	  if (breaking)
@@ -4581,9 +4526,7 @@ execute_simple_command (SIMPLE_COM *simple_command, int pipe_in, int pipe_out, i
 	  if (async)
 	    subshell_level++;		/* not for pipes yet */
 
-#if defined (JOB_CONTROL)
 	  FREE (p);			/* child doesn't use pointer */
-#endif
 	}
       else
 	{
@@ -4741,52 +4684,6 @@ itrace("execute_simple_command: posix mode tempenv assignment error");
   for (lastword = words; lastword->next; lastword = lastword->next)
     ;
   lastarg = lastword->word->word;
-
-#if defined (JOB_CONTROL)
-  /* Is this command a job control related thing? */
-  if (words->word->word[0] == '%' && already_forked == 0)
-    {
-      this_command_name = async ? "bg" : "fg";
-      last_shell_builtin = this_shell_builtin;
-      this_shell_builtin = builtin_address (this_command_name);
-      result = (*this_shell_builtin) (words);
-      goto return_result;
-    }
-
-  /* One other possibililty.  The user may want to resume an existing job.
-     If they do, find out whether this word is a candidate for a running
-     job. */
-  if (job_control && already_forked == 0 && async == 0 &&
-	!first_word_quoted &&
-	!words->next &&
-	words->word->word[0] &&
-	!simple_command->redirects &&
-	pipe_in == NO_PIPE &&
-	pipe_out == NO_PIPE &&
-	(temp = get_string_value ("auto_resume")))
-    {
-      int job, jflags, started_status;
-
-      jflags = JM_STOPPED|JM_FIRSTMATCH;
-      if (STREQ (temp, "exact"))
-	jflags |= JM_EXACT;
-      else if (STREQ (temp, "substring"))
-	jflags |= JM_SUBSTRING;
-      else
-	jflags |= JM_PREFIX;
-      job = get_job_by_name (words->word->word, jflags);
-      if (job != NO_JOB)
-	{
-	  run_unwind_frame ("simple-command");
-	  this_command_name = "fg";
-	  last_shell_builtin = this_shell_builtin;
-	  this_shell_builtin = builtin_address ("fg");
-
-	  started_status = start_job (job, 1);
-	  return ((started_status < 0) ? EXECUTION_FAILURE : started_status);
-	}
-    }
-#endif /* JOB_CONTROL */
 
   /* unwind-protect this since we will call dispose_words on words if we run
      the unwind-protects. */
@@ -5348,10 +5245,8 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
   /* Number of the line on which the function body starts. */
   line_number = function_line_number = tc->line;
 
-#if defined (JOB_CONTROL)
   if (subshell)
     stop_pipeline (async, (COMMAND *)NULL);
-#endif
 
   if (shell_compatibility_level > 43)
     loop_level = 0;
@@ -5462,12 +5357,10 @@ execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirects,
 				      struct fd_bitmap *fds_to_close, int flags)
 {
   int result, r, funcvalue;
-#if defined (JOB_CONTROL)
   int jobs_hack;
 
   jobs_hack = (builtin == jobs_builtin) &&
 		((subshell_environment & SUBSHELL_ASYNC) == 0 || pipe_out != NO_PIPE);
-#endif
 
   /* A subshell is neither a login shell nor interactive. */
   login_shell = interactive = 0;
@@ -5483,7 +5376,6 @@ execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirects,
 
   maybe_make_export_env ();	/* XXX - is this needed? */
 
-#if defined (JOB_CONTROL)
   /* Eradicate all traces of job control after we fork the subshell, so
      all jobs begun by this subshell are in the same process group as
      the shell itself. */
@@ -5495,9 +5387,6 @@ execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirects,
     without_job_control ();
 
   set_sigchld_handler ();
-#else
-  without_job_control ();
-#endif /* JOB_CONTROL */
 
   /* We don't call set_sigint_handler if async is 1 so we don't undo the work
      done by setup_async_signals() in the caller. This is similar to what
@@ -5710,27 +5599,24 @@ setup_async_signals (void)
   set_signal_handler (SIGHUP, SIG_IGN);	/* they want csh-like behavior */
 #endif
 
-  if (job_control == 0)
-    {
-      /* Make sure we get the original signal dispositions now so we don't
-	 confuse the trap builtin later if the subshell tries to use it to
-	 reset SIGINT/SIGQUIT. Don't call set_signal_ignored; we use
-	 set_signal_async_ignored to set the value of original_signals to
-	 SIG_IGN and set additional flags to satisfy Posix interpretation 751. */
-      get_original_signal (SIGINT);
-      set_signal_handler (SIGINT, SIG_IGN);
-      /* We use set_signal_async_ignored here to make sure that restore_signal
-	 doesn't undo this work. We want processes that are created by this
-	 asynchronous subshell to ignore SIGINT as well. We can't set the
-	 hard ignored flag because that would prevent the trap builtin from
-	 setting a trap. We also have to special-case set_signal so we can
-	 set a trap for one of these signals. */
-      set_signal_async_ignored (SIGINT);
+  /* Make sure we get the original signal dispositions now so we don't
+     confuse the trap builtin later if the subshell tries to use it to
+     reset SIGINT/SIGQUIT. Don't call set_signal_ignored; we use
+     set_signal_async_ignored to set the value of original_signals to
+     SIG_IGN and set additional flags to satisfy Posix interpretation 751. */
+  get_original_signal (SIGINT);
+  set_signal_handler (SIGINT, SIG_IGN);
+  /* We use set_signal_async_ignored here to make sure that restore_signal
+     doesn't undo this work. We want processes that are created by this
+     asynchronous subshell to ignore SIGINT as well. We can't set the
+     hard ignored flag because that would prevent the trap builtin from
+     setting a trap. We also have to special-case set_signal so we can
+     set a trap for one of these signals. */
+  set_signal_async_ignored (SIGINT);
 
-      get_original_signal (SIGQUIT);
-      set_signal_handler (SIGQUIT, SIG_IGN);
-      set_signal_async_ignored (SIGQUIT);
-    }
+  get_original_signal (SIGQUIT);
+  set_signal_handler (SIGQUIT, SIG_IGN);
+  set_signal_async_ignored (SIGQUIT);
 }
 
 /* Execute a simple command that is hopefully defined in a disk file
@@ -5841,9 +5727,7 @@ execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command_line,
       restore_original_signals ();
       subshell_environment &= ~SUBSHELL_IGNTRAP;
 
-#if defined (JOB_CONTROL)
       FREE (p);
-#endif
 
       /* restore_original_signals may have undone the work done
 	 by make_child to ensure that SIGINT and SIGQUIT are ignored
@@ -5914,9 +5798,7 @@ execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command_line,
 	     manipulate the terminal's process group. */
 	  without_job_control ();
 
-#if defined (JOB_CONTROL)
 	  set_sigchld_handler ();
-#endif
 
 	  wl = make_word_list (make_word (NOTFOUND_HOOK), words);
 	  exit (execute_shell_function (hookf, wl));
@@ -6057,10 +5939,8 @@ initialize_subshell (void)
   /* Forget about the way job control was working. We are in a subshell. */
   without_job_control ();
 
-#if defined (JOB_CONTROL)
   set_sigchld_handler ();
   init_job_stats ();
-#endif /* JOB_CONTROL */
 
   /* Reset the values of the shell flags and options. */
   reset_shell_flags ();

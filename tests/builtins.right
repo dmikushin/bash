@@ -350,17 +350,16 @@ A star (*) next to a name means that the command is disabled.
  [ arg... ]                              popd [-n] [+N | -N]
  [[ expression ]]                        printf [-v var] format [arguments]
  alias [-p] [name[=value] ... ]          pushd [-n] [+N | -N | dir]
- bg [job_spec ...]                       pwd [-LP]
- break [n]                               read [-rs] [-a array] [-d delim] [-n>
- builtin [shell-builtin [arg ...]]       readarray [-d delim] [-n count] [-O >
- caller [expr]                           readonly [-aAf] [name[=value] ...] o>
- case WORD in [PATTERN [| PATTERN]...)>  return [n]
- cd [-L|[-P [-e]]] [-@] [dir]            select NAME [in WORDS ... ;] do COMM>
- command [-pVv] command [arg ...]        set [-abefhkmnptuvxBCEPT] [-o option>
- continue [n]                            shift [n]
- coproc [NAME] command [redirections]    shopt [-pqsu] [-o] [optname ...]
- declare [-aAfFgiIlnrtux] [name[=value>  source [-p path] filename [argument>
- dirs [-clpv] [+N] [-N]                  suspend [-f]
+ break [n]                               pwd [-LP]
+ builtin [shell-builtin [arg ...]]       read [-rs] [-a array] [-d delim] [-n>
+ caller [expr]                           readarray [-d delim] [-n count] [-O >
+ case WORD in [PATTERN [| PATTERN]...)>  readonly [-aAf] [name[=value] ...] o>
+ cd [-L|[-P [-e]]] [-@] [dir]            return [n]
+ command [-pVv] command [arg ...]        select NAME [in WORDS ... ;] do COMM>
+ continue [n]                            set [-abefhknptuvxBCEPT] [-o option->
+ coproc [NAME] command [redirections]    shift [n]
+ declare [-aAfFgiIlnrtux] [name[=value>  shopt [-pqsu] [-o] [optname ...]
+ dirs [-clpv] [+N] [-N]                  source [-p path] filename [argument>
  disown [-h] [-ar] [jobspec ... | pid >  test [expr]
  echo [-neE] [arg ...]                   time [-p] pipeline
  enable [-a] [-dnps] [-f filename] [na>  times
@@ -369,15 +368,14 @@ A star (*) next to a name means that the command is disabled.
  exit [n]                                type [-afptP] name [name ...]
  export [-fn] [name[=value] ...] or ex>  typeset [-aAfFgiIlnrtux] name[=value>
  false                                   ulimit [-SHabcdefiklmnpqrstuvxPRT] [>
- fg [job_spec]                           umask [-p] [-S] [mode]
- for NAME [in WORDS ... ] ; do COMMAND>  unalias [-a] name [name ...]
- for (( exp1; exp2; exp3 )); do COMMAN>  unset [-f] [-v] [-n] [name ...]
- function name { COMMANDS ; } or name >  until COMMANDS; do COMMANDS-2; done
- getopts optstring name [arg ...]        variables - Names and meanings of so>
- hash [-lr] [-p pathname] [-dt] [name >  wait [-fn] [-p var] [id ...]
- help [-dms] [pattern ...]               while COMMANDS; do COMMANDS-2; done
- if COMMANDS; then COMMANDS; [ elif CO>  { COMMANDS ; }
- jobs [-lnprs] [jobspec ...] or jobs ->
+ for NAME [in WORDS ... ] ; do COMMAND>  umask [-p] [-S] [mode]
+ for (( exp1; exp2; exp3 )); do COMMAN>  unalias [-a] name [name ...]
+ function name { COMMANDS ; } or name >  unset [-f] [-v] [-n] [name ...]
+ getopts optstring name [arg ...]        until COMMANDS; do COMMANDS-2; done
+ hash [-lr] [-p pathname] [-dt] [name >  variables - Names and meanings of so>
+ help [-dms] [pattern ...]               wait [-fn] [-p var] [id ...]
+ if COMMANDS; then COMMANDS; [ elif CO>  while COMMANDS; do COMMANDS-2; done
+ jobs [-lnprs] [jobspec ...] or jobs ->  { COMMANDS ; }
 help: help [-dms] [pattern ...]
 shift - Shift positional parameters.
 shift: shift [n]
@@ -440,17 +438,16 @@ A star (*) next to a name means that the command is disabled.
  [ arg... ]                              popd [-n] [+N | -N]
  [[ expression ]]                        printf [-v var] format [arguments]
  alias [-p] [name[=value] ... ]          pushd [-n] [+N | -N | dir]
- bg [job_spec ...]                       pwd [-LP]
- break [n]                               read [-rs] [-a array] [-d delim] [-n>
- builtin [shell-builtin [arg ...]]       readarray [-d delim] [-n count] [-O >
- caller [expr]                           readonly [-aAf] [name[=value] ...] o>
- case WORD in [PATTERN [| PATTERN]...)>  return [n]
- cd [-L|[-P [-e]]] [-@] [dir]            select NAME [in WORDS ... ;] do COMM>
- command [-pVv] command [arg ...]        set [-abefhkmnptuvxBCEPT] [-o option>
- continue [n]                            shift [n]
- coproc [NAME] command [redirections]    shopt [-pqsu] [-o] [optname ...]
- declare [-aAfFgiIlnrtux] [name[=value>  source [-p path] filename [argument>
- dirs [-clpv] [+N] [-N]                  suspend [-f]
+ break [n]                               pwd [-LP]
+ builtin [shell-builtin [arg ...]]       read [-rs] [-a array] [-d delim] [-n>
+ caller [expr]                           readarray [-d delim] [-n count] [-O >
+ case WORD in [PATTERN [| PATTERN]...)>  readonly [-aAf] [name[=value] ...] o>
+ cd [-L|[-P [-e]]] [-@] [dir]            return [n]
+ command [-pVv] command [arg ...]        select NAME [in WORDS ... ;] do COMM>
+ continue [n]                            set [-abefhknptuvxBCEPT] [-o option->
+ coproc [NAME] command [redirections]    shift [n]
+ declare [-aAfFgiIlnrtux] [name[=value>  shopt [-pqsu] [-o] [optname ...]
+ dirs [-clpv] [+N] [-N]                  source [-p path] filename [argument>
  disown [-h] [-ar] [jobspec ... | pid >  test [expr]
  echo [-neE] [arg ...]                   time [-p] pipeline
  enable [-a] [-dnps] [-f filename] [na>  times
@@ -459,15 +456,14 @@ A star (*) next to a name means that the command is disabled.
  exit [n]                                type [-afptP] name [name ...]
  export [-fn] [name[=value] ...] or ex>  typeset [-aAfFgiIlnrtux] name[=value>
  false                                   ulimit [-SHabcdefiklmnpqrstuvxPRT] [>
- fg [job_spec]                           umask [-p] [-S] [mode]
- for NAME [in WORDS ... ] ; do COMMAND>  unalias [-a] name [name ...]
- for (( exp1; exp2; exp3 )); do COMMAN>  unset [-f] [-v] [-n] [name ...]
- function name { COMMANDS ; } or name >  until COMMANDS; do COMMANDS-2; done
- getopts optstring name [arg ...]        variables - Names and meanings of so>
- hash [-lr] [-p pathname] [-dt] [name >  wait [-fn] [-p var] [id ...]
- help [-dms] [pattern ...]               while COMMANDS; do COMMANDS-2; done
- if COMMANDS; then COMMANDS; [ elif CO>  { COMMANDS ; }
- jobs [-lnprs] [jobspec ...] or jobs ->
+ for NAME [in WORDS ... ] ; do COMMAND>  umask [-p] [-S] [mode]
+ for (( exp1; exp2; exp3 )); do COMMAN>  unalias [-a] name [name ...]
+ function name { COMMANDS ; } or name >  unset [-f] [-v] [-n] [name ...]
+ getopts optstring name [arg ...]        until COMMANDS; do COMMANDS-2; done
+ hash [-lr] [-p pathname] [-dt] [name >  variables - Names and meanings of so>
+ help [-dms] [pattern ...]               wait [-fn] [-p var] [id ...]
+ if COMMANDS; then COMMANDS; [ elif CO>  while COMMANDS; do COMMANDS-2; done
+ jobs [-lnprs] [jobspec ...] or jobs ->  { COMMANDS ; }
 ./builtins10.sub: line 39: help: no help topics match `bash'.  Try `help help' or `man -k bash' or `info bash'.
 unlimited
 unlimited

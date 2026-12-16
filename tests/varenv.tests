@@ -188,7 +188,6 @@ set +o ignoreeof
 # variables
 set +o posix
 set +o ignoreeof
-set +o monitor
 echo $-
 echo ${SHELLOPTS}
 shopt -so physical

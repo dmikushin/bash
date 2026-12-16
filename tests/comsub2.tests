@@ -59,10 +59,7 @@ unset x
 
 echo ${ echo aa; },${ echo bb; }
 
-# basic job control
-set -m
 echo this should disappear | echo JOB${ printf '%s\n' aa bb cc dd; }CONTROL | cat
-set +m
 
 # command not found should still echo error messages to stderr
 echo NOT${ p; }FOUND

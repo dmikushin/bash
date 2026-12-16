@@ -254,7 +254,6 @@ sh_erange (const char *s, const char *desc)
     builtin_error (_("%s out of range"), desc ? desc : _("argument"));
 }
 
-#if defined (JOB_CONTROL)
 void
 sh_badjob (const char *s)
 {
@@ -276,7 +275,6 @@ sh_invalidjob (const char *s)
   builtin_error (_("%s: invalid job specification"), s);
 }
 
-#endif
 
 #if defined (RESTRICTED_SHELL)
 void
@@ -629,7 +627,6 @@ set_working_directory (const char *name)
 /*								    */
 /* **************************************************************** */
 
-#if defined (JOB_CONTROL)
 int
 get_job_by_name (const char *name, int flags)
 {
@@ -735,7 +732,6 @@ get_job_spec (WORD_LIST *list)
       return get_job_by_name (word, jflags);
     }
 }
-#endif /* JOB_CONTROL */
 
 /*
  * NOTE:  `kill' calls this function with forcecols == 0

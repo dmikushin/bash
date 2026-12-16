@@ -14,8 +14,6 @@
 
 # framework to test new `wait -n' option that waits for any job to finish
 
-set -m
-
 sleep 20 &
 { sleep 2; exit 12; } &
 sleep 20 &

@@ -5949,9 +5949,7 @@ process_substitute (char *string, int open_for_read_in_child)
   int parent_pipe_fd, child_pipe_fd;
   int fildes[2];
 #endif /* HAVE_DEV_FD */
-#if defined (JOB_CONTROL)
   pid_t old_pipeline_pgrp;
-#endif
 
   if (!string || !*string || wordexp_only)
     return ((char *)NULL);
@@ -5983,12 +5981,10 @@ process_substitute (char *string, int open_for_read_in_child)
 
   old_pid = last_made_pid;
 
-#if defined (JOB_CONTROL)
   old_pipeline_pgrp = pipeline_pgrp;
   if (pipeline_pgrp == 0 || (subshell_environment & (SUBSHELL_PIPE|SUBSHELL_FORK|SUBSHELL_ASYNC)) == 0)
     pipeline_pgrp = shell_pgrp;
   save_pipeline (1);
-#endif /* JOB_CONTROL */
 
   pid = make_child ((char *)NULL, FORK_ASYNC|FORK_PROCSUB);
   if (pid == 0)
@@ -6026,14 +6022,10 @@ process_substitute (char *string, int open_for_read_in_child)
         flush_temporary_env ();
     }
 
-#if defined (JOB_CONTROL)
   set_sigchld_handler ();
   stop_making_children ();
   /* XXX - should we only do this in the parent? (as in command subst) */
   pipeline_pgrp = old_pipeline_pgrp;
-#else
-  stop_making_children ();
-#endif /* JOB_CONTROL */
 
   if (pid < 0)
     {
@@ -6043,22 +6035,18 @@ process_substitute (char *string, int open_for_read_in_child)
       close (parent_pipe_fd);
       close (child_pipe_fd);
 #endif /* HAVE_DEV_FD */
-#if defined (JOB_CONTROL)
       restore_pipeline (1);
-#endif
       return ((char *)NULL);
     }
 
   if (pid > 0)
     {
-#if defined (JOB_CONTROL)
       last_procsub_child = restore_pipeline (0);
       /* We assume that last_procsub_child->next == last_procsub_child because
 	 of how jobs.c:add_process() works. */
       last_procsub_child->next = 0;
       last_procsub_pid = last_procsub_child->pid;
       procsub_add (last_procsub_child);
-#endif
 
 #if defined (HAVE_DEV_FD)
       dev_fd_list[parent_pipe_fd] = pid;
@@ -6068,9 +6056,6 @@ process_substitute (char *string, int open_for_read_in_child)
 
       last_made_pid = old_pid;
 
-#if defined (JOB_CONTROL) && defined (PGRP_PIPE)
-      close_pgrp_pipe ();
-#endif /* JOB_CONTROL && PGRP_PIPE */
 
 #if defined (HAVE_DEV_FD)
       close (child_pipe_fd);
@@ -6081,10 +6066,6 @@ process_substitute (char *string, int open_for_read_in_child)
 
   set_sigint_handler ();
 
-#if defined (JOB_CONTROL)
-  /* make sure we don't have any job control */
-  set_job_control (0);
-
   /* Clear out any existing list of process substitutions */
   procsub_clear ();
 
@@ -6094,7 +6075,7 @@ process_substitute (char *string, int open_for_read_in_child)
      jobs if we get a SIGHUP and end up calling hangup_all_jobs, for example.
      If pipeline_pgrp != shell_pgrp, we assume that there is a job control
      shell somewhere in our parent process chain (since make_child initializes
-     pipeline_pgrp to shell_pgrp if job_control == 0). What we do in this
+     pipeline_pgrp to shell_pgrp). What we do in this
      case is to set pipeline_pgrp to our PID, so all jobs started by this
      process have that same pgrp and we are basically the process group leader.
      This should not have negative effects on child processes surviving
@@ -6103,7 +6084,6 @@ process_substitute (char *string, int open_for_read_in_child)
 
   if (pipeline_pgrp != shell_pgrp)
     pipeline_pgrp = getpid ();
-#endif /* JOB_CONTROL */
 
 #if !defined (HAVE_DEV_FD)
   /* Open the named pipe in the child. */
@@ -6643,7 +6623,6 @@ function_substitute (char *string, int quoted, int flags)
   add_unwind_protect (uw_lastpipe_cleanup, (void *) (intptr_t) old_frozen);
 #endif
 
-#if defined (JOB_CONTROL)
   unwind_protect_var (pipeline_pgrp);
   /* Don't reset the pipeline pgrp if we're already a subshell in a pipeline or
      we've already forked to run a disk command (and are expanding redirections,
@@ -6653,7 +6632,6 @@ function_substitute (char *string, int quoted, int flags)
   save_pipeline (1);
   add_unwind_protect (uw_restore_pipeline, (void *) (intptr_t) 1);
   stop_making_children ();
-#endif /* JOB_CONTROL */
 
   remove_quoted_escapes (string);
 
@@ -6821,7 +6799,6 @@ command_substitute (char *string, int quoted, int flags)
     }
 #endif /* __CYGWIN__ */
 
-#if defined (JOB_CONTROL)
   old_pipeline_pgrp = pipeline_pgrp;
   /* Don't reset the pipeline pgrp if we're already a subshell in a pipeline or
      we've already forked to run a disk command (and are expanding redirections,
@@ -6832,11 +6809,10 @@ command_substitute (char *string, int quoted, int flags)
      subsequent commands in a pipeline */
   cleanup_the_pipeline ();
   /* at this point, the_pipeline is NULL */
-#endif /* JOB_CONTROL */
 
   old_async_pid = last_asynchronous_pid;
   fork_flags = (subshell_environment&SUBSHELL_ASYNC) ? FORK_ASYNC : 0;
-  pid = make_child ((char *)NULL, fork_flags|FORK_NOTERM|FORK_COMSUB);
+  pid = make_child ((char *)NULL, fork_flags|FORK_COMSUB);
   last_asynchronous_pid = old_async_pid;
 
   if (pid == 0)
@@ -6855,15 +6831,11 @@ command_substitute (char *string, int quoted, int flags)
       subshell_environment &= ~SUBSHELL_IGNTRAP;
     }
 
-#if defined (JOB_CONTROL)
   /* XXX DO THIS ONLY IN PARENT ? XXX */
   set_sigchld_handler ();
   stop_making_children ();
   if (pid != 0)
     pipeline_pgrp = old_pipeline_pgrp;
-#else
-  stop_making_children ();
-#endif /* JOB_CONTROL */
 
   if (pid < 0)
     {
@@ -6883,12 +6855,10 @@ command_substitute (char *string, int quoted, int flags)
       /* The currently executing shell is not interactive. */
       interactive = 0;
 
-#if defined (JOB_CONTROL)
       /* Invariant: in child processes started to run command substitutions,
 	 pipeline_pgrp == shell_pgrp. Other parts of the shell assume this. */
       if (pipeline_pgrp > 0 && pipeline_pgrp != shell_pgrp)
 	shell_pgrp = pipeline_pgrp;
-#endif
 
       set_sigint_handler ();	/* XXX */
 
@@ -7006,9 +6976,6 @@ command_substitute (char *string, int quoted, int flags)
     {
       int dummyfd;
 
-#if defined (JOB_CONTROL) && defined (PGRP_PIPE)
-      close_pgrp_pipe ();
-#endif /* JOB_CONTROL && PGRP_PIPE */
 
       close (fildes[1]);
 
@@ -7027,27 +6994,23 @@ command_substitute (char *string, int quoted, int flags)
       discard_unwind_frame ("read-comsub");
       UNBLOCK_SIGNAL (oset);
 
-      last_command_subst_status = wait_for (pid, JWAIT_NOTERM);
+      last_command_subst_status = wait_for (pid, 0);
       last_command_subst_pid = pid;
       last_made_pid = old_pid;
 
       if (posixly_correct == 0)		/* POSIX interp 1150 */
 	last_command_exit_value = last_command_subst_status;	/* XXX */
 
-#if defined (JOB_CONTROL)
       /* If last_command_exit_value > 128, then the substituted command
 	 was terminated by a signal.  If that signal was SIGINT, then send
 	 SIGINT to ourselves.  This will break out of loops, for instance. */
       if (last_command_exit_value == (128 + SIGINT) && last_command_exit_signal == SIGINT)
 	kill (getpid (), SIGINT);
-#endif /* JOB_CONTROL */
 
       CHECK_TERMSIG;
 
-#if defined (JOB_CONTROL)
       /* this is the pipeline we allocated for this command substitution */
       cleanup_the_pipeline ();
-#endif
 
       ret = alloc_word_desc ();
       ret->word = istring;

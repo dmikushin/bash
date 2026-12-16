@@ -60,12 +60,7 @@
 
 
 
-#if defined (JOB_CONTROL)
 #  include "jobs.h"
-#else
-extern int cleanup_dead_jobs (void);
-extern int count_all_jobs (void);
-#endif /* JOB_CONTROL */
 
 #if defined (ALIAS)
 #  include "alias.h"
@@ -2314,7 +2309,6 @@ shell_getc (int remove_quoted_newline)
   QUIT;
 
   last_was_backslash = 0;
-  CHECK_WINCH;
       
   if (eol_ungetc_lookahead)
     {
@@ -2358,15 +2352,11 @@ shell_getc (int remove_quoted_newline)
          print the next prompt. */
       if (interactive_shell == 0 || SHOULD_PROMPT())
 	{
-#if defined (JOB_CONTROL)
 	  /* This can cause a problem when reading a command as the result
 	     of a trap, when the trap is called from flush_child.  This call
 	     had better not cause jobs to disappear from the job table in
 	     that case, or we will have big trouble. */
 	  notify_and_cleanup (-1);
-#else /* !JOB_CONTROL */
-	  cleanup_dead_jobs ();
-#endif /* !JOB_CONTROL */
 	}
 
       if (SHOULD_PROMPT())

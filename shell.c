@@ -57,13 +57,7 @@
 #include "builtins.h"
 #include "builtins/common.h"
 
-#if defined (JOB_CONTROL)
 #include "jobs.h"
-#else
-extern int running_in_background;
-extern int initialize_job_control (int);
-extern int get_tty_state (void);
-#endif /* JOB_CONTROL */
 
 #include "input.h"
 #include "execute_cmd.h"
@@ -580,10 +574,6 @@ main (int argc, char **argv, char **env)
 	exit_shell (last_command_exit_value);
       else
 	{
-#if defined (JOB_CONTROL)
-	  /* Reset job control, since run_startup_files turned it off. */
-	  set_job_control (interactive_shell);
-#endif
 	  /* Reset value of `set -e', since it's turned off before running
 	     the startup files. */
 	  exit_immediately_on_error += old_errexit_flag;
@@ -731,15 +721,6 @@ main (int argc, char **argv, char **env)
 
   if (debugging_mode && locally_skip_execution == 0 && running_setuid == 0 && (reading_shell_script || interactive_shell == 0))
     start_debugger ();
-
-  /* Do the things that should be done only for interactive shells. */
-  if (interactive_shell)
-    {
-
-      /* Initialize terminal state for interactive shells after the
-	 .bash_profile and .bashrc are interpreted. */
-      get_tty_state ();
-    }
 
 #if !defined (ONESHOT)
  read_and_execute:
@@ -928,21 +909,10 @@ exit_shell (int s)
   coproc_flush ();
 #endif
 
-#if defined (JOB_CONTROL)
   /* If the user has run `shopt -s huponexit', hangup all jobs when we exit
      an interactive login shell.  ksh does this unconditionally. */
   if (interactive_shell && login_shell && hup_on_exit)
     hangup_all_jobs ();
-
-  /* If this shell is interactive, or job control is active, terminate all
-     stopped jobs and restore the original terminal process group.  Don't do
-     this if we're in a subshell and calling exit_shell after, for example,
-     a failed word expansion.  We want to do this even if the shell is not
-     interactive because we set the terminal's process group when job control
-     is enabled regardless of the interactive status. */
-  if (subshell_environment == 0)
-    end_job_control ();
-#endif /* JOB_CONTROL */
 
   /* Always return the exit status of the last command to our parent. */
   sh_exit (s);
@@ -1061,9 +1031,6 @@ execute_bashrc_file (void)
 static void
 run_startup_files (void)
 {
-#if defined (JOB_CONTROL)
-  int old_job_control;
-#endif
   int sourced_login, run_by_ssh;
 
   /* TAG:bash-5.3 andrew.gregory.8@gmail.com 2/21/2022 */
@@ -1093,11 +1060,6 @@ run_startup_files (void)
 	  return;
 	}
     }
-
-#if defined (JOB_CONTROL)
-  /* Startup files should be run without job control enabled. */
-  old_job_control = interactive_shell ? set_job_control (0) : 0;
-#endif
 
   sourced_login = 0;
 
@@ -1159,10 +1121,6 @@ run_startup_files (void)
       if (interactive_shell && privileged_mode == 0 && sourced_env++ == 0)
 	execute_env_file (get_string_value ("ENV"));
     }
-
-#if defined (JOB_CONTROL)
-  set_job_control (old_job_control);
-#endif
 }
 
 #if defined (RESTRICTED_SHELL)
@@ -1518,9 +1476,6 @@ open_shell_script (char *script_name)
     {
       e = errno;
       file_error (filename);
-#if defined (JOB_CONTROL)
-      end_job_control ();	/* just in case we were run as bash -i script */
-#endif
       sh_exit ((e == ENOENT) ? EX_NOTFOUND : EX_NOINPUT);
     }
 
@@ -1540,9 +1495,6 @@ open_shell_script (char *script_name)
       errno = EINVAL;
 #endif
       file_error (filename);
-#if defined (JOB_CONTROL)
-      end_job_control ();	/* just in case we were run as bash -i script */
-#endif
       sh_exit (EX_NOINPUT);
     }
 
@@ -1591,17 +1543,11 @@ open_shell_script (char *script_name)
 	      errno = e;
 	      file_error (filename);
 	    }
-#if defined (JOB_CONTROL)
-	  end_job_control ();	/* just in case we were run as bash -i script */
-#endif
 	  exit (EX_NOEXEC);
 	}
       else if (sample_len > 0 && (check_binary_file (sample, sample_len)))
 	{
 	  internal_error ("%s: %s", filename, _("cannot execute binary file"));
-#if defined (JOB_CONTROL)
-	  end_job_control ();	/* just in case we were run as bash -i script */
-#endif
 	  exit (EX_BINARY_FILE);
 	}
       /* Now rewind the file back to the beginning. */
@@ -1729,11 +1675,6 @@ init_noninteractive (void)
   interactive_shell = startup_state = interactive = 0;
   expand_aliases = expaliases_flag = posixly_correct;	/* XXX - was 0 not posixly_correct */
   no_line_editing = 1;
-#if defined (JOB_CONTROL)
-  /* Even if the shell is not interactive, enable job control if the -i or
-     -m option is supplied at startup. */
-  set_job_control (forced_interactive||jobs_m_flag);
-#endif /* JOB_CONTROL */
 }
 
 static void
@@ -1836,7 +1777,7 @@ shell_initialize (void)
 #endif
 
   /* Initialize the data structures for storing and running jobs. */
-  initialize_job_control (jobs_m_flag);
+  initialize_jobs ();
 
   /* Initialize input streams to null. */
   initialize_bash_input ();
@@ -1880,7 +1821,7 @@ shell_reinitialize (void)
   debugging = debugging_mode = 0;
   do_version = line_number = last_command_exit_value = 0;
   forced_interactive = interactive_shell = interactive = 0;
-  subshell_environment = running_in_background = 0;
+  subshell_environment = 0;
   expand_aliases = expaliases_flag = 0;
   bash_argv_initialized = 0;
 
@@ -1894,8 +1835,6 @@ shell_reinitialize (void)
   reset_shell_options ();
   reset_shopt_options ();
 #endif
-
-  /* XXX - should we set jobs_m_flag to 0 here? */
 
 
 #if defined (RESTRICTED_SHELL)

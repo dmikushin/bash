@@ -314,11 +314,6 @@ builtin -x
 # builtin with non-builtin
 builtin bash
 
-# maybe someday you will be able to use fg/bg when job control is not really
-# active, but for now they are errors
-bg
-fg
-
 # argument required
 kill
 kill -s
