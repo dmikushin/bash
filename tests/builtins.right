@@ -85,8 +85,6 @@ enable unset
 enable -n test worked
 enable -n test
 enable test worked
-./builtins.tests: line 126: enable: notbuiltin: not a shell builtin
-./builtins.tests: line 127: enable: test: not dynamically loaded
 specialname
 -specialname
 FOO=BAR
@@ -162,11 +160,11 @@ AVAR
 foo
 declare -x foo=""
 declare -x FOO="\$\$"
-./builtins.tests: line 242: declare: FOO: not found
+./builtins.tests: line 240: declare: FOO: not found
 declare -x FOO="\$\$"
 ok
 ok
-./builtins.tests: line 274: kill: 4096: invalid signal specification
+./builtins.tests: line 272: kill: 4096: invalid signal specification
 1
 a\n\n\nb
 a
@@ -362,7 +360,7 @@ A star (*) next to a name means that the command is disabled.
  dirs [-clpv] [+N] [-N]                  source [-p path] filename [argument>
  disown [-h] [-ar] [jobspec ... | pid >  test [expr]
  echo [-neE] [arg ...]                   time [-p] pipeline
- enable [-a] [-dnps] [-f filename] [na>  times
+ enable [-a] [-nps] [name ...]           times
  eval [arg ...]                          trap [-Plp] [[action] signal_spec ..>
  exec [-cl] [-a name] [command [argume>  true
  exit [n]                                type [-afptP] name [name ...]
@@ -450,7 +448,7 @@ A star (*) next to a name means that the command is disabled.
  dirs [-clpv] [+N] [-N]                  source [-p path] filename [argument>
  disown [-h] [-ar] [jobspec ... | pid >  test [expr]
  echo [-neE] [arg ...]                   time [-p] pipeline
- enable [-a] [-dnps] [-f filename] [na>  times
+ enable [-a] [-nps] [name ...]           times
  eval [arg ...]                          trap [-Plp] [[action] signal_spec ..>
  exec [-cl] [-a name] [command [argume>  true
  exit [n]                                type [-afptP] name [name ...]
@@ -492,5 +490,5 @@ popd: usage: popd [-n] [+N | -N]
 ./builtins12.sub: line 36: popd: +8: directory stack index out of range
 /tmp /
 /
-./builtins.tests: line 325: exit: status: numeric argument required
+./builtins.tests: line 323: exit: status: numeric argument required
 after non-numeric arg to exit: 2

@@ -335,7 +335,7 @@ sh_chkwrite (int s)
 
 /* Convert a WORD_LIST into a C-style argv.  Return the number of elements
    in the list in *IP, if IP is non-null.  A convenience function for
-   loadable builtins; also used by `test'. */
+   `test'. */
 char **
 make_builtin_argv (WORD_LIST *list, int *ip)
 {
@@ -859,10 +859,8 @@ builtin_address_internal (const char *name, int disabled_okay)
       if (j == 0)
 	{
 	  /* It must have a function pointer.  It must be enabled, or we
-	     must have explicitly allowed disabled functions to be found,
-	     and it must not have been deleted. */
+	     must have explicitly allowed disabled functions to be found. */
 	  if (shell_builtins[mid].function &&
-	      ((shell_builtins[mid].flags & BUILTIN_DELETED) == 0) &&
 	      ((shell_builtins[mid].flags & BUILTIN_ENABLED) || disabled_okay))
 	    return (&shell_builtins[mid]);
 	  else

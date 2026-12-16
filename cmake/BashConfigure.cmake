@@ -165,10 +165,6 @@ if(host_os MATCHES "^sco3\\.2v[45]")
 endif()
 option(BASH_MEM_SCRAMBLE "scramble memory on calls to malloc and free" ${_memscramble})
 option(BASH_PROFILING "allow profiling with gprof" OFF)
-# There is no static link: a statically linked bash cannot resolve the
-# symbols of the builtins `enable -f` loads (no dynamic symbol table), and
-# loading shared objects is not optional.
-
 # Packages: --with-bash-malloc, --with-afs, --with-included-gettext.
 set(_bash_malloc ON)
 foreach(_pattern "^alpha" "[Cc]ray" "-osf1" "-dgux" "^sparc-svr4" "^m68k-sysv$"
@@ -825,27 +821,6 @@ if(am_cv_func_iconv STREQUAL "yes")
   set(BASH_CHECK_LIBS "${_save}")
 endif()
 bash_check_sizeof(wchar_t SIZEOF_WCHAR_T)
-
-# --- the dynamic loading library functions in libc and libdl ----------------
-# enable -f loads builtins from shared objects on every system bash is built
-# for: <dlfcn.h> and dlopen, dlsym, dlclose and dlerror are required, in libc
-# or in libdl.
-bash_header_compiles(_found dlfcn.h "${BASH_INCLUDES_DEFAULT}")
-if(NOT _found)
-  message(FATAL_ERROR "bash requires <dlfcn.h>: enable -f loads builtins from shared objects")
-endif()
-bash_check_lib(dl dlopen)
-if(ac_cv_lib_dl_dlopen)
-  bash_define(HAVE_LIBDL)
-  list(PREPEND BASH_CHECK_LIBS dl)
-  list(APPEND BASH_LIBS dl)
-endif()
-foreach(_func dlopen dlsym dlclose dlerror)
-  bash_func_links(${_func})
-  if(NOT ac_cv_func_${_func})
-    message(FATAL_ERROR "bash requires ${_func} (in libc or libdl): enable -f loads builtins from shared objects")
-  endif()
-endforeach()
 
 # Network functions: inet_aton again, this time with the headers.
 if(NOT ac_cv_func_inet_aton)

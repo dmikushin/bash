@@ -321,8 +321,7 @@ show_manpage (char *name, int i)
       if (line[j] == '\n')
 	break;
     }
-  /* If the line doesn't end with a newline, e.g., if it's a loadable builtin,
-     add one. */
+  /* If the line doesn't end with a newline, add one. */
   if (line[j] != '\n')
     putchar ('\n');
   printf ("\n");

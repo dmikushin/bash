@@ -91,7 +91,7 @@ if(BASH_AUTO_CFLAGS AND BASH_GCC)
   set(STYLE_CFLAGS -Wno-parentheses -Wno-format-security)
 endif()
 # configure's PROFILE_FLAGS: compiled into the shell and the libraries whose
-# Makefiles named it (not intl, the loadables or the
+# Makefiles named it (not intl or the
 # top-level build tools), and linked into bash.
 set(BASH_PROFILE_FLAGS "")
 if(BASH_PROFILING)
@@ -116,27 +116,6 @@ set(BASH_SYSTEM_DEFINITIONS
 # finds libintl.h through BASH_INTL_INCLUDES.
 if(USE_INCLUDED_LIBINTL)
   add_subdirectory(lib/intl)
-endif()
-
-# How a loadable builtin (enable -f) is compiled and linked, for bash.pc and
-# the loadables' Makefile.inc, under the SHOBJ_* names those files have always
-# given them: CMake's flags for a shared library on this platform, and on
-# macOS a bundle that resolves bash's symbols when it is loaded. Every
-# platform bash is built for loads shared objects (dlopen is required, see
-# cmake/BashConfigure.cmake), so there is no "unsupported" case.
-set(SHOBJ_CC "${CMAKE_C_COMPILER}")
-set(SHOBJ_LD "\${CC}")
-set(SHOBJ_XLDFLAGS "")
-set(SHOBJ_LIBS "")
-if(APPLE)
-  set(SHOBJ_CFLAGS -fno-common)
-  set(SHOBJ_LDFLAGS "-dynamiclib -dynamic -undefined dynamic_lookup")
-else()
-  set(SHOBJ_CFLAGS "${CMAKE_SHARED_LIBRARY_C_FLAGS}")
-  set(SHOBJ_LDFLAGS "${CMAKE_SHARED_LIBRARY_CREATE_C_FLAGS}")
-  if(CMAKE_SHARED_LIBRARY_SONAME_C_FLAG)
-    string(APPEND SHOBJ_LDFLAGS " ${CMAKE_SHARED_LIBRARY_SONAME_C_FLAG}$@")
-  endif()
 endif()
 
 # Host tools: programs bash's build runs to generate sources, compiled like
@@ -218,13 +197,7 @@ target_include_directories(bash PRIVATE
   "${PROJECT_SOURCE_DIR}/lib" ${BASH_INTL_INCLUDES})
 target_compile_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
 target_link_options(bash PRIVATE ${BASH_PROFILE_FLAGS})
-# configure's LOCAL_LDFLAGS: -rdynamic (on Linux and the BSDs) exports bash's
-# symbols to the loadable builtins enable -f loads.
-if(LOCAL_LDFLAGS STREQUAL "-rdynamic")
-  set_target_properties(bash PROPERTIES ENABLE_EXPORTS ON DEFINE_SYMBOL "")
-else()
-  target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
-endif()
+target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
 
 # The link order of the Makefile's LIBS: builtins, glob, sh, tilde, malloc,
 # intl, iconv, the local libraries, and what configure added (-ldl ...).
@@ -280,9 +253,6 @@ if(BASH_TESTS)
   set_tests_properties(bash-tests PROPERTIES TIMEOUT 3600)
 endif()
 
-# --- loadable builtins ---------------------------------------------------------
-add_subdirectory(examples/loadables)
-
 # --- installation --------------------------------------------------------------
 install(TARGETS bash DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES CHANGES COMPAT NEWS POSIX RBASH README doc/FAQ doc/INTRO
@@ -312,31 +282,3 @@ if(USE_NLS)
   endforeach()
 endif()
 
-# The headers loadable builtins compile against: installed with the loadable
-# builtins, as `make install` did through their install-dev, and on their
-# own with `cmake --install build --component headers` (`make
-# install-headers`).
-set(BASH_HEADERSDIR "${CMAKE_INSTALL_INCLUDEDIR}/${PACKAGE_NAME}")
-
-install(FILES
-  shell.h bashjmp.h command.h syntax.h general.h error.h
-  variables.h array.h assoc.h arrayfunc.h quit.h dispose_cmd.h
-  make_cmd.h subst.h sig.h externs.h builtins.h
-  bashtypes.h xmalloc.h config-top.h config-bot.h
-  bashintl.h bashansi.h alias.h hashlib.h
-  conftypes.h unwind_prot.h jobs.h siglist.h
-  execute_cmd.h y.tab.h
-  "${PROJECT_BINARY_DIR}/signames.h" "${PROJECT_BINARY_DIR}/config.h"
-  "${PROJECT_BINARY_DIR}/pathnames.h" "${PROJECT_BINARY_DIR}/version.h"
-  DESTINATION ${BASH_HEADERSDIR} COMPONENT headers)
-install(FILES
-  include/posixstat.h include/ansi_stdlib.h include/filecntl.h include/posixdir.h
-  include/memalloc.h include/stdc.h include/posixjmp.h include/posixwait.h
-  include/posixtime.h include/systimes.h include/unionwait.h include/maxpath.h
-  include/shtty.h include/typemax.h include/ocache.h include/chartypes.h
-  include/gettext.h include/shmbchar.h include/shmbutil.h include/stat-time.h
-  include/posixselect.h include/timer.h include/unlocked-io.h
-  DESTINATION ${BASH_HEADERSDIR}/include COMPONENT headers)
-install(FILES builtins/bashgetopt.h builtins/common.h builtins/getopt.h
-  "${PROJECT_BINARY_DIR}/builtins/builtext.h"
-  DESTINATION ${BASH_HEADERSDIR}/builtins COMPONENT headers)

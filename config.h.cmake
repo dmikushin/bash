@@ -1097,8 +1097,6 @@
 
 /* Presence of certain system libraries. */
 
-#cmakedefine HAVE_LIBDL @HAVE_LIBDL@
-
 #cmakedefine HAVE_LIBSUN @HAVE_LIBSUN@
 
 #cmakedefine HAVE_LIBSOCKET @HAVE_LIBSOCKET@

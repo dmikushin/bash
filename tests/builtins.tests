@@ -123,8 +123,6 @@ builtin)	echo enable test worked ;;
 *)	echo oops -- enable test failed ;;
 esac
 
-enable -d notbuiltin
-enable -d test
 
 # test options to exec
 (exec -a specialname ${THIS_SH} -c 'echo $0' )

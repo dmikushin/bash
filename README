@@ -99,11 +99,6 @@ https://github.com/scop/bash-completion.
 
 If it's not a package from your vendor, you may install the included version.
 
-There are a number of example dynamically loadable builtin commands in the
-examples/loadables subdirectory. These are built and installed when bash is
-installed. If you want to test or experiment with these builtins before
-installing bash, you can run `make loadables' to build them.
-
 Enjoy!
 
 Chet Ramey

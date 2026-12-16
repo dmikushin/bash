@@ -559,8 +559,6 @@ main (int argc, char **argv, char **env)
   set_default_lang ();
   set_default_locale_vars ();
 
-  compat_init ();
-
   top_level_arg_index = arg_index;
   old_errexit_flag = exit_immediately_on_error;
 

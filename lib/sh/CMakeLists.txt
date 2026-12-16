@@ -9,7 +9,7 @@ add_library(bash-sh STATIC
   fmtullong.c fmtumax.c zcatfd.c zmapfd.c wcsdup.c
   fpurge.c zgetline.c mbscmp.c mbsncmp.c uconvert.c ufuncs.c casemod.c
   input_avail.c mbscasecmp.c fnxform.c unicode.c shmbchar.c strvis.c
-  strscpy.c anonfile.c compat.c
+  strscpy.c anonfile.c
   utf8.c random.c gettimeofday.c timers.c wcsnwidth.c)
 list(REMOVE_DUPLICATES BASH_LIBOBJS)
 foreach(_object IN LISTS BASH_LIBOBJS)

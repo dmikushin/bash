@@ -2,8 +2,7 @@ Basic Installation
 ==================
 
 These are installation instructions for Bash.  Bash builds with CMake
-(version 3.25 or later) and a C compiler, on a system that loads shared
-objects with ‘dlopen’ (‘enable -f’ needs it).
+(version 3.25 or later) and a C compiler.
 
 The simplest way to compile Bash is:
 
@@ -23,14 +22,12 @@ The simplest way to compile Bash is:
 
   4. Type ‘cmake --install build’ to install ‘bash’ and ‘bashbug’.  This
      will also install the manual pages and Info file, message
-     translation files, some supplemental documentation, a number of
-     example loadable builtin commands, and a set of header files for
-     developing loadable builtins.  You may need additional privileges
+     translation files and some supplemental documentation.  You may
+     need additional privileges
      to install ‘bash’ to your desired destination, which may require
      ‘sudo cmake --install build’.  More information about controlling
      the locations where ‘bash’ and other files are installed is below
-     (*note Installation Names::).  The header files and ‘bash.pc’ are
-     installed by ‘cmake --install build --component headers’.
+     (*note Installation Names::).
 
 The configuration step checks what the system provides, the way the
 ‘configure’ script of earlier releases did, with the same test programs
@@ -96,8 +93,6 @@ documentation directory, or ‘-DBASH_HTMLDIR=PATH’.  The ‘DESTDIR’ enviro
 into a staging tree:
 
      DESTDIR=/tmp/stage cmake --install build
-
-The loadable builtins are installed into ‘LIBDIR/bash’.
 
 The documentation in ‘doc’ ships formatted; ‘cmake --build build
 --target doc’ formats it again (with groff, makeinfo and texi2dvi).

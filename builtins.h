@@ -39,8 +39,6 @@
 
 /* Flags describing various things about a builtin. */
 #define BUILTIN_ENABLED 0x01	/* This builtin is enabled. */
-#define BUILTIN_DELETED 0x02	/* This has been deleted with enable -d. */
-#define STATIC_BUILTIN  0x04	/* This builtin is not dynamically loaded. */
 #define SPECIAL_BUILTIN 0x08	/* This is a Posix `special' builtin. */
 #define ASSIGNMENT_BUILTIN 0x10	/* This builtin takes assignment statements. */
 #define POSIX_BUILTIN	0x20	/* This builtins is special in the Posix command search order. */
@@ -56,7 +54,7 @@ struct builtin {
   int flags;			/* One of the #defines above. */
   char * const *long_doc;	/* NULL terminated array of strings. */
   const char *short_doc;	/* Short version of documentation. */
-  char *handle;			/* for future use */
+  char *handle;			/* gen-helpfiles: the help file's name */
 };
 
 /* Found in builtins.c, created by builtins/mkbuiltins. */

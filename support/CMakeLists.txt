@@ -1,4 +1,4 @@
-# man2html, bashbug and bash.pc.
+# man2html and bashbug.
 
 # man2html turns the manual pages into HTML; built with the shell, as
 # `make all` did.
@@ -22,15 +22,3 @@ file(CHMOD "${PROJECT_BINARY_DIR}/bashbug"
   WORLD_READ WORLD_EXECUTE)
 install(PROGRAMS "${PROJECT_BINARY_DIR}/bashbug" DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-# bash.pc: how a loadable builtin compiles against the installed headers.
-set(prefix "${CMAKE_INSTALL_PREFIX}")
-set(exec_prefix "\${prefix}")
-set(includedir "\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
-set(libdir "\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}")
-set(loadablesdir "\${libdir}/bash")
-set(DEFS -DHAVE_CONFIG_H)
-set(LOCAL_DEFS -DSHELL)
-list(JOIN LOCAL_CFLAGS " " LOCAL_CFLAGS)
-configure_file(bash.pc.in "${PROJECT_BINARY_DIR}/bash.pc" @ONLY)
-install(FILES "${PROJECT_BINARY_DIR}/bash.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
-  COMPONENT headers)

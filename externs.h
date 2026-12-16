@@ -208,9 +208,6 @@ extern void clock_t_to_secs (clock_t, time_t *, long *);
 extern void print_clock_t (FILE *, clock_t);
 #endif
 
-/* Declarations for functions defined in lib/sh/compat.c */
-extern int compat_init (void);
-
 /* Declarations for functions defined in lib/sh/dprintf.c */
 #if !defined (HAVE_DPRINTF)
 extern void dprintf (int, const char *, ...)  __attribute__((__format__ (printf, 2, 3)));
@@ -560,11 +557,6 @@ extern void zsyncfd (int);
 
 /* declarations for functions defined in lib/sh/zwrite.c */
 extern int zwrite (int, char *, size_t);
-
-/* compatibility functions for existing loadable builtins, from compat.c */
-extern int legal_number (const char *, intmax_t *);
-extern int legal_identifier (const char *);
-extern int legal_alias_name (const char *, int);
 
 /* declarations for functions defined in lib/glob/gmisc.c */
 extern int match_pattern_char (char *, char *, int);
