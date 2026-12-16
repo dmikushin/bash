@@ -261,15 +261,6 @@ sh_badjob (const char *s)
 }
 
 void
-sh_nojobs (const char *s)
-{
-  if (s)
-    builtin_error (_("%s: no job control"), s);
-  else
-    builtin_error (_("no job control"));
-}
-
-void
 sh_invalidjob (const char *s)
 {
   builtin_error (_("%s: invalid job specification"), s);

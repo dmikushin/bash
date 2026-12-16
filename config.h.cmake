@@ -398,8 +398,6 @@
 
 #cmakedefine FIONREAD_IN_SYS_IOCTL @FIONREAD_IN_SYS_IOCTL@
 
-#cmakedefine GWINSZ_IN_SYS_IOCTL @GWINSZ_IN_SYS_IOCTL@
-
 #cmakedefine TM_IN_SYS_TIME @TM_IN_SYS_TIME@
 
 #cmakedefine SPEED_T_IN_SYS_TYPES @SPEED_T_IN_SYS_TYPES@
@@ -889,9 +887,6 @@
 /* Define if you have the tcgetattr function.  */
 #cmakedefine HAVE_TCGETATTR @HAVE_TCGETATTR@
 
-/* Define if you have the tcgetpgrp function.  */
-#cmakedefine HAVE_TCGETPGRP @HAVE_TCGETPGRP@
-
 /* Define if you have the times function.  */
 #cmakedefine HAVE_TIMES @HAVE_TIMES@
 
@@ -1044,8 +1039,6 @@
 /* Define if you have the <sys/param.h> header file.  */
 #cmakedefine HAVE_SYS_PARAM_H @HAVE_SYS_PARAM_H@
 
-/* Define if you have the <sys/pte.h> header file.  */
-/* Define if you have the <sys/ptem.h> header file.  */
 /* Define if you have the <sys/random.h> header file.  */
 #cmakedefine HAVE_SYS_RANDOM_H @HAVE_SYS_RANDOM_H@
 
@@ -1061,7 +1054,6 @@
 /* Define if you have the <sys/stat.h> header file. */
 #cmakedefine HAVE_SYS_STAT_H @HAVE_SYS_STAT_H@
 
-/* Define if you have the <sys/stream.h> header file.  */
 /* Define if you have <sys/time.h> */
 #cmakedefine HAVE_SYS_TIME_H @HAVE_SYS_TIME_H@
 

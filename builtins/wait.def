@@ -39,8 +39,8 @@ for which the exit status is returned is assigned to the variable VAR
 named by the option argument. The variable will be unset initially, before
 any assignment. This is useful only when the -n option is supplied.
 
-If the -f option is supplied, and job control is enabled, waits for the
-specified ID to terminate, instead of waiting for it to change status.
+If the -f option is supplied, waits for the specified ID to terminate,
+instead of waiting for it to change status.
 
 Exit Status:
 Returns the status of the last ID; fails if ID is invalid or an invalid

@@ -944,8 +944,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 	/* If we forked to do the command, then we must wait_for ()
 	   the child. */
 
-	/* XXX - this is something to watch out for if there are problems
-	   when the shell is compiled without job control.  Don't worry about
+	/* XXX - Don't worry about
 	   whether or not last_made_pid == last_pid; already_making_children
 	   tells us whether or not there are unwaited-for children to wait
 	   for and reap. */
@@ -2692,9 +2691,8 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
 
   begin_unwind_frame ("lastpipe-exec");
   lstdin = -2;		/* -1 is special, meaning fd 0 is closed */
-  /* If the `lastpipe' option is set with shopt, and job control is not
-     enabled, execute the last element of non-async pipelines in the
-     current shell environment. */
+  /* If the `lastpipe' option is set with shopt, execute the last element of
+     non-async pipelines in the current shell environment. */
   /* prev can be 0 if fd 0 was closed when this function was executed. prev
      will never be 0 at this point if fd 0 was valid when this function was
      executed (though we check above). */

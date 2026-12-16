@@ -628,8 +628,7 @@ sigint_sighandler (int sig)
   if (interrupt_state == 0)
     ADDINTERRUPT;
 
-  /* We will get here in interactive shells with job control active; allow
-     an interactive wait to be interrupted.  wait_intr_flag is only set during
+  /* Allow an interactive wait to be interrupted.  wait_intr_flag is only set during
      the execution of the wait builtin and when wait_intr_buf is valid. */
   if (wait_intr_flag)
     {

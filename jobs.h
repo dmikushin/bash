@@ -285,8 +285,6 @@ extern void list_running_jobs (int);
 
 extern pid_t make_child (char *, int);
 
-extern int get_tty_state (void);
-extern int set_tty_state (void);
 
 extern int job_exit_status (int);
 extern int job_exit_signal (int);

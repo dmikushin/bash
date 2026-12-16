@@ -5146,8 +5146,6 @@ static size_t token_buffer_size;
 /* Command to read_token () explaining what we want it to do. */
 #define READ 0
 #define RESET 1
-#define prompt_is_ps1 \
-      (!prompt_string_pointer || prompt_string_pointer == &ps1_prompt)
 
 /* Function for yyparse to call.  yylex keeps track of
    the last two tokens read, and calls read_token.  */

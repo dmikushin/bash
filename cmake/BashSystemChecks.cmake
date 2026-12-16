@@ -898,21 +898,6 @@ if(bash_cv_sys_named_pipes STREQUAL "missing")
   bash_define(NAMED_PIPES_MISSING)
 endif()
 
-# AC_HEADER_TIOCGWINSZ
-bash_try(COMPILE ac_cv_sys_tiocgwinsz_in_termios_h "${BASH_INCLUDES_DEFAULT}
-#include <termios.h>
-const int tiocgwinsz = TIOCGWINSZ;
-")
-if(NOT ac_cv_sys_tiocgwinsz_in_termios_h)
-  bash_try(COMPILE ac_cv_sys_tiocgwinsz_in_sys_ioctl_h "${BASH_INCLUDES_DEFAULT}
-#include <sys/ioctl.h>
-const int tiocgwinsz = TIOCGWINSZ;
-")
-  if(ac_cv_sys_tiocgwinsz_in_sys_ioctl_h)
-    bash_define(GWINSZ_IN_SYS_IOCTL)
-  endif()
-endif()
-
 # BASH_HAVE_TIOCSTAT and BASH_HAVE_FIONREAD
 foreach(_pair "TIOCSTAT;TIOCSTAT_IN_SYS_IOCTL" "FIONREAD;FIONREAD_IN_SYS_IOCTL")
   list(GET _pair 0 _macro)

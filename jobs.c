@@ -213,7 +213,6 @@ int want_job_notifications = 0;
 
 /* Functions local to this file. */
 
-void debug_print_pgrps (void);
 
 static sighandler wait_sigint_handler (int);
 static sighandler sigchld_handler (int);
@@ -574,9 +573,7 @@ stop_pipeline (int async, COMMAND *deferred)
       the_pipeline = (PROCESS *)NULL;
       newjob->pgrp = pipeline_pgrp;
 
-      /* Invariant: if the shell is executing a command substitution when
-	 job control is enabled, pipeline_pgrp == shell_pgrp.
-	 Other parts of the shell assume this. */
+      /* pipeline_pgrp is shell_pgrp or 0 here. */
       if (pipeline_pgrp != shell_pgrp)
 	pipeline_pgrp = 0;
 
@@ -2801,10 +2798,9 @@ itrace("wait_for: blocking wait for %d returns %d child = %p", (int)pid, r, chil
 	    }
 	}
 
-      /* If the shell is interactive, and job control is disabled, see
-	 if the foreground process has died due to SIGINT and jump out
-	 of the wait loop if it has.  waitchld has already restored the
-	 old SIGINT signal handler. */
+      /* If the shell is interactive, see if the foreground process has
+	 died due to SIGINT and jump out of the wait loop if it has.
+	 waitchld has already restored the old SIGINT signal handler. */
       if (interactive)
 	QUIT;
       /* Check for terminating signals and exit the shell if we receive one */
@@ -3930,8 +3926,9 @@ notify_of_job_status (int wanted)
 		((DEADJOB (job) && IS_FOREGROUND (job) == 0) || STOPPED (job)))
 	    continue;
 
-	  /* If job control is disabled, don't print the status messages.
-	     Mark dead jobs as notified so that they get cleaned up.  If
+	  /* An interactive shell does not print the status messages (there is
+	     no job control).  Mark dead jobs as notified so that they get
+	     cleaned up.  If
 	     startup_state == 2 and subshell_environment has the
 	     SUBSHELL_COMSUB bit turned on, we were started to run a command
 	     substitution, so don't print anything.
@@ -3995,8 +3992,7 @@ notify_of_job_status (int wanted)
 		  jobs[job]->flags |= J_NOTIFIED;
 		}
 
-	      /* Interactive shells without job control enabled are handled
-		 above. */
+	      /* Interactive shells are handled above. */
 	      /* XXX - this is a catch-all in case we missed a state */
 	      else
 {
@@ -4041,7 +4037,8 @@ maybe_print_job_notifications (int job)
     notify_of_job_status (job);
 }
 
-/* Initialize the job control mechanism, and set up the tty stuff. */
+/* Initialize the job table's process-wide state: the shell's process group
+   (every child stays in it) and the SIGCHLD handler. */
 void
 initialize_jobs (void)
 {

@@ -533,8 +533,6 @@ extern size_t utf8_mbstrlen (const char *);
 extern int wcsnwidth (const wchar_t *, size_t, size_t);
 #endif
 
-/* declarations for functions defined in lib/sh/winsize.c */
-
 /* declarations for functions defined in lib/sh/zcatfd.c */
 extern int zcatfd (int, int, const char *);
 

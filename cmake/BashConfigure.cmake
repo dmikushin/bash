@@ -671,7 +671,7 @@ bash_check_funcs(dup2 eaccess fcntl getdtablesize getentropy getgroups
   getrusage gettimeofday kill killpg lstat nanosleep
   pselect readlink
   select setdtablesize setitimer statfs
-  tcgetpgrp uname ulimit waitpid)
+  uname ulimit waitpid)
 bash_replace_funcs(rename)
 
 # C library functions.
