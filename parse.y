@@ -59,7 +59,6 @@
 #include "shmbutil.h"
 
 
-
 #  include "jobs.h"
 
 #if defined (ALIAS)

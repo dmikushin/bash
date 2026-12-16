@@ -17,7 +17,6 @@ foreach(_header stdint inttypes)
     bash_func_alloca()
     bash_check_funcs(getpagesize symlink uselocale vprintf alarm fpurge __fpurge
       snprintf vsnprintf)
-    bash_func_mmap()
     # gt_INTDIV0
     bash_try(RUN gt_cv_int_divbyzero_sigfpe [[
 #include <stdlib.h> /* for exit() */

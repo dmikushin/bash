@@ -120,10 +120,6 @@
    default (except for echo; that is controlled separately). */
 #cmakedefine STRICT_POSIX @STRICT_POSIX@
 
-/* Define MEMSCRAMBLE if you want the bash malloc and free to scramble
-   memory contents on malloc() and free(). */
-#cmakedefine MEMSCRAMBLE @MEMSCRAMBLE@
-
 /* Define for case-modifying variable attributes; variables modified on
    assignment */
 #cmakedefine CASEMOD_ATTRS @CASEMOD_ATTRS@
@@ -230,14 +226,6 @@
 #cmakedefine _MINIX @_MINIX@
 
 /* Memory management functions. */
-
-/* Define if using the bash version of malloc in lib/malloc/malloc.c */
-#cmakedefine USING_BASH_MALLOC @USING_BASH_MALLOC@
-
-#cmakedefine DISABLE_MALLOC_WRAPPERS @DISABLE_MALLOC_WRAPPERS@
-
-/* Define if using alloca.c.  */
-#cmakedefine C_ALLOCA @C_ALLOCA@
 
 /* Define to one of _getb67, GETB67, getb67 for Cray-2 and Cray-YMP systems.
    This function is required for alloca.c support on those systems.  */
@@ -351,15 +339,6 @@
 
 /* Characteristics of the machine archictecture. */
 
-/* If using the C implementation of alloca, define if you know the
-   direction of stack growth for your system; otherwise it will be
-   automatically deduced at run-time.
-	STACK_DIRECTION > 0 => grows toward higher addresses
-	STACK_DIRECTION < 0 => grows toward lower addresses
-	STACK_DIRECTION = 0 => direction of growth unknown
- */
-#cmakedefine STACK_DIRECTION @STACK_DIRECTION@
-
 /* Define if the machine architecture is big-endian. */
 #cmakedefine WORDS_BIGENDIAN @WORDS_BIGENDIAN@
 
@@ -437,13 +416,11 @@
 /* Define if you have <linux/audit.h> and it defines AUDIT_USER_TTY */
 @BASH_CONFIG_LINE_HAVE_DECL_AUDIT_USER_TTY@
 
-@BASH_CONFIG_LINE_HAVE_DECL_BRK@
 
 @BASH_CONFIG_LINE_HAVE_DECL_CONFSTR@
 
 @BASH_CONFIG_LINE_HAVE_DECL_PRINTF@
 
-@BASH_CONFIG_LINE_HAVE_DECL_SBRK@
 
 @BASH_CONFIG_LINE_HAVE_DECL_STRCPY@
 
@@ -764,9 +741,6 @@
 
 /* Define if you have the rename function. */
 #cmakedefine HAVE_RENAME @HAVE_RENAME@
-
-/* Define if you have the sbrk function. */
-#cmakedefine HAVE_SBRK @HAVE_SBRK@
 
 /* Define if you have the select function.  */
 #cmakedefine HAVE_SELECT @HAVE_SELECT@
@@ -1135,12 +1109,6 @@
 
 /* Define if you have the `localeconv' function. */
 #cmakedefine HAVE_LOCALECONV @HAVE_LOCALECONV@
-
-/* Define if you have a working `mmap' system call. */
-#cmakedefine HAVE_MMAP @HAVE_MMAP@
-
-/* Define if you have the `mremap' function. */
-#cmakedefine HAVE_MREMAP @HAVE_MREMAP@
 
 /* Define if you have the `nanosleep' function. */
 #cmakedefine HAVE_NANOSLEEP @HAVE_NANOSLEEP@

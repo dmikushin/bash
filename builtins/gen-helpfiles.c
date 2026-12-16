@@ -59,14 +59,6 @@
 #include "../builtins.h"
 #include "tmpbuiltins.h"
 
-#if defined (USING_BASH_MALLOC)
-#undef xmalloc
-#undef xrealloc
-#undef xfree
-
-#undef malloc
-#undef free		/* defined in xmalloc.h */
-#endif
 
 #ifndef errno
 extern int errno;

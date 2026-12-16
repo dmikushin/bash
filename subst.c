@@ -2354,7 +2354,6 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
 }
 
 
-
 #if 0
 /* UNUSED */
 /* Extract the name of the variable to bind to from the assignment string. */

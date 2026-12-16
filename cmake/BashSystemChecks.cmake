@@ -408,36 +408,6 @@ else()
   endif()
 endif()
 
-# BASH_FUNC_SBRK and BASH_FUNC_BRK: present and working.
-foreach(_func sbrk brk)
-  string(TOUPPER "${_func}" _id)
-  if(_func STREQUAL "sbrk")
-    set(_arg 4096)
-  else()
-    set(_arg 0)
-  endif()
-  bash_program(_text "#include <unistd.h>" " void *x = ${_func} (${_arg}); ")
-  bash_try(LINK ac_cv_func_${_func} "${_text}")
-  if(ac_cv_func_${_func})
-    bash_try(RUN bash_cv_func_${_func} "
-#include <stdlib.h>
-#include <unistd.h>
-
-int
-main(int c, char **v)
-{
-	void *x;
-
-	x = ${_func} (${_arg});
-	exit ((x == (void *)-1) ? 1 : 0);
-}
-")
-    if(bash_cv_func_${_func})
-      bash_define(HAVE_${_id} 1)
-    endif()
-  endif()
-endforeach()
-
 # BASH_FUNC_STRSIGNAL
 bash_program(_text "#include <sys/types.h>
 #include <signal.h>

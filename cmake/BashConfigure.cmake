@@ -159,32 +159,13 @@ else()
 endif()
 
 # Options that alter how bash is compiled and linked.
-set(_memscramble ON)
-if(host_os MATCHES "^sco3\\.2v[45]")
-  set(_memscramble OFF)
-endif()
-option(BASH_MEM_SCRAMBLE "scramble memory on calls to malloc and free" ${_memscramble})
 option(BASH_PROFILING "allow profiling with gprof" OFF)
-# Packages: --with-bash-malloc, --with-afs.
-set(_bash_malloc ON)
-foreach(_pattern "^alpha" "[Cc]ray" "-osf1" "-dgux" "^sparc-svr4" "^m68k-sysv$"
-    "-bsdi2\\.1$" "-bsdi3\\.." "-opennt" "-interix" "-beos" "^sparc-linux" "-aix"
-    "-cygwin" "^msys" "^aarch64-freebsd" "^riscv.*-freebsd" "-nextstep" "-openstep"
-    "-macos" "-rhapsody" "-darwin" "-machten4$" "-qnx" "-nsk" "-haiku" "-genode"
-    "^i370-")
-  if("${host_cpu}-${host_os}" MATCHES "${_pattern}")
-    set(_bash_malloc OFF)
-  endif()
-endforeach()
-option(BASH_MALLOC "use the Bash version of malloc" ${_bash_malloc})
+# Packages: --with-afs.
 option(BASH_AFS "if you are running AFS" OFF)
 
 set(DEBUGGER_START_FILE "${CMAKE_INSTALL_FULL_DATADIR}/bashdb/bashdb-main.inc" CACHE STRING
   "location of bash debugger initialization file")
 
-if(BASH_MALLOC)
-  bash_define(USING_BASH_MALLOC)
-endif()
 if(BASH_AFS)
   bash_define(AFS)
 endif()
@@ -251,9 +232,6 @@ if(BASH_SOURCE_FULLPATH_DEFAULT_ON)
   bash_define(BASH_SOURCE_FULLPATH_DEFAULT 1)
 else()
   bash_define(BASH_SOURCE_FULLPATH_DEFAULT 0)
-endif()
-if(BASH_MEM_SCRAMBLE)
-  bash_define(MEMSCRAMBLE)
 endif()
 
 # --- AC_USE_SYSTEM_EXTENSIONS ------------------------------------------------
@@ -700,8 +678,6 @@ bash_check_decls(AUDIT_USER_TTY INCLUDES "#include <linux/audit.h>\n")
 
 bash_check_decls(confstr)
 bash_check_decls(printf)
-bash_check_decls(brk)
-bash_check_decls(sbrk)
 bash_check_decls(setregid)
 bash_check_decls(strcpy)
 bash_check_decls(strsignal)
@@ -732,9 +708,6 @@ if(NOT ac_cv_func_working_mktime)
   list(APPEND BASH_LIBOBJS mktime)
 endif()
 
-
-# lib/malloc grows blocks in place with mremap.
-bash_check_funcs(mremap)
 
 # --- BASH_CHECK_MULTIBYTE ------------------------------------------------------
 bash_check_headers(wctype.h)

@@ -69,7 +69,7 @@ cross-compiled: build it on the system it is for.
 The former ‘make’ targets for special builds are compiler options now:
 ‘asan’, ‘ubsan’ and ‘lsan’ are ‘-DCMAKE_C_FLAGS=-fsanitize=address’
 (‘undefined’, ‘leak’) with the same ‘-DCMAKE_EXE_LINKER_FLAGS’; ‘gcov’
-is ‘--coverage’; ‘valgrind’ is ‘-DCMAKE_C_FLAGS=-DDISABLE_MALLOC_WRAPPERS’;
+is ‘--coverage’; ‘valgrind’ needs nothing special (the system malloc is used);
 ‘lint’ is a set of warning options in ‘CMAKE_C_FLAGS’.  ‘strip’ and
 ‘install-strip’ are ‘cmake --install build --strip’; there is no
 ‘uninstall’: ‘build/install_manifest.txt’ lists what was installed.
@@ -103,23 +103,12 @@ Optional Features
 The optional parts of Bash are CMake options, ‘-DBASH_FEATURE=ON’ or
 ‘-DBASH_FEATURE=OFF’, given when configuring.  Each corresponds to one
 ‘--enable-FEATURE’ or ‘--with-PACKAGE’ option of the former ‘configure’
-script: ‘--enable-alias’ is ‘BASH_ALIAS’, ‘--with-bash-malloc’ is
-‘BASH_MALLOC’.
+script: ‘--enable-alias’ is ‘BASH_ALIAS’.
 
 Here is a complete list of them.
 
 ‘-DBASH_AFS=ON’
      Define if you are using the Andrew File System from Transarc.
-
-‘-DBASH_MALLOC=ON’
-     Use the Bash version of ‘malloc’ in the directory ‘lib/malloc’.
-     This is not the same ‘malloc’ that appears in GNU libc, but a
-     custom version originally derived from the 4.2 BSD ‘malloc’.  This
-     ‘malloc’ is very fast, but wastes some space on each allocation,
-     though it uses several techniques to minimize the waste.  This
-     option is enabled by default.  The ‘NOTES’ file contains a list of
-     systems for which this should be turned off, and the build
-     disables this option automatically for a number of systems.
 
 ‘-DCMAKE_PREFIX_PATH=PREFIX’ (libiconv)
      Define this to make Bash look for libiconv in PREFIX instead of the

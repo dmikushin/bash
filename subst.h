@@ -337,7 +337,6 @@ extern char *cond_expand_word (WORD_DESC *, int);
 extern int skip_to_delim (const char *, int, const char *, int);
 
 
-
 /* Variables used to keep track of the characters in IFS. */
 extern SHELL_VAR *ifs_var;
 extern char *ifs_value;

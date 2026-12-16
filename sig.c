@@ -45,7 +45,6 @@
 #include "builtins/builtext.h"
 
 
-
 extern void initialize_siglist (void);
 extern void set_original_signal (int, SigHandler *);
 

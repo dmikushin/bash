@@ -516,8 +516,8 @@ function(bash_check_source out name)
   set(${out} "${text}" PARENT_SCOPE)
 endfunction()
 
-# AC_FUNC_ALLOCA: HAVE_ALLOCA_H and HAVE_ALLOCA, or the C alloca
-# (C_ALLOCA, STACK_DIRECTION) when the compiler has none.
+# AC_FUNC_ALLOCA: HAVE_ALLOCA_H and HAVE_ALLOCA. alloca is required (the
+# C emulation went with lib/malloc).
 function(bash_func_alloca)
   bash_program(text "#include <alloca.h>" "char *p = (char *) alloca (2 * sizeof (int));
 			  if (p) return 0;")
@@ -543,27 +543,10 @@ void *alloca (size_t);
 " "char *p = (char *) alloca (1);
 				    if (p) return 0;")
   bash_try(LINK ac_cv_func_alloca_works "${text}")
-  if(ac_cv_func_alloca_works)
-    bash_define(HAVE_ALLOCA)
-  else()
-    bash_define(C_ALLOCA)
-    # The program exits 0 when the stack grows up.
-    bash_check_source(text c_stack_direction.c)
-    bash_try_value(RUN ac_cv_c_stack_direction 1 -1 "${text}")
-    bash_define(STACK_DIRECTION ${ac_cv_c_stack_direction})
+  if(NOT ac_cv_func_alloca_works)
+    message(FATAL_ERROR "bash requires alloca")
   endif()
-  set(BASH_CONFDEFS "${BASH_CONFDEFS}" PARENT_SCOPE)
-  _bash_export_defines()
-endfunction()
-
-# AC_FUNC_MMAP: HAVE_MMAP when private fixed mappings behave.
-function(bash_func_mmap)
-  bash_check_funcs(getpagesize)
-  bash_check_source(text func_mmap_fixed_mapped.c)
-  bash_try(RUN ac_cv_func_mmap_fixed_mapped "${text}")
-  if(ac_cv_func_mmap_fixed_mapped)
-    bash_define(HAVE_MMAP)
-  endif()
+  bash_define(HAVE_ALLOCA)
   set(BASH_CONFDEFS "${BASH_CONFDEFS}" PARENT_SCOPE)
   _bash_export_defines()
 endfunction()

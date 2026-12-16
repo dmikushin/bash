@@ -65,7 +65,6 @@
 #  include <tilde/tilde.h>
 
 
-
 #define VARIABLES_HASH_BUCKETS	1024	/* must be power of two */
 #define FUNCTIONS_HASH_BUCKETS	512
 #define TEMPENV_HASH_BUCKETS	4	/* must be power of two */
@@ -224,7 +223,6 @@ static SHELL_VAR *get_bashpid (SHELL_VAR *);
 static SHELL_VAR *get_bash_argv0 (SHELL_VAR *);
 static SHELL_VAR *assign_bash_argv0 (SHELL_VAR *, char *, arrayind_t, char *);
 static void set_argv0 (void);
-
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
@@ -624,7 +622,6 @@ initialize_shell_variables (char **env, int privmode)
       if (temp_var && imported_p (temp_var))
 	sv_ignoreeof (temp_var->name);
     }
-
 
 
   /* Get the user's real and effective user ids. */
@@ -1478,7 +1475,6 @@ get_bash_command (SHELL_VAR *var)
 }
 
 
-
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
 static SHELL_VAR *
 assign_dirstack (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
@@ -1740,7 +1736,6 @@ initialize_dynamic_variables (void)
   VSETATTR (v, att_regenerate);
   INIT_DYNAMIC_VAR ("EPOCHREALTIME", (char *)NULL, get_epochrealtime, null_assign);
   VSETATTR (v, att_regenerate);
-
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
@@ -5647,13 +5642,11 @@ static struct name_and_function special_vars[] = {
   { "LC_TIME", sv_locale },
 
 
-
   { "OPTERR", sv_opterr },
   { "OPTIND", sv_optind },
 
   { "PATH", sv_path },
   { "POSIXLY_CORRECT", sv_strict_posix },
-
 
 
 #if defined (HAVE_TZSET)

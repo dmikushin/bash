@@ -929,11 +929,11 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 	   command immediately following its definition. */
 	dispose_used_env_vars ();
 
-#if (defined (ultrix) && defined (mips)) || defined (C_ALLOCA)
+#if defined (ultrix) && defined (mips)
 	/* Reclaim memory allocated with alloca () on machines which
 	   may be using the alloca emulation code. */
 	(void) alloca (0);
-#endif /* (ultrix && mips) || C_ALLOCA */
+#endif /* ultrix && mips */
 
 	/* If we forked to do the command, then we must wait_for ()
 	   the child. */

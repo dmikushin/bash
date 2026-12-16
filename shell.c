@@ -63,14 +63,6 @@
 #include "execute_cmd.h"
 #include "findcmd.h"
 
-#if defined (USING_BASH_MALLOC) && defined (DEBUG) && !defined (DISABLE_MALLOC_WRAPPERS)
-#  include <malloc/shmalloc.h>
-#elif defined (MALLOC_DEBUG) && defined (USING_BASH_MALLOC)
-#  include <malloc/shmalloc.h>
-#endif
-
-
-
 #include <tilde/tilde.h>
 #include <glob/strmatch.h>
 
@@ -89,7 +81,6 @@ extern int errno;
 #if defined (NO_MAIN_ENV_ARG)
 extern char **environ;	/* used if no third argument to main() */
 #endif
-
 
 /* Non-zero means that this shell has already been run; i.e. you should
    call shell_reinitialize () if you need to start afresh. */
@@ -284,8 +275,6 @@ int want_pending_command;	/* -c flag supplied */
 char *command_execution_string;	/* argument to -c option */
 char *shell_script_filename; 	/* shell script */
 
-int malloc_trace_at_exit = 0;
-
 static int shell_reinitialized = 0;
 
 static FILE *default_input;
@@ -314,7 +303,6 @@ static int run_wordexp (char *);
 #endif
 
 static int uidget (void);
-
 
 static void init_interactive (void);
 static void init_noninteractive (void);
@@ -379,10 +367,6 @@ main (int argc, char **argv, char **env)
     exit (2);
 
   xtrace_init ();
-
-#if defined (USING_BASH_MALLOC) && defined (DEBUG) && !defined (DISABLE_MALLOC_WRAPPERS)
-  malloc_set_register (1);	/* XXX - change to 1 for malloc debugging */
-#endif
 
   check_dev_tty ();
 
@@ -902,7 +886,6 @@ exit_shell (int s)
   unlink_all_fifos ();
 #endif /* PROCESS_SUBSTITUTION */
 
-
 #if defined (COPROCESS_SUPPORT)
   coproc_flush ();
 #endif
@@ -921,11 +904,6 @@ exit_shell (int s)
 void
 sh_exit (int s)
 {
-#if defined (MALLOC_DEBUG) && defined (USING_BASH_MALLOC)
-  if (malloc_trace_at_exit && (subshell_environment & (SUBSHELL_COMSUB|SUBSHELL_PROCSUB)) == 0)
-    trace_malloc_stats (get_name_for_error (), NULL);
-  /* mlocation_write_table (); */
-#endif
 
   exit (s);
 }
@@ -1834,7 +1812,6 @@ shell_reinitialize (void)
   reset_shopt_options ();
 #endif
 
-
 #if defined (RESTRICTED_SHELL)
   restricted = 0;
 #endif /* RESTRICTED_SHELL */
@@ -1849,7 +1826,6 @@ shell_reinitialize (void)
   delete_all_variables (shell_functions);
 
   reinit_special_variables ();
-
 
   shell_reinitialized = 1;
 }

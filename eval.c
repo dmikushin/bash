@@ -133,7 +133,7 @@ reader_loop (void)
       if (temporary_env)
 	dispose_used_env_vars ();
 
-#if (defined (ultrix) && defined (mips)) || defined (C_ALLOCA)
+#if defined (ultrix) && defined (mips)
       /* Attempt to reclaim memory allocated with alloca (). */
       (void) alloca (0);
 #endif

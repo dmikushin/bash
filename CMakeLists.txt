@@ -4,8 +4,7 @@
 # cmake/BashConfigure.cmake (with the test programs configure ran), the
 # templates configure substituted are configured with configure_file(), and
 # each directory's Makefile.in became its CMakeLists.txt. The options keep
-# configure's names: --enable-foo-bar is BASH_FOO_BAR, --with-bash-malloc is
-# BASH_MALLOC.
+# configure's names: --enable-foo-bar is BASH_FOO_BAR.
 cmake_minimum_required(VERSION 3.25)
 
 # configure's CFLAGS when none were given: "-g -O2", and with GCC the style
@@ -34,10 +33,8 @@ set(PACKAGE_URL "")   # AC_INIT named none
 
 # Debugging code is compiled in for alpha, beta, devel and rc releases.
 set(DEBUG "")
-set(MALLOC_DEBUG "")
 if(RELSTATUS MATCHES "^(alp|bet|dev|rc|releng|maint)")
   set(DEBUG -DDEBUG)
-  set(MALLOC_DEBUG -DMALLOC_DEBUG)
 endif()
 
 include(GNUInstallDirs)
@@ -96,7 +93,6 @@ set(BASH_PROFILE_FLAGS "")
 if(BASH_PROFILING)
   set(BASH_PROFILE_FLAGS -pg)
   set(DEBUG "")
-  set(MALLOC_DEBUG "")
 endif()
 
 # Every compilation sees config.h; the compile definitions configure passed
@@ -121,7 +117,7 @@ function(bash_build_tool name)
   target_include_directories(bash-${name} PRIVATE
     "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
     "${PROJECT_SOURCE_DIR}/lib")
-  target_compile_options(bash-${name} PRIVATE ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
+  target_compile_options(bash-${name} PRIVATE ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})
 endfunction()
 
 # mksignames writes signames.h, the table of signal names; it and the
@@ -150,7 +146,7 @@ target_compile_definitions(bash-buildversion PRIVATE ${BASH_SYSTEM_DEFINITIONS} 
 target_include_directories(bash-buildversion PRIVATE
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
   "${PROJECT_SOURCE_DIR}/lib")
-target_compile_options(bash-buildversion PRIVATE ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
+target_compile_options(bash-buildversion PRIVATE ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})
 bash_build_tool(bashversion support/bashversion.c $<TARGET_OBJECTS:bash-buildversion>)
 
 # --- the libraries -----------------------------------------------------------
@@ -158,12 +154,6 @@ add_subdirectory(builtins)
 add_subdirectory(lib/glob)
 add_subdirectory(lib/sh)
 add_subdirectory(lib/tilde)
-if(BASH_MALLOC)
-  add_subdirectory(lib/malloc)
-elseif(NOT ac_cv_func_alloca_works)
-  # Without the bash malloc, libmalloc.a carries only the C alloca.
-  add_subdirectory(lib/malloc)
-endif()
 
 # --- bash --------------------------------------------------------------------
 set(BASH_ARRAY_SOURCE array.c)
@@ -187,16 +177,12 @@ target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
 target_include_directories(bash PRIVATE
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
   "${PROJECT_SOURCE_DIR}/lib")
-target_compile_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG} ${MALLOC_DEBUG})
+target_compile_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})
 target_link_options(bash PRIVATE ${BASH_PROFILE_FLAGS})
 target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
 
-# The link order of the Makefile's LIBS: builtins, glob, sh, tilde, malloc,
-# iconv, the local libraries, and what configure added.
+# The link order of the Makefile's LIBS: builtins, glob, sh, tilde, iconv, the local libraries, and what configure added.
 set(BASH_LINK bash-builtins bash-glob bash-sh bash-tilde)
-if(TARGET bash-malloc)
-  list(APPEND BASH_LINK bash-malloc)
-endif()
 # LIBICONV: lib/sh converts \u escapes with iconv.
 list(APPEND BASH_LINK ${LIBICONV})
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})

@@ -30,25 +30,25 @@
 #  define HAVE_ALLOCA
 #endif
 
-#if defined (HAVE_ALLOCA_H) && !defined (HAVE_ALLOCA) && !defined (C_ALLOCA)
+#if defined (HAVE_ALLOCA_H) && !defined (HAVE_ALLOCA)
 #  define HAVE_ALLOCA
 #endif /* HAVE_ALLOCA_H && !HAVE_ALLOCA */
 
-#if defined (__GNUC__) && !defined (C_ALLOCA)
+#if defined (__GNUC__)
 #  undef alloca
 #  define alloca __builtin_alloca
-#else /* !__GNUC__ || C_ALLOCA */
-#  if defined (HAVE_ALLOCA_H) && !defined (C_ALLOCA)
+#else /* !__GNUC__ */
+#  if defined (HAVE_ALLOCA_H)
 #    if defined (IBMESA)
 #      include <malloc.h>
 #    else /* !IBMESA */
 #      include <alloca.h>
 #    endif /* !IBMESA */
-#  else  /* !HAVE_ALLOCA_H || C_ALLOCA */
+#  else  /* !HAVE_ALLOCA_H */
 #    if !defined (alloca)
 extern void *alloca (size_t);
 #    endif /* !alloca */
-#  endif /* !HAVE_ALLOCA_H || C_ALLOCA */
-#endif /* !__GNUC__ || C_ALLOCA */
+#  endif /* !HAVE_ALLOCA_H */
+#endif /* !__GNUC__ */
 
 #endif /* _MEMALLOC_H_ */

@@ -60,7 +60,6 @@ $END
 #include "bashgetopt.h"
 
 
-
 #define UNSETOPT	0
 #define SETOPT		1
 
@@ -93,7 +92,6 @@ extern int bash_source_fullpath;
 #if defined (EXTENDED_GLOB)
 extern int extended_glob;
 #endif
-
 
 
 #if defined (DEBUGGER)
@@ -321,9 +319,6 @@ reset_shopt_options (void)
 #if defined (ARRAY_VARS)
   expand_once_flag = array_expand_once = 0;
 #endif
-
-
-
 
 
 #if defined (DEFAULT_ECHO_TO_XPG) || defined (STRICT_POSIX)

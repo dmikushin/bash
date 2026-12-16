@@ -41,7 +41,6 @@ $PRODUCES set.c
 #include "bashgetopt.h"
 
 
-
 $BUILTIN set
 $FUNCTION set_builtin
 $SHORT_DOC set [-abefhknptuvxBCEPT] [-o option-name] [--] [-] [arg ...]
@@ -134,7 +133,6 @@ static void print_all_shell_variables (void);
 
 static int set_ignoreeof (int, char *);
 static int set_posix_mode (int, char *);
-
 
 
 static const char * const on = "on";
@@ -357,7 +355,6 @@ set_posix_mode (int on_or_off, char *option_name)
   sv_strict_posix ("POSIXLY_CORRECT");
   return (0);
 }
-
 
 
 int
