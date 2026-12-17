@@ -53,7 +53,6 @@ Bash::internal_getopt(WORD_LIST *list, char *opts)
 	 int c;
 	 char *cp;
 	int	plus;	/* nonzero means to handle +option */
-	static char errstr[3] = { '-', '\0', '\0' };
 
 	plus = *opts == '+';
 	if (plus)
@@ -89,14 +88,14 @@ Bash::internal_getopt(WORD_LIST *list, char *opts)
 			loptend = lcurrent->next;
 			return(-1);
 		}
-		errstr[0] = list_opttype = lcurrent->word->word[0];
+		getopt_errstr[0] = list_opttype = lcurrent->word->word[0];
 	}
 
 	list_optopt = c = lcurrent->word->word[sp];
 
 	if (c == ':' || (cp = strchr(opts, c)) == NULL) {
-		errstr[1] = c;
-		sh_invalidopt (errstr);		
+		getopt_errstr[1] = c;
+		sh_invalidopt (getopt_errstr);		
 		if (lcurrent->word->word[++sp] == '\0') {
 			lcurrent = lcurrent->next;
 			sp = 1;
@@ -132,8 +131,8 @@ Bash::internal_getopt(WORD_LIST *list, char *opts)
 			list_optflags = 0;
 			lcurrent = lcurrent->next;
 		} else {	/* lcurrent->next == NULL */
-			errstr[1] = c;
-			sh_needarg (errstr);
+			getopt_errstr[1] = c;
+			sh_needarg (getopt_errstr);
 			sp = 1;
 			list_optarg = (char *)NULL;
 			list_optflags = 0;
@@ -158,8 +157,8 @@ Bash::internal_getopt(WORD_LIST *list, char *opts)
 				list_optflags = lcurrent->word->flags;
 				lcurrent = lcurrent->next;
 			} else {
-				errstr[1] = c;
-				sh_neednumarg (errstr);
+				getopt_errstr[1] = c;
+				sh_neednumarg (getopt_errstr);
 				sp = 1;
 				list_optarg = (char *)NULL;
 				list_optflags = 0;

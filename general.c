@@ -1077,14 +1077,13 @@ Bash::bash_special_tilde_expansions (char *text)
 void
 Bash::tilde_initialize (void)
 {
-  static int times_called = 0;
 
   /* Tell the tilde expander that we want a crack first. */
   tilde_expansion_preexpansion_hook = &Bash::bash_special_tilde_expansions;
 
   /* Tell the tilde expander about special strings which start a tilde
      expansion, and the special strings that end one.  Only do this once. */
-  if (times_called++ == 0)
+  if (tilde_times_called++ == 0)
     {
       bash_tilde_prefixes = strvec_create (3);
       bash_tilde_prefixes[0] = (char *)"=~";
@@ -1296,14 +1295,13 @@ Bash::sh_group_member (gid_t gid)
 char **
 Bash::get_group_list (int *ngp)
 {
-  static char **group_vector = (char **)NULL;
    int i;
 
-  if (group_vector)
+  if (group_list_vector)
     {
       if (ngp)
 	*ngp = ngroups;
-      return group_vector;
+      return group_list_vector;
     }
 
   if (ngroups == 0)
@@ -1316,26 +1314,25 @@ Bash::get_group_list (int *ngp)
       return (char **)NULL;
     }
 
-  group_vector = strvec_create (ngroups);
+  group_list_vector = strvec_create (ngroups);
   for (i = 0; i < ngroups; i++)
-    group_vector[i] = itos (group_array[i]);
+    group_list_vector[i] = itos (group_array[i]);
 
   if (ngp)
     *ngp = ngroups;
-  return group_vector;
+  return group_list_vector;
 }
 
 int *
 Bash::get_group_array (int *ngp)
 {
   int i;
-  static int *group_iarray = (int *)NULL;
 
-  if (group_iarray)
+  if (group_array_iarray)
     {
       if (ngp)
 	*ngp = ngroups;
-      return (group_iarray);
+      return (group_array_iarray);
     }
 
   if (ngroups == 0)
@@ -1348,13 +1345,13 @@ Bash::get_group_array (int *ngp)
       return (int *)NULL;
     }
 
-  group_iarray = (int *)xmalloc (ngroups * sizeof (int));
+  group_array_iarray = (int *)xmalloc (ngroups * sizeof (int));
   for (i = 0; i < ngroups; i++)
-    group_iarray[i] = (int)group_array[i];
+    group_array_iarray[i] = (int)group_array[i];
 
   if (ngp)
     *ngp = ngroups;
-  return group_iarray;
+  return group_array_iarray;
 }
 
 /* **************************************************************** */

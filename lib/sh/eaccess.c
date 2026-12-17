@@ -79,7 +79,6 @@ Bash::path_is_devfd (const char *path)
 int
 Bash::sh_stat (const char *path, struct stat *finfo)
 {
-  static char *pbuf = 0;
 
   if (*path == '\0')
     {
@@ -107,10 +106,10 @@ Bash::sh_stat (const char *path, struct stat *finfo)
      trailing slash.  Make sure /dev/fd/xx really uses DEV_FD_PREFIX/xx.
      On most systems, with the notable exception of linux, this is
      effectively a no-op. */
-      pbuf = (char *)xrealloc (pbuf, sizeof (DEV_FD_PREFIX) + strlen (path + 8));
-      strcpy (pbuf, DEV_FD_PREFIX);
-      strcpy (pbuf + sizeof (DEV_FD_PREFIX) - 1, path + 8);
-      return (stat (pbuf, finfo));
+      sh_stat_pbuf = (char *)xrealloc (sh_stat_pbuf, sizeof (DEV_FD_PREFIX) + strlen (path + 8));
+      strcpy (sh_stat_pbuf, DEV_FD_PREFIX);
+      strcpy (sh_stat_pbuf + sizeof (DEV_FD_PREFIX) - 1, path + 8);
+      return (stat (sh_stat_pbuf, finfo));
 #endif /* !HAVE_DEV_FD */
     }
 #if !defined (HAVE_DEV_STDIN)

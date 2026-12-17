@@ -124,14 +124,13 @@ Bash::sh_seedrand (void)
 {
 #if HAVE_RANDOM
   int d;
-  static int seeded = 0;
-  if (seeded == 0)
+  if (seedrand_seeded == 0)
     {
       struct timeval tv;
   	      
       gettimeofday (&tv, NULL);
       srandom (tv.tv_sec ^ tv.tv_usec ^ (getpid () << 16) ^ (uintptr_t)&d);
-      seeded = 1;
+      seedrand_seeded = 1;
     }
 #endif
 }
@@ -152,7 +151,6 @@ Bash::sh_mktmpname (const char *nameroot, int flags)
   const char *lroot;
   struct stat sb;
   int r, tdlen;
-  static int seeded = 0;
 
   filename = (char *)xmalloc (PATH_MAX + 1);
   tdir = get_tmpdir (flags);

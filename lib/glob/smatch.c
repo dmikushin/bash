@@ -105,8 +105,6 @@ Bash::_fnmatch_fallback (int s, int p)
        int
 Bash::charcmp (int c1, int c2, int forcecoll)
 {
-  static char s1[2] = { ' ', '\0' };
-  static char s2[2] = { ' ', '\0' };
 
   /* Eight bits only.  Period. */
   c1 &= 0xFF;
@@ -118,10 +116,10 @@ Bash::charcmp (int c1, int c2, int forcecoll)
   if (forcecoll == 0 && glob_asciirange)
     return (c1 - c2);
 
-  s1[0] = c1;
-  s2[0] = c2;
+  charcmp_s1[0] = c1;
+  charcmp_s2[0] = c2;
 
-  return (strcoll (s1, s2));
+  return (strcoll (charcmp_s1, charcmp_s2));
 }
 
        int
@@ -397,8 +395,6 @@ Bash::_fnmatch_fallback_wc (wchar_t c1, wchar_t c2)
        int
 Bash::charcmp_wc (wint_t c1, wint_t c2, int forcecoll)
 {
-  static wchar_t s1[2] = { L' ', L'\0' };
-  static wchar_t s2[2] = { L' ', L'\0' };
 
   if (c1 == c2)
     return 0;
@@ -406,10 +402,10 @@ Bash::charcmp_wc (wint_t c1, wint_t c2, int forcecoll)
   if (forcecoll == 0 && glob_asciirange)
     return ((int)(c1 - c2));
 
-  s1[0] = c1;
-  s2[0] = c2;
+  charcmp_wc_s1[0] = c1;
+  charcmp_wc_s2[0] = c2;
 
-  return (wcscoll (s1, s2));
+  return (wcscoll (charcmp_wc_s1, charcmp_wc_s2));
 }
 
        int

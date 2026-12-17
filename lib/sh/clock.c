@@ -40,15 +40,14 @@ extern long get_clk_tck (void);
 void
 Bash::clock_t_to_secs (clock_t t, time_t *sp, long *sfp)
 {
-  static long clk_tck = -1;
 
-  if (clk_tck == -1)
-    clk_tck = get_clk_tck ();
+  if (clock_clk_tck == -1)
+    clock_clk_tck = get_clk_tck ();
 
-  *sfp = t % clk_tck;
-  *sfp = (*sfp * 1000) / clk_tck;
+  *sfp = t % clock_clk_tck;
+  *sfp = (*sfp * 1000) / clock_clk_tck;
 
-  *sp = t / clk_tck;
+  *sp = t / clock_clk_tck;
 
   /* Sanity check */
   if (*sfp >= 1000)

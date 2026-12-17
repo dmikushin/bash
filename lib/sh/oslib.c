@@ -236,55 +236,53 @@ mkfifo (char *path, mode_t mode)
 int
 Bash::getmaxgroups (void)
 {
-  static int maxgroups = -1;
 
-  if (maxgroups > 0)
-    return maxgroups;
+  if (maxgroups_limit > 0)
+    return maxgroups_limit;
 
   /* can also use getgroups (0, NULL) */
 
 #if defined (HAVE_SYSCONF) && defined (_SC_NGROUPS_MAX)
-  maxgroups = sysconf (_SC_NGROUPS_MAX);
+  maxgroups_limit = sysconf (_SC_NGROUPS_MAX);
 #else
 #  if defined (NGROUPS_MAX)
-  maxgroups = NGROUPS_MAX;
+  maxgroups_limit = NGROUPS_MAX;
 #  else /* !NGROUPS_MAX */
 #    if defined (NGROUPS)
-  maxgroups = NGROUPS;
+  maxgroups_limit = NGROUPS;
 #    else /* !NGROUPS */
-  maxgroups = DEFAULT_MAXGROUPS;
+  maxgroups_limit = DEFAULT_MAXGROUPS;
 #    endif /* !NGROUPS */
 #  endif /* !NGROUPS_MAX */  
 #endif /* !HAVE_SYSCONF || !SC_NGROUPS_MAX */
 
-  if (maxgroups <= 0)
-    maxgroups = DEFAULT_MAXGROUPS;
+  if (maxgroups_limit <= 0)
+    maxgroups_limit = DEFAULT_MAXGROUPS;
 
-  if (maxgroups < MIN_MAXGROUPS)
-    maxgroups = MIN_MAXGROUPS;
+  if (maxgroups_limit < MIN_MAXGROUPS)
+    maxgroups_limit = MIN_MAXGROUPS;
 
-  return maxgroups;
+  return maxgroups_limit;
 }
 
 long
 Bash::getmaxchild (void)
 {
-  static long maxchild = -1L;
 
-  if (maxchild > 0)
-    return maxchild;
+  if (maxchild_limit > 0)
+    return maxchild_limit;
 
 #if defined (HAVE_SYSCONF) && defined (_SC_CHILD_MAX)
-  maxchild = sysconf (_SC_CHILD_MAX);
+  maxchild_limit = sysconf (_SC_CHILD_MAX);
 #else
 #  if defined (CHILD_MAX)
-  maxchild = CHILD_MAX;
+  maxchild_limit = CHILD_MAX;
 #  else
 #    if defined (MAXUPRC)
-  maxchild = MAXUPRC;
+  maxchild_limit = MAXUPRC;
 #    endif /* MAXUPRC */
 #  endif /* CHILD_MAX */
 #endif /* !HAVE_SYSCONF || !_SC_CHILD_MAX */
 
-  return (maxchild);
+  return (maxchild_limit);
 }

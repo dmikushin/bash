@@ -4399,8 +4399,6 @@ Bash::clear_shell_input_line (void)
        char *
 Bash::read_a_line (int remove_quoted_newline)
 {
-  static char *line_buffer = (char *)NULL;
-  static size_t buffer_size = 0;
   int indx, c, peekc, pass_next;
 
   if (SHOULD_PROMPT ())
@@ -4445,7 +4443,7 @@ Bash::read_a_line (int remove_quoted_newline)
 
       /* `+2' in case the final character in the buffer is a newline or we
 	 have to handle CTLESC or CTLNUL. */
-      RESIZE_MALLOCED_BUFFER (line_buffer, indx, 2, buffer_size, 128);
+      RESIZE_MALLOCED_BUFFER (line_read_buffer, indx, 2, line_read_buffer_size, 128);
 
       /* IF REMOVE_QUOTED_NEWLINES is non-zero, we are reading a
 	 here document with an unquoted delimiter.  In this case,
@@ -4455,7 +4453,7 @@ Bash::read_a_line (int remove_quoted_newline)
 	 quoting a backslash-newline pair appears in the line. */
       if (pass_next)
 	{
-	  line_buffer[indx++] = c;
+	  line_read_buffer[indx++] = c;
 	  pass_next = 0;
 	}
       else if (c == '\\' && remove_quoted_newline)
@@ -4475,13 +4473,13 @@ Bash::read_a_line (int remove_quoted_newline)
 #if 1
 	      /* Leave this in for now, relies on how the expansion code
 		 treats an unescaped backslash at the end of a word. */
-	      RESIZE_MALLOCED_BUFFER (line_buffer, indx, 2, buffer_size, 128);
+	      RESIZE_MALLOCED_BUFFER (line_read_buffer, indx, 2, line_read_buffer_size, 128);
 	      if (expanding_alias() == 0 &&
 		   (bash_input.type == st_string || bash_input.type == st_bstream ||
 		   (interactive == 0 && bash_input.type == st_stream)))
-		line_buffer[indx++] = '\\';	/* like below in shell_getc */
+		line_read_buffer[indx++] = '\\';	/* like below in shell_getc */
 #endif
-	      line_buffer[indx++] = c;
+	      line_read_buffer[indx++] = c;
 	      c = '\n';				/* force break below */
 	    }
 	  else
@@ -4492,7 +4490,7 @@ Bash::read_a_line (int remove_quoted_newline)
 		yy_ungetc (peekc);
 
 	      pass_next = 1;
-	      line_buffer[indx++] = c;		/* Preserve the backslash. */
+	      line_read_buffer[indx++] = c;		/* Preserve the backslash. */
 	    }
 	}
       else
@@ -4501,14 +4499,14 @@ Bash::read_a_line (int remove_quoted_newline)
 	     is unquoted. In this case, we will be expanding the lines and
 	     need to make sure CTLESC and CTLNUL in the input are quoted. */
 	  if (remove_quoted_newline && (c == CTLESC || c == CTLNUL))
-	    line_buffer[indx++] = CTLESC;
-	  line_buffer[indx++] = c;
+	    line_read_buffer[indx++] = CTLESC;
+	  line_read_buffer[indx++] = c;
 	}
 
       if (c == '\n')
 	{
-	  line_buffer[indx] = '\0';
-	  return (line_buffer);
+	  line_read_buffer[indx] = '\0';
+	  return (line_read_buffer);
 	}
     }
 }

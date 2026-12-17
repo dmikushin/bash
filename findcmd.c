@@ -441,30 +441,27 @@ Bash::user_command_matches (const char *name, int flags, int state)
   size_t name_len;
   char *path_list, *path_element, *match;
   struct stat dotinfo;
-  static char **match_list = NULL;
-  static size_t match_list_size = 0;
-  static size_t match_index = 0;
 
   if (state == 0)
     {
       /* Create the list of matches. */
-      if (match_list == 0)
+      if (ucm_match_list == 0)
 	{
-	  match_list_size = 5;
-	  match_list = strvec_create (match_list_size);
+	  ucm_match_list_size = 5;
+	  ucm_match_list = strvec_create (ucm_match_list_size);
 	}
 
       /* Clear out the old match list. */
-      for (i = 0; i < match_list_size; i++)
-	match_list[i] = 0;
+      for (i = 0; i < ucm_match_list_size; i++)
+	ucm_match_list[i] = 0;
 
       /* We haven't found any files yet. */
-      match_index = 0;
+      ucm_match_index = 0;
 
       if (absolute_program (name))
 	{
-	  match_list[0] = find_absolute_program (name, flags);
-	  match_list[1] = (char *)NULL;
+	  ucm_match_list[0] = find_absolute_program (name, flags);
+	  ucm_match_list[1] = (char *)NULL;
 	  path_list = (char *)NULL;
 	}
       else
@@ -491,26 +488,26 @@ Bash::user_command_matches (const char *name, int flags, int state)
 	  if (match == 0)
 	    continue;
 
-	  if (match_index + 1 == match_list_size)
+	  if (ucm_match_index + 1 == ucm_match_list_size)
 	    {
-	      match_list_size += 10;
-	      match_list = strvec_resize (match_list, (match_list_size + 1));
+	      ucm_match_list_size += 10;
+	      ucm_match_list = strvec_resize (ucm_match_list, (ucm_match_list_size + 1));
 	    }
 
-	  match_list[match_index++] = match;
-	  match_list[match_index] = (char *)NULL;
+	  ucm_match_list[ucm_match_index++] = match;
+	  ucm_match_list[ucm_match_index] = (char *)NULL;
 	  FREE (file_to_lose_on);
 	  file_to_lose_on = (char *)NULL;
 	}
 
       /* We haven't returned any strings yet. */
-      match_index = 0;
+      ucm_match_index = 0;
     }
 
-  match = match_list[match_index];
+  match = ucm_match_list[ucm_match_index];
 
   if (match)
-    match_index++;
+    ucm_match_index++;
 
   return (match);
 }

@@ -628,12 +628,11 @@ Bash::set_compatibility_opts (void)
        int
 Bash::set_restricted_shell (char *option_name, int mode)
 {
-  static int save_restricted = -1;
 
-  if (save_restricted == -1)
-    save_restricted = shell_is_restricted (shell_name);
+  if (restricted_shell_saved == -1)
+    restricted_shell_saved = shell_is_restricted (shell_name);
 
-  restricted_shell = save_restricted;
+  restricted_shell = restricted_shell_saved;
   return (0);
 }
 #endif /* RESTRICTED_SHELL */

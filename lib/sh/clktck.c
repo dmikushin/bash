@@ -46,16 +46,15 @@
 long
 Bash::get_clk_tck (void)
 {
-  static long retval = 0;
 
-  if (retval != 0)
-    return (retval);
+  if (clktck_retval != 0)
+    return (clktck_retval);
 
 #if defined (HAVE_SYSCONF) && defined (_SC_CLK_TCK)
-  retval = sysconf (_SC_CLK_TCK);
+  clktck_retval = sysconf (_SC_CLK_TCK);
 #else /* !SYSCONF || !_SC_CLK_TCK */
-  retval = CLK_TCK;
+  clktck_retval = CLK_TCK;
 #endif /* !SYSCONF || !_SC_CLK_TCK */
 
-  return (retval);
+  return (clktck_retval);
 }

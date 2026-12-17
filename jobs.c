@@ -332,7 +332,6 @@ Bash::init_job_stats (void)
 Bash::current_working_directory (void)
 {
   char *dir;
-  static char d[PATH_MAX];
 
   dir = get_string_value ("PWD");
 
@@ -341,9 +340,9 @@ Bash::current_working_directory (void)
 
   if (dir == 0)
     {
-      dir = getcwd (d, sizeof(d));
+      dir = getcwd (cwd_buffer, sizeof(cwd_buffer));
       if (dir)
-	dir = d;
+	dir = cwd_buffer;
     }
 
   return (char *)((dir == 0) ? "<unknown>" : dir);
@@ -1852,48 +1851,47 @@ Bash::j_strsignal (int s)
        char *
 Bash::printable_job_status (int j, PROCESS *p, int format)
 {
-  static char *temp;
   int es;
 
-  temp = _("Done");
+  job_status_temp = _("Done");
 
   if (STOPPED (j) && format == 0)
     {
       if (posixly_correct == 0 || p == 0 || (WIFSTOPPED (p->status) == 0))
-	temp = _("Stopped");
+	job_status_temp = _("Stopped");
       else
 	{
-	  temp = retcode_name_buffer;
-	  snprintf (temp, sizeof(retcode_name_buffer), _("Stopped(%s)"), signal_name (WSTOPSIG (p->status)));
+	  job_status_temp = retcode_name_buffer;
+	  snprintf (job_status_temp, sizeof(retcode_name_buffer), _("Stopped(%s)"), signal_name (WSTOPSIG (p->status)));
 	}
     }
   else if (RUNNING (j))
-    temp = _("Running");
+    job_status_temp = _("Running");
   else
     {
       if (WIFSTOPPED (p->status))
-	temp = j_strsignal (WSTOPSIG (p->status));
+	job_status_temp = j_strsignal (WSTOPSIG (p->status));
       else if (WIFSIGNALED (p->status))
-	temp = j_strsignal (WTERMSIG (p->status));
+	job_status_temp = j_strsignal (WTERMSIG (p->status));
       else if (WIFEXITED (p->status))
 	{
-	  temp = retcode_name_buffer;
+	  job_status_temp = retcode_name_buffer;
 	  es = WEXITSTATUS (p->status);
 	  if (es == 0)
 	    {
-	      strncpy (temp, _("Done"), sizeof (retcode_name_buffer) - 1);
-	      temp[sizeof (retcode_name_buffer) - 1] = '\0';
+	      strncpy (job_status_temp, _("Done"), sizeof (retcode_name_buffer) - 1);
+	      job_status_temp[sizeof (retcode_name_buffer) - 1] = '\0';
 	    }
 	  else if (posixly_correct)
-	    snprintf (temp, sizeof(retcode_name_buffer), _("Done(%d)"), es);
+	    snprintf (job_status_temp, sizeof(retcode_name_buffer), _("Done(%d)"), es);
 	  else
-	    snprintf (temp, sizeof(retcode_name_buffer), _("Exit %d"), es);
+	    snprintf (job_status_temp, sizeof(retcode_name_buffer), _("Exit %d"), es);
 	}
       else
-	temp = _("Unknown status");
+	job_status_temp = _("Unknown status");
     }
 
-  return temp;
+  return job_status_temp;
 }
 
 /* This is the way to print out information on a job if you
@@ -4326,23 +4324,22 @@ Bash::without_job_control (void)
 void
 Bash::set_maxchild (int nchild)
 {
-  static int lmaxchild = -1;
 
   /* Initialize once. */
-  if (lmaxchild < 0)
+  if (lmaxchild_limit < 0)
     {
       errno = 0;
-      lmaxchild = getmaxchild ();
-      if (lmaxchild < 0 && errno == 0)
-        lmaxchild = MAX_CHILD_MAX;		/* assume unlimited */
+      lmaxchild_limit = getmaxchild ();
+      if (lmaxchild_limit < 0 && errno == 0)
+        lmaxchild_limit = MAX_CHILD_MAX;		/* assume unlimited */
     }
-  if (lmaxchild < 0)
-    lmaxchild = DEFAULT_CHILD_MAX;
+  if (lmaxchild_limit < 0)
+    lmaxchild_limit = DEFAULT_CHILD_MAX;
 
   /* Clamp value we set.  Minimum is what Posix requires, maximum is defined
      above as MAX_CHILD_MAX. */
-  if (nchild < lmaxchild)
-    nchild = lmaxchild;
+  if (nchild < lmaxchild_limit)
+    nchild = lmaxchild_limit;
   else if (nchild > MAX_CHILD_MAX)
     nchild = MAX_CHILD_MAX;
 

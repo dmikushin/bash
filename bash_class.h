@@ -1454,6 +1454,34 @@ public:
     { 'T', &function_trace_mode },
     {0, (int *)NULL}
   };
+  /* function-static locals (stage 3): the shell's per-instance scratch state */
+  long clktck_retval = 0;
+  int tilde_times_called = 0;
+  char **group_list_vector = (char **)NULL;
+  int *group_array_iarray = (int *)NULL;
+  char cwd_buffer[PATH_MAX];
+  char *job_status_temp;
+  int lmaxchild_limit = -1;
+  char *line_read_buffer = (char *)NULL;
+  size_t line_read_buffer_size = 0;
+  int seedrand_seeded = 0;
+  char *sh_stat_pbuf = 0;
+  int special_vars_sorted = 0;
+  int pipestatus_one[2] = { 0, -1 };
+  char **groupset_vector = (char **)NULL;
+  int bashargcv_semaphore = 0;
+  char charcmp_s1[2] = { ' ', '\0' };
+  char charcmp_s2[2] = { ' ', '\0' };
+  wchar_t charcmp_wc_s1[2] = { L' ', L'\0' };
+  wchar_t charcmp_wc_s2[2] = { L' ', L'\0' };
+  long clock_clk_tck = -1;
+  int maxgroups_limit = -1;
+  long maxchild_limit = -1L;
+  char getopt_errstr[3] = { '-', '\0', '\0' };
+  int restricted_shell_saved = -1;
+  char **ucm_match_list = NULL;
+  size_t ucm_match_list_size = 0;
+  size_t ucm_match_index = 0;
   /* member functions */
   void initialize_aliases (void);
   alias_t * find_alias (const char *name);

@@ -1509,14 +1509,13 @@ Bash::get_groupset (SHELL_VAR *self)
    int i;
   int ng;
   ARRAY *a;
-  static char **group_set = (char **)NULL;
 
-  if (group_set == 0)
+  if (groupset_vector == 0)
     {
-      group_set = get_group_list (&ng);
+      groupset_vector = get_group_list (&ng);
       a = array_cell (self);
       for (i = 0; i < ng; i++)
-	array_insert (a, i, group_set[i]);
+	array_insert (a, i, groupset_vector[i]);
     }
   return (self);
 }
@@ -1525,17 +1524,16 @@ Bash::get_groupset (SHELL_VAR *self)
        SHELL_VAR *
 Bash::get_bashargcv (SHELL_VAR *self)
 {
-  static int self_semaphore = 0;
 
   /* Backwards compatibility: if we refer to BASH_ARGV or BASH_ARGC at the
      top level without enabling debug mode, and we don't have an instance
      of the variable set, initialize the arg arrays.
      This will already have been done if debugging_mode != 0. */
-  if (self_semaphore == 0 && variable_context == 0 && debugging_mode == 0)	/* don't do it for shell functions */
+  if (bashargcv_semaphore == 0 && variable_context == 0 && debugging_mode == 0)	/* don't do it for shell functions */
     {
-      self_semaphore = 1;
+      bashargcv_semaphore = 1;
       init_bash_argv ();
-      self_semaphore = 0;
+      bashargcv_semaphore = 0;
     }
   return self;
 }
@@ -5698,14 +5696,13 @@ Bash::find_special_var (const char *name)
 void
 Bash::stupidly_hack_special_variables (const char *name)
 {
-  static int sv_sorted = 0;
   int i;
 
-  if (sv_sorted == 0)	/* shouldn't need, but it's fairly cheap. */
+  if (special_vars_sorted == 0)	/* shouldn't need, but it's fairly cheap. */
     {
       qsort (special_vars, N_SPECIAL_VARS, sizeof (special_vars[0]),
 		(QSFUNC *)sv_compare);
-      sv_sorted = 1;
+      special_vars_sorted = 1;
     }
 
   i = find_special_var (name);
@@ -6020,10 +6017,9 @@ void
 Bash::set_pipestatus_from_exit (int s)
 {
 #if defined (ARRAY_VARS)
-  static int v[2] = { 0, -1 };
 
-  v[0] = s;
-  set_pipestatus_array (v, 1);
+  pipestatus_one[0] = s;
+  set_pipestatus_array (pipestatus_one, 1);
 #endif
 }
 
