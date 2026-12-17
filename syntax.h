@@ -23,26 +23,26 @@
 
 /* Defines for use by mksyntax.c */
 
-#define slashify_in_quotes "\\`$\"\n"
-#define slashify_in_here_document "\\`$"
+#define slashify_in_quotes (char *)"\\`$\"\n"
+#define slashify_in_here_document (char *)"\\`$"
 
-#define shell_meta_chars   "()<>;&|"
-#define shell_break_chars  "()<>;&| \t\n"
+#define shell_meta_chars   (char *)"()<>;&|"
+#define shell_break_chars  (char *)"()<>;&| \t\n"
 
-#define shell_quote_chars	"\"`'"
+#define shell_quote_chars	(char *)"\"`'"
 
 #if defined (PROCESS_SUBSTITUTION)
-#  define shell_exp_chars		"$<>"
+#  define shell_exp_chars		(char *)"$<>"
 #else
 #  define shell_exp_chars		"$"
 #endif
 
 #if defined (EXTENDED_GLOB)
-#  define ext_glob_chars	"@*+?!"
+#  define ext_glob_chars	(char *)"@*+?!"
 #else
 #  define ext_glob_chars	""
 #endif
-#define shell_glob_chars	"*?[]^"
+#define shell_glob_chars	(char *)"*?[]^"
 
 /* Defines shared by mksyntax.c and the rest of the shell code. */
 

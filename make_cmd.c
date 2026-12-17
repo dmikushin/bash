@@ -295,9 +295,9 @@ make_arith_for_command (WORD_LIST *exprs, COMMAND *action, int lineno)
   temp = (ARITH_FOR_COM *)xmalloc (sizeof (ARITH_FOR_COM));
   temp->flags = 0;
   temp->line = lineno;
-  temp->init = init ? init : make_arith_for_expr ("1");
-  temp->test = test ? test : make_arith_for_expr ("1");
-  temp->step = step ? step : make_arith_for_expr ("1");
+  temp->init = init ? init : make_arith_for_expr ((char *)"1");
+  temp->test = test ? test : make_arith_for_expr ((char *)"1");
+  temp->step = step ? step : make_arith_for_expr ((char *)"1");
   temp->action = action;
 
   dispose_words (exprs);
@@ -753,9 +753,9 @@ make_function_def (WORD_DESC *name, COMMAND *command, int lineno, int lstart)
   if (temp->source_file == 0)
     {
       if (shell_initialized == 0)
-	temp->source_file = "environment";
+	temp->source_file = (char *)"environment";
       else if (interactive_shell)
-	temp->source_file = "main";
+	temp->source_file = (char *)"main";
       else if (interactive == 0)	/* assume -c command */
 	temp->source_file = dollar_vars[0];
       else

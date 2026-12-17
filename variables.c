@@ -1739,22 +1739,22 @@ initialize_dynamic_variables (void)
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
-  v = init_dynamic_array_var ("DIRSTACK", get_dirstack, assign_dirstack, 0);
+  v = init_dynamic_array_var ((char *)"DIRSTACK", get_dirstack, assign_dirstack, 0);
 #endif /* PUSHD_AND_POPD && ARRAY_VARS */
 
 #if defined (ARRAY_VARS)
-  v = init_dynamic_array_var ("GROUPS", get_groupset, null_array_assign, att_noassign);
+  v = init_dynamic_array_var ((char *)"GROUPS", get_groupset, null_array_assign, att_noassign);
 
 #  if defined (DEBUGGER)
-  v = init_dynamic_array_var ("BASH_ARGC", get_bashargcv, null_array_assign, att_noassign|att_nounset);
-  v = init_dynamic_array_var ("BASH_ARGV", get_bashargcv, null_array_assign, att_noassign|att_nounset);
+  v = init_dynamic_array_var ((char *)"BASH_ARGC", get_bashargcv, null_array_assign, att_noassign|att_nounset);
+  v = init_dynamic_array_var ((char *)"BASH_ARGV", get_bashargcv, null_array_assign, att_noassign|att_nounset);
 #  endif /* DEBUGGER */
-  v = init_dynamic_array_var ("BASH_SOURCE", get_self, null_array_assign, att_noassign|att_nounset);
-  v = init_dynamic_array_var ("BASH_LINENO", get_self, null_array_assign, att_noassign|att_nounset);
+  v = init_dynamic_array_var ((char *)"BASH_SOURCE", get_self, null_array_assign, att_noassign|att_nounset);
+  v = init_dynamic_array_var ((char *)"BASH_LINENO", get_self, null_array_assign, att_noassign|att_nounset);
 
-  v = init_dynamic_assoc_var ("BASH_CMDS", get_hashcmd, assign_hashcmd, att_nofree);
+  v = init_dynamic_assoc_var ((char *)"BASH_CMDS", get_hashcmd, assign_hashcmd, att_nofree);
 #  if defined (ALIAS)
-  v = init_dynamic_assoc_var ("BASH_ALIASES", get_aliasvar, assign_aliasvar, att_nofree);
+  v = init_dynamic_assoc_var ((char *)"BASH_ALIASES", get_aliasvar, assign_aliasvar, att_nofree);
 #  endif
 #endif
 
@@ -2818,7 +2818,7 @@ make_variable_value (SHELL_VAR *var, const char *value, int flags)
 	{
 	  oval = get_variable_value (var);
 	  if (oval == 0)	/* paranoia */
-	    oval = "";
+	    oval = (char *)"";
 	  olen = STRLEN (oval);
 	  retval = (char *)xmalloc (olen + (value ? STRLEN (value) : 0) + 1);
 	  strcpy (retval, oval);
@@ -2846,7 +2846,7 @@ make_value:
 	{
 	  oval = get_variable_value (var);
 	  if (oval == 0)	/* paranoia */
-	    oval = "";
+	    oval = (char *)"";
 	  olen = STRLEN (oval);
 	  retval = (char *)xmalloc (olen + (value ? STRLEN (value) : 0) + 1);
 	  strcpy (retval, oval);
@@ -5011,7 +5011,7 @@ update_export_env_inplace (char *env_prefix, int preflen, char *value)
 void
 put_command_name_into_env (char *command_name)
 {
-  update_export_env_inplace ("_=", 2, command_name);
+  update_export_env_inplace ((char *)"_=", 2, command_name);
 }
 
 /* **************************************************************** */
@@ -5611,18 +5611,18 @@ struct name_and_function {
 };
 
 static struct name_and_function special_vars[] = {
-  { "BASH_COMPAT", sv_shcompat },
-  { "BASH_XTRACEFD", sv_xtracefd },
+  { (char *)"BASH_COMPAT", sv_shcompat },
+  { (char *)"BASH_XTRACEFD", sv_xtracefd },
 
-  { "CHILD_MAX", sv_childmax },
+  { (char *)"CHILD_MAX", sv_childmax },
 
 
-  { "EXECIGNORE", sv_execignore },
+  { (char *)"EXECIGNORE", sv_execignore },
 
-  { "FUNCNEST", sv_funcnest },
+  { (char *)"FUNCNEST", sv_funcnest },
 
-  { "GLOBIGNORE", sv_globignore },
-  { "GLOBSORT", sv_globsort },
+  { (char *)"GLOBIGNORE", sv_globignore },
+  { (char *)"GLOBSORT", sv_globsort },
 
 
 #if defined (__CYGWIN__)
@@ -5630,31 +5630,31 @@ static struct name_and_function special_vars[] = {
 #endif
 
 
-  { "IFS", sv_ifs },
-  { "IGNOREEOF", sv_ignoreeof },
+  { (char *)"IFS", sv_ifs },
+  { (char *)"IGNOREEOF", sv_ignoreeof },
 
-  { "LANG", sv_locale },
-  { "LC_ALL", sv_locale },
-  { "LC_COLLATE", sv_locale },
-  { "LC_CTYPE", sv_locale },
-  { "LC_MESSAGES", sv_locale },
-  { "LC_NUMERIC", sv_locale },
-  { "LC_TIME", sv_locale },
+  { (char *)"LANG", sv_locale },
+  { (char *)"LC_ALL", sv_locale },
+  { (char *)"LC_COLLATE", sv_locale },
+  { (char *)"LC_CTYPE", sv_locale },
+  { (char *)"LC_MESSAGES", sv_locale },
+  { (char *)"LC_NUMERIC", sv_locale },
+  { (char *)"LC_TIME", sv_locale },
 
 
-  { "OPTERR", sv_opterr },
-  { "OPTIND", sv_optind },
+  { (char *)"OPTERR", sv_opterr },
+  { (char *)"OPTIND", sv_optind },
 
-  { "PATH", sv_path },
-  { "POSIXLY_CORRECT", sv_strict_posix },
+  { (char *)"PATH", sv_path },
+  { (char *)"POSIXLY_CORRECT", sv_strict_posix },
 
 
 #if defined (HAVE_TZSET)
-  { "TZ", sv_tz },
+  { (char *)"TZ", sv_tz },
 #endif
 
 
-  { "ignoreeof", sv_ignoreeof },
+  { (char *)"ignoreeof", sv_ignoreeof },
 
   { (char *)0, (sh_sv_func_t *)0 }
 };

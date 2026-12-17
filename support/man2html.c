@@ -107,7 +107,7 @@ static char th_page_and_sec[128] = { '\0' };
 static char th_datestr[128] = { '\0' };
 static char th_version[128] = { '\0' };
 
-char   *signature = "<HR>\nThis document was created by man2html from %s.<BR>\nTime: %s\n";
+char   *signature = (char *)"<HR>\nThis document was created by man2html from %s.<BR>\nTime: %s\n";
 
 /* timeformat for signature */
 #define TIMEFORMAT "%d %B %Y %T %Z"
@@ -316,109 +316,109 @@ static INTDEF standardint[] = {
 {0, 0, 0, NULL}};
 
 static STRDEF standardstring[] = {
-	{V('R', ' '), 1, "&#174;", NULL},
-	{V('l', 'q'), 2, "``", NULL},
-	{V('r', 'q'), 2, "''", NULL},
+	{V('R', ' '), 1, (char *)"&#174;", NULL},
+	{V('l', 'q'), 2, (char *)"``", NULL},
+	{V('r', 'q'), 2, (char *)"''", NULL},
 	{0, 0, NULL, NULL}
 };
 
 
 static STRDEF standardchar[] = {
-	{V('*', '*'), 1, "*", NULL},
-	{V('*', 'A'), 1, "A", NULL},
-	{V('*', 'B'), 1, "B", NULL},
-	{V('*', 'C'), 2, "Xi", NULL},
-	{V('*', 'D'), 5, "Delta", NULL},
-	{V('*', 'E'), 1, "E", NULL},
-	{V('*', 'F'), 3, "Phi", NULL},
-	{V('*', 'G'), 5, "Gamma", NULL},
-	{V('*', 'H'), 5, "Theta", NULL},
-	{V('*', 'I'), 1, "I", NULL},
-	{V('*', 'K'), 1, "K", NULL},
-	{V('*', 'L'), 6, "Lambda", NULL},
-	{V('*', 'M'), 1, "M", NULL},
-	{V('*', 'N'), 1, "N", NULL},
-	{V('*', 'O'), 1, "O", NULL},
-	{V('*', 'P'), 2, "Pi", NULL},
-	{V('*', 'Q'), 3, "Psi", NULL},
-	{V('*', 'R'), 1, "P", NULL},
-	{V('*', 'S'), 5, "Sigma", NULL},
-	{V('*', 'T'), 1, "T", NULL},
-	{V('*', 'U'), 1, "Y", NULL},
-	{V('*', 'W'), 5, "Omega", NULL},
-	{V('*', 'X'), 1, "X", NULL},
-	{V('*', 'Y'), 1, "H", NULL},
-	{V('*', 'Z'), 1, "Z", NULL},
-	{V('*', 'a'), 5, "alpha", NULL},
-	{V('*', 'b'), 4, "beta", NULL},
-	{V('*', 'c'), 2, "xi", NULL},
-	{V('*', 'd'), 5, "delta", NULL},
-	{V('*', 'e'), 7, "epsilon", NULL},
-	{V('*', 'f'), 3, "phi", NULL},
-	{V('*', 'g'), 5, "gamma", NULL},
-	{V('*', 'h'), 5, "theta", NULL},
-	{V('*', 'i'), 4, "iota", NULL},
-	{V('*', 'k'), 5, "kappa", NULL},
-	{V('*', 'l'), 6, "lambda", NULL},
-	{V('*', 'm'), 1, "&#181;", NULL},
-	{V('*', 'n'), 2, "nu", NULL},
-	{V('*', 'o'), 1, "o", NULL},
-	{V('*', 'p'), 2, "pi", NULL},
-	{V('*', 'q'), 3, "psi", NULL},
-	{V('*', 'r'), 3, "rho", NULL},
-	{V('*', 's'), 5, "sigma", NULL},
-	{V('*', 't'), 3, "tau", NULL},
-	{V('*', 'u'), 7, "upsilon", NULL},
-	{V('*', 'w'), 5, "omega", NULL},
-	{V('*', 'x'), 3, "chi", NULL},
-	{V('*', 'y'), 3, "eta", NULL},
-	{V('*', 'z'), 4, "zeta", NULL},
-	{V('t', 's'), 5, "sigma", NULL},
-	{V('+', '-'), 1, "&#177;", NULL},
-	{V('1', '2'), 1, "&#189;", NULL},
-	{V('1', '4'), 1, "&#188;", NULL},
-	{V('3', '4'), 1, "&#190;", NULL},
-	{V('F', 'i'), 3, "ffi", NULL},
-	{V('F', 'l'), 3, "ffl", NULL},
-	{V('a', 'a'), 1, "&#180;", NULL},
-	{V('a', 'p'), 1, "~", NULL},
-	{V('b', 'r'), 1, "|", NULL},
-	{V('b', 'u'), 1, "*", NULL},
-	{V('b', 'v'), 1, "|", NULL},
-	{V('c', 'i'), 1, "o", NULL},
-	{V('c', 'o'), 1, "&#169;", NULL},
-	{V('c', 't'), 1, "&#162;", NULL},
-	{V('d', 'e'), 1, "&#176;", NULL},
-	{V('d', 'g'), 1, "+", NULL},
-	{V('d', 'i'), 1, "&#247;", NULL},
-	{V('e', 'm'), 1, "-", NULL},
-	{V('e', 'm'), 3, "---", NULL},
-	{V('e', 'q'), 1, "=", NULL},
-	{V('e', 's'), 1, "&#216;", NULL},
-	{V('f', 'f'), 2, "ff", NULL},
-	{V('f', 'i'), 2, "fi", NULL},
-	{V('f', 'l'), 2, "fl", NULL},
-	{V('f', 'm'), 1, "&#180;", NULL},
-	{V('g', 'a'), 1, "`", NULL},
-	{V('h', 'y'), 1, "-", NULL},
-	{V('l', 'c'), 2, "|&#175;", NULL},
-	{V('l', 'f'), 2, "|_", NULL},
-	{V('l', 'k'), 1, "<FONT SIZE=+2>{</FONT>", NULL},
-	{V('m', 'i'), 1, "-", NULL},
-	{V('m', 'u'), 1, "&#215;", NULL},
-	{V('n', 'o'), 1, "&#172;", NULL},
-	{V('o', 'r'), 1, "|", NULL},
-	{V('p', 'l'), 1, "+", NULL},
-	{V('r', 'c'), 2, "&#175;|", NULL},
-	{V('r', 'f'), 2, "_|", NULL},
-	{V('r', 'g'), 1, "&#174;", NULL},
-	{V('r', 'k'), 1, "<FONT SIZE=+2>}</FONT>", NULL},
-	{V('r', 'n'), 1, "&#175;", NULL},
-	{V('r', 'u'), 1, "_", NULL},
-	{V('s', 'c'), 1, "&#167;", NULL},
-	{V('s', 'l'), 1, "/", NULL},
-	{V('s', 'q'), 2, "[]", NULL},
-	{V('u', 'l'), 1, "_", NULL},
+	{V('*', '*'), 1, (char *)"*", NULL},
+	{V('*', 'A'), 1, (char *)"A", NULL},
+	{V('*', 'B'), 1, (char *)"B", NULL},
+	{V('*', 'C'), 2, (char *)"Xi", NULL},
+	{V('*', 'D'), 5, (char *)"Delta", NULL},
+	{V('*', 'E'), 1, (char *)"E", NULL},
+	{V('*', 'F'), 3, (char *)"Phi", NULL},
+	{V('*', 'G'), 5, (char *)"Gamma", NULL},
+	{V('*', 'H'), 5, (char *)"Theta", NULL},
+	{V('*', 'I'), 1, (char *)"I", NULL},
+	{V('*', 'K'), 1, (char *)"K", NULL},
+	{V('*', 'L'), 6, (char *)"Lambda", NULL},
+	{V('*', 'M'), 1, (char *)"M", NULL},
+	{V('*', 'N'), 1, (char *)"N", NULL},
+	{V('*', 'O'), 1, (char *)"O", NULL},
+	{V('*', 'P'), 2, (char *)"Pi", NULL},
+	{V('*', 'Q'), 3, (char *)"Psi", NULL},
+	{V('*', 'R'), 1, (char *)"P", NULL},
+	{V('*', 'S'), 5, (char *)"Sigma", NULL},
+	{V('*', 'T'), 1, (char *)"T", NULL},
+	{V('*', 'U'), 1, (char *)"Y", NULL},
+	{V('*', 'W'), 5, (char *)"Omega", NULL},
+	{V('*', 'X'), 1, (char *)"X", NULL},
+	{V('*', 'Y'), 1, (char *)"H", NULL},
+	{V('*', 'Z'), 1, (char *)"Z", NULL},
+	{V('*', 'a'), 5, (char *)"alpha", NULL},
+	{V('*', 'b'), 4, (char *)"beta", NULL},
+	{V('*', 'c'), 2, (char *)"xi", NULL},
+	{V('*', 'd'), 5, (char *)"delta", NULL},
+	{V('*', 'e'), 7, (char *)"epsilon", NULL},
+	{V('*', 'f'), 3, (char *)"phi", NULL},
+	{V('*', 'g'), 5, (char *)"gamma", NULL},
+	{V('*', 'h'), 5, (char *)"theta", NULL},
+	{V('*', 'i'), 4, (char *)"iota", NULL},
+	{V('*', 'k'), 5, (char *)"kappa", NULL},
+	{V('*', 'l'), 6, (char *)"lambda", NULL},
+	{V('*', 'm'), 1, (char *)"&#181;", NULL},
+	{V('*', 'n'), 2, (char *)"nu", NULL},
+	{V('*', 'o'), 1, (char *)"o", NULL},
+	{V('*', 'p'), 2, (char *)"pi", NULL},
+	{V('*', 'q'), 3, (char *)"psi", NULL},
+	{V('*', 'r'), 3, (char *)"rho", NULL},
+	{V('*', 's'), 5, (char *)"sigma", NULL},
+	{V('*', 't'), 3, (char *)"tau", NULL},
+	{V('*', 'u'), 7, (char *)"upsilon", NULL},
+	{V('*', 'w'), 5, (char *)"omega", NULL},
+	{V('*', 'x'), 3, (char *)"chi", NULL},
+	{V('*', 'y'), 3, (char *)"eta", NULL},
+	{V('*', 'z'), 4, (char *)"zeta", NULL},
+	{V('t', 's'), 5, (char *)"sigma", NULL},
+	{V('+', '-'), 1, (char *)"&#177;", NULL},
+	{V('1', '2'), 1, (char *)"&#189;", NULL},
+	{V('1', '4'), 1, (char *)"&#188;", NULL},
+	{V('3', '4'), 1, (char *)"&#190;", NULL},
+	{V('F', 'i'), 3, (char *)"ffi", NULL},
+	{V('F', 'l'), 3, (char *)"ffl", NULL},
+	{V('a', 'a'), 1, (char *)"&#180;", NULL},
+	{V('a', 'p'), 1, (char *)"~", NULL},
+	{V('b', 'r'), 1, (char *)"|", NULL},
+	{V('b', 'u'), 1, (char *)"*", NULL},
+	{V('b', 'v'), 1, (char *)"|", NULL},
+	{V('c', 'i'), 1, (char *)"o", NULL},
+	{V('c', 'o'), 1, (char *)"&#169;", NULL},
+	{V('c', 't'), 1, (char *)"&#162;", NULL},
+	{V('d', 'e'), 1, (char *)"&#176;", NULL},
+	{V('d', 'g'), 1, (char *)"+", NULL},
+	{V('d', 'i'), 1, (char *)"&#247;", NULL},
+	{V('e', 'm'), 1, (char *)"-", NULL},
+	{V('e', 'm'), 3, (char *)"---", NULL},
+	{V('e', 'q'), 1, (char *)"=", NULL},
+	{V('e', 's'), 1, (char *)"&#216;", NULL},
+	{V('f', 'f'), 2, (char *)"ff", NULL},
+	{V('f', 'i'), 2, (char *)"fi", NULL},
+	{V('f', 'l'), 2, (char *)"fl", NULL},
+	{V('f', 'm'), 1, (char *)"&#180;", NULL},
+	{V('g', 'a'), 1, (char *)"`", NULL},
+	{V('h', 'y'), 1, (char *)"-", NULL},
+	{V('l', 'c'), 2, (char *)"|&#175;", NULL},
+	{V('l', 'f'), 2, (char *)"|_", NULL},
+	{V('l', 'k'), 1, (char *)"<FONT SIZE=+2>{</FONT>", NULL},
+	{V('m', 'i'), 1, (char *)"-", NULL},
+	{V('m', 'u'), 1, (char *)"&#215;", NULL},
+	{V('n', 'o'), 1, (char *)"&#172;", NULL},
+	{V('o', 'r'), 1, (char *)"|", NULL},
+	{V('p', 'l'), 1, (char *)"+", NULL},
+	{V('r', 'c'), 2, (char *)"&#175;|", NULL},
+	{V('r', 'f'), 2, (char *)"_|", NULL},
+	{V('r', 'g'), 1, (char *)"&#174;", NULL},
+	{V('r', 'k'), 1, (char *)"<FONT SIZE=+2>}</FONT>", NULL},
+	{V('r', 'n'), 1, (char *)"&#175;", NULL},
+	{V('r', 'u'), 1, (char *)"_", NULL},
+	{V('s', 'c'), 1, (char *)"&#167;", NULL},
+	{V('s', 'l'), 1, (char *)"/", NULL},
+	{V('s', 'q'), 2, (char *)"[]", NULL},
+	{V('u', 'l'), 1, (char *)"_", NULL},
 	{0, 0, NULL, NULL}
 };
 
@@ -829,19 +829,19 @@ out_html(char *c)
 }
 
 #define FO0 ""
-#define FC0 ""
+#define FC0 (char *)""
 #define FO1 "<I>"
-#define FC1 "</I>"
+#define FC1 (char *)"</I>"
 #define FO2 "<B>"
-#define FC2 "</B>"
+#define FC2 (char *)"</B>"
 #define FO3 "<TT>"
-#define FC3 "</TT>"
+#define FC3 (char *)"</TT>"
 
 static char *switchfont[16] = {
-	"", FC0 FO1, FC0 FO2, FC0 FO3,
-	FC1 FO0, "", FC1 FO2, FC1 FO3,
-	FC2 FO0, FC2 FO1, "", FC2 FO3,
-	FC3 FO0, FC3 FO1, FC3 FO2, ""
+	(char *)"", FC0 FO1, FC0 FO2, FC0 FO3,
+	FC1 FO0, (char *)"", FC1 FO2, FC1 FO3,
+	FC2 FO0, FC2 FO1, (char *)"", FC2 FO3,
+	FC3 FO0, FC3 FO1, FC3 FO2, (char *)""
 };
 
 static char *
@@ -919,7 +919,7 @@ change_to_size(int nr)
 		break;
 	}
 	if (nr == current_size)
-		return "";
+		return (char *)"";
 	i = current_font;
 	sizebuf[0] = '\0';
 	strcat(sizebuf, change_to_font(0));
@@ -963,28 +963,28 @@ scan_escape(char *c)
 	intresult = 0;
 	switch (*c) {
 	case 'e':
-		h = "\\";
+		h = (char *)"\\";
 		curpos++;
 		break;
 	case '0':
 	case ' ':
-		h = "&nbsp;";
+		h = (char *)"&nbsp;";
 		curpos++;
 		break;
 	case '|':
-		h = "";
+		h = (char *)"";
 		break;
 	case '"':
 		SKIPEOL;
 		c--;
-		h = "";
+		h = (char *)"";
 		break;
 	case '$':
 		if (argument) {
 			c++;
 			i = (*c - '1');
 			if (!(h = argument[i]))
-				h = "";
+				h = (char *)"";
 		}
 		break;
 	case 'z':
@@ -992,11 +992,11 @@ scan_escape(char *c)
 		if (*c == '\\') {
 			c = scan_escape(c + 1);
 			c--;
-			h = "";
+			h = (char *)"";
 		} else {
 			b[0] = *c;
 			b[1] = '\0';
-			h = "";
+			h = (char *)"";
 		}
 		break;
 	case 'k':
@@ -1012,7 +1012,7 @@ scan_escape(char *c)
 	case 'u':
 	case '\n':
 	case '&':
-		h = "";
+		h = (char *)"";
 		break;
 	case '(':
 		c++;
@@ -1047,7 +1047,7 @@ scan_escape(char *c)
 		if (!skip_escape)
 			h = change_to_font(i);
 		else
-			h = "";
+			h = (char *)"";
 		break;
 	case 's':
 		c++;
@@ -1079,7 +1079,7 @@ scan_escape(char *c)
 		if (!skip_escape)
 			h = change_to_size(i * j);
 		else
-			h = "";
+			h = (char *)"";
 		c--;
 		break;
 	case 'n':
@@ -1123,7 +1123,7 @@ scan_escape(char *c)
 				break;
 			}
 		}
-		h = "";
+		h = (char *)"";
 		break;
 	case 'w':
 		c++;
@@ -1146,7 +1146,7 @@ scan_escape(char *c)
 		intresult = j;
 		break;
 	case 'l':
-		h = "<HR>";
+		h = (char *)"<HR>";
 		curpos = 0;
 	case 'b':
 	case 'v':
@@ -1174,27 +1174,27 @@ scan_escape(char *c)
 		break;
 	case '{':
 		newline_for_fun++;
-		h = "";
+		h = (char *)"";
 		break;
 	case '}':
 		if (newline_for_fun)
 			newline_for_fun--;
-		h = "";
+		h = (char *)"";
 		break;
 	case 'p':
-		h = "<BR>\n";
+		h = (char *)"<BR>\n";
 		curpos = 0;
 		break;
 	case 't':
-		h = "\t";
+		h = (char *)"\t";
 		curpos = (curpos + 8) & 0xfff8;
 		break;
 	case '<':
-		h = "&lt;";
+		h = (char *)"&lt;";
 		curpos++;
 		break;
 	case '>':
-		h = "&gt;";
+		h = (char *)"&gt;";
 		curpos++;
 		break;
 	case '\\':
@@ -1234,8 +1234,8 @@ struct TABLEROW {
 };
 
 static char *tableopt[] = {
-	"center", "expand", "box", "allbox", "doublebox",
-	"tab", "linesize", "delim", NULL
+	(char *)"center", (char *)"expand", (char *)"box", (char *)"allbox", (char *)"doublebox",
+	(char *)"tab", (char *)"linesize", (char *)"delim", NULL
 };
 static int tableoptl[] = {6, 6, 3, 6, 9, 3, 8, 5, 0};
 
@@ -1464,7 +1464,7 @@ scan_table(char *c)
 	out_html(change_to_size(0));
 	if (!fillout) {
 		fillout = 1;
-		out_html("</PRE>");
+		out_html((char *)"</PRE>");
 	}
 	while (*h && *h != '\n')
 		h++;
@@ -1679,65 +1679,65 @@ scan_table(char *c)
 	}
 	/* produce html output */
 	if (center)
-		out_html("<CENTER>");
+		out_html((char *)"<CENTER>");
 	if (box == 2)
-		out_html("<TABLE BORDER><TR><TD>");
-	out_html("<TABLE");
+		out_html((char *)"<TABLE BORDER><TR><TD>");
+	out_html((char *)"<TABLE");
 	if (box || border) {
-		out_html(" BORDER");
+		out_html((char *)" BORDER");
 		if (!border)
-			out_html("><TR><TD><TABLE");
+			out_html((char *)"><TR><TD><TABLE");
 		if (expand)
-			out_html(" WIDTH=100%");
+			out_html((char *)" WIDTH=100%");
 	}
-	out_html(">\n");
+	out_html((char *)">\n");
 	currow = layout;
 	while (currow) {
 		j = 0;
-		out_html("<TR VALIGN=top>");
+		out_html((char *)"<TR VALIGN=top>");
 		curfield = currow->first;
 		while (curfield) {
 			if (curfield->align != 'S' && curfield->align != '^') {
-				out_html("<TD");
+				out_html((char *)"<TD");
 				switch (curfield->align) {
 				case 'N':
 					curfield->space += 4;
 				case 'R':
-					out_html(" ALIGN=right");
+					out_html((char *)" ALIGN=right");
 					break;
 				case 'C':
-					out_html(" ALIGN=center");
+					out_html((char *)" ALIGN=center");
 				default:
 					break;
 				}
 				if (!curfield->valign && curfield->rowspan > 1)
-					out_html(" VALIGN=center");
+					out_html((char *)" VALIGN=center");
 				if (curfield->colspan > 1) {
 					char    buf[5];
 
-					out_html(" COLSPAN=");
-					sprintf(buf, "%i", curfield->colspan);
+					out_html((char *)" COLSPAN=");
+					sprintf(buf, (char *)"%i", curfield->colspan);
 					out_html(buf);
 				}
 				if (curfield->rowspan > 1) {
 					char    buf[5];
 
-					out_html(" ROWSPAN=");
-					sprintf(buf, "%i", curfield->rowspan);
+					out_html((char *)" ROWSPAN=");
+					sprintf(buf, (char *)"%i", curfield->rowspan);
 					out_html(buf);
 				}
 				j = j + curfield->colspan;
-				out_html(">");
+				out_html((char *)">");
 				if (curfield->size)
 					out_html(change_to_size(curfield->size));
 				if (curfield->font)
 					out_html(change_to_font(curfield->font));
 				switch (curfield->align) {
 				case '=':
-					out_html("<HR><HR>");
+					out_html((char *)"<HR><HR>");
 					break;
 				case '_':
-					out_html("<HR>");
+					out_html((char *)"<HR>");
 					break;
 				default:
 					if (curfield->contents)
@@ -1746,31 +1746,31 @@ scan_table(char *c)
 				}
 				if (curfield->space)
 					for (i = 0; i < curfield->space; i++)
-						out_html("&nbsp;");
+						out_html((char *)"&nbsp;");
 				if (curfield->font)
 					out_html(change_to_font(0));
 				if (curfield->size)
 					out_html(change_to_size(0));
 				if (j >= maxcol && curfield->align > '@' && curfield->align != '_')
-					out_html("<BR>");
-				out_html("</TD>");
+					out_html((char *)"<BR>");
+				out_html((char *)"</TD>");
 			}
 			curfield = curfield->next;
 		}
-		out_html("</TR>\n");
+		out_html((char *)"</TR>\n");
 		currow = currow->next;
 	}
 	if (box && !border)
-		out_html("</TABLE>");
-	out_html("</TABLE>");
+		out_html((char *)"</TABLE>");
+	out_html((char *)"</TABLE>");
 	if (box == 2)
-		out_html("</TABLE>");
+		out_html((char *)"</TABLE>");
 	if (center)
-		out_html("</CENTER>\n");
+		out_html((char *)"</CENTER>\n");
 	else
-		out_html("\n");
+		out_html((char *)"\n");
 	if (!oldfillout)
-		out_html("<PRE>");
+		out_html((char *)"<PRE>");
 	fillout = oldfillout;
 	out_html(change_to_size(oldsize));
 	out_html(change_to_font(oldfont));
@@ -2060,48 +2060,48 @@ fill_words(char *c, char *words[], int *n)
 }
 
 static char *abbrev_list[] = {
-	"GSBG", "Getting Started ",
-	"SUBG", "Customizing SunOS",
-	"SHBG", "Basic Troubleshooting",
-	"SVBG", "SunView User's Guide",
-	"MMBG", "Mail and Messages",
-	"DMBG", "Doing More with SunOS",
-	"UNBG", "Using the Network",
-	"GDBG", "Games, Demos &amp; Other Pursuits",
-	"CHANGE", "SunOS 4.1 Release Manual",
-	"INSTALL", "Installing SunOS 4.1",
-	"ADMIN", "System and Network Administration",
-	"SECUR", "Security Features Guide",
-	"PROM", "PROM User's Manual",
-	"DIAG", "Sun System Diagnostics",
-	"SUNDIAG", "Sundiag User's Guide",
-	"MANPAGES", "SunOS Reference Manual",
-	"REFMAN", "SunOS Reference Manual",
-	"SSI", "Sun System Introduction",
-	"SSO", "System Services Overview",
-	"TEXT", "Editing Text Files",
-	"DOCS", "Formatting Documents",
-	"TROFF", "Using <B>nroff</B> and <B>troff</B>",
-	"INDEX", "Global Index",
-	"CPG", "C Programmer's Guide",
-	"CREF", "C Reference Manual",
-	"ASSY", "Assembly Language Reference",
-	"PUL", "Programming Utilities and Libraries",
-	"DEBUG", "Debugging Tools",
-	"NETP", "Network Programming",
-	"DRIVER", "Writing Device Drivers",
-	"STREAMS", "STREAMS Programming",
-	"SBDK", "SBus Developer's Kit",
-	"WDDS", "Writing Device Drivers for the SBus",
-	"FPOINT", "Floating-Point Programmer's Guide",
-	"SVPG", "SunView 1 Programmer's Guide",
-	"SVSPG", "SunView 1 System Programmer's Guide",
-	"PIXRCT", "Pixrect Reference Manual",
-	"CGI", "SunCGI Reference Manual",
-	"CORE", "SunCore Reference Manual",
-	"4ASSY", "Sun-4 Assembly Language Reference",
-	"SARCH", "<FONT SIZE=-1>SPARC</FONT> Architecture Manual",
-	"KR", "The C Programming Language",
+	(char *)"GSBG", (char *)"Getting Started ",
+	(char *)"SUBG", (char *)"Customizing SunOS",
+	(char *)"SHBG", (char *)"Basic Troubleshooting",
+	(char *)"SVBG", (char *)"SunView User's Guide",
+	(char *)"MMBG", (char *)"Mail and Messages",
+	(char *)"DMBG", (char *)"Doing More with SunOS",
+	(char *)"UNBG", (char *)"Using the Network",
+	(char *)"GDBG", (char *)"Games, Demos &amp; Other Pursuits",
+	(char *)"CHANGE", (char *)"SunOS 4.1 Release Manual",
+	(char *)"INSTALL", (char *)"Installing SunOS 4.1",
+	(char *)"ADMIN", (char *)"System and Network Administration",
+	(char *)"SECUR", (char *)"Security Features Guide",
+	(char *)"PROM", (char *)"PROM User's Manual",
+	(char *)"DIAG", (char *)"Sun System Diagnostics",
+	(char *)"SUNDIAG", (char *)"Sundiag User's Guide",
+	(char *)"MANPAGES", (char *)"SunOS Reference Manual",
+	(char *)"REFMAN", (char *)"SunOS Reference Manual",
+	(char *)"SSI", (char *)"Sun System Introduction",
+	(char *)"SSO", (char *)"System Services Overview",
+	(char *)"TEXT", (char *)"Editing Text Files",
+	(char *)"DOCS", (char *)"Formatting Documents",
+	(char *)"TROFF", (char *)"Using <B>nroff</B> and <B>troff</B>",
+	(char *)"INDEX", (char *)"Global Index",
+	(char *)"CPG", (char *)"C Programmer's Guide",
+	(char *)"CREF", (char *)"C Reference Manual",
+	(char *)"ASSY", (char *)"Assembly Language Reference",
+	(char *)"PUL", (char *)"Programming Utilities and Libraries",
+	(char *)"DEBUG", (char *)"Debugging Tools",
+	(char *)"NETP", (char *)"Network Programming",
+	(char *)"DRIVER", (char *)"Writing Device Drivers",
+	(char *)"STREAMS", (char *)"STREAMS Programming",
+	(char *)"SBDK", (char *)"SBus Developer's Kit",
+	(char *)"WDDS", (char *)"Writing Device Drivers for the SBus",
+	(char *)"FPOINT", (char *)"Floating-Point Programmer's Guide",
+	(char *)"SVPG", (char *)"SunView 1 Programmer's Guide",
+	(char *)"SVSPG", (char *)"SunView 1 System Programmer's Guide",
+	(char *)"PIXRCT", (char *)"Pixrect Reference Manual",
+	(char *)"CGI", (char *)"SunCGI Reference Manual",
+	(char *)"CORE", (char *)"SunCore Reference Manual",
+	(char *)"4ASSY", (char *)"Sun-4 Assembly Language Reference",
+	(char *)"SARCH", (char *)"<FONT SIZE=-1>SPARC</FONT> Architecture Manual",
+	(char *)"KR", (char *)"The C Programming Language",
 NULL, NULL};
 
 static char *
@@ -2110,7 +2110,7 @@ lookup_abbrev(char *c)
 	int     i = 0;
 
 	if (!c)
-		return "";
+		return (char *)"";
 	while (abbrev_list[i] && strcmp(c, abbrev_list[i]))
 		i = i + 2;
 	if (abbrev_list[i])
@@ -2136,10 +2136,10 @@ add_to_index(int level, char *item)
 	}
 	if (level != subs) {
 		if (subs) {
-			strmaxcpy(manidx + mip, "</DL>\n", HUGE_STR_MAX - mip);
+			strmaxcpy(manidx + mip, (char *)"</DL>\n", HUGE_STR_MAX - mip);
 			mip += 6;
 		} else {
-			strmaxcpy(manidx + mip, "<DL>\n", HUGE_STR_MAX - mip);
+			strmaxcpy(manidx + mip, (char *)"<DL>\n", HUGE_STR_MAX - mip);
 			mip += 5;
 		}
 	}
@@ -2179,20 +2179,20 @@ skip_till_newline(char *c)
 static void
 outputPageHeader(char *l, char *c, char *r)
 {
-	out_html("<TABLE WIDTH=100%>\n<TR>\n");
-	out_html("<TH ALIGN=LEFT width=33%>");
+	out_html((char *)"<TABLE WIDTH=100%>\n<TR>\n");
+	out_html((char *)"<TH ALIGN=LEFT width=33%>");
 	out_html(l);
-	out_html("<TH ALIGN=CENTER width=33%>");
+	out_html((char *)"<TH ALIGN=CENTER width=33%>");
 	out_html(c);
-	out_html("<TH ALIGN=RIGHT width=33%>");
+	out_html((char *)"<TH ALIGN=RIGHT width=33%>");
 	out_html(r);
-	out_html("\n</TR>\n</TABLE>\n");
+	out_html((char *)"\n</TR>\n</TABLE>\n");
 }
 
 static void
 outputPageFooter(char *l, char *c, char *r)
 {
-	out_html("<HR>\n");
+	out_html((char *)"<HR>\n");
 	outputPageHeader(l, c, r);
 }
 
@@ -2345,9 +2345,9 @@ scan_request(char *c)
 			break;
 		case V('b', 'r'):
 			if (still_dd)
-				out_html("<DD>");
+				out_html((char *)"<DD>");
 			else
-				out_html("<BR>\n");
+				out_html((char *)"<BR>\n");
 			curpos = 0;
 			c = c + j;
 			if (c[0] == escapesym) {
@@ -2385,18 +2385,18 @@ scan_request(char *c)
 			c = skip_till_newline(c);
 			/* center next i lines */
 			if (i > 0) {
-				out_html("<CENTER>\n");
+				out_html((char *)"<CENTER>\n");
 				while (i && *c) {
 					char   *line = NULL;
 
 					c = scan_troff(c, 1, &line);
 					if (line && strncmp(line, "<BR>", 4)) {
 						out_html(line);
-						out_html("<BR>\n");
+						out_html((char *)"<BR>\n");
 						i--;
 					}
 				}
-				out_html("</CENTER>\n");
+				out_html((char *)"</CENTER>\n");
 				curpos = 0;
 			}
 			break;
@@ -2429,7 +2429,7 @@ scan_request(char *c)
 			if (!fillout) {
 				out_html(change_to_font(0));
 				out_html(change_to_size('0'));
-				out_html("</PRE>\n");
+				out_html((char *)"</PRE>\n");
 			}
 			curpos = 0;
 			fillout = 1;
@@ -2482,7 +2482,7 @@ scan_request(char *c)
 			break;
 		case V('i', 'g'):
 			{
-				char   *endwith = "..\n";
+				char   *endwith = (char *)"..\n";
 
 				i = 3;
 				c = c + j;
@@ -2503,7 +2503,7 @@ scan_request(char *c)
 			if (fillout) {
 				out_html(change_to_font(0));
 				out_html(change_to_size('0'));
-				out_html("<PRE>\n");
+				out_html((char *)"<PRE>\n");
 			}
 			curpos = 0;
 			fillout = 0;
@@ -2536,7 +2536,7 @@ scan_request(char *c)
 		case V('s', 'p'):
 			c = c + j;
 			if (fillout)
-				out_html("<P>");
+				out_html((char *)"<P>");
 			else {
 				out_html(NEWLINE);
 				NEWLINE[0] = '\n';
@@ -2600,10 +2600,10 @@ scan_request(char *c)
 
 						fprintf(stderr, "man2html: unable to open or read file %s.\n",
 							h);
-						out_html("<BLOCKQUOTE>"
-							 "man2html: unable to open or read file.\n");
+						out_html((char *)("<BLOCKQUOTE>"
+							 "man2html: unable to open or read file.\n"));
 						out_html(h);
-						out_html("</BLOCKQUOTE>\n");
+						out_html((char *)"</BLOCKQUOTE>\n");
 					} else {
 						buf[0] = buf[l] = '\n';
 						buf[l + 1] = buf[l + 2] = '\0';
@@ -2636,11 +2636,11 @@ scan_request(char *c)
 			 * out_html("</DL>\n"); if (dl_set[itemdepth])
 			 * dl_set[itemdepth]=0; else itemdepth--; }
 			 */
-			out_html("<BR>\n");
+			out_html((char *)"<BR>\n");
 			c = c + j;
 			c = scan_expression(c, &j);
 			for (i = 0; i < j; i++)
-				out_html("&nbsp;");
+				out_html((char *)"&nbsp;");
 			curpos = j;
 			c = skip_till_newline(c);
 			break;
@@ -2678,7 +2678,7 @@ scan_request(char *c)
 			c[0] = 'B';
 			c[1] = 'I';
 			out_html(change_to_font('R'));
-			out_html("[");
+			out_html((char *)"[");
 			curpos++;
 		case V('B', 'R'):
 		case V('B', 'I'):
@@ -2702,7 +2702,7 @@ scan_request(char *c)
 				 */
 				for (i = 0; i < words; i++) {
 					if (mode) {
-						out_html(" ");
+						out_html((char *)" ");
 						curpos++;
 					}
 					wordlist[i][-1] = ' ';
@@ -2711,7 +2711,7 @@ scan_request(char *c)
 				}
 				out_html(change_to_font('R'));
 				if (mode) {
-					out_html(" ]");
+					out_html((char *)" ]");
 					curpos++;
 				}
 				out_html(NEWLINE);
@@ -2731,29 +2731,29 @@ scan_request(char *c)
 			sl = fill_words(c + j, wordlist, &words);
 			c = sl + 1;
 			if (!dl_set[itemdepth]) {
-				out_html("<DL COMPACT>\n");
+				out_html((char *)"<DL COMPACT>\n");
 				dl_set[itemdepth] = 1;
 			}
-			out_html("<DT>");
+			out_html((char *)"<DT>");
 			if (words) {
 				scan_troff(wordlist[0], 1, NULL);
 			}
-			out_html("<DD>");
+			out_html((char *)"<DD>");
 			curpos = 0;
 			break;
 		case V('T', 'P'):
 			if (!dl_set[itemdepth]) {
-				out_html("<DL COMPACT>\n");
+				out_html((char *)"<DL COMPACT>\n");
 				dl_set[itemdepth] = 1;
 			}
-			out_html("<DT>");
+			out_html((char *)"<DT>");
 			c = skip_till_newline(c);
 			/* somewhere a definition ends with '.TP' */
 			if (!*c)
 				still_dd = 1;
 			else {
 				c = scan_troff(c, 1, NULL);
-				out_html("<DD>");
+				out_html((char *)"<DD>");
 			}
 			curpos = 0;
 			break;
@@ -2775,23 +2775,23 @@ scan_request(char *c)
 			}
 			fprintf(idxfile, "\n");
 #endif
-			out_html("<A NAME=\"");
+			out_html((char *)"<A NAME=\"");
 			out_html(idxlabel);
 			/*
 			 * this will not work in mosaic (due to a bug).
 			 * Adding '&nbsp;' between '>' and '<' solves it, but
 			 * creates some space. A normal space does not work.
 			 */
-			out_html("\"></A>");
+			out_html((char *)"\"></A>");
 			break;
 		case V('L', 'P'):
 		case V('P', 'P'):
 			if (dl_set[itemdepth]) {
-				out_html("</DL>\n");
+				out_html((char *)"</DL>\n");
 				dl_set[itemdepth] = 0;
 			}
 			if (fillout)
-				out_html("<P>\n");
+				out_html((char *)"<P>\n");
 			else {
 				out_html(NEWLINE);
 				NEWLINE[0] = '\n';
@@ -2801,10 +2801,10 @@ scan_request(char *c)
 			break;
 		case V('H', 'P'):
 			if (!dl_set[itemdepth]) {
-				out_html("<DL COMPACT>");
+				out_html((char *)"<DL COMPACT>");
 				dl_set[itemdepth] = 1;
 			}
-			out_html("<DT>\n");
+			out_html((char *)"<DT>\n");
 			still_dd = 1;
 			c = skip_till_newline(c);
 			curpos = 0;
@@ -2821,7 +2821,7 @@ scan_request(char *c)
 			if (j >= 0) {
 				itemdepth++;
 				dl_set[itemdepth] = 0;
-				out_html("<DL COMPACT><DT><DD>");
+				out_html((char *)"<DL COMPACT><DT><DD>");
 				c = skip_till_newline(c);
 				curpos = 0;
 				break;
@@ -2830,8 +2830,8 @@ scan_request(char *c)
 		case V('R', 'E'):
 			if (itemdepth > 0) {
 				if (dl_set[itemdepth])
-					out_html("</DL>");
-				out_html("</DL>\n");
+					out_html((char *)"</DL>");
+				out_html((char *)"</DL>\n");
 				itemdepth--;
 			}
 			c = skip_till_newline(c);
@@ -2865,7 +2865,7 @@ scan_request(char *c)
 			if (*c == '\n')
 				c++;
 			while (itemdepth || dl_set[itemdepth]) {
-				out_html("</DL>\n");
+				out_html((char *)"</DL>\n");
 				if (dl_set[itemdepth])
 					dl_set[itemdepth] = 0;
 				else if (itemdepth > 0)
@@ -2875,23 +2875,23 @@ scan_request(char *c)
 			out_html(change_to_size(0));
 			if (!fillout) {
 				fillout = 1;
-				out_html("</PRE>");
+				out_html((char *)"</PRE>");
 			}
 			trans_char(c, '"', '\a');
 			add_to_index(mode, c);
-			out_html("<A NAME=\"");
+			out_html((char *)"<A NAME=\"");
 			out_html(label);
 			/* &nbsp; for mosaic users */
 			if (mode)
-				out_html("\">&nbsp;</A>\n<H4>");
+				out_html((char *)"\">&nbsp;</A>\n<H4>");
 			else
-				out_html("\">&nbsp;</A>\n<H3>");
+				out_html((char *)"\">&nbsp;</A>\n<H3>");
 			mandoc_synopsis = strncmp(c, "SYNOPSIS", 8) == 0;
 			c = mandoc_command ? scan_troff_mandoc(c, 1, NULL) : scan_troff(c, 1, NULL);
 			if (mode)
-				out_html("</H4>\n");
+				out_html((char *)"</H4>\n");
 			else
-				out_html("</H3>\n");
+				out_html((char *)"</H3>\n");
 			curpos = 0;
 			break;
 		case V('T', 'S'):
@@ -2921,18 +2921,18 @@ scan_request(char *c)
 						th_version[sizeof(th_version) - 1] = '\0';
 					} else
 						th_version[0] = '\0';
-					out_html("<HTML><HEAD>\n<TITLE>");
+					out_html((char *)"<HTML><HEAD>\n<TITLE>");
 					out_html(th_page_and_sec);
-					out_html(" Manual Page");
-					out_html("</TITLE>\n</HEAD>\n<BODY>");
+					out_html((char *)" Manual Page");
+					out_html((char *)"</TITLE>\n</HEAD>\n<BODY>");
 
 					outputPageHeader(th_page_and_sec, th_datestr, th_page_and_sec);
 					
-					out_html("<BR><A HREF=\"#index\">Index</A>\n");
+					out_html((char *)"<BR><A HREF=\"#index\">Index</A>\n");
 					*sl = '\n';
-					out_html("<HR>\n");
+					out_html((char *)"<HR>\n");
 					if (mandoc_command)
-						out_html("<BR>BSD mandoc<BR>");
+						out_html((char *)"<BR>BSD mandoc<BR>");
 				}
 				c = sl + 1;
 			} else
@@ -3046,7 +3046,7 @@ scan_request(char *c)
 				i = V(c[0], c[1]);
 				j = 2;
 				if (words == 1)
-					wordlist[1] = "..";
+					wordlist[1] = (char *)"..";
 				else {
 					wordlist[1]--;
 					wordlist[1][0] = '.';
@@ -3107,16 +3107,16 @@ scan_request(char *c)
 				}
 				if (strstr(list_options, "-bullet")) {	/* HTML Unnumbered List */
 					dl_set[itemdepth] = BL_BULLET_LIST;
-					out_html("<UL>\n");
+					out_html((char *)"<UL>\n");
 				} else if (strstr(list_options, "-enum")) {	/* HTML Ordered List */
 					dl_set[itemdepth] = BL_ENUM_LIST;
-					out_html("<OL>\n");
+					out_html((char *)"<OL>\n");
 				} else {	/* HTML Descriptive List */
 					dl_set[itemdepth] = BL_DESC_LIST;
-					out_html("<DL COMPACT>\n");
+					out_html((char *)"<DL COMPACT>\n");
 				}
 				if (fillout)
-					out_html("<P>\n");
+					out_html((char *)"<P>\n");
 				else {
 					out_html(NEWLINE);
 					NEWLINE[0] = '\n';
@@ -3128,17 +3128,17 @@ scan_request(char *c)
 		case V('E', 'l'):	/* BSD mandoc */
 			c = c + j;
 			if (dl_set[itemdepth] & BL_DESC_LIST) {
-				out_html("</DL>\n");
+				out_html((char *)"</DL>\n");
 			} else if (dl_set[itemdepth] & BL_BULLET_LIST) {
-				out_html("</UL>\n");
+				out_html((char *)"</UL>\n");
 			} else if (dl_set[itemdepth] & BL_ENUM_LIST) {
-				out_html("</OL>\n");
+				out_html((char *)"</OL>\n");
 			}
 			dl_set[itemdepth] = 0;
 			if (itemdepth > 0)
 				itemdepth--;
 			if (fillout)
-				out_html("<P>\n");
+				out_html((char *)"<P>\n");
 			else {
 				out_html(NEWLINE);
 				NEWLINE[0] = '\n';
@@ -3152,7 +3152,7 @@ scan_request(char *c)
 				c = skip_till_newline(c);
 			}
 			if (dl_set[itemdepth] & BL_DESC_LIST) {
-				out_html("<DT>");
+				out_html((char *)"<DT>");
 				out_html(change_to_font('B'));
 				if (*c == '\n') {	/* Don't allow embedded
 							 * comms after a newline */
@@ -3164,9 +3164,9 @@ scan_request(char *c)
 				}
 				out_html(change_to_font('R'));
 				out_html(NEWLINE);
-				out_html("<DD>");
+				out_html((char *)"<DD>");
 			} else if (dl_set[itemdepth] & (BL_BULLET_LIST | BL_ENUM_LIST)) {
-				out_html("<LI>");
+				out_html((char *)"<LI>");
 				c = scan_troff_mandoc(c, 1, NULL);
 				out_html(NEWLINE);
 			}
@@ -3193,7 +3193,7 @@ scan_request(char *c)
 		case V('B', 't'):	/* BSD mandoc */
 			trans_char(c, '"', '\a');
 			c = c + j;
-			out_html(" is currently in beta test.");
+			out_html((char *)" is currently in beta test.");
 			if (fillout)
 				curpos++;
 			else
@@ -3204,7 +3204,7 @@ scan_request(char *c)
 			c = c + j;
 			if (*c == '\n')
 				c++;
-			out_html("BSD ");
+			out_html((char *)"BSD ");
 			c = scan_troff_mandoc(c, 1, NULL);
 			if (fillout)
 				curpos++;
@@ -3214,13 +3214,13 @@ scan_request(char *c)
 		case V('D', 'l'):	/* BSD mandoc */
 			c = c + j;
 			out_html(NEWLINE);
-			out_html("<BLOCKQUOTE>");
+			out_html((char *)"<BLOCKQUOTE>");
 			out_html(change_to_font('L'));
 			if (*c == '\n')
 				c++;
 			c = scan_troff_mandoc(c, 1, NULL);
 			out_html(change_to_font('R'));
-			out_html("</BLOCKQUOTE>");
+			out_html((char *)"</BLOCKQUOTE>");
 			if (fillout)
 				curpos++;
 			else
@@ -3240,7 +3240,7 @@ scan_request(char *c)
 							 * terminating Bl */
 				if (strstr(bd_options, "-offset indent")) {
 					mandoc_bd_options |= BD_INDENT;
-					out_html("<BLOCKQUOTE>\n");
+					out_html((char *)"<BLOCKQUOTE>\n");
 				}
 				if (strstr(bd_options, "-literal")
 				    || strstr(bd_options, "-unfilled")) {
@@ -3248,7 +3248,7 @@ scan_request(char *c)
 						mandoc_bd_options |= BD_LITERAL;
 						out_html(change_to_font(0));
 						out_html(change_to_size('0'));
-						out_html("<PRE>\n");
+						out_html((char *)"<PRE>\n");
 					}
 					curpos = 0;
 					fillout = 0;
@@ -3261,11 +3261,11 @@ scan_request(char *c)
 				if (!fillout) {
 					out_html(change_to_font(0));
 					out_html(change_to_size('0'));
-					out_html("</PRE>\n");
+					out_html((char *)"</PRE>\n");
 				}
 			}
 			if (mandoc_bd_options & BD_INDENT)
-				out_html("</BLOCKQUOTE>\n");
+				out_html((char *)"</BLOCKQUOTE>\n");
 			curpos = 0;
 			fillout = 1;
 			c = skip_till_newline(c);
@@ -3273,7 +3273,7 @@ scan_request(char *c)
 		case V('B', 'e'):	/* BSD mandoc */
 			c = c + j;
 			if (fillout)
-				out_html("<P>");
+				out_html((char *)"<P>");
 			else {
 				out_html(NEWLINE);
 				NEWLINE[0] = '\n';
@@ -3347,7 +3347,7 @@ scan_request(char *c)
 		case V('F', 'l'):	/* BSD mandoc */
 			trans_char(c, '"', '\a');
 			c = c + j;
-			out_html("-");
+			out_html((char *)"-");
 			if (*c != '\n') {
 				out_html(change_to_font('B'));
 				c = scan_troff_mandoc(c, 1, NULL);
@@ -3374,7 +3374,7 @@ scan_request(char *c)
 			break;
 		case V('P', 'p'):	/* BSD mandoc */
 			if (fillout)
-				out_html("<P>\n");
+				out_html((char *)"<P>\n");
 			else {
 				out_html(NEWLINE);
 				NEWLINE[0] = '\n';
@@ -3387,9 +3387,9 @@ scan_request(char *c)
 			c = c + j;
 			if (*c == '\n')
 				c++;
-			out_html("``");
+			out_html((char *)"``");
 			c = scan_troff_mandoc(c, 1, NULL);
-			out_html("''");
+			out_html((char *)"''");
 			out_html(NEWLINE);
 			if (fillout)
 				curpos++;
@@ -3402,10 +3402,10 @@ scan_request(char *c)
 			if (*c == '\n')
 				c++;
 			out_html(change_to_font('R'));
-			out_html("[");
+			out_html((char *)"[");
 			c = scan_troff_mandoc(c, 1, NULL);
 			out_html(change_to_font('R'));
-			out_html("]");
+			out_html((char *)"]");
 			out_html(NEWLINE);
 			if (fillout)
 				curpos++;
@@ -3418,7 +3418,7 @@ scan_request(char *c)
 			if (*c == '\n')
 				c++;
 			out_html(change_to_font('R'));
-			out_html("[");
+			out_html((char *)"[");
 			c = scan_troff_mandoc(c, 1, NULL);
 			if (fillout)
 				curpos++;
@@ -3430,7 +3430,7 @@ scan_request(char *c)
 			c = c + j;
 			c = scan_troff_mandoc(c, 1, NULL);
 			out_html(change_to_font('R'));
-			out_html("]");
+			out_html((char *)"]");
 			if (fillout)
 				curpos++;
 			else
@@ -3441,9 +3441,9 @@ scan_request(char *c)
 			c = c + j;
 			if (*c == '\n')
 				c++;
-			out_html("(");
+			out_html((char *)"(");
 			c = scan_troff_mandoc(c, 1, NULL);
-			out_html(")");
+			out_html((char *)")");
 			out_html(NEWLINE);
 			if (fillout)
 				curpos++;
@@ -3474,9 +3474,9 @@ scan_request(char *c)
 				 */
 				if (*sp)
 					*sp = '\n';
-				out_html("`");	/* Quote the text */
+				out_html((char *)"`");	/* Quote the text */
 				c = scan_troff_mandoc(c, 1, NULL);
-				out_html("'");
+				out_html((char *)"'");
 				out_html(NEWLINE);
 				if (fillout)
 					curpos++;
@@ -3489,9 +3489,9 @@ scan_request(char *c)
 			c = c + j;
 			if (*c == '\n')
 				c++;
-			out_html("`");
+			out_html((char *)"`");
 			c = scan_troff_mandoc(c, 1, NULL);
-			out_html("'");
+			out_html((char *)"'");
 			out_html(NEWLINE);
 			if (fillout)
 				curpos++;
@@ -3505,7 +3505,7 @@ scan_request(char *c)
 			c = c + j;
 			if (*c == '\n') {	/* An empty Ar means "file
 						 * ..." */
-				out_html("file ...");
+				out_html((char *)"file ...");
 			} else {
 				c = scan_troff_mandoc(c, 1, NULL);
 			}
@@ -3539,7 +3539,7 @@ scan_request(char *c)
 			c = c + j;
 			if (*c == '\n')
 				c++;
-			out_html(" - ");
+			out_html((char *)" - ");
 			c = scan_troff_mandoc(c, 1, NULL);
 			out_html(NEWLINE);
 			if (fillout)
@@ -3563,7 +3563,7 @@ scan_request(char *c)
 								 * first Nm */
 
 					if (count) {
-						out_html("<BR>");
+						out_html((char *)"<BR>");
 					} else {
 						char   *end = strchr(c, '\n');
 
@@ -3836,7 +3836,7 @@ scan_troff(char *c, int san, char **result)
 				 * a .br request
 				 */
 				FLUSHIBP;
-				out_html("<DD>");
+				out_html((char *)"<DD>");
 				curpos = 0;
 				still_dd = 0;
 			}
@@ -3909,12 +3909,12 @@ scan_troff(char *c, int san, char **result)
 								curpos++;
 							}
 						} else {
-							out_html("<TT>");
+							out_html((char *)"<TT>");
 							while (curpos < tabstops[curtab]) {
-								out_html("&nbsp;");
+								out_html((char *)"&nbsp;");
 								curpos++;
 							}
-							out_html("</TT>");
+							out_html((char *)"</TT>");
 						}
 					}
 				}
@@ -3923,12 +3923,12 @@ scan_troff(char *c, int san, char **result)
 				if (*h == ' ' && (h[-1] == '\n' || usenbsp)) {
 					FLUSHIBP;
 					if (!usenbsp && fillout) {
-						out_html("<BR>");
+						out_html((char *)"<BR>");
 						curpos = 0;
 					}
 					usenbsp = fillout;
 					if (usenbsp)
-						out_html("&nbsp;");
+						out_html((char *)"&nbsp;");
 					else
 						intbuff[ibp++] = ' ';
 				} else if (*h > 31 && *h < 127)
@@ -4061,7 +4061,7 @@ main(int argc, char **argv)
 	scan_troff(buf + 1, 0, NULL);
 
 	while (itemdepth || dl_set[itemdepth]) {
-		out_html("</DL>\n");
+		out_html((char *)"</DL>\n");
 		if (dl_set[itemdepth])
 			dl_set[itemdepth] = 0;
 		else if (itemdepth > 0)
@@ -4072,7 +4072,7 @@ main(int argc, char **argv)
 	out_html(change_to_size(0));
 	if (!fillout) {
 		fillout = 1;
-		out_html("</PRE>");
+		out_html((char *)"</PRE>");
 	}
 	out_html(NEWLINE);
 

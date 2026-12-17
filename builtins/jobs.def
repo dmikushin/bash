@@ -88,7 +88,7 @@ jobs_builtin (WORD_LIST *list)
   state = JSTATE_ANY;
 
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "lpnxrs")) != -1)
+  while ((opt = internal_getopt (list, (char *)"lpnxrs")) != -1)
     {
       switch (opt)
 	{
@@ -198,7 +198,7 @@ execute_list_with_replacements (WORD_LIST *list)
     }
 
   /* Next make a new simple command and execute it. */
-  begin_unwind_frame ("jobs_builtin");
+  begin_unwind_frame ((char *)"jobs_builtin");
 
   command = make_bare_simple_command (line_number);
   command->value.Simple->words = copy_word_list (list);
@@ -210,7 +210,7 @@ execute_list_with_replacements (WORD_LIST *list)
   result = execute_command (command);
   dispose_command (command);
 
-  discard_unwind_frame ("jobs_builtin");
+  discard_unwind_frame ((char *)"jobs_builtin");
   return (result);
 }
 
@@ -241,7 +241,7 @@ disown_builtin (WORD_LIST *list)
 
   nohup_only = running_jobs = all_jobs = 0;
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "ahr")) != -1)
+  while ((opt = internal_getopt (list, (char *)"ahr")) != -1)
     {
       switch (opt)
 	{

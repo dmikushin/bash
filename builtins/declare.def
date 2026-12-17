@@ -142,7 +142,7 @@ local_builtin (WORD_LIST *list)
 }
 
 #if defined (ARRAY_VARS)
-#  define DECLARE_OPTS	"+acfgilnprtuxAFGI"
+#  define DECLARE_OPTS	(char *)"+acfgilnprtuxAFGI"
 #else
 #  define DECLARE_OPTS	"+cfgilnprtuxFGI"
 #endif
@@ -226,13 +226,13 @@ declare_invalid_opts (int flags_on, int flags_off)
       char *optchar;
 
       if (flags_on & att_nameref)
-	optchar = "-n";
+	optchar = (char *)"-n";
       else if (flags_on & att_integer)
-	optchar = "-i";
+	optchar = (char *)"-i";
       else if (flags_on & att_assoc)
-	optchar = "-A";
+	optchar = (char *)"-A";
       else if (flags_on & att_array)
-	optchar = "-a";
+	optchar = (char *)"-a";
 
       sh_invalidopt (optchar);	
       return (EXECUTION_FAILURE);
@@ -544,7 +544,7 @@ declare_internal (WORD_LIST *list, int local_var)
 	    }
 	}
       else
-	value = "";
+	value = (char *)"";
 
       /* Do some lexical error checking on the LHS and RHS of the assignment
 	 that is specific to nameref variables. */

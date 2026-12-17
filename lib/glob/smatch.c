@@ -477,7 +477,7 @@ is_wcclass (wint_t wc, wchar_t *name)
 
   want_word = (wcscmp (name, L"word") == 0);
   if (want_word)
-    name = L"alnum";
+    name = (wchar_t *)L"alnum";
 
   memset (&state, '\0', sizeof (mbstate_t));
   mbs = (char *) malloc (wcslen(name) * MB_CUR_MAX + 1);

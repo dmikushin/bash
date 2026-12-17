@@ -253,7 +253,7 @@ read_builtin (WORD_LIST *list)
   ignore_delim = nflag = 0;
 
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "rsa:d:n:p:t:u:N:")) != -1)
+  while ((opt = internal_getopt (list, (char *)"rsa:d:n:p:t:u:N:")) != -1)
     {
       switch (opt)
 	{
@@ -352,12 +352,12 @@ read_builtin (WORD_LIST *list)
   free_ifs = 0;
   /* If we want to read exactly NCHARS chars, don't split on IFS */
   if (ignore_delim)
-    ifs_chars = "";
+    ifs_chars = (char *)"";
   else
     {
       ifs_chars = getifs ();
       if (ifs_chars == 0)		/* XXX - shouldn't happen */
-	ifs_chars = "";
+	ifs_chars = (char *)"";
       else
 	free_ifs = 1;
     }
@@ -399,7 +399,7 @@ read_builtin (WORD_LIST *list)
   sigprocmask (SIG_SETMASK, (sigset_t *)0, &prevset);
 #endif
 
-  begin_unwind_frame ("read_builtin");
+  begin_unwind_frame ((char *)"read_builtin");
 
   if (interactive == 0 && default_buffered_input >= 0 && fd_is_bash_input (fd))
     sync_buffered_stream (default_buffered_input);
@@ -473,7 +473,7 @@ read_builtin (WORD_LIST *list)
 	  else
 	    t = savestring (input_string);
 
-	  run_unwind_frame ("read_builtin");
+	  run_unwind_frame ((char *)"read_builtin");
 	  input_string = t;
 	  retval = 128+SIGALRM;
 	  goto assign_vars;
@@ -718,7 +718,7 @@ add_char:
       t_errno = errno;
       if (errno != EINTR)
 	builtin_error ("%d: %s: %s", fd, _("read error"), strerror (errno));
-      run_unwind_frame ("read_builtin");
+      run_unwind_frame ((char *)"read_builtin");
       if (free_ifs)
 	free (ifs_chars);
       return ((t_errno != EINTR) ? EXECUTION_FAILURE : 128+lastsig);
@@ -739,7 +739,7 @@ add_char:
     zsyncfd (fd);
 
 
-  discard_unwind_frame ("read_builtin");
+  discard_unwind_frame ((char *)"read_builtin");
 
   retval = eof ? EXECUTION_FAILURE : EXECUTION_SUCCESS;
 
@@ -863,7 +863,7 @@ assign_vars:
       else
 	{
 	  t = (char *)0;
-	  var = bind_read_variable (varname, "", bindflags);
+	  var = bind_read_variable (varname, (char *)"", bindflags);
 	}
 
       FREE (t);

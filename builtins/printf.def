@@ -208,7 +208,7 @@ static uintmax_t getuintmax (void);
 #if defined (HAVE_LONG_DOUBLE) && HAVE_DECL_STRTOLD && !defined(STRTOLD_BROKEN)
 typedef long double floatmax_t;
 #  define USE_LONG_DOUBLE 1
-#  define FLOATMAX_CONV	"L"
+#  define FLOATMAX_CONV	(char *)"L"
 #  define FLOATMAX_CONVLEN 1
 #  define strtofltmax	strtold
 #else
@@ -294,7 +294,7 @@ printf_builtin (WORD_LIST *list)
   vflag = 0;
 
   reset_internal_getopt ();
-  while ((ch = internal_getopt (list, "v:")) != -1)
+  while ((ch = internal_getopt (list, (char *)"v:")) != -1)
     {
       switch (ch)
 	{
@@ -340,7 +340,7 @@ printf_builtin (WORD_LIST *list)
   if (vflag && list->word->word && list->word->word[0] == '\0')
     {
       SHELL_VAR *v;
-      v = builtin_bind_variable (vname, "", 0);
+      v = builtin_bind_variable (vname, (char *)"", 0);
       stupidly_hack_special_variables (vname);
       return ((v == 0 || ASSIGN_DISALLOWED (v, 0)) ? EXECUTION_FAILURE : EXECUTION_SUCCESS);
     }
@@ -511,7 +511,7 @@ printf_builtin (WORD_LIST *list)
 		    /* If %lc is supplied a null argument, posix interp 1647
 		       says it should produce a single null byte. */
 		    if (wc == L'\0')
-		      r = printstr (start, "", 1, fieldwidth, precision);
+		      r = printstr (start, (char *)"", 1, fieldwidth, precision);
 		    else
 		      r = printwidestr (start, ws, 1, fieldwidth, precision);
 		    if (r < 0)
@@ -743,7 +743,7 @@ printf_builtin (WORD_LIST *list)
 		       long and/or intmax_t library bugs in the common
 		       case, e.g. glibc 2.2 x86.  */
 		    p = pp;
-		    f = mklong (start, "l", 1);
+		    f = mklong (start, (char *)"l", 1);
 		    PF (f, p);
 		  }
 		break;
@@ -766,7 +766,7 @@ printf_builtin (WORD_LIST *list)
 		  }
 		else
 		  {
-		    f = mklong (start, "l", 1);
+		    f = mklong (start, (char *)"l", 1);
 		    PF (f, p);
 		  }
 		break;
@@ -798,7 +798,7 @@ printf_builtin (WORD_LIST *list)
 		    double p;
 
 		    p = getdouble ();
-		    f = mklong (start, "", 0);
+		    f = mklong (start, (char *)"", 0);
 		    PF (f, p);
 		  }
 
@@ -867,7 +867,7 @@ printstr (char *fmt, char *string, size_t len, int fieldwidth, int precision)
   int fw, pr;			/* fieldwidth and precision */
 
   if (string == 0)
-    string = "";
+    string = (char *)"";
 
 #if 0
   s = fmt;
@@ -965,7 +965,7 @@ printwidestr (char *fmt, wchar_t *wstring, size_t len, int fieldwidth, int preci
   int fw, pr;			/* fieldwidth and precision */
 
   if (wstring == 0)
-    wstring = L"";
+    wstring = (wchar_t *)L"";
 
 #if 0
   s = fmt;
@@ -1371,7 +1371,7 @@ getstr (void)
 
   ret = getarg ();
   if (ret == 0)
-    return ("");
+    return ((char *)"");
 
   advancearg ();
   return ret;

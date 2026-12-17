@@ -54,7 +54,7 @@ extern int errno;
 static char const x_digs[17] = "0123456789abcdef";
 static char const X_digs[17] = "0123456789ABCDEF";
 
-static char * const all_digs = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ@_";
+static char * const all_digs = (char *)"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ@_";
 
 #define FMTCHAR(x) all_digs[(x)]
 

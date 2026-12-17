@@ -109,7 +109,7 @@ readonly_builtin (WORD_LIST *list)
 }
 
 #if defined (ARRAY_VARS)
-#  define ATTROPTS	"aAfnp"
+#  define ATTROPTS	(char *)"aAfnp"
 #else
 #  define ATTROPTS	"fnp"
 #endif

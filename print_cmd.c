@@ -602,7 +602,7 @@ void
 print_for_command_head (FOR_COM *for_command)
 {
   cprintf ("for %s in ", for_command->name->word);
-  command_print_word_list (for_command->map_list, " ");
+  command_print_word_list (for_command->map_list, (char *)" ");
 }
 
 void
@@ -619,7 +619,7 @@ print_for_command (FOR_COM *for_command)
 {
   print_for_command_head (for_command);
   cprintf (";");
-  newline ("do\n");
+  newline ((char *)"do\n");
 
   indentation += indentation_amount;
   make_command_string_internal (for_command->action);
@@ -627,7 +627,7 @@ print_for_command (FOR_COM *for_command)
   semicolon ();
   indentation -= indentation_amount;
 
-  newline ("done");
+  newline ((char *)"done");
 }
 
 #if defined (ARITH_FOR_COMMAND)
@@ -635,19 +635,19 @@ static void
 print_arith_for_command (ARITH_FOR_COM *arith_for_command)
 {
   cprintf ("for ((");
-  command_print_word_list (arith_for_command->init, " ");
+  command_print_word_list (arith_for_command->init, (char *)" ");
   cprintf ("; ");
-  command_print_word_list (arith_for_command->test, " ");
+  command_print_word_list (arith_for_command->test, (char *)" ");
   cprintf ("; ");
-  command_print_word_list (arith_for_command->step, " ");
+  command_print_word_list (arith_for_command->step, (char *)" ");
   cprintf ("))");
-  newline ("do\n");
+  newline ((char *)"do\n");
   indentation += indentation_amount;
   make_command_string_internal (arith_for_command->action);
   PRINT_DEFERRED_HEREDOCS ("");
   semicolon ();
   indentation -= indentation_amount;
-  newline ("done");
+  newline ((char *)"done");
 }
 #endif /* ARITH_FOR_COMMAND */
 
@@ -661,7 +661,7 @@ print_select_command_head (SELECT_COM *select_command)
   /* we're just pretty-printing, so this can be destructive */
 
   cprintf ("select %s in ", w->word);
-  command_print_word_list (select_command->map_list, " ");
+  command_print_word_list (select_command->map_list, (char *)" ");
 }
 
 void
@@ -679,13 +679,13 @@ print_select_command (SELECT_COM *select_command)
   print_select_command_head (select_command);
 
   cprintf (";");
-  newline ("do\n");
+  newline ((char *)"do\n");
   indentation += indentation_amount;
   make_command_string_internal (select_command->action);
   PRINT_DEFERRED_HEREDOCS ("");
   semicolon ();
   indentation -= indentation_amount;
-  newline ("done");
+  newline ((char *)"done");
 }
 #endif /* SELECT_COMMAND */
 
@@ -753,7 +753,7 @@ print_case_command (CASE_COM *case_command)
 
   if (case_command->clauses)
     print_case_clauses (case_command->clauses);
-  newline ("esac");
+  newline ((char *)"esac");
 }
 
 static void
@@ -769,7 +769,7 @@ print_case_clauses (PATTERN_LIST *clauses)
 	 the parser to parse a reserved word in error, since the newline
 	 inserts a token after the `in'. */
       if (printing_comsub == 0 || first == 0)
-	newline ("");
+	newline ((char *)"");
       first = 0;
       /* "The grammar shows that reserved words can be used as patterns,
 	 even if one is the first word on a line. Obviously, the reserved
@@ -779,18 +779,18 @@ print_case_clauses (PATTERN_LIST *clauses)
 	 preceded by a left paren. */
       if (STREQ (clauses->patterns->word->word, "esac"))
 	cprintf("(");
-      command_print_word_list (clauses->patterns, " | ");
+      command_print_word_list (clauses->patterns, (char *)" | ");
       cprintf (")\n");
       indentation += indentation_amount;
       make_command_string_internal (clauses->action);
       indentation -= indentation_amount;
       PRINT_DEFERRED_HEREDOCS ("");
       if (clauses->flags & CASEPAT_FALLTHROUGH)
-	newline (";&");
+	newline ((char *)";&");
       else if (clauses->flags & CASEPAT_TESTNEXT)
-	newline (";;&");
+	newline ((char *)";;&");
       else
-	newline (";;");
+	newline ((char *)";;");
       clauses = clauses->next;
     }
   indentation -= indentation_amount;
@@ -799,13 +799,13 @@ print_case_clauses (PATTERN_LIST *clauses)
 static void
 print_while_command (WHILE_COM *while_command)
 {
-  print_until_or_while (while_command, "while");
+  print_until_or_while (while_command, (char *)"while");
 }
 
 static void
 print_until_command (WHILE_COM *while_command)
 {
-  print_until_or_while (while_command, "until");
+  print_until_or_while (while_command, (char *)"until");
 }
 
 static void
@@ -829,7 +829,7 @@ print_until_or_while (WHILE_COM *while_command, char *which)
   PRINT_DEFERRED_HEREDOCS ("");
   indentation -= indentation_amount;
   semicolon ();
-  newline ("done");
+  newline ((char *)"done");
 }
 
 static void
@@ -856,14 +856,14 @@ print_if_command (IF_COM *if_command)
   if (if_command->false_case)
     {
       semicolon ();
-      newline ("else\n");
+      newline ((char *)"else\n");
       indentation += indentation_amount;
       make_command_string_internal (if_command->false_case);
       PRINT_DEFERRED_HEREDOCS ("");
       indentation -= indentation_amount;
     }
   semicolon ();
-  newline ("fi");
+  newline ((char *)"fi");
 }
 
 #if defined (DPAREN_ARITHMETIC) || defined (ARITH_FOR_COMMAND)
@@ -871,7 +871,7 @@ void
 print_arith_command (WORD_LIST *arith_cmd_list)
 {
   cprintf ("((");
-  command_print_word_list (arith_cmd_list, " ");
+  command_print_word_list (arith_cmd_list, (char *)" ");
   cprintf ("))");
 }
 #endif
@@ -1002,7 +1002,7 @@ void
 print_simple_command (SIMPLE_COM *simple_command)
 {
   if (simple_command->words)
-    command_print_word_list (simple_command->words, " ");
+    command_print_word_list (simple_command->words, (char *)" ");
   else
     cprintf ("");
 
@@ -1350,7 +1350,7 @@ print_function_def (FUNCTION_DEF *func)
   else
     cprintf ("%s () \n", w->word);
 
-  begin_unwind_frame ("function-def");
+  begin_unwind_frame ((char *)"function-def");
   add_unwind_protect (uw_reset_locals, 0);
 
   indent (indentation);
@@ -1376,18 +1376,18 @@ print_function_def (FUNCTION_DEF *func)
 
   if (func_redirects)
     { /* { */
-      newline ("} ");
+      newline ((char *)"} ");
       print_redirection_list (func_redirects);
       cmdcopy->redirects = func_redirects;
     }
   else
     {
       /* { */
-      newline ("}");
+      newline ((char *)"}");
       was_heredoc = 0;		/* not printing any here-documents now */
     }
 
-  discard_unwind_frame ("function-def");
+  discard_unwind_frame ((char *)"function-def");
 }
 
 /* Return the string representation of the named function.
@@ -1466,13 +1466,13 @@ named_function_string (char *name, COMMAND *command, int flags)
 
   if (func_redirects)
     { /* { */
-      newline ("} ");
+      newline ((char *)"} ");
       print_redirection_list (func_redirects);
       cmdcopy->redirects = func_redirects;
     }
   else
     {	/* { */
-      newline ("}");
+      newline ((char *)"}");
       was_heredoc = 0;
     }
 

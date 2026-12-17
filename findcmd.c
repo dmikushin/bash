@@ -81,7 +81,7 @@ int dot_found_in_search = 0;
    match. */
 static struct ignorevar execignore =
 {
-  "EXECIGNORE",
+  (char *)"EXECIGNORE",
   NULL,
   0,
   NULL,
@@ -274,7 +274,7 @@ path_value (const char *pathvar, int use_tempenv)
   if (path == 0 || *path)
     return (path);
   else		/* *path == '\0' */
-    return ".";
+    return (char *)".";
 }
 
 static char *
@@ -393,7 +393,7 @@ search_for_command (const char *pathname, int flags)
 	{
 	  path_list = value_cell (path);
 	  if (path_list && *path_list == '\0')
-	    path_list = ".";
+	    path_list = (char *)".";
 	}
       else
 	path_list = 0;

@@ -107,7 +107,7 @@ wait_builtin (WORD_LIST *list)
   vname = NULL;
   pidvar = (SHELL_VAR *)NULL;
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "fnp:")) != -1)
+  while ((opt = internal_getopt (list, (char *)"fnp:")) != -1)
     {
       switch (opt)
 	{

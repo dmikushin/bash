@@ -115,7 +115,7 @@ sh_regmatch (const char *string, const char *pattern, int flags, char **errbuf)
   unbind_global_variable_noref ("BASH_REMATCH");
   rematch = make_new_array_variable ("BASH_REMATCH");
 #else
-  rematch = builtin_find_indexed_array ("BASH_REMATCH", 1);
+  rematch = builtin_find_indexed_array ((char *)"BASH_REMATCH", 1);
 #endif
   amatch = rematch ? array_cell (rematch) : (ARRAY *)0;
 

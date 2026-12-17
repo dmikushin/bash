@@ -1087,25 +1087,25 @@ tilde_initialize (void)
   if (times_called++ == 0)
     {
       bash_tilde_prefixes = strvec_create (3);
-      bash_tilde_prefixes[0] = "=~";
-      bash_tilde_prefixes[1] = ":~";
+      bash_tilde_prefixes[0] = (char *)"=~";
+      bash_tilde_prefixes[1] = (char *)":~";
       bash_tilde_prefixes[2] = (char *)NULL;
 
       bash_tilde_prefixes2 = strvec_create (2);
-      bash_tilde_prefixes2[0] = ":~";
+      bash_tilde_prefixes2[0] = (char *)":~";
       bash_tilde_prefixes2[1] = (char *)NULL;
 
       tilde_additional_prefixes = bash_tilde_prefixes;
 
       bash_tilde_suffixes = strvec_create (3);
-      bash_tilde_suffixes[0] = ":";
-      bash_tilde_suffixes[1] = "=~";	/* XXX - ?? */
+      bash_tilde_suffixes[0] = (char *)":";
+      bash_tilde_suffixes[1] = (char *)"=~";	/* XXX - ?? */
       bash_tilde_suffixes[2] = (char *)NULL;
 
       tilde_additional_suffixes = bash_tilde_suffixes;
 
       bash_tilde_suffixes2 = strvec_create (2);
-      bash_tilde_suffixes2[0] = ":";
+      bash_tilde_suffixes2[0] = (char *)":";
       bash_tilde_suffixes2[1] = (char *)NULL;
     }
 }

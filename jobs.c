@@ -1966,7 +1966,7 @@ print_pipeline (PROCESS *p, int job_index, int format, FILE *stream)
 		{
 		  if (show->running == first->running &&
 		      WSTATUS (show->status) == WSTATUS (first->status))
-		    temp = "";
+		    temp = (char *)"";
 		}
 	      else
 		temp = (char *)NULL;
@@ -3836,7 +3836,7 @@ run_sigchld_trap (int nchild)
      around the execution of the trap commands. */
   trap_command = savestring (trap_list[SIGCHLD]);
 
-  begin_unwind_frame ("SIGCHLD trap");
+  begin_unwind_frame ((char *)"SIGCHLD trap");
   unwind_protect_int (last_command_exit_value);
   unwind_protect_int (last_command_exit_signal);
   unwind_protect_var (last_made_pid);
@@ -3864,7 +3864,7 @@ run_sigchld_trap (int nchild)
       parse_and_execute (savestring (trap_command), "trap", SEVAL_RESETLINE|SEVAL_NOOPTIMIZE);
     }
 
-  run_unwind_frame ("SIGCHLD trap");
+  run_unwind_frame ((char *)"SIGCHLD trap");
   running_trap = 0;
 }
 

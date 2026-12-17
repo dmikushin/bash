@@ -1258,7 +1258,7 @@ run_debug_trap (void)
       old_verbose = echo_input_at_read;
       echo_input_at_read = suppress_debug_trap_verbose ? 0 : echo_input_at_read;
 
-      trap_exit_value = _run_trap_internal (DEBUG_TRAP, "debug trap");
+      trap_exit_value = _run_trap_internal (DEBUG_TRAP, (char *)"debug trap");
 
       echo_input_at_read = old_verbose;
 
@@ -1283,7 +1283,7 @@ void
 run_error_trap (void)
 {
   if ((sigmodes[ERROR_TRAP] & SIG_TRAPPED) && ((sigmodes[ERROR_TRAP] & SIG_IGNORED) == 0) && (sigmodes[ERROR_TRAP] & SIG_INPROGRESS) == 0)
-    _run_trap_internal (ERROR_TRAP, "error trap");
+    _run_trap_internal (ERROR_TRAP, (char *)"error trap");
 }
 
 void
@@ -1299,7 +1299,7 @@ run_return_trap (void)
   if ((sigmodes[RETURN_TRAP] & SIG_TRAPPED) && ((sigmodes[RETURN_TRAP] & SIG_IGNORED) == 0) && (sigmodes[RETURN_TRAP] & SIG_INPROGRESS) == 0)
     {
       old_exit_value = last_command_exit_value;
-      _run_trap_internal (RETURN_TRAP, "return trap");
+      _run_trap_internal (RETURN_TRAP, (char *)"return trap");
       last_command_exit_value = old_exit_value;
     }
 }
@@ -1314,7 +1314,7 @@ run_interrupt_trap (int will_throw)
     run_trap_cleanup (running_trap - 1);
   pending_traps[SIGINT] = 0;	/* run_pending_traps does this */
   catch_flag = 0;
-  _run_trap_internal (SIGINT, "interrupt trap");
+  _run_trap_internal (SIGINT, (char *)"interrupt trap");
 }
 
 /* Free all the allocated strings in the list of traps and reset the trap

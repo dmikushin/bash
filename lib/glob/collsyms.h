@@ -25,7 +25,7 @@
    in smatch.c:collsym(). */
 
 typedef struct _COLLSYM {
-  XCHAR *name;
+  const XCHAR *name;
   CHAR code;
 } __COLLSYM;
 

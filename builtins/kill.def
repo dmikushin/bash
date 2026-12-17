@@ -98,7 +98,7 @@ kill_builtin (WORD_LIST *list)
 
   any_succeeded = any_failed = listing = saw_signal = 0;
   sig = SIGTERM;
-  sigspec = "TERM";
+  sigspec = (char *)"TERM";
 
   dflags = DSIG_NOCASE | ((posixly_correct == 0) ? DSIG_SIGPREFIX : 0);
   /* Process options. */

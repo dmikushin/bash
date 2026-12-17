@@ -79,7 +79,7 @@ main (int argc, char **argv)
 
   if (argc == 1)
     {
-      stream_name = "stdout";
+      stream_name = (char *)"stdout";
       stream = stdout;
     }
   else if (argc == 2)

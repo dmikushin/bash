@@ -1150,7 +1150,7 @@ glob_filename (char *pathname, int flags)
   if (filename == NULL)
     {
       filename = pathname;
-      directory_name = "";
+      directory_name = (char *)"";
       directory_len = 0;
       free_dirname = 0;
     }
@@ -1295,7 +1295,7 @@ glob_filename (char *pathname, int flags)
 	  if (dname[0] == '\0' && filename[0])
 	    {
 	      dflags |= GX_NULLDIR;
-	      dname = ".";	/* treat null directory name and non-null filename as current directory */
+	      dname = (char *)".";	/* treat null directory name and non-null filename as current directory */
 	    }
 
 	  /* Special handling for symlinks to directories with globstar on */

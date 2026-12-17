@@ -156,7 +156,7 @@ no_options (WORD_LIST *list)
   int opt;
 
   reset_internal_getopt ();
-  if ((opt = internal_getopt (list, "")) != -1)
+  if ((opt = internal_getopt (list, (char *)"")) != -1)
     {
       if (opt == GETOPT_HELP)
 	{

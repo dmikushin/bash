@@ -210,7 +210,7 @@ file_error_and_exit:
 
   if (flags & FEVAL_UNWINDPROT)
     {
-      begin_unwind_frame ("evalfile_internal");
+      begin_unwind_frame ((char *)"evalfile_internal");
 
       unwind_protect_int (return_catch_flag);
       unwind_protect_jmp_buf (return_catch);
@@ -250,7 +250,7 @@ file_error_and_exit:
   t = itos (executing_line_number ());
   array_push (bash_lineno_a, t);
   free (t);
-  array_push (funcname_a, "source");	/* not exactly right */
+  array_push (funcname_a, (char *)"source");	/* not exactly right */
 
   fa = (struct func_array_state *)xmalloc (sizeof (struct func_array_state));
   fa->source_a = bash_source_a;
@@ -297,7 +297,7 @@ file_error_and_exit:
     result = parse_and_execute (string, filename, pflags);
 
   if (flags & FEVAL_UNWINDPROT)
-    run_unwind_frame ("evalfile_internal");
+    run_unwind_frame ((char *)"evalfile_internal");
   else
     {
       if (flags & FEVAL_NONINT)

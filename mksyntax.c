@@ -45,23 +45,23 @@ struct wordflag {
 	int	flag;
 	char	*fstr;
 } wordflags[] = {
-	{ CWORD,	"CWORD" },
-	{ CSHMETA,	"CSHMETA" },
-	{ CSHBRK,	"CSHBRK" },
-	{ CBACKQ,	"CBACKQ" },
-	{ CQUOTE,	"CQUOTE" },
-	{ CSPECL,	"CSPECL" },
-	{ CEXP,		"CEXP" },
-	{ CBSDQUOTE,	"CBSDQUOTE" },
-	{ CBSHDOC,	"CBSHDOC" },
-	{ CGLOB,	"CGLOB" },
-	{ CXGLOB,	"CXGLOB" },
-	{ CXQUOTE,	"CXQUOTE" },
-	{ CSPECVAR,	"CSPECVAR" },
-	{ CSUBSTOP,	"CSUBSTOP" },
-	{ CBLANK,	"CBLANK" },
-	{ CNAME,	"CNAME" },
-	{ CNAMESTART,	"CNAMESTART" }
+	{ CWORD,	(char *)"CWORD" },
+	{ CSHMETA,	(char *)"CSHMETA" },
+	{ CSHBRK,	(char *)"CSHBRK" },
+	{ CBACKQ,	(char *)"CBACKQ" },
+	{ CQUOTE,	(char *)"CQUOTE" },
+	{ CSPECL,	(char *)"CSPECL" },
+	{ CEXP,		(char *)"CEXP" },
+	{ CBSDQUOTE,	(char *)"CBSDQUOTE" },
+	{ CBSHDOC,	(char *)"CBSHDOC" },
+	{ CGLOB,	(char *)"CGLOB" },
+	{ CXGLOB,	(char *)"CXGLOB" },
+	{ CXQUOTE,	(char *)"CXQUOTE" },
+	{ CSPECVAR,	(char *)"CSPECVAR" },
+	{ CSUBSTOP,	(char *)"CSUBSTOP" },
+	{ CBLANK,	(char *)"CBLANK" },
+	{ CNAME,	(char *)"CNAME" },
+	{ CNAMESTART,	(char *)"CNAMESTART" }
 };
 	
 #define N_WFLAGS	(sizeof (wordflags) / sizeof (wordflags[0]))
@@ -108,7 +108,7 @@ cdesc (int i)
   static char xbuf[16];
 
   if (i == ' ')
-    return "SPC";
+    return (char *)"SPC";
   else if (ISPRINT (i))
     {
       xbuf[0] = i;
@@ -116,11 +116,11 @@ cdesc (int i)
       return (xbuf);
     }
   else if (i == CTLESC)
-    return "CTLESC";
+    return (char *)"CTLESC";
   else if (i == CTLNUL)
-    return "CTLNUL";
+    return (char *)"CTLNUL";
   else if (i == '\033')		/* ASCII */
-    return "ESC";
+    return (char *)"ESC";
 
   xbuf[0] = '\\';
   xbuf[2] = '\0';
@@ -270,9 +270,9 @@ load_lsyntax (void)
   addcstr (shell_quote_chars, CXQUOTE);
   addcchar ('\\', CXQUOTE);
 
-  addcstr ("@*#?-$!", CSPECVAR);	/* omits $0...$9 and $_ */
+  addcstr ((char *)"@*#?-$!", CSPECVAR);	/* omits $0...$9 and $_ */
 
-  addcstr ("-=?+", CSUBSTOP);		/* OP in ${paramOPword} */
+  addcstr ((char *)"-=?+", CSUBSTOP);		/* OP in ${paramOPword} */
 
   addblanks ();
 
@@ -377,7 +377,7 @@ main(int argc, char **argv)
     }
   else
     {
-      filename = "stdout";
+      filename = (char *)"stdout";
       fp = stdout;
     }
 

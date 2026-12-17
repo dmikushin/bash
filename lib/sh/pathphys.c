@@ -257,7 +257,7 @@ sh_realpath (const char *pathname, char *resolved)
 
   if (ABSPATH (pathname) == 0)
     {
-      wd = get_working_directory ("sh_realpath");
+      wd = get_working_directory ((char *)"sh_realpath");
       if (wd == 0)
 	return ((char *)NULL);
       tdir = sh_makepath (wd, (char *)pathname, 0);

@@ -435,7 +435,7 @@ dirs_builtin (WORD_LIST *list)
   char *temp, *w;
 
   CHECK_HELPOPT (list);
-  for (flags = vflag = index_flag = 0, desired_index = -1, w = ""; list; list = list->next)
+  for (flags = vflag = index_flag = 0, desired_index = -1, w = (char *)""; list; list = list->next)
     {
       if (ISOPTION (list->word->word, 'l'))
 	{
@@ -682,7 +682,7 @@ get_directory_stack (int flags)
   d = get_working_directory ("dirstack");
   i = 0;	/* sentinel to decide whether or not to free d */
   if (d == 0)
-    d = ".";
+    d = (char *)".";
   else
     {
       t = (flags&1) ? polite_directory_format (d) : d;

@@ -43,7 +43,7 @@
 
 extern char *get_working_directory (char *);
 
-static char *nullpath = "";
+static char *nullpath = (char *)"";
 
 /* Take PATH, an element from, e.g., $CDPATH, and DIR, a directory name,
    and paste them together into PATH/DIR.  Tilde expansion is performed on
@@ -72,7 +72,7 @@ sh_makepath (const char *path, const char *dir, int flags)
     {
       if (flags & MP_DOCWD)
 	{
-	  xpath = get_working_directory ("sh_makepath");
+	  xpath = get_working_directory ((char *)"sh_makepath");
 	  if (xpath == 0)
 	    {
 	      ret = get_string_value ("PWD");

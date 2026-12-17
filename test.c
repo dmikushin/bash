@@ -517,13 +517,13 @@ unary_operator (void)
 	      return (unary_test (op, argv[pos - 1], 0));
 	    }
 	  else if (argc >= 5 && ANDOR (argv[pos]))
-	    return (unary_test (op, "1", 0));	  
+	    return (unary_test (op, (char *)"1", 0));	  
 	  else
 	    integer_expected_error (argv[pos]);
 	}
       else
 	/* this is not called when pos == argc; the one-argument code is used */
-	return (unary_test (op, "1", 0));
+	return (unary_test (op, (char *)"1", 0));
     }
 
   /* All of the unary operators take an argument, so we first call

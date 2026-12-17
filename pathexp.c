@@ -472,7 +472,7 @@ shell_glob_filename (const char *pathname, int qflags)
 
 static struct ignorevar globignore =
 {
-  "GLOBIGNORE",
+  (char *)"GLOBIGNORE",
   (struct ign *)0,
   0,
   (char *)0,
@@ -664,14 +664,14 @@ setup_ignore_patterns (struct ignorevar *ivp)
 static int glob_sorttype = SORT_NONE;
 
 static STRING_INT_ALIST sorttypes[] = {
-  { "name",	SORT_NAME },
-  { "size",	SORT_SIZE },
-  { "mtime",	SORT_MTIME },
-  { "atime",	SORT_ATIME },
-  { "ctime",	SORT_CTIME },
-  { "blocks",	SORT_BLOCKS },
-  { "numeric",	SORT_NUMERIC },
-  { "nosort",	SORT_NOSORT },
+  { (char *)"name",	SORT_NAME },
+  { (char *)"size",	SORT_SIZE },
+  { (char *)"mtime",	SORT_MTIME },
+  { (char *)"atime",	SORT_ATIME },
+  { (char *)"ctime",	SORT_CTIME },
+  { (char *)"blocks",	SORT_BLOCKS },
+  { (char *)"numeric",	SORT_NUMERIC },
+  { (char *)"nosort",	SORT_NOSORT },
   { (char *)NULL,	-1 }
 };
 

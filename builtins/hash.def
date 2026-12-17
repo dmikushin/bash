@@ -92,7 +92,7 @@ hash_builtin (WORD_LIST *list)
   expunge_hash_table = list_targets = list_portably = do_delete = 0;
   pathname = (char *)NULL;
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "dlp:rt")) != -1)
+  while ((opt = internal_getopt (list, (char *)"dlp:rt")) != -1)
     {
       switch (opt)
 	{

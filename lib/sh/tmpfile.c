@@ -48,7 +48,7 @@ extern int errno;
 
 #define BASEOPENFLAGS	(O_CREAT | O_TRUNC | O_EXCL | O_BINARY)
 
-#define DEFAULT_TMPDIR		"."	/* bogus default, should be changed */
+#define DEFAULT_TMPDIR		(char *)"."	/* bogus default, should be changed */
 #define DEFAULT_NAMEROOT	"shtmp"
 
 /* Use ANSI-C rand() interface if random(3) is not available */
@@ -80,15 +80,15 @@ get_sys_tmpdir (void)
     return sys_tmpdir;
 #endif
 
-  sys_tmpdir = "/tmp";
+  sys_tmpdir = (char *)"/tmp";
   if (file_iswdir (sys_tmpdir))
     return sys_tmpdir;
 
-  sys_tmpdir = "/var/tmp";
+  sys_tmpdir = (char *)"/var/tmp";
   if (file_iswdir (sys_tmpdir))
     return sys_tmpdir;
 
-  sys_tmpdir = "/usr/tmp";
+  sys_tmpdir = (char *)"/usr/tmp";
   if (file_iswdir (sys_tmpdir))
     return sys_tmpdir;
 

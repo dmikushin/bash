@@ -80,7 +80,7 @@ umask_builtin (WORD_LIST *list)
 
   print_symbolically = pflag = 0;
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "Sp")) != -1)
+  while ((opt = internal_getopt (list, (char *)"Sp")) != -1)
     {
       switch (opt)
 	{

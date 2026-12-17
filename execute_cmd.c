@@ -438,14 +438,14 @@ execute_command (COMMAND *command)
 
   current_fds_to_close = (struct fd_bitmap *)NULL;
   bitmap = new_fd_bitmap (FD_BITMAP_DEFAULT_SIZE);
-  begin_unwind_frame ("execute-command");
+  begin_unwind_frame ((char *)"execute-command");
   add_unwind_protect (uw_dispose_fd_bitmap, (char *)bitmap);
 
   /* Just do the command, but not asynchronously. */
   result = execute_command_internal (command, 0, NO_PIPE, NO_PIPE, bitmap);
 
   dispose_fd_bitmap (bitmap);
-  discard_unwind_frame ("execute-command");
+  discard_unwind_frame ((char *)"execute-command");
 
 #if defined (PROCESS_SUBSTITUTION)
   /* don't unlink fifos if we're in a shell function; wait until the function
@@ -822,7 +822,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
     {
       ofifo = num_fifos ();
       ofifo_list = copy_fifo_list ((int *)&osize);
-      begin_unwind_frame ("internal_fifos");
+      begin_unwind_frame ((char *)"internal_fifos");
       if (ofifo_list)
 	add_unwind_protect (xfree, ofifo_list);
       saved_fifo = 1;
@@ -844,7 +844,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
       if (saved_fifo)
 	{
 	  free (ofifo_list);
-          discard_unwind_frame ("internal_fifos");
+          discard_unwind_frame ((char *)"internal_fifos");
 	}
 #endif
 
@@ -875,7 +875,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
   exec_redirection_undo_list = (REDIRECT *)NULL;
 
   if (my_undo_list || exec_undo_list)
-    begin_unwind_frame ("loop_redirections");
+    begin_unwind_frame ((char *)"loop_redirections");
 
   if (my_undo_list)
     add_unwind_protect (uw_cleanup_redirects, my_undo_list);
@@ -903,7 +903,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 	if (command->flags & CMD_STDIN_REDIR)
 	  command->value.Simple->flags |= CMD_STDIN_REDIR;
 
-	begin_unwind_frame ("simple_lineno");
+	begin_unwind_frame ((char *)"simple_lineno");
 	add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
 	/* Limit the scope of this attempted optimization for now: async
@@ -923,7 +923,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 	  execute_simple_command (command->value.Simple, pipe_in, pipe_out,
 				  asynchronous, fds_to_close);
 	line_number = save_line_number;
-	discard_unwind_frame ("simple_lineno");
+	discard_unwind_frame ((char *)"simple_lineno");
 
 	/* The temporary environment should be used for only the simple
 	   command immediately following its definition. */
@@ -990,7 +990,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 	     set -e. Report by Mark Farrell 5/19/2014 */
 	  if (exit_immediately_on_error && signal_is_trapped (0) &&
 		unwind_protect_tag_on_stack ("saved-redirects"))
-	    run_unwind_frame ("saved-redirects");
+	    run_unwind_frame ((char *)"saved-redirects");
 
 	  jump_to_top_level (ERREXIT);
 	}
@@ -1117,7 +1117,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 #endif
 
       line_number_for_err_trap = save_line_number = line_number;	/* XXX */
-      begin_unwind_frame ("misc_compound");
+      begin_unwind_frame ((char *)"misc_compound");
       add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
 #if defined (DPAREN_ARITHMETIC)
@@ -1134,7 +1134,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 	exec_result = execute_intern_function (command->value.Function_def->name,
 					       command->value.Function_def);
       line_number = save_line_number;
-      discard_unwind_frame ("misc_compound");
+      discard_unwind_frame ((char *)"misc_compound");
 
       if (was_error_trap && ignore_return == 0 && invert == 0 && exec_result != EXECUTION_SUCCESS)
 	{
@@ -1165,7 +1165,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
     dispose_redirects (exec_undo_list);
 
   if (my_undo_list || exec_undo_list)
-    discard_unwind_frame ("loop_redirections");
+    discard_unwind_frame ((char *)"loop_redirections");
 
 #if defined (PROCESS_SUBSTITUTION)
   if (saved_fifo)
@@ -1174,7 +1174,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
       if (nfifo > ofifo)
 	close_new_fifos (ofifo_list, osize);
       free (ofifo_list);
-      discard_unwind_frame ("internal_fifos");
+      discard_unwind_frame ((char *)"internal_fifos");
     }
 #endif
 
@@ -1219,8 +1219,8 @@ extern struct timeval *addtimeval (struct timeval *, struct timeval *, struct ti
 extern int timeval_to_cpu (struct timeval *, struct timeval *, struct timeval *);
 #endif
 
-#define POSIX_TIMEFORMAT "real %2R\nuser %2U\nsys %2S"
-#define BASH_TIMEFORMAT  "\nreal\t%3lR\nuser\t%3lU\nsys\t%3lS"
+#define POSIX_TIMEFORMAT (char *)"real %2R\nuser %2U\nsys %2S"
+#define BASH_TIMEFORMAT  (char *)"\nreal\t%3lR\nuser\t%3lU\nsys\t%3lS"
 
 static const int precs[] = { 0, 100000, 10000, 1000, 100, 10, 1 };
 static const int maxvals[] = { 1, 10, 100, 1000, 10000, 100000, 10000000 };
@@ -1532,7 +1532,7 @@ time_command (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, str
   else if ((time_format = get_string_value ("TIMEFORMAT")) == 0)
     {
       if (posixly_correct && nullcmd)
-	time_format = "user\t%2lU\nsys\t%2lS";
+	time_format = (char *)"user\t%2lU\nsys\t%2lS";
       else
 	time_format = BASH_TIMEFORMAT;
     }
@@ -2648,7 +2648,7 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
 	 want all these file descriptors to be closed when
 	 unwind-protects are run, and the storage used for the
 	 bitmaps freed up. */
-      begin_unwind_frame ("pipe-file-descriptors");
+      begin_unwind_frame ((char *)"pipe-file-descriptors");
       add_unwind_protect (uw_dispose_fd_bitmap, fd_bitmap);
       add_unwind_protect (uw_close_fd_bitmap, fd_bitmap);
       if (prev >= 0)
@@ -2670,7 +2670,7 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
       close (fildes[1]);
 
       dispose_fd_bitmap (fd_bitmap);
-      discard_unwind_frame ("pipe-file-descriptors");
+      discard_unwind_frame ((char *)"pipe-file-descriptors");
 
       cmd = cmd->value.Connection->second;
     }
@@ -2683,7 +2683,7 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
 
   lastpipe_flag = 0;
 
-  begin_unwind_frame ("lastpipe-exec");
+  begin_unwind_frame ((char *)"lastpipe-exec");
   lstdin = -2;		/* -1 is special, meaning fd 0 is closed */
   /* If the `lastpipe' option is set with shopt, execute the last element of
      non-async pipelines in the current shell environment. */
@@ -2750,7 +2750,7 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
       set_jobs_list_frozen (old_frozen);
     }
 
-  discard_unwind_frame ("lastpipe-exec");
+  discard_unwind_frame ((char *)"lastpipe-exec");
 
   return (exec_result);
 }
@@ -2952,7 +2952,7 @@ execute_for_command (FOR_COM *for_command)
 
   list = releaser = expand_words_no_vars (for_command->map_list);
 
-  begin_unwind_frame ("for");
+  begin_unwind_frame ((char *)"for");
   add_unwind_protect (uw_dispose_words, releaser);
   add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
@@ -3026,7 +3026,7 @@ execute_for_command (FOR_COM *for_command)
 	  else
 	    {
 	      dispose_words (releaser);
-	      discard_unwind_frame ("for");
+	      discard_unwind_frame ((char *)"for");
 	      loop_level--; interrupt_execution--; retain_fifos--;
 	      return (EXECUTION_FAILURE);
 	    }
@@ -3075,7 +3075,7 @@ execute_for_command (FOR_COM *for_command)
 #endif
 
   dispose_words (releaser);
-  discard_unwind_frame ("for");
+  discard_unwind_frame ((char *)"for");
   return (retval);
 }
 
@@ -3137,7 +3137,7 @@ eval_arith_for_expr (WORD_LIST *l, int *okp)
 	xtrace_print_arith_cmd (newp);
 
       eflag = (shell_compatibility_level > 51) ? 0 : EXP_EXPANDED;
-      this_command_name = "((";		/* )) for expression error messages */
+      this_command_name = (char *)"((";		/* )) for expression error messages */
 
       expresult = evalexp (newp->word->word, eflag, okp);
       dispose_words (newp);
@@ -3164,7 +3164,7 @@ execute_arith_for_command (ARITH_FOR_COM *arith_for_command)
   if (arith_for_command->flags & CMD_IGNORE_RETURN)
     arith_for_command->action->flags |= CMD_IGNORE_RETURN;
 
-  this_command_name = "((";	/* )) for expression error messages */
+  this_command_name = (char *)"((";	/* )) for expression error messages */
 
   /* save the starting line number of the command so we can reset
      line_number before executing each expression -- for $LINENO
@@ -3413,9 +3413,9 @@ select_query (WORD_LIST *list, int list_len, char *prompt, int print_menu)
 	  continue;
 	}
       if (valid_number (repl_string, &reply) == 0)
-	return "";
+	return (char *)"";
       if (reply < 1 || reply > list_len)
-	return "";
+	return (char *)"";
 
       for (l = list; l && --reply; l = l->next)
 	;
@@ -3489,7 +3489,7 @@ execute_select_command (SELECT_COM *select_command)
       return (EXECUTION_SUCCESS);
     }
 
-  begin_unwind_frame ("select");
+  begin_unwind_frame ((char *)"select");
   add_unwind_protect (uw_dispose_words, releaser);
   add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
@@ -3504,7 +3504,7 @@ execute_select_command (SELECT_COM *select_command)
       line_number = select_command->line;
       ps3_prompt = get_string_value ("PS3");
       if (ps3_prompt == 0)
-	ps3_prompt = "#? ";
+	ps3_prompt = (char *)"#? ";
 
       QUIT;
       selection = select_query (list, list_len, ps3_prompt, show_menu);
@@ -3528,7 +3528,7 @@ execute_select_command (SELECT_COM *select_command)
 	  else
 	    {
 	      dispose_words (releaser);
-	      discard_unwind_frame ("select");
+	      discard_unwind_frame ((char *)"select");
 	      loop_level--; interrupt_execution--;
 	      line_number = save_line_number;
 	      return (EXECUTION_FAILURE);
@@ -3567,7 +3567,7 @@ execute_select_command (SELECT_COM *select_command)
   line_number = save_line_number;
 
   dispose_words (releaser);
-  discard_unwind_frame ("select");
+  discard_unwind_frame ((char *)"select");
   return (retval);
 }
 #endif /* SELECT_COMMAND */
@@ -3634,7 +3634,7 @@ execute_case_command (CASE_COM *case_command)
   retval = EXECUTION_SUCCESS;
   ignore_return = case_command->flags & CMD_IGNORE_RETURN;
 
-  begin_unwind_frame ("case");
+  begin_unwind_frame ((char *)"case");
   add_unwind_protect (xfree, word);
   add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
@@ -3699,7 +3699,7 @@ execute_case_command (CASE_COM *case_command)
 
 exit_case_command:
   free (word);
-  discard_unwind_frame ("case");
+  discard_unwind_frame ((char *)"case");
   line_number = save_line_number;
   return (retval);
 }
@@ -3834,7 +3834,7 @@ execute_arith_command (ARITH_COM *arith_command)
   expresult = 0;
 
   save_line_number = line_number;
-  this_command_name = "((";	/* )) */
+  this_command_name = (char *)"((";	/* )) */
   SET_LINE_NUMBER (arith_command->line);
   /* If we're in a function, update the line number information. */
   ADJUST_LINE_NUMBER ();
@@ -3862,7 +3862,7 @@ execute_arith_command (ARITH_COM *arith_command)
     }
 #endif
 
-  this_command_name = "((";	/* )) */
+  this_command_name = (char *)"((";	/* )) */
   t = (char *)NULL;
   newp = arith_command->exp;
   exp = (newp->next) ? (t = string_list (newp)) : newp->word->word;
@@ -3902,7 +3902,7 @@ execute_arith_command (ARITH_COM *arith_command)
 
 #if defined (COND_COMMAND)
 
-static char * const nullstr = "";
+static char * const nullstr = (char *)"";
 
 /* XXX - can COND ever be NULL when this is called? */
 static int
@@ -4095,7 +4095,7 @@ execute_cond_command (COND_COM *cond_command)
     }
 #endif
 
-  this_command_name = "[[";	/* ]] */
+  this_command_name = (char *)"[[";	/* ]] */
 
 #if 0
   debug_print_cond_command (cond_command);
@@ -4124,7 +4124,7 @@ bind_lastarg (char *arg)
   SHELL_VAR *var;
 
   if (arg == 0)
-    arg = "";
+    arg = (char *)"";
   var = bind_variable ("_", arg, 0);
   if (var)
     VUNSETATTR (var, att_exported);
@@ -4575,7 +4575,7 @@ execute_simple_command (SIMPLE_COM *simple_command, int pipe_in, int pipe_out, i
 
   lastarg = (char *)NULL;
 
-  begin_unwind_frame ("simple-command");
+  begin_unwind_frame ((char *)"simple-command");
 
   if (echo_command_at_execute && (cmdflags & CMD_COMMAND_BUILTIN) == 0)
     xtrace_print_word_list (words, 1);
@@ -4834,7 +4834,7 @@ execute_from_filesystem:
       executing_builtin = old_builtin;
       executing_command_builtin = old_command_builtin;
     }
-  discard_unwind_frame ("simple-command");
+  discard_unwind_frame ((char *)"simple-command");
   this_command_name = (char *)NULL;	/* points to freed memory now */
   return (result);
 }
@@ -4886,7 +4886,7 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
   if (subshell == 0 && (flags & CMD_IGNORE_RETURN) &&
 	(builtin == eval_builtin || (flags & CMD_COMMAND_BUILTIN) || builtin == source_builtin))
     {
-      begin_unwind_frame ("eval_builtin");
+      begin_unwind_frame ((char *)"eval_builtin");
       unwind_protect_int (exit_immediately_on_error);
       unwind_protect_int (builtin_ignoring_errexit);
       error_trap = TRAP_STRING (ERROR_TRAP);
@@ -4927,7 +4927,7 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
   if (isbltinenv)
     {
       if (subshell == 0)
-	begin_unwind_frame ("builtin_env");
+	begin_unwind_frame ((char *)"builtin_env");
 
       if (temporary_env)
 	{
@@ -4975,7 +4975,7 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
      the special builtin properties. */
   if (posixly_correct && subshell == 0 && builtin == return_builtin && (flags & CMD_COMMAND_BUILTIN) == 0 && temporary_env)
     {
-      begin_unwind_frame ("return_temp_env");
+      begin_unwind_frame ((char *)"return_temp_env");
       add_unwind_protect (uw_merge_temporary_env, NULL);
     }
 
@@ -4986,10 +4986,10 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
   /* This shouldn't happen, but in case `return' comes back instead of
      longjmp'ing, we need to unwind. */
   if (posixly_correct && subshell == 0 && builtin == return_builtin && temporary_env)
-    discard_unwind_frame ("return_temp_env");
+    discard_unwind_frame ((char *)"return_temp_env");
 
   if (subshell == 0 && isbltinenv)
-    run_unwind_frame ("builtin_env");
+    run_unwind_frame ((char *)"builtin_env");
 
   if (eval_unwind)
     {
@@ -5000,7 +5000,7 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
 	  set_error_trap (error_trap);
 	  free (error_trap);
 	}
-      discard_unwind_frame ("eval_builtin");
+      discard_unwind_frame ((char *)"eval_builtin");
     }
 
   return (result);
@@ -5110,7 +5110,7 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
   gs = sh_getopt_save_istate ();
   if (subshell == 0)
     {
-      begin_unwind_frame ("function_calling");
+      begin_unwind_frame ((char *)"function_calling");
       /* If the shell is in posix mode, this will push the variables in
 	 the temporary environment to the "current shell environment" (the
 	 global scope), and dispose the temporary env before setting it to
@@ -5301,7 +5301,7 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
     gs->gs_flags |= 1;
 
   if (subshell == 0)
-    run_unwind_frame ("function_calling");
+    run_unwind_frame ((char *)"function_calling");
 #if defined (ARRAY_VARS)
   else
     {
@@ -5325,13 +5325,13 @@ execute_shell_function (SHELL_VAR *var, WORD_LIST *words)
   struct fd_bitmap *bitmap;
 
   bitmap = new_fd_bitmap (FD_BITMAP_DEFAULT_SIZE);
-  begin_unwind_frame ("execute-shell-function");
+  begin_unwind_frame ((char *)"execute-shell-function");
   add_unwind_protect (uw_dispose_fd_bitmap, (char *)bitmap);
       
   ret = execute_function (var, words, 0, bitmap, 0, 0);
 
   dispose_fd_bitmap (bitmap);
-  discard_unwind_frame ("execute-shell-function");
+  discard_unwind_frame ((char *)"execute-shell-function");
 
   return ret;
 }
@@ -5473,7 +5473,7 @@ execute_builtin_or_function (WORD_LIST *words,
 #endif
 
 #if defined (PROCESS_SUBSTITUTION)
-  begin_unwind_frame ("saved_fifos");
+  begin_unwind_frame ((char *)"saved_fifos");
   /* If we return, we longjmp and don't get a chance to restore the old
      fifo list, so we add an unwind protect to free it */
   ofifo = num_fifos ();
@@ -5514,7 +5514,7 @@ execute_builtin_or_function (WORD_LIST *words,
 
   if (saved_undo_list)
     {
-      begin_unwind_frame ("saved-redirects");
+      begin_unwind_frame ((char *)"saved-redirects");
       add_unwind_protect (uw_cleanup_redirects, (char *)saved_undo_list);
     }
 
@@ -5541,7 +5541,7 @@ execute_builtin_or_function (WORD_LIST *words,
       if (saved_undo_list)
         {
 	  dispose_redirects (saved_undo_list);	/* exec_redirection_undo_list */
-	  discard_unwind_frame ("saved-redirects");
+	  discard_unwind_frame ((char *)"saved-redirects");
         }
       saved_undo_list = exec_redirection_undo_list = (REDIRECT *)NULL;      
     }
@@ -5557,7 +5557,7 @@ execute_builtin_or_function (WORD_LIST *words,
       if (saved_undo_list)
 	{
 	  dispose_redirects (saved_undo_list);	/* redirection_undo_list */
-	  discard_unwind_frame ("saved-redirects");
+	  discard_unwind_frame ((char *)"saved-redirects");
 	}
       redirection_undo_list = exec_redirection_undo_list;
       saved_undo_list = exec_redirection_undo_list = (REDIRECT *)NULL;      
@@ -5566,7 +5566,7 @@ execute_builtin_or_function (WORD_LIST *words,
   if (saved_undo_list)
     {
       redirection_undo_list = saved_undo_list;
-      discard_unwind_frame ("saved-redirects");
+      discard_unwind_frame ((char *)"saved-redirects");
     }
 
   undo_partial_redirects ();
@@ -5578,7 +5578,7 @@ execute_builtin_or_function (WORD_LIST *words,
     close_new_fifos (ofifo_list, osize);
   if (ofifo_list)
     free (ofifo_list);
-  discard_unwind_frame ("saved_fifos");
+  discard_unwind_frame ((char *)"saved_fifos");
 #endif
 
   return (result);

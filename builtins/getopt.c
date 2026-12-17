@@ -200,7 +200,7 @@ sh_getopt (int argc, char *const *argv, const char *optstring)
 	    NEEDARG (c);
 
 	  sh_optopt = c;
-	  sh_optarg = "";	/* Needed by getopts. */
+	  sh_optarg = (char *)"";	/* Needed by getopts. */
 	  c = (optstring[0] == ':') ? ':' : '?';
 	}
       else

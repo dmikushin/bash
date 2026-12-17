@@ -49,7 +49,7 @@
 
 #include "stdc.h"
 
-#define DOCFILE "builtins.texi"
+#define DOCFILE (char *)"builtins.texi"
 
 #ifndef errno
 extern int errno;
@@ -148,29 +148,29 @@ ARRAY *saved_builtins = (ARRAY *)NULL;
 /* The Posix.2 so-called `special' builtins. */
 char *special_builtins[] =
 {
-  ":", ".", "source", "break", "continue", "eval", "exec", "exit",
-  "export", "readonly", "return", "set", "shift", "times", "trap", "unset",
+  (char *)":", (char *)".", (char *)"source", (char *)"break", (char *)"continue", (char *)"eval", (char *)"exec", (char *)"exit",
+  (char *)"export", (char *)"readonly", (char *)"return", (char *)"set", (char *)"shift", (char *)"times", (char *)"trap", (char *)"unset",
   (char *)NULL
 };
 
 /* The builtin commands that take assignment statements as arguments. */
 char *assignment_builtins[] =
 {
-  "alias", "declare", "export", "local", "readonly", "typeset",
+  (char *)"alias", (char *)"declare", (char *)"export", (char *)"local", (char *)"readonly", (char *)"typeset",
   (char *)NULL
 };
 
 char *localvar_builtins[] =
 {
-  "declare", "local", "typeset", (char *)NULL
+  (char *)"declare", (char *)"local", (char *)"typeset", (char *)NULL
 };
 
 /* The builtin commands that are special to the POSIX search order. */
 char *posix_builtins[] =
 {
-  "alias", "bg", "cd", "command", "false", "fc", "fg", "getopts", "hash",
-  "jobs", "kill", "newgrp", "pwd", "read", "true", "type", "ulimit",
-  "umask", "unalias", "wait",
+  (char *)"alias", (char *)"bg", (char *)"cd", (char *)"command", (char *)"false", (char *)"fc", (char *)"fg", (char *)"getopts", (char *)"hash",
+  (char *)"jobs", (char *)"kill", (char *)"newgrp", (char *)"pwd", (char *)"read", (char *)"true", (char *)"type", (char *)"ulimit",
+  (char *)"umask", (char *)"unalias", (char *)"wait",
   (char *)NULL
 };
 
@@ -179,8 +179,8 @@ char *posix_builtins[] =
    values, but need to avoid double expansions. */
 char *arrayvar_builtins[] =
 {
-  "declare", "let", "local", "printf", "read", "test", "[",
-  "typeset", "unset", "wait",		/*]*/
+  (char *)"declare", (char *)"let", (char *)"local", (char *)"printf", (char *)"read", (char *)"test", (char *)"[",
+  (char *)"typeset", (char *)"unset", (char *)"wait",		/*]*/
   (char *)NULL
 };
 	
@@ -468,15 +468,15 @@ extern int end_handler (char *, DEF_FILE *, char *);
 extern int docname_handler (char *, DEF_FILE *, char *);
 
 HANDLER_ENTRY handlers[] = {
-  { "BUILTIN", builtin_handler },
-  { "DOCNAME", docname_handler },
-  { "FUNCTION", function_handler },
-  { "SHORT_DOC", short_doc_handler },
-  { "$", comment_handler },
-  { "COMMENT", comment_handler },
-  { "DEPENDS_ON", depends_on_handler },
-  { "PRODUCES", produces_handler },
-  { "END", end_handler },
+  { (char *)"BUILTIN", builtin_handler },
+  { (char *)"DOCNAME", docname_handler },
+  { (char *)"FUNCTION", function_handler },
+  { (char *)"SHORT_DOC", short_doc_handler },
+  { (char *)"$", comment_handler },
+  { (char *)"COMMENT", comment_handler },
+  { (char *)"DEPENDS_ON", depends_on_handler },
+  { (char *)"PRODUCES", produces_handler },
+  { (char *)"END", end_handler },
   { (char *)NULL, (mk_handler_func_t *)NULL }
 };
 
@@ -594,7 +594,7 @@ extract_info (char *filename, FILE *structfile, FILE *externfile)
 
 	  if (!handler)
 	    {
-	      line_error (defs, "Unknown directive `%s'", directive, "");
+	      line_error (defs, (char *)"Unknown directive `%s'", directive, (char *)"");
 	      free (directive);
 	      continue;
 	    }
@@ -740,7 +740,7 @@ get_arg (char *for_whom, DEF_FILE *defs, char *string)
   newp = strip_whitespace (string);
 
   if (!*newp)
-    line_error (defs, "%s requires an argument", for_whom, "");
+    line_error (defs, (char *)"%s requires an argument", for_whom, (char *)"");
 
   return (savestring (newp));
 }
@@ -750,7 +750,7 @@ void
 must_be_building (char *directive, DEF_FILE *defs)
 {
   if (!building_builtin)
-    line_error (defs, "%s must be inside of a $BUILTIN block", directive, "");
+    line_error (defs, (char *)"%s must be inside of a $BUILTIN block", directive, (char *)"");
 }
 
 /* Return the current builtin. */
@@ -771,7 +771,7 @@ add_documentation (DEF_FILE *defs, char *line)
 {
    BUILTIN_DESC *builtin;
 
-  builtin = current_builtin ("(implied LONGDOC)", defs);
+  builtin = current_builtin ((char *)"(implied LONGDOC)", defs);
 
   remove_trailing_whitespace (line);
 
@@ -794,7 +794,7 @@ builtin_handler (char *self, DEF_FILE *defs, char *arg)
   /* If we are already building a builtin, we cannot start a new one. */
   if (building_builtin)
     {
-      line_error (defs, "%s found before $END", self, "");
+      line_error (defs, (char *)"%s found before $END", self, (char *)"");
       return (-1);
     }
 
@@ -843,11 +843,11 @@ function_handler (char *self, DEF_FILE *defs, char *arg)
 
   if (builtin == 0)
     {
-      line_error (defs, "syntax error: no current builtin for $FUNCTION directive", "", "");
+      line_error (defs, (char *)"syntax error: no current builtin for $FUNCTION directive", (char *)"", (char *)"");
       exit (1);
     }
   if (builtin->function)
-    line_error (defs, "%s already has a function (%s)",
+    line_error (defs, (char *)"%s already has a function (%s)",
 		builtin->name, builtin->function);
   else
     builtin->function = get_arg (self, defs, arg);
@@ -864,7 +864,7 @@ docname_handler (char *self, DEF_FILE *defs, char *arg)
   builtin = current_builtin (self, defs);
 
   if (builtin->docname)
-    line_error (defs, "%s already had a docname (%s)",
+    line_error (defs, (char *)"%s already had a docname (%s)",
 		builtin->name, builtin->docname);
   else
     builtin->docname = get_arg (self, defs, arg);
@@ -881,7 +881,7 @@ short_doc_handler (char *self, DEF_FILE *defs, char *arg)
   builtin = current_builtin (self, defs);
 
   if (builtin->shortdoc)
-    line_error (defs, "%s already has short documentation (%s)",
+    line_error (defs, (char *)"%s already has short documentation (%s)",
 		builtin->name, builtin->shortdoc);
   else
     builtin->shortdoc = get_arg (self, defs, arg);
@@ -926,7 +926,7 @@ produces_handler (char *self, DEF_FILE *defs, char *arg)
   output_cpp_line_info++;
 
   if (defs->production)
-    line_error (defs, "%s already has a %s definition", defs->filename, self);
+    line_error (defs, (char *)"%s already has a %s definition", defs->filename, self);
   else
     {
       defs->production = get_arg (self, defs, arg);
@@ -1072,56 +1072,56 @@ save_builtin (BUILTIN_DESC *builtin)
 #define HELPFILE	0x08
 
 char *structfile_header[] = {
-  "/* builtins.c -- the built in shell commands. */",
-  "",
-  "/* This file is manufactured by ./mkbuiltins, and should not be",
-  "   edited by hand.  See the source to mkbuiltins for details. */",
-  "",
-  "/* Copyright (C) 1987-2022 Free Software Foundation, Inc.",
-  "",
-  "   This file is part of GNU Bash, the Bourne Again SHell.",
-  "",
-  "   Bash is free software: you can redistribute it and/or modify",
-  "   it under the terms of the GNU General Public License as published by",
-  "   the Free Software Foundation, either version 3 of the License, or",
-  "   (at your option) any later version.",
-  "",
-  "   Bash is distributed in the hope that it will be useful,",
-  "   but WITHOUT ANY WARRANTY; without even the implied warranty of",
-  "   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the",
-  "   GNU General Public License for more details.",
-  "",
-  "   You should have received a copy of the GNU General Public License",
-  "   along with Bash.  If not, see <http://www.gnu.org/licenses/>.",
-  "*/",
-  "",
-  "/* The list of shell builtins.  Each element is name, function, flags,",
-  "   long-doc, short-doc.  The long-doc field contains a pointer to an array",
-  "   of help lines.  The function takes a WORD_LIST *; the first word in the",
-  "   list is the first arg to the command.  The list has already had word",
-  "   expansion performed.",
-  "",
-  "   Functions which need to look at only the simple commands (e.g.",
-  "   the enable_builtin ()), should ignore entries where",
-  "   (array[i].function == (sh_builtin_func_t *)NULL).  Such entries are for",
-  "   the list of shell reserved control structures, like `if' and `while'.",
-  "   The end of the list is denoted with a NULL name field. */",
-  "",
-  "/* TRANSLATORS: Please do not translate command names in descriptions */",
-  "",
-  "#include \"../builtins.h\"",
+  (char *)"/* builtins.c -- the built in shell commands. */",
+  (char *)"",
+  (char *)"/* This file is manufactured by ./mkbuiltins, and should not be",
+  (char *)"   edited by hand.  See the source to mkbuiltins for details. */",
+  (char *)"",
+  (char *)"/* Copyright (C) 1987-2022 Free Software Foundation, Inc.",
+  (char *)"",
+  (char *)"   This file is part of GNU Bash, the Bourne Again SHell.",
+  (char *)"",
+  (char *)"   Bash is free software: you can redistribute it and/or modify",
+  (char *)"   it under the terms of the GNU General Public License as published by",
+  (char *)"   the Free Software Foundation, either version 3 of the License, or",
+  (char *)"   (at your option) any later version.",
+  (char *)"",
+  (char *)"   Bash is distributed in the hope that it will be useful,",
+  (char *)"   but WITHOUT ANY WARRANTY; without even the implied warranty of",
+  (char *)"   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the",
+  (char *)"   GNU General Public License for more details.",
+  (char *)"",
+  (char *)"   You should have received a copy of the GNU General Public License",
+  (char *)"   along with Bash.  If not, see <http://www.gnu.org/licenses/>.",
+  (char *)"*/",
+  (char *)"",
+  (char *)"/* The list of shell builtins.  Each element is name, function, flags,",
+  (char *)"   long-doc, short-doc.  The long-doc field contains a pointer to an array",
+  (char *)"   of help lines.  The function takes a WORD_LIST *; the first word in the",
+  (char *)"   list is the first arg to the command.  The list has already had word",
+  (char *)"   expansion performed.",
+  (char *)"",
+  (char *)"   Functions which need to look at only the simple commands (e.g.",
+  (char *)"   the enable_builtin ()), should ignore entries where",
+  (char *)"   (array[i].function == (sh_builtin_func_t *)NULL).  Such entries are for",
+  (char *)"   the list of shell reserved control structures, like `if' and `while'.",
+  (char *)"   The end of the list is denoted with a NULL name field. */",
+  (char *)"",
+  (char *)"/* TRANSLATORS: Please do not translate command names in descriptions */",
+  (char *)"",
+  (char *)"#include \"../builtins.h\"",
   (char *)NULL
   };
 
 char *structfile_footer[] = {
-  "  { (char *)0x0, (sh_builtin_func_t *)0x0, 0, (char **)0x0, (char *)0x0, (char *)0x0 }",
-  "};",
-  "",
-  "struct builtin *shell_builtins = static_shell_builtins;",
-  "struct builtin *current_builtin;",
-  "",
-  "int num_shell_builtins =",
-  "\tsizeof (static_shell_builtins) / sizeof (struct builtin) - 1;",
+  (char *)"  { (char *)0x0, (sh_builtin_func_t *)0x0, 0, (char **)0x0, (char *)0x0, (char *)0x0 }",
+  (char *)"};",
+  (char *)"",
+  (char *)"struct builtin *shell_builtins = static_shell_builtins;",
+  (char *)"struct builtin *current_builtin;",
+  (char *)"",
+  (char *)"int num_shell_builtins =",
+  (char *)"\tsizeof (static_shell_builtins) / sizeof (struct builtin) - 1;",
   (char *)NULL
 };
 

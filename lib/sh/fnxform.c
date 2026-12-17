@@ -63,9 +63,9 @@ curencoding (void)
 #else
   char *dot, *mod;
 
-  loc = get_locale_var ("LC_CTYPE");
+  loc = get_locale_var ((char *)"LC_CTYPE");
   if (loc == 0 || *loc == 0)
-    return "";
+    return (char *)"";
   dot = strchr (loc, '.');
   if (dot == 0)
     return loc;

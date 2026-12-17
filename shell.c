@@ -461,7 +461,7 @@ main (int argc, char **argv, char **env)
       login_shell = -login_shell;
     }
 
-  set_login_shell ("login_shell", login_shell != 0);
+  set_login_shell ((char *)"login_shell", login_shell != 0);
 
 #if defined (TRANSLATABLE_STRINGS)
   if (dump_po_strings)
@@ -1137,10 +1137,10 @@ maybe_make_restricted (char *name)
       bind_variable ("PATH", RBASH_STATIC_PATH_VALUE, 0);
       stupidly_hack_special_variables ("PATH");		/* clear hash table */
 #endif
-      set_var_read_only ("PATH");
-      set_var_read_only ("SHELL");
-      set_var_read_only ("ENV");
-      set_var_read_only ("BASH_ENV");
+      set_var_read_only ((char *)"PATH");
+      set_var_read_only ((char *)"SHELL");
+      set_var_read_only ((char *)"ENV");
+      set_var_read_only ((char *)"BASH_ENV");
       restricted = 1;
     }
   return (restricted);
@@ -1486,7 +1486,7 @@ open_shell_script (char *script_name)
       array_push (bash_lineno_a, t);
       free (t);
     }
-  array_push (funcname_a, "main");
+  array_push (funcname_a, (char *)"main");
 #endif
 
 #ifdef HAVE_DEV_FD
@@ -1725,7 +1725,7 @@ shell_initialize (void)
     {
       /* Initialize current_host_name. */
       if (gethostname (hostname, 255) < 0)
-	current_host_name = "??host??";
+	current_host_name = (char *)"??host??";
       else
 	current_host_name = savestring (hostname);
     }

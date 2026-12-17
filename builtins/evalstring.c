@@ -62,8 +62,8 @@ int parse_and_execute_level = 0;
 
 static int cat_file (REDIRECT *);
 
-#define PE_TAG "parse_and_execute top"
-#define PS_TAG "parse_string top"
+#define PE_TAG (char *)"parse_and_execute top"
+#define PS_TAG (char *)"parse_string top"
 
 
 static void
@@ -356,7 +356,7 @@ parse_and_execute (char *string, const char *from_file, int flags)
 		 unwound. */
 	      if (exit_immediately_on_error && variable_context)
 	        {
-	          discard_unwind_frame ("pe_dispose");
+	          discard_unwind_frame ((char *)"pe_dispose");
 	          reset_local_contexts (); /* not in a function */
 	        }
 	      should_jump_to_top_level = 1;
@@ -364,7 +364,7 @@ parse_and_execute (char *string, const char *from_file, int flags)
 	    case FORCE_EOF:	      
 	    case EXITPROG:
 	      if (command)
-		run_unwind_frame ("pe_dispose");
+		run_unwind_frame ((char *)"pe_dispose");
 	      /* Remember to call longjmp (top_level) after the old
 		 value for it is restored. */
 	      should_jump_to_top_level = 1;
@@ -381,17 +381,17 @@ parse_and_execute (char *string, const char *from_file, int flags)
 			 protects installed by the string we're evaluating, so
 			 it will undo the current function scope. */
 		      dispose_command (command);
-		      discard_unwind_frame ("pe_dispose");
+		      discard_unwind_frame ((char *)"pe_dispose");
 		    }
 		  else
-		    run_unwind_frame ("pe_dispose");
+		    run_unwind_frame ((char *)"pe_dispose");
 		}
 	      should_jump_to_top_level = 1;
 	      goto out;
 
 	    case DISCARD:
 	      if (command)
-		run_unwind_frame ("pe_dispose");
+		run_unwind_frame ((char *)"pe_dispose");
 	      last_result = last_command_exit_value = EXECUTION_FAILURE; /* XXX */
 	      set_pipestatus_from_exit (last_command_exit_value);
 	      
@@ -456,7 +456,7 @@ parse_and_execute (char *string, const char *from_file, int flags)
 		}
 
 	      bitmap = new_fd_bitmap (FD_BITMAP_SIZE);
-	      begin_unwind_frame ("pe_dispose");
+	      begin_unwind_frame ((char *)"pe_dispose");
 	      add_unwind_protect (uw_dispose_fd_bitmap, bitmap);
 	      add_unwind_protect (uw_dispose_command, command);	/* XXX */
 
@@ -537,7 +537,7 @@ INTERNAL_DEBUG(("parse_and_execute: calling cat_file, parse_and_execute_level = 
 				(command, 0, NO_PIPE, NO_PIPE, bitmap);
 	      dispose_command (command);
 	      dispose_fd_bitmap (bitmap);
-	      discard_unwind_frame ("pe_dispose");
+	      discard_unwind_frame ((char *)"pe_dispose");
 
 	      /* If the global value didn't change, we restore what we had. */
 	      if (((subshell_environment & SUBSHELL_COMSUB) || executing_funsub) && local_alflag == expaliases_flag)
@@ -801,7 +801,7 @@ evalstring (char *string, const char *from_file, int flags)
      we can trampoline to the previous saved return_catch location. */
   if (rflag)
     {
-      begin_unwind_frame ("evalstring");
+      begin_unwind_frame ((char *)"evalstring");
 
       unwind_protect_int (return_catch_flag);
       unwind_protect_jmp_buf (return_catch);
@@ -823,7 +823,7 @@ evalstring (char *string, const char *from_file, int flags)
 
   if (rflag)
     {
-      run_unwind_frame ("evalstring");
+      run_unwind_frame ((char *)"evalstring");
       if (rcatch && return_catch_flag)
 	{
 	  return_catch_value = r;

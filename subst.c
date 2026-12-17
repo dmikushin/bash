@@ -1259,7 +1259,7 @@ extract_command_subst (const char *string, size_t *sindex, int xflags)
   char *xstr;
 
   if (string[*sindex] == LPAREN || (xflags & SX_COMPLETE))
-    return (extract_delimited_string (string, sindex, "$(", "(", ")", xflags|SX_COMMAND)); /*)*/
+    return (extract_delimited_string (string, sindex, (char *)"$(", (char *)"(", (char *)")", xflags|SX_COMMAND)); /*)*/
   else
     {
       xflags |= (no_longjmp_on_fatal_error ? SX_NOLONGJMP : 0);
@@ -1294,7 +1294,7 @@ extract_function_subst (const char *string, size_t *sindex, int quoted, int xfla
 char *
 extract_arithmetic_subst (const char *string, size_t *sindex)
 {
-  return (extract_delimited_string (string, sindex, "$[", "[", "]", 0)); /*]*/
+  return (extract_delimited_string (string, sindex, (char *)"$[", (char *)"[", (char *)"]", 0)); /*]*/
 }
 
 #if defined (PROCESS_SUBSTITUTION)
@@ -2151,7 +2151,7 @@ skip_matched_pair (const char *string, int start, int open, int close, int flags
 
 	  /* XXX - extract_command_subst/extract_function_subst here? */
 	  if (string[i+1] == LPAREN)
-	    temp = extract_delimited_string (string, &si, "$(", "(", ")", SX_NOALLOC|SX_COMMAND); /* ) */
+	    temp = extract_delimited_string (string, &si, (char *)"$(", (char *)"(", (char *)")", SX_NOALLOC|SX_COMMAND); /* ) */
 	  else
 	    temp = extract_dollar_brace_string (string, &si, 0, SX_NOALLOC);
 
@@ -2270,7 +2270,7 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
           if (string[si] == '\0')
 	    CQ_RETURN(si);
 
-	  temp = extract_delimited_string (string, &si, "(", "(", ")", SX_NOALLOC); /* ) */
+	  temp = extract_delimited_string (string, &si, (char *)"(", (char *)"(", (char *)")", SX_NOALLOC); /* ) */
 	  i = si;
 	  if (string[i] == '\0')	/* don't increment i past EOS in loop */
 	    break;
@@ -2301,7 +2301,7 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
 	  if (string[si] == '\0')
 	    CQ_RETURN(si);
 
-	  temp = extract_delimited_string (string, &si, (char *)((c == '<') ? "<(" : ">("), "(", ")", SX_COMMAND|SX_NOALLOC); /* )) */
+	  temp = extract_delimited_string (string, &si, (char *)((c == '<') ? "<(" : ">("), (char *)"(", (char *)")", SX_COMMAND|SX_NOALLOC); /* )) */
 	  CHECK_STRING_OVERRUN (i, si, slen, c);
 	  i = si;
 	  if (string[i] == '\0')
@@ -2320,7 +2320,7 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
 	  open[0] = c;
 	  open[1] = LPAREN;
 	  open[2] = '\0';
-	  temp = extract_delimited_string (string, &si, open, "(", ")", SX_NOALLOC); /* ) */
+	  temp = extract_delimited_string (string, &si, open, (char *)"(", (char *)")", SX_NOALLOC); /* ) */
 
 	  CHECK_STRING_OVERRUN (i, si, slen, c);
 	  i = si;
@@ -2336,7 +2336,7 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
 	  if (string[si] == '\0')
 	    CQ_RETURN(si);
 
-	  temp = extract_delimited_string (string, &si, "[", "[", "]", SX_NOALLOC); /* ] */
+	  temp = extract_delimited_string (string, &si, (char *)"[", (char *)"[", (char *)"]", SX_NOALLOC); /* ] */
 
 	  i = si;
 	  if (string[i] == '\0')	/* don't increment i past EOS in loop */
@@ -2433,7 +2433,7 @@ string_list_internal (WORD_LIST *list, char *sep)
 char *
 string_list (WORD_LIST *list)
 {
-  return (string_list_internal (list, " "));
+  return (string_list_internal (list, (char *)" "));
 }
 
 /* An external interface that can be used by the rest of the shell to
@@ -6479,7 +6479,7 @@ comsub_quote_string (char *string, int quoted, int flags)
   return ret;
 }
 	
-static SHELL_VAR lambdafunc = { ".bash.lambda", 0, 0, 0, 0, 0, 0 };
+static SHELL_VAR lambdafunc = { (char *)".bash.lambda", 0, 0, 0, 0, 0, 0 };
 
 WORD_DESC *
 function_substitute (char *string, int quoted, int flags)
@@ -6528,7 +6528,7 @@ function_substitute (char *string, int quoted, int flags)
 
   gs = sh_getopt_save_istate ();
 
-  begin_unwind_frame ("nofork comsub");
+  begin_unwind_frame ((char *)"nofork comsub");
 
   /* Save command and expansion state we need. */
   if (valsub == 0)
@@ -6601,7 +6601,7 @@ function_substitute (char *string, int quoted, int flags)
       if (dup2 (afd, 1) < 0)
 	{
 	  sys_error ("%s", _("function_substitute: cannot duplicate anonymous file as standard output"));
-	  run_unwind_frame ("nofork comsub");
+	  run_unwind_frame ((char *)"nofork comsub");
 	  exp_jump_to_top_level (DISCARD);
 	}
 #ifdef __CYGWIN__
@@ -6680,7 +6680,7 @@ function_substitute (char *string, int quoted, int flags)
   if (gv && gv->context == variable_context)
     gs->gs_flags |= 1;
 
-  run_unwind_frame ("nofork comsub");	/* restores stdout, job control stuff */
+  run_unwind_frame ((char *)"nofork comsub");	/* restores stdout, job control stuff */
 
   last_command_subst_status = result;
   if (posixly_correct == 0)		/* POSIX interp 1150 */
@@ -6978,7 +6978,7 @@ command_substitute (char *string, int quoted, int flags)
 
       close (fildes[1]);
 
-      begin_unwind_frame ("read-comsub");
+      begin_unwind_frame ((char *)"read-comsub");
       dummyfd = fildes[0];
       add_unwind_protect (uw_close, (void *) (intptr_t) dummyfd);
 
@@ -6990,7 +6990,7 @@ command_substitute (char *string, int quoted, int flags)
       istring = read_comsub (fildes[0], quoted, flags, &tflag);
 
       close (fildes[0]);
-      discard_unwind_frame ("read-comsub");
+      discard_unwind_frame ((char *)"read-comsub");
       UNBLOCK_SIGNAL (oset);
 
       last_command_subst_status = wait_for (pid, 0);
@@ -7324,9 +7324,9 @@ expand_arrayref:
 	     then freeing TT after quoting temp. */
 	  tt = (char *)NULL;
 	  if ((pflags & PF_ALLINDS) && assoc_p (var))
-	    tt = temp = assoc_empty (assoc_cell (var)) ? (char *)NULL : assoc_to_string (assoc_cell (var), " ", quoted);
+	    tt = temp = assoc_empty (assoc_cell (var)) ? (char *)NULL : assoc_to_string (assoc_cell (var), (char *)" ", quoted);
 	  else if ((pflags & PF_ALLINDS) && array_p (var))
-	    tt = temp = array_empty (array_cell (var)) ? (char *)NULL : array_to_string (array_cell (var), " ", quoted);
+	    tt = temp = array_empty (array_cell (var)) ? (char *)NULL : array_to_string (array_cell (var), (char *)" ", quoted);
 	  else if (assoc_p (var))
 	    temp = assoc_reference (assoc_cell (var), "0");
 	  else if (array_p (var))
@@ -7576,7 +7576,7 @@ parameter_brace_expand_rhs (char *name, char *value,
 	  string_list_dollar_star for "$@" otherwise. */
       if (l->next && ifs_is_null)
 	{
-	  temp = string_list_internal (l, " ");
+	  temp = string_list_internal (l, (char *)" ");
 	  w->flags |= W_SPLITSPACE;
 	}
       else if (l_hasdollat || l->next)
@@ -11609,7 +11609,7 @@ finished_with_string:
     }
   else if (word->flags & W_ASSIGNRHS)
     {
-      list = list_string (istring, "", quoted);
+      list = list_string (istring, (char *)"", quoted);
       tword = list->word;
       if (had_quoted_null && QUOTED_NULL (istring))
 	tword->flags |= W_HASQUOTEDNULL;
@@ -11641,9 +11641,9 @@ finished_with_string:
 	     the individual words on $' \t\n'. We rely on previous steps to
 	     quote the portions of the word that should not be split */
 	  if (ifs_is_set == 0)
-	    list = list_string (istring, " \t\n", 1);	/* XXX quoted == 1? */
+	    list = list_string (istring, (char *)" \t\n", 1);	/* XXX quoted == 1? */
 	  else
-	    list = list_string (istring, " ", 1);	/* XXX quoted == 1? */
+	    list = list_string (istring, (char *)" ", 1);	/* XXX quoted == 1? */
 	}
 
       /* If we have $@ (has_dollar_at != 0) and we are in a context where we

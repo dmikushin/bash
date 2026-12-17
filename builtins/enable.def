@@ -91,7 +91,7 @@ enable_builtin (WORD_LIST *list)
   flags = 0;
 
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "anps")) != -1)
+  while ((opt = internal_getopt (list, (char *)"anps")) != -1)
     {
       switch (opt)
 	{

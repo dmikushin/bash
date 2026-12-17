@@ -63,7 +63,7 @@
 
 static char *array_to_string_internal (ARRAY_ELEMENT *, ARRAY_ELEMENT *, char *, int);
 
-static char *spacesep = " ";
+static char *spacesep = (char *)" ";
 
 #define IS_LASTREF(a)	(a->lastref)
 

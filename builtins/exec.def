@@ -102,7 +102,7 @@ exec_builtin (WORD_LIST *list)
   exit_value = EXECUTION_FAILURE;
 
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "cla:")) != -1)
+  while ((opt = internal_getopt (list, (char *)"cla:")) != -1)
     {
       switch (opt)
 	{

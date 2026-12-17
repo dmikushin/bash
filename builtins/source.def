@@ -123,7 +123,7 @@ source_builtin (WORD_LIST *list)
 
   pathstring = 0;
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "p:")) != -1)
+  while ((opt = internal_getopt (list, (char *)"p:")) != -1)
     {
     switch (opt)
       {
@@ -155,7 +155,7 @@ source_builtin (WORD_LIST *list)
 
   /* normalize pathstring */
   if (pathstring && *pathstring == 0)
-    pathstring = ".";
+    pathstring = (char *)".";
 
   /* XXX - If we supply -p PATH, don't default to searching $PWD */
   search_cwd = pathstring == 0 && source_searches_cwd;
@@ -190,7 +190,7 @@ source_builtin (WORD_LIST *list)
 	filename = savestring (list->word->word);
     }
 
-  begin_unwind_frame ("source");
+  begin_unwind_frame ((char *)"source");
   add_unwind_protect (xfree, filename);
 
   if (list->next)
@@ -219,7 +219,7 @@ source_builtin (WORD_LIST *list)
 
   result = source_file (filename, (list && list->next));
 
-  run_unwind_frame ("source");
+  run_unwind_frame ((char *)"source");
 
   return (result);
 }

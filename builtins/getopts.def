@@ -257,15 +257,15 @@ dogetopts (int argc, char **argv)
 	    
   if (ret == G_EOF)
     {
-      getopts_unbind_variable ("OPTARG");
-      getopts_bind_variable (name, "?");
+      getopts_unbind_variable ((char *)"OPTARG");
+      getopts_bind_variable (name, (char *)"?");
       return (EXECUTION_FAILURE);
     }
 
   if (ret == G_INVALID_OPT)
     {
       /* Invalid option encountered. */
-      ret = getopts_bind_variable (name, "?");
+      ret = getopts_bind_variable (name, (char *)"?");
 
       if (special_error)
 	{
@@ -274,7 +274,7 @@ dogetopts (int argc, char **argv)
 	  bind_variable ("OPTARG", strval, 0);
 	}
       else
-	getopts_unbind_variable ("OPTARG");
+	getopts_unbind_variable ((char *)"OPTARG");
 
       return (ret);
     }
@@ -284,7 +284,7 @@ dogetopts (int argc, char **argv)
       /* Required argument missing. */
       if (special_error)
 	{
-	  ret = getopts_bind_variable (name, ":");
+	  ret = getopts_bind_variable (name, (char *)":");
 
 	  strval[0] = (char)sh_optopt;
 	  strval[1] = '\0';
@@ -292,8 +292,8 @@ dogetopts (int argc, char **argv)
 	}
       else
 	{
-	  ret = getopts_bind_variable (name, "?");
-	  getopts_unbind_variable ("OPTARG");
+	  ret = getopts_bind_variable (name, (char *)"?");
+	  getopts_unbind_variable ((char *)"OPTARG");
 	}
       return (ret);
     }			

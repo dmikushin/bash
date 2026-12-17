@@ -49,7 +49,7 @@ extern int patch_level;
 extern char *shell_version_string (void);
 extern void show_shell_version (int);
 
-char *shell_name = "bash";
+char *shell_name = (char *)"bash";
 char *progname;
 
 static void
@@ -124,7 +124,7 @@ main (int argc, char **argv)
       if (rv)
         *rv++ = '\0';
       else
-        rv = "00";
+        rv = (char *)"00";
     }
   if (oflags & RFLAG)
     printf ("%s\n", dv);

@@ -161,7 +161,7 @@ set_locale_var (const char *var, const char *value)
   int r;
   char *x;
 
-  x = "";
+  x = (char *)"";
   errno = 0;
   /* var[0] == 'L' && var[1] == 'C' && var[2] == '_' */
 
@@ -313,7 +313,7 @@ get_locale_var (const char *var)
 #if 0
     locale = default_locale;	/* system-dependent; not really portable.  should it be "C"? */
 #else
-    locale = "";
+    locale = (char *)"";
 #endif
   return (locale);
 }

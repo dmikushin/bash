@@ -73,8 +73,8 @@
 #endif
 
 /* Default primary and secondary prompt strings. */
-#define PPROMPT "$ "
-#define SPROMPT "> "
+#define PPROMPT (char *)"$ "
+#define SPROMPT (char *)"> "
 
 /* Undefine this if you don't want the ksh-compatible behavior of reprinting
    the select menu after a valid choice is made only if REPLY is set to NULL

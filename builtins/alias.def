@@ -76,7 +76,7 @@ alias_builtin (WORD_LIST *list)
   dflags = posixly_correct ? 0 : AL_REUSABLE;
   pflag = 0;
   reset_internal_getopt ();
-  while ((offset = internal_getopt (list, "p")) != -1)
+  while ((offset = internal_getopt (list, (char *)"p")) != -1)
     {
       switch (offset)
 	{
@@ -177,7 +177,7 @@ unalias_builtin (WORD_LIST *list)
 
   aflag = 0;
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "a")) != -1)
+  while ((opt = internal_getopt (list, (char *)"a")) != -1)
     {
       switch (opt)
 	{

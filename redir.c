@@ -608,8 +608,8 @@ static STRING_INT_ALIST _redir_special_filenames[] = {
   { "/dev/stdout", RF_DEVSTDOUT },
 #endif
 #if defined (NETWORK_REDIRECTIONS)
-  { "/dev/tcp/*/*", RF_DEVTCP },
-  { "/dev/udp/*/*", RF_DEVUDP },
+  { (char *)"/dev/tcp/*/*", RF_DEVTCP },
+  { (char *)"/dev/udp/*/*", RF_DEVUDP },
 #endif
   { (char *)NULL, -1 }
 };

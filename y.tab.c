@@ -3058,7 +3058,7 @@ yyreduce:
   case 113: /* coproc: COPROC shell_command  */
 #line 1085 "parse.y"
                         {
-			  (yyval.command) = make_coproc_command ("COPROC", (yyvsp[0].command));
+			  (yyval.command) = make_coproc_command ((char *)"COPROC", (yyvsp[0].command));
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
 #line 3065 "y.tab.c"
@@ -3079,7 +3079,7 @@ yyreduce:
 			    }
 			  else if (tc)
 			    tc->redirects = (yyvsp[0].redirect);
-			  (yyval.command) = make_coproc_command ("COPROC", (yyvsp[-1].command));
+			  (yyval.command) = make_coproc_command ((char *)"COPROC", (yyvsp[-1].command));
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
 #line 3086 "y.tab.c"
@@ -3120,7 +3120,7 @@ yyreduce:
   case 117: /* coproc: COPROC simple_command  */
 #line 1131 "parse.y"
                         {
-			  (yyval.command) = make_coproc_command ("COPROC", clean_simple_command ((yyvsp[0].command)));
+			  (yyval.command) = make_coproc_command ((char *)"COPROC", clean_simple_command ((yyvsp[0].command)));
 			  (yyval.command)->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
 #line 3127 "y.tab.c"
@@ -4539,35 +4539,35 @@ read_secondary_line (int remove_quoted_newline)
 /* Reserved words.  These are only recognized as the first word of a
    command. */
 STRING_INT_ALIST word_token_alist[] = {
-  { "if", IF },
-  { "then", THEN },
-  { "else", ELSE },
-  { "elif", ELIF },
-  { "fi", FI },
-  { "case", CASE },
-  { "esac", ESAC },
-  { "for", FOR },
+  { (char *)"if", IF },
+  { (char *)"then", THEN },
+  { (char *)"else", ELSE },
+  { (char *)"elif", ELIF },
+  { (char *)"fi", FI },
+  { (char *)"case", CASE },
+  { (char *)"esac", ESAC },
+  { (char *)"for", FOR },
 #if defined (SELECT_COMMAND)
-  { "select", SELECT },
+  { (char *)"select", SELECT },
 #endif
-  { "while", WHILE },
-  { "until", UNTIL },
-  { "do", DO },
-  { "done", DONE },
-  { "in", IN },
-  { "function", FUNCTION },
+  { (char *)"while", WHILE },
+  { (char *)"until", UNTIL },
+  { (char *)"do", DO },
+  { (char *)"done", DONE },
+  { (char *)"in", IN },
+  { (char *)"function", FUNCTION },
 #if defined (COMMAND_TIMING)
-  { "time", TIME },
+  { (char *)"time", TIME },
 #endif
-  { "{", '{' },
-  { "}", '}' },
-  { "!", BANG },
+  { (char *)"{", '{' },
+  { (char *)"}", '}' },
+  { (char *)"!", BANG },
 #if defined (COND_COMMAND)
-  { "[[", COND_START },
-  { "]]", COND_END },
+  { (char *)"[[", COND_START },
+  { (char *)"]]", COND_END },
 #endif
 #if defined (COPROCESS_SUPPORT)
-  { "coproc", COPROC },
+  { (char *)"coproc", COPROC },
 #endif
   { (char *)NULL, 0}
 };
@@ -4575,37 +4575,37 @@ STRING_INT_ALIST word_token_alist[] = {
 /* other tokens that can be returned by read_token() */
 STRING_INT_ALIST other_token_alist[] = {
   /* Multiple-character tokens with special values */
-  { "--", TIMEIGN },
-  { "-p", TIMEOPT },
-  { "&&", AND_AND },
-  { "||", OR_OR },
-  { ">>", GREATER_GREATER },
-  { "<<", LESS_LESS },
-  { "<&", LESS_AND },
-  { ">&", GREATER_AND },
-  { ";;", SEMI_SEMI },
-  { ";&", SEMI_AND },
-  { ";;&", SEMI_SEMI_AND },
-  { "<<-", LESS_LESS_MINUS },
-  { "<<<", LESS_LESS_LESS },
-  { "&>", AND_GREATER },
-  { "&>>", AND_GREATER_GREATER },
-  { "<>", LESS_GREATER },
-  { ">|", GREATER_BAR },
-  { "|&", BAR_AND },
-  { "EOF", yacc_EOF },
+  { (char *)"--", TIMEIGN },
+  { (char *)"-p", TIMEOPT },
+  { (char *)"&&", AND_AND },
+  { (char *)"||", OR_OR },
+  { (char *)">>", GREATER_GREATER },
+  { (char *)"<<", LESS_LESS },
+  { (char *)"<&", LESS_AND },
+  { (char *)">&", GREATER_AND },
+  { (char *)";;", SEMI_SEMI },
+  { (char *)";&", SEMI_AND },
+  { (char *)";;&", SEMI_SEMI_AND },
+  { (char *)"<<-", LESS_LESS_MINUS },
+  { (char *)"<<<", LESS_LESS_LESS },
+  { (char *)"&>", AND_GREATER },
+  { (char *)"&>>", AND_GREATER_GREATER },
+  { (char *)"<>", LESS_GREATER },
+  { (char *)">|", GREATER_BAR },
+  { (char *)"|&", BAR_AND },
+  { (char *)"EOF", yacc_EOF },
   /* Tokens whose value is the character itself */
-  { ">", '>' },
-  { "<", '<' },
-  { "-", '-' },
-  { "{", '{' },
-  { "}", '}' },
-  { ";", ';' },
-  { "(", '(' },
-  { ")", ')' },
-  { "|", '|' },
-  { "&", '&' },
-  { "newline", '\n' },
+  { (char *)">", '>' },
+  { (char *)"<", '<' },
+  { (char *)"-", '-' },
+  { (char *)"{", '{' },
+  { (char *)"}", '}' },
+  { (char *)";", ';' },
+  { (char *)"(", '(' },
+  { (char *)")", ')' },
+  { (char *)"|", '|' },
+  { (char *)"&", '&' },
+  { (char *)"newline", '\n' },
   { (char *)NULL, 0}
 };
 
@@ -5096,7 +5096,7 @@ parser_remaining_input (void)
   if (shell_input_line == 0)
     return 0;
   if ((int)shell_input_line_index < 0 || shell_input_line_index >= shell_input_line_len)
-    return "";	/* XXX */
+    return (char *)"";	/* XXX */
   return (shell_input_line + shell_input_line_index);
 }
 
@@ -8196,7 +8196,7 @@ error_token_from_token (int tok)
       break;
     case ARITH_FOR_EXPRS:
       if (yylval.word_list)
-	t = string_list_internal (yylval.word_list, " ; ");
+	t = string_list_internal (yylval.word_list, (char *)" ; ");
       break;
     case COND_CMD:
       t = (char *)NULL;		/* punt */

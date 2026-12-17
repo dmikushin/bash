@@ -126,7 +126,7 @@ setpwd (char *dirname)
     return EXECUTION_FAILURE;
   if (tvar && old_anm == 0 && array_needs_making && exported_p (tvar))
     {
-      update_export_env_inplace ("PWD=", 4, (char *)(dirname ? dirname : ""));
+      update_export_env_inplace ((char *)"PWD=", 4, (char *)(dirname ? dirname : ""));
       array_needs_making = 0;
     }
   return EXECUTION_SUCCESS;
@@ -162,7 +162,7 @@ bindpwd (int no_symlinks)
     r = EXECUTION_FAILURE;
   else if (old_anm == 0 && array_needs_making && exported_p (tvar))
     {
-      update_export_env_inplace ("OLDPWD=", 7, pwdvar);
+      update_export_env_inplace ((char *)"OLDPWD=", 7, pwdvar);
       array_needs_making = 0;
     }
 
@@ -279,7 +279,7 @@ cd_builtin (WORD_LIST *list)
 #if defined (O_XATTR)
   while ((opt = internal_getopt (list, "eLP@")) != -1)
 #else
-  while ((opt = internal_getopt (list, "eLP")) != -1)
+  while ((opt = internal_getopt (list, (char *)"eLP")) != -1)
 #endif
     {
       switch (opt)
@@ -462,7 +462,7 @@ pwd_builtin (WORD_LIST *list)
   verbatim_pwd = no_symbolic_links;
   pflag = 0;
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "LP")) != -1)
+  while ((opt = internal_getopt (list, (char *)"LP")) != -1)
     {
       switch (opt)
 	{
@@ -492,7 +492,7 @@ pwd_builtin (WORD_LIST *list)
     {
       if (directory && directory != tcwd)
         free (directory);
-      directory = resetpwd ("pwd");
+      directory = resetpwd ((char *)"pwd");
     }
 
 #undef tcwd
@@ -609,7 +609,7 @@ change_to_directory (char *newdir, int nolinks, int xattr)
 	 shell's idea of the_current_working_directory. */
       if (canon_failed)
 	{
-	  t = resetpwd ("cd");
+	  t = resetpwd ((char *)"cd");
 	  if (t == 0)
 	    set_working_directory (tdir);
 	  else
@@ -646,7 +646,7 @@ change_to_directory (char *newdir, int nolinks, int xattr)
 
   if (r == 0)
     {
-      t = resetpwd ("cd");
+      t = resetpwd ((char *)"cd");
       if (t == 0)
 	set_working_directory (tdir);
       else

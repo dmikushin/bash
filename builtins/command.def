@@ -72,7 +72,7 @@ command_builtin (WORD_LIST *list)
 
   verbose = use_standard_path = 0;
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "pvV")) != -1)
+  while ((opt = internal_getopt (list, (char *)"pvV")) != -1)
     {
       switch (opt)
 	{
@@ -121,7 +121,7 @@ command_builtin (WORD_LIST *list)
       return (any_found ? EXECUTION_SUCCESS : EXECUTION_FAILURE);
     }
 
-  begin_unwind_frame ("command_builtin");
+  begin_unwind_frame ((char *)"command_builtin");
 
 #define COMMAND_BUILTIN_FLAGS (CMD_NO_FUNCTIONS | CMD_INHIBIT_EXPANSION | CMD_COMMAND_BUILTIN | (use_standard_path ? CMD_STDPATH : 0))
 
@@ -141,6 +141,6 @@ command_builtin (WORD_LIST *list)
   result = execute_command (command);
   dispose_command (command);
 
-  discard_unwind_frame ("command_builtin");
+  discard_unwind_frame ((char *)"command_builtin");
   return (result);
 }

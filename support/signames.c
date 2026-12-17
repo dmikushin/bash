@@ -78,7 +78,7 @@ initialize_signames (void)
     signal_names[i] = (char *)NULL;
 
   /* `signal' 0 is what we do on exit. */
-  signal_names[0] = "EXIT";
+  signal_names[0] = (char *)"EXIT";
 
   /* Place signal names which can be aliases for more common signal
      names first.  This allows (for example) SIGABRT to overwrite SIGLOST. */
@@ -96,12 +96,12 @@ initialize_signames (void)
 
 #if defined (SIGRTMIN)
   rtmin = SIGRTMIN;
-  signal_names[rtmin] = "SIGRTMIN";
+  signal_names[rtmin] = (char *)"SIGRTMIN";
 #endif
 
 #if defined (SIGRTMAX)
   rtmax = SIGRTMAX;
-  signal_names[rtmax] = "SIGRTMAX";
+  signal_names[rtmax] = (char *)"SIGRTMAX";
 #endif
 
 #if defined (SIGRTMAX) && defined (SIGRTMIN)
@@ -272,15 +272,15 @@ initialize_signames (void)
 
 /* System V */
 #if defined (SIGCLD)	/* Like SIGCHLD.  */
-  signal_names[SIGCLD] = "SIGCLD";
+  signal_names[SIGCLD] = (char *)"SIGCLD";
 #endif
 
 #if defined (SIGPWR)	/* power state indication */
-  signal_names[SIGPWR] = "SIGPWR";
+  signal_names[SIGPWR] = (char *)"SIGPWR";
 #endif
 
 #if defined (SIGPOLL)	/* Pollable event (for streams)  */
-  signal_names[SIGPOLL] = "SIGPOLL";
+  signal_names[SIGPOLL] = (char *)"SIGPOLL";
 #endif
 
 /* Unknown */
@@ -290,7 +290,7 @@ initialize_signames (void)
 
 /* Linux */
 #if defined (SIGSTKFLT)
-  signal_names[SIGSTKFLT] = "SIGSTKFLT";
+  signal_names[SIGSTKFLT] = (char *)"SIGSTKFLT";
 #endif
 
 /* FreeBSD */
@@ -323,31 +323,31 @@ initialize_signames (void)
 
 /* Common */
 #if defined (SIGHUP)	/* hangup */
-  signal_names[SIGHUP] = "SIGHUP";
+  signal_names[SIGHUP] = (char *)"SIGHUP";
 #endif
 
 #if defined (SIGINT)	/* interrupt */
-  signal_names[SIGINT] = "SIGINT";
+  signal_names[SIGINT] = (char *)"SIGINT";
 #endif
 
 #if defined (SIGQUIT)	/* quit */
-  signal_names[SIGQUIT] = "SIGQUIT";
+  signal_names[SIGQUIT] = (char *)"SIGQUIT";
 #endif
 
 #if defined (SIGILL)	/* illegal instruction (not reset when caught) */
-  signal_names[SIGILL] = "SIGILL";
+  signal_names[SIGILL] = (char *)"SIGILL";
 #endif
 
 #if defined (SIGTRAP)	/* trace trap (not reset when caught) */
-  signal_names[SIGTRAP] = "SIGTRAP";
+  signal_names[SIGTRAP] = (char *)"SIGTRAP";
 #endif
 
 #if defined (SIGIOT)	/* IOT instruction */
-  signal_names[SIGIOT] = "SIGIOT";
+  signal_names[SIGIOT] = (char *)"SIGIOT";
 #endif
 
 #if defined (SIGABRT)	/* Cause current process to dump core. */
-  signal_names[SIGABRT] = "SIGABRT";
+  signal_names[SIGABRT] = (char *)"SIGABRT";
 #endif
 
 #if defined (SIGEMT)	/* EMT instruction */
@@ -355,87 +355,87 @@ initialize_signames (void)
 #endif
 
 #if defined (SIGFPE)	/* floating point exception */
-  signal_names[SIGFPE] = "SIGFPE";
+  signal_names[SIGFPE] = (char *)"SIGFPE";
 #endif
 
 #if defined (SIGKILL)	/* kill (cannot be caught or ignored) */
-  signal_names[SIGKILL] = "SIGKILL";
+  signal_names[SIGKILL] = (char *)"SIGKILL";
 #endif
 
 #if defined (SIGBUS)	/* bus error */
-  signal_names[SIGBUS] = "SIGBUS";
+  signal_names[SIGBUS] = (char *)"SIGBUS";
 #endif
 
 #if defined (SIGSEGV)	/* segmentation violation */
-  signal_names[SIGSEGV] = "SIGSEGV";
+  signal_names[SIGSEGV] = (char *)"SIGSEGV";
 #endif
 
 #if defined (SIGSYS)	/* bad argument to system call */
-  signal_names[SIGSYS] = "SIGSYS";
+  signal_names[SIGSYS] = (char *)"SIGSYS";
 #endif
 
 #if defined (SIGPIPE)	/* write on a pipe with no one to read it */
-  signal_names[SIGPIPE] = "SIGPIPE";
+  signal_names[SIGPIPE] = (char *)"SIGPIPE";
 #endif
 
 #if defined (SIGALRM)	/* alarm clock */
-  signal_names[SIGALRM] = "SIGALRM";
+  signal_names[SIGALRM] = (char *)"SIGALRM";
 #endif
 
 #if defined (SIGTERM)	/* software termination signal from kill */
-  signal_names[SIGTERM] = "SIGTERM";
+  signal_names[SIGTERM] = (char *)"SIGTERM";
 #endif
 
 #if defined (SIGURG)	/* urgent condition on IO channel */
-  signal_names[SIGURG] = "SIGURG";
+  signal_names[SIGURG] = (char *)"SIGURG";
 #endif
 
 #if defined (SIGSTOP)	/* sendable stop signal not from tty */
-  signal_names[SIGSTOP] = "SIGSTOP";
+  signal_names[SIGSTOP] = (char *)"SIGSTOP";
 #endif
 
 #if defined (SIGTSTP)	/* stop signal from tty */
-  signal_names[SIGTSTP] = "SIGTSTP";
+  signal_names[SIGTSTP] = (char *)"SIGTSTP";
 #endif
 
 #if defined (SIGCONT)	/* continue a stopped process */
-  signal_names[SIGCONT] = "SIGCONT";
+  signal_names[SIGCONT] = (char *)"SIGCONT";
 #endif
 
 #if defined (SIGCHLD)	/* to parent on child stop or exit */
-  signal_names[SIGCHLD] = "SIGCHLD";
+  signal_names[SIGCHLD] = (char *)"SIGCHLD";
 #endif
 
 #if defined (SIGTTIN)	/* to readers pgrp upon background tty read */
-  signal_names[SIGTTIN] = "SIGTTIN";
+  signal_names[SIGTTIN] = (char *)"SIGTTIN";
 #endif
 
 #if defined (SIGTTOU)	/* like TTIN for output if (tp->t_local&LTOSTOP) */
-  signal_names[SIGTTOU] = "SIGTTOU";
+  signal_names[SIGTTOU] = (char *)"SIGTTOU";
 #endif
 
 #if defined (SIGIO)	/* input/output possible signal */
-  signal_names[SIGIO] = "SIGIO";
+  signal_names[SIGIO] = (char *)"SIGIO";
 #endif
 
 #if defined (SIGXCPU)	/* exceeded CPU time limit */
-  signal_names[SIGXCPU] = "SIGXCPU";
+  signal_names[SIGXCPU] = (char *)"SIGXCPU";
 #endif
 
 #if defined (SIGXFSZ)	/* exceeded file size limit */
-  signal_names[SIGXFSZ] = "SIGXFSZ";
+  signal_names[SIGXFSZ] = (char *)"SIGXFSZ";
 #endif
 
 #if defined (SIGVTALRM)	/* virtual time alarm */
-  signal_names[SIGVTALRM] = "SIGVTALRM";
+  signal_names[SIGVTALRM] = (char *)"SIGVTALRM";
 #endif
 
 #if defined (SIGPROF)	/* profiling time alarm */
-  signal_names[SIGPROF] = "SIGPROF";
+  signal_names[SIGPROF] = (char *)"SIGPROF";
 #endif
 
 #if defined (SIGWINCH)	/* window changed */
-  signal_names[SIGWINCH] = "SIGWINCH";
+  signal_names[SIGWINCH] = (char *)"SIGWINCH";
 #endif
 
 /* 4.4 BSD */
@@ -444,11 +444,11 @@ initialize_signames (void)
 #endif
 
 #if defined (SIGUSR1)	/* user defined signal 1 */
-  signal_names[SIGUSR1] = "SIGUSR1";
+  signal_names[SIGUSR1] = (char *)"SIGUSR1";
 #endif
 
 #if defined (SIGUSR2)	/* user defined signal 2 */
-  signal_names[SIGUSR2] = "SIGUSR2";
+  signal_names[SIGUSR2] = (char *)"SIGUSR2";
 #endif
 
 #if defined (SIGKILLTHR)	/* BeOS: Kill Thread */
@@ -463,7 +463,7 @@ initialize_signames (void)
 	  sprintf (signal_names[i], "SIGJUNK(%d)", i);
       }
 
-  signal_names[NSIG] = "DEBUG";
-  signal_names[NSIG+1] = "ERR";
-  signal_names[NSIG+2] = "RETURN";
+  signal_names[NSIG] = (char *)"DEBUG";
+  signal_names[NSIG+1] = (char *)"ERR";
+  signal_names[NSIG+2] = (char *)"RETURN";
 }

@@ -94,7 +94,7 @@ extern int errno;
 
 static int run_callback (const char *, unsigned int, const char *);
 
-#define DEFAULT_ARRAY_NAME	"MAPFILE"
+#define DEFAULT_ARRAY_NAME	(char *)"MAPFILE"
 #define DEFAULT_VARIABLE_NAME	"MAPLINE"	/* not used right now */
 
 /* The value specifying how frequently `mapfile'  calls the callback. */
@@ -238,7 +238,7 @@ mapfile_builtin (WORD_LIST *list)
   delim = '\n';
 
   reset_internal_getopt ();
-  while ((opt = internal_getopt (list, "d:u:n:O:tC:c:s:")) != -1)
+  while ((opt = internal_getopt (list, (char *)"d:u:n:O:tC:c:s:")) != -1)
     {
       switch (opt)
 	{
