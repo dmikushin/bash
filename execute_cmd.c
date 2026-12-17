@@ -359,7 +359,7 @@ dispose_fd_bitmap (struct fd_bitmap *fdbp)
 void
 uw_dispose_fd_bitmap (void *fdbp)
 {
-  dispose_fd_bitmap (fdbp);
+  dispose_fd_bitmap ((struct fd_bitmap *)fdbp);
 }
 
 void
@@ -381,7 +381,7 @@ close_fd_bitmap (struct fd_bitmap *fdbp)
 static void
 uw_close_fd_bitmap (void *fdbp)
 {
-  close_fd_bitmap (fdbp);
+  close_fd_bitmap ((struct fd_bitmap *)fdbp);
 }
 
 void
@@ -496,19 +496,19 @@ static void
 cleanup_redirects (REDIRECT *list)
 {
   do_redirections (list, RX_ACTIVE);
-  dispose_redirects (list);
+  dispose_redirects ((REDIRECT *)list);
 }
 
 static void
 uw_cleanup_redirects (void *list)
 {
-  cleanup_redirects (list);
+  cleanup_redirects ((REDIRECT *)list);
 }
 
 static void
 uw_dispose_redirects (void *list)
 {
-  dispose_redirects (list);
+  dispose_redirects ((REDIRECT *)list);
 }
 
 void
@@ -555,7 +555,7 @@ dispose_partial_redirects (void)
 static void
 uw_restore_signal_mask (void *set)
 {
-  sigprocmask (SIG_SETMASK, set, NULL);
+  sigprocmask (SIG_SETMASK, (const sigset_t *)set, NULL);
 }
 
 #ifdef DEBUG
@@ -2351,7 +2351,7 @@ coproc_setvars (struct coproc *cp)
     return;
 
   l = strlen (cp->c_name);
-  namevar = xmalloc (l + 16);
+  namevar = (char *)xmalloc (l + 16);
 
 #if defined (ARRAY_VARS)
   v = find_variable (cp->c_name);
@@ -2423,7 +2423,7 @@ coproc_unsetvars (struct coproc *cp)
     return;
 
   l = strlen (cp->c_name);
-  namevar = xmalloc (l + 16);
+  namevar = (char *)xmalloc (l + 16);
 
   sprintf (namevar, "%s_PID", cp->c_name);
   unbind_variable_noref (namevar);  
@@ -3098,7 +3098,7 @@ execute_for_command (FOR_COM *for_command)
 static intmax_t
 eval_arith_for_expr (WORD_LIST *l, int *okp)
 {
-  WORD_LIST *new;
+  WORD_LIST *newp;
   intmax_t expresult;
   int r, eflag;
   char *expr, *temp;
@@ -3107,13 +3107,13 @@ eval_arith_for_expr (WORD_LIST *l, int *okp)
   temp = expand_arith_string (expr, Q_DOUBLE_QUOTES|Q_ARITH);
   if (l->next)
     free (expr);
-  new = make_word_list (make_word (temp ? temp : ""), (WORD_LIST *)NULL);
+  newp = make_word_list (make_word (temp ? temp : ""), (WORD_LIST *)NULL);
   free (temp);
 
-  if (new)
+  if (newp)
     {
       command_string_index = 0;
-      print_arith_command (new);
+      print_arith_command (newp);
       if (signal_in_progress (DEBUG_TRAP) == 0 && running_trap == 0)
 	{
 	  FREE (the_printed_command_except_trap);
@@ -3134,13 +3134,13 @@ eval_arith_for_expr (WORD_LIST *l, int *okp)
 #endif
 
       if (echo_command_at_execute)
-	xtrace_print_arith_cmd (new);
+	xtrace_print_arith_cmd (newp);
 
       eflag = (shell_compatibility_level > 51) ? 0 : EXP_EXPANDED;
       this_command_name = "((";		/* )) for expression error messages */
 
-      expresult = evalexp (new->word->word, eflag, okp);
-      dispose_words (new);
+      expresult = evalexp (newp->word->word, eflag, okp);
+      dispose_words (newp);
     }
   else
     {
@@ -3828,7 +3828,7 @@ execute_arith_command (ARITH_COM *arith_command)
 {
   int expok, save_line_number, retval, eflag;
   intmax_t expresult;
-  WORD_LIST *new;
+  WORD_LIST *newp;
   char *exp, *t;
 
   expresult = 0;
@@ -3864,8 +3864,8 @@ execute_arith_command (ARITH_COM *arith_command)
 
   this_command_name = "((";	/* )) */
   t = (char *)NULL;
-  new = arith_command->exp;
-  exp = (new->next) ? (t = string_list (new)) : new->word->word;
+  newp = arith_command->exp;
+  exp = (newp->next) ? (t = string_list (newp)) : newp->word->word;
 
   exp = expand_arith_string (exp, Q_DOUBLE_QUOTES|Q_ARITH);
   FREE (t);
@@ -3875,9 +3875,9 @@ execute_arith_command (ARITH_COM *arith_command)
      when I change eval_arith_for_expr to use expand_arith_string(). */
   if (echo_command_at_execute)
     {
-      new = make_word_list (make_word (exp ? exp : ""), (WORD_LIST *)NULL);
-      xtrace_print_arith_cmd (new);
-      dispose_words (new);
+      newp = make_word_list (make_word (exp ? exp : ""), (WORD_LIST *)NULL);
+      xtrace_print_arith_cmd (newp);
+      dispose_words (newp);
     }
 
   if (exp)
@@ -5011,7 +5011,7 @@ uw_maybe_restore_getopt_state (void *arg)
 {
   sh_getopt_state_t *gs;
 
-  gs = arg;
+  gs = (sh_getopt_state_t *)arg;
   /* If we have a local copy of OPTIND and it's at the right (current)
      context, then we restore getopt's internal state.  If not, we just
      let it go.  We know there is a local OPTIND if gs->gs_flags & 1.
@@ -5042,7 +5042,7 @@ restore_funcarray_state (struct func_array_state *fa)
 void
 uw_restore_funcarray_state (void *fa)
 {
-  restore_funcarray_state (fa);
+  restore_funcarray_state ((struct func_array_state *)fa);
 }
 #endif
 
@@ -5194,7 +5194,7 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
 #if defined (ARRAY_VARS)
   /* This is quite similar to the code in shell.c and elsewhere. */
   shell_fn = find_function_def (this_shell_function->name);
-  sfile = shell_fn ? shell_fn->source_file : "";
+  sfile = (char *)(shell_fn ? shell_fn->source_file : "");
   array_push ((ARRAY *)funcname_a, this_shell_function->name);
 
   push_source ((ARRAY *)bash_source_a, sfile);
@@ -5305,7 +5305,7 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
 #if defined (ARRAY_VARS)
   else
     {
-      restore_funcarray_state (fa);
+      restore_funcarray_state ((struct func_array_state *)fa);
       /* Restore BASH_ARGC and BASH_ARGV */
       if (debugging_mode)
 	pop_args ();
@@ -6031,7 +6031,7 @@ shell_execve (char *command, char **args, char **env)
 	      errno = i;
 	      if (ilen > 0 && interp[ilen - 1] == '\r')
 		{
-		  interp = xrealloc (interp, ilen + 2);
+		  interp = (char *)xrealloc (interp, ilen + 2);
 		  interp[ilen - 1] = '^';
 		  interp[ilen] = 'M';
 		  interp[ilen + 1] = '\0';

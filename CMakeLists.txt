@@ -74,10 +74,9 @@ string(REGEX MATCH "^[0-9]+" DIST_MAJOR "${BASHVERS}")
 string(REGEX MATCH "[0-9]+$" DIST_MINOR "${BASHVERS}")
 configure_file(version.h.in version.h @ONLY)
 
-# stdckdint.h, from include/ when the C library has none.
-if(NOT HAVE_STDCKDINT_H)
-  configure_file(include/stdckdint.in.h stdckdint.h COPYONLY)
-endif()
+# stdckdint.h is always the one in include/: a C library's header is not there on
+# older systems, and C++ has none before C++26; the shim is the same C23 macros.
+configure_file(include/stdckdint.in.h stdckdint.h COPYONLY)
 
 # --- compiler flags all of bash shares ----------------------------------------
 

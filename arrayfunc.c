@@ -526,8 +526,8 @@ assign_array_from_string (const char *name, char *value, int flags)
 SHELL_VAR *
 assign_array_var_from_word_list (SHELL_VAR *var, WORD_LIST *list, int flags)
 {
-  register arrayind_t i;
-  register WORD_LIST *l;
+   arrayind_t i;
+   WORD_LIST *l;
   ARRAY *a;
 
   a = array_cell (var);
@@ -1000,7 +1000,7 @@ quote_compound_array_word (char *w, int type)
    free (t);
   w[ind] = RBRACK;
 
-  nword = xmalloc (wlen * 4 + 5);	/* wlen*4 is max single quoted length */
+  nword = (char *)xmalloc (wlen * 4 + 5);	/* wlen*4 is max single quoted length */
   nword[0] = LBRACK;
   i = STRLEN (sub);
   memcpy (nword+1, sub, i);
@@ -1049,7 +1049,7 @@ expand_and_quote_assoc_word (char *w, int type)
   free (t);
 
   wlen = STRLEN (key);
-  nword = xmalloc (wlen + 5);
+  nword = (char *)xmalloc (wlen + 5);
   nword[0] = LBRACK;
   memcpy (nword+1, key, wlen);
   i = wlen + 1;			/* accommodate the opening LBRACK */
@@ -1065,7 +1065,7 @@ expand_and_quote_assoc_word (char *w, int type)
   if (s != t)
     free (s);
   free (t);
-  nword = xrealloc (nword, wlen + 5 + STRLEN (value));
+  nword = (char *)xrealloc (nword, wlen + 5 + STRLEN (value));
   strcpy (nword + i, value);
 
   free (key);

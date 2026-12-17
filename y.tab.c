@@ -2567,7 +2567,7 @@ yyreduce:
   case 60: /* redirection_list: redirection_list redirection  */
 #line 780 "parse.y"
                         {
-			  register REDIRECT *t;
+			   REDIRECT *t;
 
 			  for (t = (yyvsp[-1].redirect); t->next; t = t->next)
 			    ;
@@ -2609,7 +2609,7 @@ yyreduce:
 			  tc = (yyvsp[-1].command);
 			  if (tc && tc->redirects)
 			    {
-			      register REDIRECT *t;
+			       REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = (yyvsp[0].redirect);
@@ -3001,7 +3001,7 @@ yyreduce:
 			     command printing code displays the redirections. */
 			  if (tc && tc->redirects)
 			    {
-			      register REDIRECT *t;
+			       REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = (yyvsp[0].redirect);
@@ -3072,7 +3072,7 @@ yyreduce:
 			  tc = (yyvsp[-1].command);
 			  if (tc && tc->redirects)
 			    {
-			      register REDIRECT *t;
+			       REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = (yyvsp[0].redirect);
@@ -3103,7 +3103,7 @@ yyreduce:
 			  tc = (yyvsp[-1].command);
 			  if (tc && tc->redirects)
 			    {
-			      register REDIRECT *t;
+			       REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = (yyvsp[0].redirect);
@@ -3586,7 +3586,7 @@ INTERNAL_DEBUG (("LEGACY: parser: command substitution simple_list1 ';' -> simpl
 			  r = make_redirection (sd, r_duplicating_output, rd, 0);
 			  if (tc->redirects)
 			    {
-			      register REDIRECT *t;
+			       REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = r;
@@ -3917,7 +3917,7 @@ init_yy_io (sh_cget_func_t *get, sh_cunget_func_t *unget, enum stream_type type,
 char *
 yy_input_name (void)
 {
-  return (bash_input.name ? bash_input.name : "stdin");
+  return (char *)(bash_input.name ? bash_input.name : "stdin");
 }
 
 /* Call this to get the next character of input. */
@@ -4163,7 +4163,7 @@ pop_stream (void)
 int
 stream_on_stack (enum stream_type type)
 {
-  register STREAM_SAVER *s;
+   STREAM_SAVER *s;
 
   for (s = stream_list; s; s = s->next)
     if (s->bash_input.type == type)
@@ -4317,7 +4317,7 @@ pop_string (void)
 static void
 free_string_list (void)
 {
-  register STRING_SAVER *t, *t1;
+   STRING_SAVER *t, *t1;
 
   for (t = pushed_string_list; t; )
     {
@@ -4375,7 +4375,7 @@ parser_restore_alias (void)
 void
 clear_string_list_expander (alias_t *ap)
 {
-  register STRING_SAVER *t;
+   STRING_SAVER *t;
 
   for (t = pushed_string_list; t; t = t->next)
     {
@@ -4764,7 +4764,7 @@ shell_getc (int remove_quoted_newline)
 	      if (shell_input_line_size < SIZE_MAX)
 		{
 		  shell_input_line_size = SIZE_MAX;
-		  shell_input_line = xrealloc (shell_input_line, shell_input_line_size);
+		  shell_input_line = (char *)xrealloc (shell_input_line, shell_input_line_size);
 		}
 	    }
 	  else
@@ -5317,7 +5317,7 @@ mk_alexpansion (const char *s)
   char *r;
 
   l = strlen (s);
-  r = xmalloc (l + 2);
+  r = (char *)xmalloc (l + 2);
   strcpy (r, s);
 #ifdef OLD_ALIAS_HACK
   /* If the last character in the alias is a newline, don't add a trailing
@@ -6721,7 +6721,7 @@ INTERNAL_DEBUG(("current_token (%d) != shell_eof_token (%c)", current_token, she
     {
       if (tcmd[0] == '(')		/* ) need a space to prevent arithmetic expansion */
 	retlen++;
-      ret = xmalloc (retlen + 2);
+      ret = (char *)xmalloc (retlen + 2);
       if (tcmd[0] == '(')			/* ) */
 	{
 	  ret[0] = ' ';
@@ -6732,7 +6732,7 @@ INTERNAL_DEBUG(("current_token (%d) != shell_eof_token (%c)", current_token, she
     }
   else if (retlen == 0) 		/* open == '{' }, empty command */
     {
-      ret = xmalloc (3);
+      ret = (char *)xmalloc (3);
       ret[retlen++] = ' ';
     }
   else					/* open == '{' } */
@@ -6741,7 +6741,7 @@ INTERNAL_DEBUG(("current_token (%d) != shell_eof_token (%c)", current_token, she
 
       lastc = tcmd[retlen - 1];
       retlen++;
-      ret = xmalloc (retlen + 4);
+      ret = (char *)xmalloc (retlen + 4);
       ret[0] = (dolbrace_spec == '|') ? '|' : ' ';
       strcpy (ret + 1, tcmd);		/* ( */
       if (was_newline)
@@ -6789,7 +6789,7 @@ xparse_dolparen (const char *base, char *string, size_t *indp, int flags)
       if (flags & SX_NOALLOC) 
 	return (char *)NULL;
 
-      ret = xmalloc (1);
+      ret = (char *)xmalloc (1);
       ret[0] = '\0';
       return ret;
     }
@@ -6902,7 +6902,7 @@ xparse_dolparen (const char *base, char *string, size_t *indp, int flags)
 
   if (nc == 0)
     {
-      ret = xmalloc (1);
+      ret = (char *)xmalloc (1);
       ret[0] = '\0';
     }
   else
@@ -7358,7 +7358,7 @@ token_is_assignment (const char *t, int i)
   int r;
   char *atoken;
 
-  atoken = xmalloc (i + 3);
+  atoken = (char *)xmalloc (i + 3);
   memcpy (atoken, t, i);
   atoken[i] = '=';
   atoken[i+1] = '\0';
@@ -8770,7 +8770,7 @@ restore_parser_state (sh_parser_state_t *ps)
 void
 uw_restore_parser_state (void *ps)
 {
-  restore_parser_state (ps);
+  restore_parser_state ((sh_parser_state_t *)ps);
 }
 
 /* Free the parts of a parser state struct that have allocated memory. */

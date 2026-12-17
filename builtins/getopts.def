@@ -204,7 +204,7 @@ dogetopts (int argc, char **argv)
     }
   else
     {
-      register WORD_LIST *words;
+      WORD_LIST *words;
       char **v;
 
       i = number_of_args () + 1;	/* +1 for $0 */

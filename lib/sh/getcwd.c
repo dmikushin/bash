@@ -107,7 +107,7 @@ getcwd (char *buf, size_t size)
   dev_t rootdev, thisdev;
   ino_t rootino, thisino;
   char path[PATH_MAX + 1];
-  register char *pathp;
+   char *pathp;
   char *pathbuf;
   size_t pathsize;
   struct stat st;
@@ -141,8 +141,8 @@ getcwd (char *buf, size_t size)
   dotlist = dots;
   while (!(thisdev == rootdev && thisino == rootino))
     {
-      register DIR *dirstream;
-      register struct dirent *d;
+       DIR *dirstream;
+       struct dirent *d;
       dev_t dotdev;
       ino_t dotino;
       char mount_point;

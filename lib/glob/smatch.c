@@ -167,7 +167,7 @@ collseqcmp (int c, int equiv)
 static int
 collsym (CHAR *s, int len)
 {
-  register struct _collsym *csp;
+   struct _collsym *csp;
   char *x;
 
   x = (char *)s;
@@ -324,7 +324,7 @@ is_cclass (int c, const char *name)
 #define DEQUOTE_PATHNAME	udequote_pathname
 #define STRUCT			smat_struct
 #define STRCHR(S, C)		strchr((S), (C))
-#define MEMCHR(S, C, N)		memchr((S), (C), (N))
+#define MEMCHR(S, C, N)		((const unsigned char *)memchr((S), (C), (N)))
 #define STRCOLL(S1, S2)		strcoll((S1), (S2))
 #define STRLEN(S)		strlen(S)
 #define STRCMP(S1, S2)		strcmp((S1), (S2))
@@ -444,7 +444,7 @@ collseqcmp_wc (wint_t c, wint_t equiv)
 static wint_t
 collwcsym (wchar_t *s, int len)
 {
-  register struct _collwcsym *csp;
+   struct _collwcsym *csp;
 
   for (csp = posix_collwcsyms; csp->name; csp++)
     {
@@ -569,7 +569,7 @@ posix_cclass_only (char *pattern)
 #define DEQUOTE_PATHNAME	wcdequote_pathname
 #define STRUCT			wcsmat_struct
 #define STRCHR(S, C)		wcschr((S), (C))
-#define MEMCHR(S, C, N)		wmemchr((S), (C), (N))
+#define MEMCHR(S, C, N)		((const wchar_t *)wmemchr((S), (C), (N)))
 #define STRCOLL(S1, S2)		wcscoll((S1), (S2))
 #define STRLEN(S)		wcslen(S)
 #define STRCMP(S1, S2)		wcscmp((S1), (S2))

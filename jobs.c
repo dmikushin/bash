@@ -346,7 +346,7 @@ current_working_directory (void)
 	dir = d;
     }
 
-  return (dir == 0) ? "<unknown>" : dir;
+  return (char *)((dir == 0) ? "<unknown>" : dir);
 }
 
 /* Return the working directory for the current process. */
@@ -487,7 +487,7 @@ start_pipeline (void)
 int
 stop_pipeline (int async, COMMAND *deferred)
 {
-  register int i, j;
+   int i, j;
   JOB *newjob;
   sigset_t set, oset;
 
@@ -557,7 +557,7 @@ stop_pipeline (int async, COMMAND *deferred)
   /* Add the current pipeline to the job list. */
   if (the_pipeline)
     {
-      register PROCESS *p;
+       PROCESS *p;
       int any_running, any_stopped, n;
 
       newjob = (JOB *)xmalloc (sizeof (JOB));
@@ -1203,7 +1203,7 @@ reset_job_indices (void)
 static void
 cleanup_dead_jobs (void)
 {
-  register int i;
+   int i;
   int os;
 
   /* Even if the jobs list is frozen or there aren't any background jobs,
@@ -1250,7 +1250,7 @@ static int
 processes_in_job (int job)
 {
   int nproc;
-  register PROCESS *p;
+   PROCESS *p;
 
   nproc = 0;
   p = jobs[job]->pipe;
@@ -1386,7 +1386,7 @@ compact_jobs_list (int flags)
 void
 delete_job (int job_index, int dflags)
 {
-  register JOB *temp;
+   JOB *temp;
   PROCESS *proc;
   int ndel;
 
@@ -1448,7 +1448,7 @@ delete_job (int job_index, int dflags)
 void
 nohup_job (int job_index)
 {
-  register JOB *temp;
+   JOB *temp;
 
   if (js.j_jobslots == 0)
     return;
@@ -1484,19 +1484,19 @@ dispose_process (PROCESS *t)
 int
 discard_pipeline (PROCESS *chain)
 {
-  register PROCESS *this, *next;
+   PROCESS *thisp, *next;
   int n;
 
-  this = chain;
+  thisp = chain;
   n = 0;
   do
     {
-      next = this->next;
-      dispose_process (this);
+      next = thisp->next;
+      dispose_process (thisp);
       n++;
-      this = next;
+      thisp = next;
     }
-  while (this != chain);
+  while (thisp != chain);
 
   return n;
 }
@@ -1606,7 +1606,7 @@ reverse_the_pipeline (void)
 static int
 map_over_jobs (sh_job_map_func_t *func, int arg1, int arg2)
 {
-  register int i;
+   int i;
   int result;
   sigset_t set, oset;
 
@@ -1666,7 +1666,7 @@ terminate_current_pipeline (void)
 void
 hangup_all_jobs (void)
 {
-  register int i;
+   int i;
 
   /* XXX could use js.j_firstj here */
   for (i = 0; i < js.j_jobslots; i++)
@@ -1761,7 +1761,7 @@ find_process (pid_t pid, int alive_only, int *jobp)
 static int
 find_job (pid_t pid, int alive_only, PROCESS **procp)
 {
-  register int i;
+   int i;
   PROCESS *p;
 
   /* XXX could use js.j_firstj here, and should check js.j_lastj */
@@ -2055,7 +2055,7 @@ should_notify (int job)
 static void
 pretty_print_job (int job_index, int format, FILE *stream)
 {
-  register PROCESS *p;
+   PROCESS *p;
 
   /* If the jobs list is frozen, skip jobs we would remove and not report on */
   if (jobs_list_frozen && should_notify (job_index) == 0)
@@ -2314,7 +2314,7 @@ make_child (char *command, int flags)
 static PROCESS *
 find_last_proc (int job, int block)
 {
-  register PROCESS *p;
+   PROCESS *p;
   sigset_t set, oset;
 
   if (block)
@@ -2350,7 +2350,7 @@ find_last_pid (int job, int block)
 int
 wait_for_single_pid (pid_t pid, int flags)
 {
-  register PROCESS *child;
+   PROCESS *child;
   sigset_t set, oset;
   int r, job, alive;
 
@@ -2417,7 +2417,7 @@ no_child:
 int
 wait_for_background_pids (struct procstat *ps)
 {
-  register int i, r;
+   int i, r;
   int any_stopped, check_async, njobs;
   sigset_t set, oset;
   pid_t pid;
@@ -2590,7 +2590,7 @@ process_exit_status (WAIT status)
 static WAIT
 job_signal_status (int job)
 {
-  register PROCESS *p;
+   PROCESS *p;
   WAIT s;
 
   p = jobs[job]->pipe;
@@ -2611,7 +2611,7 @@ job_signal_status (int job)
 static WAIT
 raw_job_exit_status (int job)
 {
-  register PROCESS *p;
+   PROCESS *p;
   int fail;
   WAIT ret;
 
@@ -2686,7 +2686,7 @@ wait_for (pid_t pid, int flags)
 {
   int job, termination_state, r;
   WAIT s;
-  register PROCESS *child;
+   PROCESS *child;
   sigset_t set, oset;
 
   /* In the case that this code is interrupted, and we longjmp () out of it,
@@ -3151,7 +3151,7 @@ reap_dead_jobs (void)
 static int
 most_recent_job_in_state (int job, JOB_STATE state)
 {
-  register int i, result;
+   int i, result;
   sigset_t set, oset;
 
   BLOCK_CHILD (set, oset);
@@ -3285,7 +3285,7 @@ reset_current (void)
 static void
 set_job_running (int job)
 {
-  register PROCESS *p;
+   PROCESS *p;
 
   /* Each member of the pipeline is now running. */
   p = jobs[job]->pipe;
@@ -3309,7 +3309,7 @@ set_job_running (int job)
 int
 kill_pid (pid_t pid, int sig, int group)
 {
-  register PROCESS *p;
+   PROCESS *p;
   int job, result, negative;
   sigset_t set, oset;
 
@@ -3799,8 +3799,8 @@ static void
 setjstatus (int j)
 {
 #if defined (ARRAY_VARS)
-  register int i;
-  register PROCESS *p;
+   int i;
+   PROCESS *p;
 
   for (i = 1, p = jobs[j]->pipe; p->next != jobs[j]->pipe; p = p->next, i++)
     ;
@@ -3877,7 +3877,7 @@ run_sigchld_trap (int nchild)
 static void
 notify_of_job_status (int wanted)
 {
-  register int job, termsig;
+   int job, termsig;
   char *dir;
   WAIT s;
 
@@ -4062,7 +4062,7 @@ initialize_jobs (void)
 void
 delete_all_jobs (int running_only)
 {
-  register int i;
+   int i;
   sigset_t set, oset;
 
   BLOCK_CHILD (set, oset);
@@ -4108,7 +4108,7 @@ delete_all_jobs (int running_only)
 void
 nohup_all_jobs (int running_only)
 {
-  register int i;
+   int i;
   sigset_t set, oset;
 
   BLOCK_CHILD (set, oset);
@@ -4150,7 +4150,7 @@ count_all_jobs (void)
 static void
 mark_all_jobs_as_dead (void)
 {
-  register int i;
+   int i;
   sigset_t set, oset;
 
   if (js.j_jobslots == 0)
@@ -4176,7 +4176,7 @@ mark_all_jobs_as_dead (void)
 static void
 mark_dead_jobs_as_notified (int force)
 {
-  register int i, ndead, ndeadproc;
+   int i, ndead, ndeadproc;
   sigset_t set, oset;
 
   if (js.j_jobslots == 0)

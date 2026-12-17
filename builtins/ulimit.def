@@ -320,7 +320,7 @@ ulimit (int cmd, long newlim)
 static int
 _findlim (int opt)
 {
-  register int i;
+  int i;
 
   for (i = 0; limits[i].option > 0; i++)
     if (limits[i].option == opt)
@@ -335,7 +335,7 @@ static char optstring[4 + 2 * NCMDS];
 int
 ulimit_builtin (WORD_LIST *list)
 {
-  register char *s;
+  char *s;
   int c, limind, mode, opt, all_limits;
 
   mode = 0;
@@ -733,7 +733,7 @@ getmaxuprc (RLIMTYPE *valuep)
 static void
 print_all_limits (int mode)
 {
-  register int i;
+  int i;
   RLIMTYPE softlim, hardlim;
 
   if (mode == 0)
@@ -793,7 +793,7 @@ printone (int limind, RLIMTYPE curlim, int pdesc)
 static int
 set_all_limits (int mode, RLIMTYPE newlim)
 {
-  register int i;
+  int i;
   int retval = 0;
 
   if (newlim != RLIM_INFINITY)

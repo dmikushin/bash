@@ -386,7 +386,7 @@ heredoc_expand (WORD_DESC *redirectee, enum r_instruction ri, size_t *lenp)
   /* XXX - Add trailing newline to here-string */
   if (ri == r_reading_string)
     {
-      document = xrealloc (document, dlen + 2);
+      document = (char *)xrealloc (document, dlen + 2);
       document[dlen++] = '\n';
       document[dlen] = '\0';
     }

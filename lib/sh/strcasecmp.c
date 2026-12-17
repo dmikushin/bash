@@ -31,9 +31,9 @@
 int
 strncasecmp (const char *string1, const char *string2, size_t count)
 {
-  register const char *s1;
-  register const char *s2;
-  register int r;
+   const char *s1;
+   const char *s2;
+   int r;
 
   if (count <= 0 || (string1 == string2))
     return 0;
@@ -57,9 +57,9 @@ strncasecmp (const char *string1, const char *string2, size_t count)
 int
 strcasecmp (const char *string1, const char *string2)
 {
-  register const char *s1;
-  register const char *s2;
-  register int r;
+   const char *s1;
+   const char *s2;
+   int r;
 
   s1 = string1;
   s2 = string2;

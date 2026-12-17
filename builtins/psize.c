@@ -58,7 +58,7 @@ int
 main (int argc, char **argv)
 {
   char buf[128];
-  register int i;
+   int i;
 
   for (i = 0; i < 128; i++)
     buf[i] = ' ';

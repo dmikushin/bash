@@ -165,7 +165,7 @@ sh_getopt (int argc, char *const *argv, const char *optstring)
   /* Look at and handle the next option-character.  */
 
   c = *nextchar++; sh_charindex++;
-  temp = strchr (optstring, c);
+  temp = (char *)strchr (optstring, c);
 
   sh_optopt = c;
 

@@ -229,7 +229,7 @@ void
 array_walk(ARRAY *a, sh_ae_map_func_t *func, void *udata)
 {
 	arrayind_t i;
-	register ARRAY_ELEMENT *ae;
+	 ARRAY_ELEMENT *ae;
 
 	if (a == 0 || array_empty(a))
 		return;
@@ -253,7 +253,7 @@ ARRAY_ELEMENT **
 array_shift(ARRAY *a, int n, int flags)
 {
 	ARRAY_ELEMENT **r, *ae;
-	register arrayind_t ni, ri;
+	 arrayind_t ni, ri;
 	int	i, j;
 
 	if (a == 0 || array_empty(a) || n <= 0)
@@ -338,7 +338,7 @@ if (j < n)
 int
 array_rshift (ARRAY *a, int n, char *s)
 {
-	register ARRAY_ELEMENT	*ae, *new;
+	 ARRAY_ELEMENT	*ae, *new;
 	arrayind_t ni, nsize;
 
 	if (a == 0 || (array_empty(a) && s == 0))
@@ -397,7 +397,7 @@ array_shift_element(ARRAY *a, char *v)
 ARRAY *
 array_quote(ARRAY *array)
 {
-	register arrayind_t i;
+	 arrayind_t i;
 	ARRAY_ELEMENT	*a;
 	char	*t;
 
@@ -416,7 +416,7 @@ array_quote(ARRAY *array)
 ARRAY *
 array_quote_escapes(ARRAY *array)
 {
-	register arrayind_t i;
+	 arrayind_t i;
 	ARRAY_ELEMENT	*a;
 	char	*t;
 
@@ -435,7 +435,7 @@ array_quote_escapes(ARRAY *array)
 ARRAY *
 array_dequote(ARRAY *array)
 {
-	register arrayind_t i;
+	 arrayind_t i;
 	ARRAY_ELEMENT	*a;
 	char	*t;
 
@@ -455,7 +455,7 @@ array_dequote(ARRAY *array)
 ARRAY *
 array_dequote_escapes(ARRAY *array)
 {
-	register arrayind_t i;
+	 arrayind_t i;
 	ARRAY_ELEMENT	*a;
 	char	*t;
 
@@ -474,7 +474,7 @@ array_dequote_escapes(ARRAY *array)
 ARRAY *
 array_remove_quoted_nulls(ARRAY *array)
 {
-	register arrayind_t i;
+	 arrayind_t i;
 	ARRAY_ELEMENT	*a;
 
 	if (array == 0 || array_head(array) == 0 || array_empty(array))
@@ -632,7 +632,7 @@ array_dispose_element(ARRAY_ELEMENT *ae)
 int
 array_insert(ARRAY *a, arrayind_t i, char *v)
 {
-	register ARRAY_ELEMENT *new, *old;
+	 ARRAY_ELEMENT *new, *old;
 	arrayind_t nsize;
 
 	if (a == 0)
@@ -665,7 +665,7 @@ array_insert(ARRAY *a, arrayind_t i, char *v)
 ARRAY_ELEMENT *
 array_remove(ARRAY *a, arrayind_t i)
 {
-	register ARRAY_ELEMENT *ae;
+	 ARRAY_ELEMENT *ae;
 	arrayind_t ind;
 
 	if (a == 0 || array_empty(a))
@@ -700,7 +700,7 @@ array_remove(ARRAY *a, arrayind_t i)
 char *
 array_reference(ARRAY *a, arrayind_t i)
 {
-	register ARRAY_ELEMENT *ae;
+	 ARRAY_ELEMENT *ae;
 
 	if (a == 0 || array_empty(a))
 		return((char *) NULL);
@@ -717,7 +717,7 @@ array_reference(ARRAY *a, arrayind_t i)
 WORD_LIST *
 array_to_word_list(ARRAY *a)
 {
-	register arrayind_t i;
+	 arrayind_t i;
 	WORD_LIST	*list;
 	ARRAY_ELEMENT	*ae;
 
@@ -791,8 +791,8 @@ array_to_kvpair_list (ARRAY *a)
 ARRAY *
 array_assign_list (ARRAY *array, WORD_LIST *list)
 {
-	register WORD_LIST *l;
-	register arrayind_t i;
+	 WORD_LIST *l;
+	 arrayind_t i;
 
 	for (l = list, i = 0; l; l = l->next, i++)
 		array_insert(array, i, l->word->word);
@@ -876,7 +876,7 @@ array_from_argv(ARRAY *a, char **vec, int count)
 arrayind_t
 element_forw(ARRAY *a, arrayind_t ind)
 {
-	register arrayind_t	i;
+	 arrayind_t	i;
 
 	for (i = ind + 1; i <= array_max_index(a); i++)
 		if (a->elements[i])
@@ -892,7 +892,7 @@ element_forw(ARRAY *a, arrayind_t ind)
 arrayind_t
 element_back (ARRAY *a, arrayind_t ind)
 {
-	register arrayind_t	i;
+	 arrayind_t	i;
 
 	for (i = ind - 1; i >= array_first_index(a); i--)
 		if (a->elements[i])
@@ -1154,7 +1154,7 @@ list_string(char *s, char *t, int i)
 GENERIC_LIST *
 list_reverse (GENERIC_LIST *list)
 {
-	register GENERIC_LIST *next, *prev;
+	 GENERIC_LIST *next, *prev;
 
 	for (prev = 0; list; ) {
 		next = list->next;

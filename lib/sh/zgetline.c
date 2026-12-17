@@ -89,7 +89,7 @@ zgetline (int fd, char **lineptr, size_t *n, int delim, int unbuffered_read)
 	  size_t new_size;
 
 	  new_size = (*n == 0) ? GET_LINE_INITIAL_ALLOCATION : *n * 2;
-	  line = (*n >= new_size) ? NULL : xrealloc (*lineptr, new_size);
+	  line = (*n >= new_size) ? NULL : (char *)xrealloc (*lineptr, new_size);
 
 	  if (line)
 	    {

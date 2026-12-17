@@ -311,7 +311,7 @@ printf_builtin (WORD_LIST *list)
 	    {
 	      vflag = 1;
 	      if (vbsize == 0)
-		vbuf = xmalloc (vbsize = 16);
+		vbuf = (char *)xmalloc (vbsize = 16);
 	      vblen = 0;
 	      if (vbuf)
 		vbuf[0] = 0;
@@ -591,7 +591,7 @@ printf_builtin (WORD_LIST *list)
 		struct tm *tm;
 
 		modstart[1] = nextch;	/* restore char after left paren */
-		timefmt = xmalloc (strlen (fmt) + 3);
+		timefmt = (char *)xmalloc (strlen (fmt) + 3);
 		fmt++;	/* skip over left paren */
 		for (t = timefmt, n = 1; *fmt; )
 		  {
@@ -1065,7 +1065,7 @@ printwidestr (char *fmt, wchar_t *wstring, size_t len, int fieldwidth, int preci
 static int
 tescape (char *estart, char *cp, int *lenp, int *sawc)
 {
-  register char *p;
+  char *p;
   int temp, c, evalue;
   unsigned long uvalue;
 
@@ -1519,7 +1519,7 @@ getfloatmax (void)
 static intmax_t
 asciicode (void)
 {
-  register intmax_t ch;
+  intmax_t ch;
   char *arg;
 #if defined (HANDLE_MULTIBYTE)
   wchar_t wc;

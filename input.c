@@ -158,7 +158,7 @@ static int nbuffers;
 static void
 allocate_buffers (int n)
 {
-  register int i, orig_nbuffers;
+   int i, orig_nbuffers;
 
   orig_nbuffers = nbuffers;
   nbuffers = n + 20;

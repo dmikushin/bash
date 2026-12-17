@@ -93,7 +93,7 @@ int
 timeval_to_cpu (struct timeval *rt, struct timeval *ut, struct timeval *st)
 {
   struct timeval t1, t2;
-  register int i;
+   int i;
 
   addtimeval (&t1, ut, st);
   t2.tv_sec = rt->tv_sec;

@@ -35,7 +35,7 @@ extern int locale_utf8locale;
 char *
 utf8_mbschr (const char *s, int c)
 {
-  return strchr (s, c);		/* for now */
+  return (char *)strchr (s, c);		/* for now */
 }
 
 int

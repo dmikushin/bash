@@ -389,7 +389,7 @@ expr_bind_array_element (const char *tok, arrayind_t ind, const char *rhs)
   vname = array_variable_name (tok, 0, (char **)NULL, (int *)NULL);
 
   llen = strlen (vname) + sizeof (ibuf) + 3;
-  lhs = xmalloc (llen);
+  lhs = (char *)xmalloc (llen);
 
   sprintf (lhs, "%s[%s]", vname, istr);		/* XXX */
   
@@ -495,7 +495,7 @@ subexpr (const char *expr)
 static intmax_t
 expcomma (void)
 {
-  register intmax_t value;
+   intmax_t value;
 
   value = expassign ();
   while (curtok == COMMA)
@@ -510,7 +510,7 @@ expcomma (void)
 static intmax_t
 expassign (void)
 {
-  register intmax_t value;
+   intmax_t value;
   char *lhs, *rhs;
   arrayind_t lind;
 #if defined (HAVE_IMAXDIV)
@@ -677,7 +677,7 @@ expcond (void)
 static intmax_t
 explor (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
   int set_noeval;
 
   val1 = expland ();
@@ -705,7 +705,7 @@ explor (void)
 static intmax_t
 expland (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
   int set_noeval;
 
   val1 = expbor ();
@@ -733,7 +733,7 @@ expland (void)
 static intmax_t
 expbor (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 
   val1 = expbxor ();
 
@@ -752,7 +752,7 @@ expbor (void)
 static intmax_t
 expbxor (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 
   val1 = expband ();
 
@@ -771,7 +771,7 @@ expbxor (void)
 static intmax_t
 expband (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 
   val1 = expeq ();
 
@@ -789,7 +789,7 @@ expband (void)
 static intmax_t
 expeq (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 
   val1 = expcompare ();
 
@@ -811,7 +811,7 @@ expeq (void)
 static intmax_t
 expcompare (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 
   val1 = expshift ();
   while ((curtok == LEQ) ||
@@ -841,7 +841,7 @@ expcompare (void)
 static intmax_t
 expshift (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 
   val1 = expaddsub ();
 
@@ -865,7 +865,7 @@ expshift (void)
 static intmax_t
 expaddsub (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 
   val1 = expmuldiv ();
 
@@ -888,7 +888,7 @@ expaddsub (void)
 static intmax_t
 expmuldiv (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 #if defined (HAVE_IMAXDIV)
   imaxdiv_t idiv;
 #endif
@@ -963,7 +963,7 @@ ipow (intmax_t base, intmax_t exp)
 static intmax_t
 exppower (void)
 {
-  register intmax_t val1, val2;
+   intmax_t val1, val2;
 
   val1 = expunary ();
   while (curtok == POWER)
@@ -988,7 +988,7 @@ exppower (void)
 static intmax_t
 expunary (void)
 {
-  register intmax_t val;
+   intmax_t val;
 
   if (curtok == NOT)
     {
@@ -1135,7 +1135,7 @@ alloc_lvalue (void)
 {
   struct lvalue *lv;
 
-  lv = xmalloc (sizeof (struct lvalue));
+  lv = (struct lvalue *)xmalloc (sizeof (struct lvalue));
   init_lvalue (lv);
   return (lv);
 }
@@ -1551,8 +1551,8 @@ evalerror (const char *msg)
 static intmax_t
 strlong (char *num)
 {
-  register char *s;
-  register unsigned char c;
+   char *s;
+   unsigned char c;
   int base, foundbase;
   intmax_t val, pval;
 
@@ -1657,7 +1657,7 @@ procenv_t top_level;
 
 main (int argc, char **argv)
 {
-  register int i;
+   int i;
   intmax_t v;
   int expok;
 

@@ -317,7 +317,7 @@ pushd_builtin (WORD_LIST *list)
 int
 popd_builtin (WORD_LIST *list)
 {
-  register int i;
+  int i;
   intmax_t which;
   int flags;
   char direction;
@@ -389,7 +389,7 @@ popd_builtin (WORD_LIST *list)
 
   if (which > directory_list_offset || (which < -directory_list_offset) || (directory_list_offset == 0 && which == 0))
     {
-      pushd_error (directory_list_offset, which_word ? which_word : "");
+      pushd_error (directory_list_offset, which_word ? which_word : (char *)"");
       return (EXECUTION_FAILURE);
     }
 
@@ -411,7 +411,7 @@ popd_builtin (WORD_LIST *list)
       i = (direction == '+') ? directory_list_offset - which : which;
       if (i < 0 || i > directory_list_offset)
 	{
-	  pushd_error (directory_list_offset, which_word ? which_word : "");
+	  pushd_error (directory_list_offset, which_word ? which_word : (char *)"");
 	  return (EXECUTION_FAILURE);
 	}
       free (pushd_directory_list[i]);
@@ -548,7 +548,7 @@ pushd_error (int offset, char *arg)
 static void
 clear_directory_stack (void)
 {
-  register int i;
+  int i;
 
   for (i = 0; i < directory_list_offset; i++)
     free (pushd_directory_list[i]);
@@ -668,7 +668,7 @@ set_dirstack_element (intmax_t ind, int  sign, char *value)
 WORD_LIST *
 get_directory_stack (int flags)
 {
-  register int i;
+  int i;
   WORD_LIST *ret;
   char *d, *t;
 

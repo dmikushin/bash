@@ -174,8 +174,8 @@ bcopy (void *s, void *d, size_t n)
 void
 bzero (void *s, size_t n)
 {
-  register int i;
-  register char *r;
+   int i;
+   char *r;
 
   for (i = 0, r = s; i < n; i++)
     *r++ = '\0';

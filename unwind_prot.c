@@ -167,7 +167,7 @@ unwind_protect_tag_on_stack (const char *tag)
   elt = unwind_protect_list;
   while (elt)
     {
-      if (elt->head.cleanup == 0 && STREQ (elt->arg.v, tag))
+      if (elt->head.cleanup == 0 && STREQ ((const char *)elt->arg.v, tag))
 	return 1;
       elt = elt->head.next;
     }
@@ -232,7 +232,7 @@ unwind_frame_discard_internal (char *tag)
   while (elt = unwind_protect_list)
     {
       unwind_protect_list = unwind_protect_list->head.next;
-      if (elt->head.cleanup == 0 && (STREQ (elt->arg.v, tag)))
+      if (elt->head.cleanup == 0 && (STREQ ((const char *)elt->arg.v, tag)))
 	{
 	  uwpfree (elt);
 	  found = 1;
@@ -253,7 +253,7 @@ static inline void
 restore_variable (void *arg)
 {
   SAVED_VAR *sv;
-  sv = arg;
+  sv = (SAVED_VAR *)arg;
   FASTCOPY (sv->desired_setting, sv->variable, sv->size);
 }
 
@@ -271,7 +271,7 @@ unwind_frame_run_internal (char *tag)
       /* If tag, then compare. */
       if (elt->head.cleanup == 0)
 	{
-	  if (tag && STREQ (elt->arg.v, tag))
+	  if (tag && STREQ ((const char *)elt->arg.v, tag))
 	    {
 	      uwpfree (elt);
 	      found = 1;
@@ -304,7 +304,7 @@ unwind_protect_mem_internal (void *var, int size)
   elt = (UNWIND_ELT *)xmalloc (allocated);
   elt->head.next = unwind_protect_list;
   elt->head.cleanup = restore_variable;
-  elt->sv.v.variable = var;
+  elt->sv.v.variable = (char *)var;
   elt->sv.v.size = size;
   FASTCOPY (var, elt->sv.v.desired_setting, size);
   unwind_protect_list = elt;

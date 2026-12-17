@@ -50,7 +50,7 @@
 int
 find_string_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
 {
-  register int i;
+   int i;
   int r;
 
   for (i = r = 0; alist[i].word; i++)
@@ -76,7 +76,7 @@ find_string_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
 char *
 find_token_in_alist (int token, STRING_INT_ALIST *alist, int flags)
 {
-  register int i;
+   int i;
 
   for (i = 0; alist[i].word; i++)
     {
@@ -89,7 +89,7 @@ find_token_in_alist (int token, STRING_INT_ALIST *alist, int flags)
 int
 find_index_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
 {
-  register int i;
+   int i;
   int r;
 
   for (i = r = 0; alist[i].word; i++)
@@ -292,17 +292,17 @@ str_firstdiff (const char *s, const char *t)
 
 /* This returns the index in OLD of a common suffix of OLD and NEW */
 int
-str_lastsame (const char *old, const char *new)
+str_lastsame (const char *old, const char *newp)
 {
   const char *o, *n;
 
-  if (old == 0 || *old == '\0' || new == 0 || *new == '\0')
+  if (old == 0 || *old == '\0' || newp == 0 || *newp == '\0')
     return 0;	/* XXX */
 
   o = old + STRLEN (old) - 1;
-  n = new + STRLEN (new) - 1;
+  n = newp + STRLEN (newp) - 1;
 
-  while (o > old && n > new && (*o == *n))
+  while (o > old && n > newp && (*o == *n))
     o--, n--;
 
   return (o - old);

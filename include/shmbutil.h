@@ -386,7 +386,7 @@ extern int locale_utf8locale;	/* XXX */
 	    else \
 	      mblength = (mblength < 1) ? 1 : mblength; \
 \
-	    temp = xmalloc (mblength + 2); \
+	    temp = (char *)xmalloc (mblength + 2); \
 	    temp[0] = _escchar; \
 	    for (_i = 0; _i < mblength; _i++) \
 	      temp[_i + 1] = _src[_si++]; \

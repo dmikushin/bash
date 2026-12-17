@@ -1033,7 +1033,9 @@ bash_program(_text "\n#include <string.h>\n" "const char *buf = \"abc\";
       return strchrnul (buf, 'd') != buf + 3;
 ")
 bash_try(RUN bash_cv_func_strchrnul_works "${_text}")
-if(NOT bash_cv_func_strchrnul_works)
+if(bash_cv_func_strchrnul_works)
+  bash_define(HAVE_STRCHRNUL)
+else()
   list(APPEND BASH_LIBOBJS strchrnul)
 endif()
 

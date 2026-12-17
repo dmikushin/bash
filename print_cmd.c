@@ -444,7 +444,7 @@ xtrace_fdchk (int fd)
 char *
 indirection_level_string (void)
 {
-  register int i, j;
+   int i, j;
   char *ps4;
   char ps4_firstc[MB_LEN_MAX+1];
   size_t ps4_firstc_len, ps4_len, ineed;
@@ -453,7 +453,7 @@ indirection_level_string (void)
 
   ps4 = get_string_value ("PS4");
   if (indirection_string == 0)
-    indirection_string = xmalloc (indirection_stringsiz = 100);
+    indirection_string = (char *)xmalloc (indirection_stringsiz = 100);
   indirection_string[0] = '\0';
 
   if (ps4 == 0 || *ps4 == '\0')
@@ -491,7 +491,7 @@ indirection_level_string (void)
   if (ineed + 1 > indirection_stringsiz)
     {
       indirection_stringsiz = ineed + 1;
-      indirection_string = xrealloc (indirection_string, indirection_stringsiz);
+      indirection_string = (char *)xrealloc (indirection_string, indirection_stringsiz);
     }
 
   for (i = j = 0; ps4_firstc[0] && j < indirection_level && i < indirection_stringsiz - 1; i += ps4_firstc_len, j++)
@@ -1506,7 +1506,7 @@ static size_t indentation_size;
 static void
 indent (int amount)
 {
-  register int i;
+   int i;
 
   RESIZE_MALLOCED_BUFFER (indentation_string, 0, amount, indentation_size, 16);
 
@@ -1625,12 +1625,12 @@ the_printed_command_resize (size_t length)
     }
   else if ((command_string_index + length) >= the_printed_command_size)
     {
-      size_t new;
-      new = command_string_index + length + 1;
+      size_t newp;
+      newp = command_string_index + length + 1;
 
       /* Round up to the next multiple of PRINTED_COMMAND_GROW_SIZE. */
-      new = (new + PRINTED_COMMAND_GROW_SIZE - 1) & ~(PRINTED_COMMAND_GROW_SIZE - 1);
-      the_printed_command_size = new;
+      newp = (newp + PRINTED_COMMAND_GROW_SIZE - 1) & ~(PRINTED_COMMAND_GROW_SIZE - 1);
+      the_printed_command_size = newp;
 
       the_printed_command = (char *)xrealloc (the_printed_command, the_printed_command_size);
     }

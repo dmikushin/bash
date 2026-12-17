@@ -45,20 +45,20 @@
 #include "array.h"
 #include "builtins/common.h"
 
-#define ADD_BEFORE(ae, new) \
+#define ADD_BEFORE(ae, newp) \
 	do { \
-		ae->prev->next = new; \
-		new->prev = ae->prev; \
-		ae->prev = new; \
-		new->next = ae; \
+		ae->prev->next = newp; \
+		newp->prev = ae->prev; \
+		ae->prev = newp; \
+		newp->next = ae; \
 	} while(0)
 	
-#define ADD_AFTER(ae, new) \
+#define ADD_AFTER(ae, newp) \
 	do { \
-		ae->next->prev = new; \
-		new->next = ae->next; \
-		new->prev = ae; \
-		ae->next = new; \
+		ae->next->prev = newp; \
+		newp->next = ae->next; \
+		newp->prev = ae; \
+		ae->next = newp; \
 	} while (0)
 
 static char *array_to_string_internal (ARRAY_ELEMENT *, ARRAY_ELEMENT *, char *, int);
@@ -96,7 +96,7 @@ array_create(void)
 void
 array_flush (ARRAY *a)
 {
-	register ARRAY_ELEMENT *r, *r1;
+	 ARRAY_ELEMENT *r, *r1;
 
 	if (a == 0)
 		return;
@@ -125,7 +125,7 @@ ARRAY *
 array_copy(ARRAY *a)
 {
 	ARRAY	*a1;
-	ARRAY_ELEMENT	*ae, *new;
+	ARRAY_ELEMENT	*ae, *newp;
 
 	if (a == 0)
 		return((ARRAY *) NULL);
@@ -133,10 +133,10 @@ array_copy(ARRAY *a)
 	a1->max_index = a->max_index;
 	a1->num_elements = a->num_elements;
 	for (ae = element_forw(a->head); ae != a->head; ae = element_forw(ae)) {
-		new = array_create_element(element_index(ae), element_value(ae));
-		ADD_BEFORE(a1->head, new);
+		newp = array_create_element(element_index(ae), element_value(ae));
+		ADD_BEFORE(a1->head, newp);
 		if (ae == LASTREF(a))
-			SET_LASTREF(a1, new);
+			SET_LASTREF(a1, newp);
 	}
 	return(a1);
 }
@@ -172,7 +172,7 @@ array_slice(ARRAY *array, ARRAY_ELEMENT *s, ARRAY_ELEMENT *e)
 void
 array_walk(ARRAY *a, sh_ae_map_func_t *func, void *udata)
 {
-	register ARRAY_ELEMENT *ae;
+	 ARRAY_ELEMENT *ae;
 
 	if (a == 0 || array_empty(a))
 		return;
@@ -192,8 +192,8 @@ array_walk(ARRAY *a, sh_ae_map_func_t *func, void *udata)
 ARRAY_ELEMENT *
 array_shift(ARRAY *a, int n, int flags)
 {
-	register ARRAY_ELEMENT *ae, *ret;
-	register int i;
+	 ARRAY_ELEMENT *ae, *ret;
+	 int i;
 
 	if (a == 0 || array_empty(a) || n <= 0)
 		return ((ARRAY_ELEMENT *)NULL);
@@ -250,7 +250,7 @@ array_shift(ARRAY *a, int n, int flags)
 int
 array_rshift (ARRAY *a, int n, char *s)
 {
-	register ARRAY_ELEMENT	*ae, *new;
+	 ARRAY_ELEMENT	*ae, *newp;
 
 	if (a == 0 || (array_empty(a) && s == 0))
 		return 0;
@@ -259,8 +259,8 @@ array_rshift (ARRAY *a, int n, char *s)
 
 	ae = element_forw(a->head);
 	if (s) {
-		new = array_create_element(0, s);
-		ADD_BEFORE(ae, new);
+		newp = array_create_element(0, s);
+		ADD_BEFORE(ae, newp);
 		a->num_elements++;
 		if (array_num_elements(a) == 1)	{	/* array was empty */
 			a->max_index = 0;
@@ -515,29 +515,29 @@ array_dispose_element(ARRAY_ELEMENT *ae)
 int
 array_insert(ARRAY *a, arrayind_t i, char *v)
 {
-	register ARRAY_ELEMENT *new, *ae, *start;
+	 ARRAY_ELEMENT *newp, *ae, *start;
 	arrayind_t startind;
 	int direction;
 
 	if (a == 0)
 		return(-1);
-	new = array_create_element(i, v);
+	newp = array_create_element(i, v);
 	if (i > array_max_index(a)) {
 		/*
 		 * Hook onto the end.  This also works for an empty array.
 		 * Fast path for the common case of allocating arrays
 		 * sequentially.
 		 */
-		ADD_BEFORE(a->head, new);
+		ADD_BEFORE(a->head, newp);
 		a->max_index = i;
 		a->num_elements++;
-		SET_LASTREF(a, new);
+		SET_LASTREF(a, newp);
 		return(0);
 	} else if (i < array_first_index(a)) {
 		/* Hook at the beginning */
-		ADD_AFTER(a->head, new);
+		ADD_AFTER(a->head, newp);
 		a->num_elements++;
-		SET_LASTREF(a, new);
+		SET_LASTREF(a, newp);
 		return(0);
 	}
 #if OPTIMIZE_SEQUENTIAL_ARRAY_ASSIGNMENT
@@ -571,25 +571,25 @@ array_insert(ARRAY *a, arrayind_t i, char *v)
 			 */
 			free(element_value(ae));
 			/* Just swap in the new value */
-			ae->value = new->value;
-			new->value = 0;
-			array_dispose_element(new);
+			ae->value = newp->value;
+			newp->value = 0;
+			array_dispose_element(newp);
 			SET_LASTREF(a, ae);
 			return(0);
 		} else if (direction == 1 && element_index(ae) > i) {
-			ADD_BEFORE(ae, new);
+			ADD_BEFORE(ae, newp);
 			a->num_elements++;
-			SET_LASTREF(a, new);
+			SET_LASTREF(a, newp);
 			return(0);
 		} else if (direction == -1 && element_index(ae) < i) {
-			ADD_AFTER(ae, new);
+			ADD_AFTER(ae, newp);
 			a->num_elements++;
-			SET_LASTREF(a, new);
+			SET_LASTREF(a, newp);
 			return(0);
 		}
 		ae = direction == 1 ? element_forw(ae) : element_back(ae);
 	}
-	array_dispose_element(new);
+	array_dispose_element(newp);
 	INVALIDATE_LASTREF(a);
 	return (-1);		/* problem */
 }
@@ -601,7 +601,7 @@ array_insert(ARRAY *a, arrayind_t i, char *v)
 ARRAY_ELEMENT *
 array_remove(ARRAY *a, arrayind_t i)
 {
-	register ARRAY_ELEMENT *ae, *start;
+	 ARRAY_ELEMENT *ae, *start;
 	arrayind_t startind;
 	int direction;
 
@@ -656,7 +656,7 @@ array_remove(ARRAY *a, arrayind_t i)
 char *
 array_reference(ARRAY *a, arrayind_t i)
 {
-	register ARRAY_ELEMENT *ae, *start;
+	 ARRAY_ELEMENT *ae, *start;
 	arrayind_t startind;
 	int direction;
 
@@ -771,8 +771,8 @@ array_to_kvpair_list(ARRAY *a)
 ARRAY *
 array_assign_list (ARRAY *array, WORD_LIST *list)
 {
-	register WORD_LIST *l;
-	register arrayind_t i;
+	 WORD_LIST *l;
+	 arrayind_t i;
 
 	for (l = list, i = 0; l; l = l->next, i++)
 		array_insert(array, i, l->word->word);
@@ -1096,7 +1096,7 @@ list_string(char *s, char *t, int i)
 GENERIC_LIST *
 list_reverse (GENERIC_LIST *list)
 {
-	register GENERIC_LIST *next, *prev;
+	 GENERIC_LIST *next, *prev;
 
 	for (prev = 0; list; ) {
 		next = list->next;

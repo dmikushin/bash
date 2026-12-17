@@ -191,7 +191,7 @@ const struct {
 static int
 find_minus_o_option (char *name)
 {
-  register int i;
+  int i;
 
   for (i = 0; o_options[i].name; i++)
     if (STREQ (name, o_options[i].name))
@@ -202,7 +202,7 @@ find_minus_o_option (char *name)
 int
 minus_o_option_value (char *name)
 {
-  register int	i;
+  int	i;
   int *on_or_off;
 
   i = find_minus_o_option (name);
@@ -232,7 +232,7 @@ print_minus_o_option (char *name, int value, int pflag)
 void
 list_minus_o_opts (int mode, int reusable)
 {
-  register int	i;
+  int	i;
   int *on_or_off, value;
 
   for (i = 0; o_options[i].name; i++)
@@ -360,7 +360,7 @@ set_posix_mode (int on_or_off, char *option_name)
 int
 set_minus_o_option (int on_or_off, char *option_name)
 {
-  register int i;
+  int i;
 
   i = find_minus_o_option (option_name);
   if (i < 0)
@@ -539,7 +539,7 @@ int
 set_builtin (WORD_LIST *list)
 {
   int on_or_off, flag_name, force_assignment, opts_changed, rv, r;
-  register char *arg;
+  char *arg;
   char s[3];
 
   if (list == 0)

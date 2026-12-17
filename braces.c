@@ -430,7 +430,7 @@ mkseq (intmax_t start, intmax_t end, intmax_t incr, int type, size_t width)
 	    {
 	      char *t0;
 	      t0 = t;
-	      t = realloc (t, width + 1);
+	      t = (char *)realloc (t, width + 1);
 	      if (t == 0)
 		free (t0);
 	      else

@@ -95,7 +95,7 @@ static SHELL_VAR *declare_find_variable (const char *, int, int);
 static char *declare_build_newname (char *, char *, int, char *, int);
 static char *declare_transform_name (char *, int, int);
 
-static int declare_internal (register WORD_LIST *, int);
+static int declare_internal (WORD_LIST *, int);
 
 /* Declare or change variable attributes. */
 int
@@ -176,7 +176,7 @@ declare_build_newname (char *name, char *subscript_start, int offset, char *valu
       *subscript_start = '[';		/* ] */
       namelen += strlen (subscript_start);
     }
-  ret = xmalloc (namelen + 2 + strlen (value) + 1);
+  ret = (char *)xmalloc (namelen + 2 + strlen (value) + 1);
   strcpy (ret, name);
   if (subscript_start)
     strcpy (ret + savelen, subscript_start);

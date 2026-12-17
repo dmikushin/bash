@@ -58,7 +58,7 @@ wlist_walk (WORD_LIST *words, sh_icpfunc_t *function)
 GENERIC_LIST *
 list_reverse (GENERIC_LIST *list)
 {
-  register GENERIC_LIST *next, *prev;
+   GENERIC_LIST *next, *prev;
 
   for (prev = (GENERIC_LIST *)NULL; list; )
     {
@@ -74,7 +74,7 @@ list_reverse (GENERIC_LIST *list)
 int
 list_length (GENERIC_LIST *list)
 {
-  register int i;
+   int i;
 
   for (i = 0; list; list = list->next, i++);
   return (i);
@@ -84,7 +84,7 @@ list_length (GENERIC_LIST *list)
 GENERIC_LIST *
 list_append (GENERIC_LIST *head, GENERIC_LIST *tail)
 {
-  register GENERIC_LIST *t_head;
+   GENERIC_LIST *t_head;
 
   if (head == 0)
     return (tail);
@@ -108,7 +108,7 @@ list_append (GENERIC_LIST *head, GENERIC_LIST *tail)
 GENERIC_LIST *
 list_remove (GENERIC_LIST **list, sh_gcp_func_t *comparer, char *arg)
 {
-  register GENERIC_LIST *prev, *temp;
+   GENERIC_LIST *prev, *temp;
 
   for (prev = (GENERIC_LIST *)NULL, temp = *list; temp; prev = temp, temp = temp->next)
     {

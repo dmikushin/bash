@@ -53,7 +53,7 @@ int
 builtin_builtin (WORD_LIST *list)
 {
   sh_builtin_func_t *function;
-  register char *command;
+  char *command;
 
   if (no_options (list))
     return (EX_USAGE);

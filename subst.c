@@ -553,8 +553,8 @@ dump_word_flags (int flags)
 static char *
 quoted_substring (char *string, int start, int end)
 {
-  register int len, l;
-  register char *result, *s, *r;
+   int len, l;
+   char *result, *s, *r;
 
   len = end - start;
 
@@ -594,7 +594,7 @@ quoted_substring (char *string, int start, int end)
 static int
 quoted_strlen (char *s)
 {
-  register char *p;
+   char *p;
   int i;
 
   i = 0;
@@ -621,7 +621,7 @@ quoted_strlen (char *s)
 static char *
 quoted_strchr (char *s, int c, int flags)
 {
-  register char *p;
+   char *p;
 
   for (p = s; *p; p++)
     {
@@ -1531,7 +1531,7 @@ extract_delimited_string (const char *string, size_t *sindex, char *opener, char
 static char *
 extract_heredoc_dolbrace_string (const char *string, size_t *sindex, int quoted, int flags)
 {
-  register int c;
+   int c;
   size_t i, si, slen, tlen, result_index, result_size;
   int pass_character, nesting_level, dolbrace_state;
   char *result, *t;
@@ -1545,7 +1545,7 @@ extract_heredoc_dolbrace_string (const char *string, size_t *sindex, int quoted,
 
   result_size = slen;
   result_index = 0;
-  result = xmalloc (result_size + 1);
+  result = (char *)xmalloc (result_size + 1);
 
   /* This function isn't called if this condition is not true initially. */
   dolbrace_state = DOLBRACE_QUOTE;
@@ -1716,7 +1716,7 @@ extract_heredoc_dolbrace_string (const char *string, size_t *sindex, int quoted,
       if ((string[i] == '<' || string[i] == '>') && string[i+1] == LPAREN)
 	{
 	  si = i + 2;
-	  t = extract_process_subst (string, (string[i] == '<' ? "<(" : ">)"), &si, flags);
+	  t = extract_process_subst (string, (char *)(string[i] == '<' ? "<(" : ">)"), &si, flags);
 	  CHECK_STRING_OVERRUN (i, si, slen, c);
 
 	  tlen = si - i - 2;
@@ -1818,7 +1818,7 @@ static int dbstate[PARAMEXPNEST_MAX];
 char *
 extract_dollar_brace_string (const char *string, size_t *sindex, int quoted, int flags)
 {
-  register int i, c;
+   int i, c;
   size_t si, slen;
   int pass_character, nesting_level, dolbrace_state;
   char *result, *t;
@@ -1924,7 +1924,7 @@ extract_dollar_brace_string (const char *string, size_t *sindex, int quoted, int
       if ((string[i] == '<' || string[i] == '>') && string[i+1] == LPAREN)
 	{
 	  si = i + 2;
-	  t = extract_process_subst (string, (string[i] == '<' ? "<(" : ">)"), &si, flags|SX_NOALLOC);
+	  t = extract_process_subst (string, (char *)(string[i] == '<' ? "<(" : ">)"), &si, flags|SX_NOALLOC);
 
 	  CHECK_STRING_OVERRUN (i, si, slen, c);
 
@@ -2015,8 +2015,8 @@ extract_dollar_brace_string (const char *string, size_t *sindex, int quoted, int
 char *
 de_backslash (char *string, int qflags)
 {
-  register size_t slen;
-  register size_t i, j, prev_i;
+   size_t slen;
+   size_t i, j, prev_i;
   DECLARE_MBSTATE;
 
   slen = strlen (string);
@@ -2048,8 +2048,8 @@ de_backslash (char *string, int qflags)
 void
 unquote_bang (char *string)
 {
-  register int i, j;
-  register char *temp;
+   int i, j;
+   char *temp;
 
   temp = (char *)xmalloc (1 + strlen (string));
 
@@ -2301,7 +2301,7 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
 	  if (string[si] == '\0')
 	    CQ_RETURN(si);
 
-	  temp = extract_delimited_string (string, &si, (c == '<') ? "<(" : ">(", "(", ")", SX_COMMAND|SX_NOALLOC); /* )) */
+	  temp = extract_delimited_string (string, &si, (char *)((c == '<') ? "<(" : ">("), "(", ")", SX_COMMAND|SX_NOALLOC); /* )) */
 	  CHECK_STRING_OVERRUN (i, si, slen, c);
 	  i = si;
 	  if (string[i] == '\0')
@@ -2382,7 +2382,7 @@ assignment_name (const char *string)
 char *
 string_list_internal (WORD_LIST *list, char *sep)
 {
-  register WORD_LIST *t;
+   WORD_LIST *t;
   char *result, *r;
   size_t word_len, sep_len, result_size;
 
@@ -2446,7 +2446,7 @@ ifs_firstchar (int *lenp)
   char *ret;
   int len;
 
-  ret = xmalloc (MB_LEN_MAX + 1);
+  ret = (char *)xmalloc (MB_LEN_MAX + 1);
 #if defined (HANDLE_MULTIBYTE)
   if (ifs_firstc_len == 1)
     {
@@ -2847,7 +2847,7 @@ list_string (char *string, char *separators, int quoted)
 char *
 get_word_from_string (char **stringp, char *separators, char **endptr)
 {
-  register char *s;
+   char *s;
   char *current_word;
   int sh_style_split, whitesep, xflags;
   unsigned char local_cmap[UCHAR_MAX+1];	/* really only need single-byte chars here */
@@ -3269,7 +3269,7 @@ do_assignment_no_expand (char *string)
 WORD_LIST *
 list_rest_of_args (void)
 {
-  register WORD_LIST *list, *args;
+   WORD_LIST *list, *args;
   int i;
 
   /* Break out of the loop as soon as one of the dollar variables is null. */
@@ -3307,7 +3307,7 @@ get_dollar_var_value (intmax_t ind)
 char *
 string_rest_of_args (int dollar_star)
 {
-  register WORD_LIST *list;
+   WORD_LIST *list;
   char *string;
 
   list = list_rest_of_args ();
@@ -3725,7 +3725,7 @@ expand_string_dollar_quote (const char *string, int flags)
   sindex = 0;
 
   retsize = slen + 1;
-  ret = xmalloc (retsize);
+  ret = (char *)xmalloc (retsize);
   retind = 0;
 
   while (c = string[sindex])
@@ -4310,7 +4310,7 @@ dequote_escapes (const char *string)
 static WORD_LIST *
 list_dequote_escapes (WORD_LIST *list)
 {
-  register WORD_LIST *w;
+   WORD_LIST *w;
   char *t;
 
   for (w = list; w; w = w->next)
@@ -4352,7 +4352,7 @@ make_quoted_char (int c)
 char *
 quote_string (const char *string)
 {
-  register char *t;
+   char *t;
   size_t slen;
   char *result;
   const char *send;
@@ -4386,7 +4386,7 @@ quote_string (const char *string)
 char *
 dequote_string (const char *string)
 {
-  register char *s, *t;
+   char *s, *t;
   size_t slen;
   char *result;
   const char *send;
@@ -4540,8 +4540,8 @@ list_quote_ifs (WORD_LIST *list)
 static char *
 remove_quoted_ifs (const char *string)
 {
-  register size_t slen;
-  register int i, j;
+   size_t slen;
+   int i, j;
   char *ret;
   const char *send;
   DECLARE_MBSTATE;
@@ -4573,8 +4573,8 @@ remove_quoted_ifs (const char *string)
 char *
 remove_quoted_nulls (char *string)
 {
-  register size_t slen;
-  register int i, j, prev_i;
+   size_t slen;
+   int i, j, prev_i;
   DECLARE_MBSTATE;
 
   if (strchr (string, CTLNUL) == 0)		/* XXX */
@@ -4621,7 +4621,7 @@ remove_quoted_nulls (char *string)
 void
 word_list_remove_quoted_nulls (WORD_LIST *list)
 {
-  register WORD_LIST *t;
+   WORD_LIST *t;
 
   for (t = list; t; t = t->next)
     {
@@ -4911,7 +4911,7 @@ match_upattern (char *string, char *pat, int mtype, char **sp, char **ep)
 {
   int c, mlen;
   size_t len;
-  register char *p, *p1, *npat;
+   char *p, *p1, *npat;
   char *end;
 
   /* If the pattern doesn't match anywhere in the string, go ahead and
@@ -5318,19 +5318,19 @@ variable_remove_pattern (char *value, char *pattern, int patspec, int quoted)
 static char *
 list_remove_pattern (WORD_LIST *list, char *pattern, int patspec, int itype, int quoted)
 {
-  WORD_LIST *new, *l;
+  WORD_LIST *newp, *l;
   WORD_DESC *w;
   char *tword;
 
-  for (new = (WORD_LIST *)NULL, l = list; l; l = l->next)
+  for (newp = (WORD_LIST *)NULL, l = list; l; l = l->next)
     {
       tword = remove_pattern (l->word->word, pattern, patspec);
       w = alloc_word_desc ();
       w->word = tword ? tword : savestring ("");
-      new = make_word_list (w, new);
+      newp = make_word_list (w, newp);
     }
 
-  l = REVERSE_LIST (new, WORD_LIST *);
+  l = REVERSE_LIST (newp, WORD_LIST *);
   tword = string_list_pos_params (itype, l, quoted, 0);
   dispose_words (l);
 
@@ -5732,7 +5732,7 @@ clear_fifo (int i)
 void
 clear_fifo_list (void)
 {
-  register int i;
+   int i;
 
   if (nfds == 0)
     return;
@@ -5810,7 +5810,7 @@ unlink_fifo (int fd)
 void
 unlink_fifo_list (void)
 {
-  register int i;
+   int i;
 
   if (nfds == 0)
     return;
@@ -5895,7 +5895,7 @@ delete_procsubs (void)
 #if defined (NOTDEF)
 print_dev_fd_list (void)
 {
-  register int i;
+   int i;
 
   fprintf (stderr, "pid %ld: dev_fd_list:", (long)getpid ());
   fflush (stderr);
@@ -6382,7 +6382,7 @@ uw_pop_var_context (void *ignore)
 static void
 uw_restore_pipestatus_array (void *a)
 {
-  restore_pipestatus_array (a);
+  restore_pipestatus_array ((ARRAY *)a);
 }
 #endif
 
@@ -6418,7 +6418,7 @@ uw_anonclose (void *fdesc)
 static void
 uw_unbind_variable (void *name)
 {
-  unbind_variable_noref (name);
+  unbind_variable_noref ((const char *)name);
 }
 
 static void
@@ -6426,9 +6426,9 @@ uw_unbind_localvar (void *name)
 {
   SHELL_VAR *v;
 
-  v = find_variable_noref (name);
+  v = find_variable_noref ((const char *)name);
   if (v && local_p (v) && v->context == variable_context)
-    makunbound (name, shell_variables);
+    makunbound ((const char *)name, shell_variables);
 }
 
 static void
@@ -6614,7 +6614,7 @@ function_substitute (char *string, int quoted, int flags)
       v = make_local_variable ("REPLY", 0);		/* should be new instance */
       /* We don't check $REPLY for readonly yet, but we could */
       if (v)
-	add_unwind_protect (uw_unbind_localvar, "REPLY");
+	add_unwind_protect (uw_unbind_localvar, (void *)"REPLY");
     }
 
 #if 1	/* TAG:bash-5.3 myoga.murase@gmail.com 04/30/2024 */
@@ -8330,19 +8330,19 @@ string_transform (int xc, SHELL_VAR *v, char *s)
 static char *
 list_transform (int xc, SHELL_VAR *v, WORD_LIST *list, int itype, int quoted)
 {
-  WORD_LIST *new, *l;
+  WORD_LIST *newp, *l;
   WORD_DESC *w;
   char *tword;
   int qflags;
 
-  for (new = (WORD_LIST *)NULL, l = list; l; l = l->next)
+  for (newp = (WORD_LIST *)NULL, l = list; l; l = l->next)
     {
       tword = string_transform (xc, v, l->word->word);
       w = alloc_word_desc ();
       w->word = tword ? tword : savestring ("");	/* XXX */
-      new = make_word_list (w, new);
+      newp = make_word_list (w, newp);
     }
-  l = REVERSE_LIST (new, WORD_LIST *);
+  l = REVERSE_LIST (newp, WORD_LIST *);
 
   qflags = quoted;
   /* If we are expanding in a context where word splitting will not be
@@ -8784,7 +8784,7 @@ pat_subst (char *string, char *pat, char *rep, int mflags)
         {
 	  int x;
 	  mlen = e - s;
-	  mstr = xmalloc (mlen + 1);
+	  mstr = (char *)xmalloc (mlen + 1);
 	  for (x = 0; x < mlen; x++)
 	    mstr[x] = s[x];
 	  mstr[mlen] = '\0';
@@ -10690,7 +10690,7 @@ expand_array_subscript (const char *string, size_t *sindex, int quoted, int flag
   free (t);
 
   slen = STRLEN (exp);
-  ret = xmalloc (slen + 2 + 1);
+  ret = (char *)xmalloc (slen + 2 + 1);
   ret[0] ='[';
   strcpy (ret + 1, exp);
   ret[slen + 1] = ']';
@@ -10783,7 +10783,7 @@ expand_word_internal (WORD_DESC *word, int quoted, int isexp, int *contains_doll
   char *temp, *temp1;
 
   /* The text of WORD. */
-  register char *string;
+   char *string;
 
   /* The size of STRING. */
   size_t string_size;
@@ -10811,7 +10811,7 @@ expand_word_internal (WORD_DESC *word, int quoted, int isexp, int *contains_doll
 
   int assignoff;		/* If assignment, offset of `=' */
 
-  register unsigned char c;	/* Current character. */
+   unsigned char c;	/* Current character. */
   size_t t_index;		/* For calls to string_extract_xxx. */
 
   char twochars[2];
@@ -10914,7 +10914,7 @@ add_string:
 	    else
 	      t_index = sindex + 1; /* skip past both '<' and LPAREN */
 
-	    temp1 = extract_process_subst (string, (c == '<') ? "<(" : ">(", &t_index, 0); /*))*/
+	    temp1 = extract_process_subst (string, (char *)((c == '<') ? "<(" : ">("), &t_index, 0); /*))*/
 	    sindex = t_index;
 
 	    /* If the process substitution specification is `<()', we want to
@@ -11665,7 +11665,7 @@ finished_with_string:
 		 need it to get the space separation right if space isn't the
 		 first character in IFS (but is present) and to remove the 
 		 quoting we added back in param_expand(). */
-	      list = list_string (istring, *ifs_chars ? ifs_chars : " ", 1);
+	      list = list_string (istring, *ifs_chars ? ifs_chars : (char *)" ", 1);
 	      /* This isn't exactly right in the case where we're expanding
 		 the RHS of an expansion like ${var-$@} where IFS=: (for
 		 example). The W_NOSPLIT2 means we do the separation with :;
@@ -11686,7 +11686,7 @@ finished_with_string:
 	  goto set_word_flags;
 	}
       else if (has_dollar_at && ifs_chars)
-	list = list_string (istring, *ifs_chars ? ifs_chars : " ", 1);
+	list = list_string (istring, *ifs_chars ? ifs_chars : (char *)" ", 1);
       else
 	{
 	  tword = alloc_word_desc ();
@@ -11854,7 +11854,7 @@ setifs (SHELL_VAR *v)
   unsigned char uc;
 
   ifs_var = v;
-  ifs_value = (v && value_cell (v)) ? value_cell (v) : " \t\n";
+  ifs_value = (char *)((v && value_cell (v)) ? value_cell (v) : " \t\n");
 
   ifs_is_set = ifs_var != 0;
   ifs_is_null = ifs_is_set && (*ifs_value == 0);
@@ -11917,7 +11917,7 @@ word_split (WORD_DESC *w, char *ifs_chars)
     {
       char *xifs;
 
-      xifs = ((w->flags & W_QUOTED) || ifs_chars == 0) ? "" : ifs_chars;
+      xifs = ((w->flags & W_QUOTED) || ifs_chars == 0) ? (char *)"" : ifs_chars;
       result = list_string (w->word, xifs, w->flags & W_QUOTED);
     }
   else
@@ -12005,7 +12005,7 @@ exp_jump_to_top_level (int v)
 static WORD_LIST *
 separate_out_assignments (WORD_LIST *tlist)
 {
-  register WORD_LIST *vp, *lp;
+   WORD_LIST *vp, *lp;
 
   if (tlist == 0)
     return ((WORD_LIST *)NULL);
@@ -12137,7 +12137,7 @@ static WORD_LIST *
 glob_expand_word_list (WORD_LIST *tlist, int eflags)
 {
   char **glob_array, *temp_string;
-  register int glob_index;
+   int glob_index;
   WORD_LIST *glob_list, *output_list, *disposables, *next;
   WORD_DESC *tword;
 
@@ -12242,7 +12242,7 @@ glob_expand_word_list (WORD_LIST *tlist, int eflags)
 static WORD_LIST *
 brace_expand_word_list (WORD_LIST *tlist, int eflags)
 {
-  register char **expansions;
+   char **expansions;
   char *temp_string;
   WORD_LIST *disposables, *output_list, *next;
   WORD_DESC *w;
@@ -12446,7 +12446,7 @@ expand_compound_assignment_word (WORD_LIST *tlist, int atype)
   wlen = STRLEN (value);
 
   /* Now, let's rebuild the string */
-  temp = xmalloc (t + 3 + wlen + 1);	/* name[+]=(value) */
+  temp = (char *)xmalloc (t + 3 + wlen + 1);	/* name[+]=(value) */
   memcpy (temp, tlist->word->word, ++t);
   temp[t++] = '(';
   if (value)

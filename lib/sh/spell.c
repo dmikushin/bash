@@ -150,32 +150,32 @@ mindist(const char *dir, char *guess, char *best)
  *      3 otherwise
  */
 static int
-spdist(char *cur, char *new)
+spdist(char *cur, char *newp)
 {
-  while (*cur == *new)
+  while (*cur == *newp)
     {
       if (*cur == '\0')
 	return 0;    /* Exact match */
       cur++;
-      new++;
+      newp++;
     }
 
   if (*cur)
     {
-      if (*new)
+      if (*newp)
 	{
-	  if (cur[1] && new[1] && cur[0] == new[1] && cur[1] == new[0] && strcmp (cur + 2, new + 2) == 0)
+	  if (cur[1] && newp[1] && cur[0] == newp[1] && cur[1] == newp[0] && strcmp (cur + 2, newp + 2) == 0)
 	    return 1;  /* Transposition */
 
-	  if (strcmp (cur + 1, new + 1) == 0)
+	  if (strcmp (cur + 1, newp + 1) == 0)
 	    return 2;  /* One character mismatch */
 	}
 
-      if (strcmp(&cur[1], &new[0]) == 0)
+      if (strcmp(&cur[1], &newp[0]) == 0)
 	return 2;    /* Extra character */
     }
 
-  if (*new && strcmp(cur, new + 1) == 0)
+  if (*newp && strcmp(cur, newp + 1) == 0)
     return 2;      /* Missing character */
 
   return 3;

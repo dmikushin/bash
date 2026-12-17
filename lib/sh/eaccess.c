@@ -107,7 +107,7 @@ sh_stat (const char *path, struct stat *finfo)
      trailing slash.  Make sure /dev/fd/xx really uses DEV_FD_PREFIX/xx.
      On most systems, with the notable exception of linux, this is
      effectively a no-op. */
-      pbuf = xrealloc (pbuf, sizeof (DEV_FD_PREFIX) + strlen (path + 8));
+      pbuf = (char *)xrealloc (pbuf, sizeof (DEV_FD_PREFIX) + strlen (path + 8));
       strcpy (pbuf, DEV_FD_PREFIX);
       strcpy (pbuf + sizeof (DEV_FD_PREFIX) - 1, path + 8);
       return (stat (pbuf, finfo));
@@ -154,7 +154,7 @@ sh_stataccess (const char *path, int mode)
 
   if (st.st_uid == current_user.euid)	/* owner */
     mode <<= 6;
-  else if (group_member (st.st_gid))
+  else if (sh_group_member (st.st_gid))
     mode <<= 3;
 
   if (st.st_mode & mode)

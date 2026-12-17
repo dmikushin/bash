@@ -32,7 +32,7 @@ void strprint(char *);
 int
 main(int argc, char **argv)
 {
-	register int	i;
+	 int	i;
 
 	for (i = 1; i < argc; i++) {
 		printf("argv[%d] = <", i);
@@ -45,7 +45,7 @@ main(int argc, char **argv)
 void
 strprint(char *str)
 {
-	register unsigned char *s;
+	 unsigned char *s;
 
 	for (s = (unsigned char *)str; s && *s; s++) {
 		if (*s < ' ') {

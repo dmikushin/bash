@@ -63,7 +63,7 @@ strvec_mresize (char **array, size_t nsize)
 size_t
 strvec_len (char * const *array)
 {
-  register size_t i;
+   size_t i;
 
   for (i = 0; array[i]; i++);
   return (i);
@@ -73,7 +73,7 @@ strvec_len (char * const *array)
 void
 strvec_flush (char **array)
 {
-  register size_t i;
+   size_t i;
 
   if (array == 0)
     return;

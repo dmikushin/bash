@@ -339,7 +339,7 @@ int
 main (int argc, char **argv, char **env)
 #endif /* !NO_MAIN_ENV_ARG */
 {
-  register int i;
+   int i;
   int code, old_errexit_flag;
 #if defined (RESTRICTED_SHELL)
   int saverst;
@@ -1335,7 +1335,7 @@ run_one_command (char *command)
 static int
 bind_args (char **argv, int arg_start, int arg_end, int start_index)
 {
-  register int i;
+   int i;
   WORD_LIST *args, *tl;
 
   for (i = arg_start, args = tl = (WORD_LIST *)NULL; i < arg_end; i++)
@@ -1613,7 +1613,7 @@ set_shell_name (char *argv0)
 {
   /* Here's a hack.  If the name of this shell is "sh", then don't do
      any startup files; just try to be more like /bin/sh. */
-  shell_name = argv0 ? base_pathname (argv0) : PROGRAM;
+  shell_name = (char *)(argv0 ? base_pathname (argv0) : PROGRAM);
 
   if (argv0 && *argv0 == '-')
     {
@@ -1627,7 +1627,7 @@ set_shell_name (char *argv0)
   if (shell_name[0] == 's' && shell_name[1] == 'u' && shell_name[2] == '\0')
     su_shell++;
 
-  shell_name = argv0 ? argv0 : PROGRAM;
+  shell_name = (char *)(argv0 ? argv0 : PROGRAM);
   FREE (dollar_vars[0]);
   dollar_vars[0] = savestring (shell_name);
 
@@ -1895,7 +1895,7 @@ add_shopt_to_alist (char *opt, int on_or_off)
 static void
 run_shopt_alist (void)
 {
-  register int i;
+   int i;
 
   for (i = 0; i < shopt_ind; i++)
     if (shopt_setopt (shopt_alist[i].word, (shopt_alist[i].token == '-')) != EXECUTION_SUCCESS)

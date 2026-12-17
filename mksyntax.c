@@ -187,7 +187,7 @@ addcchar (unsigned char c, int flag)
 static void
 addblanks (void)
 {
-  register int i;
+   int i;
   unsigned char uc;
 
   for (i = 0; i < SYNSIZE; i++)

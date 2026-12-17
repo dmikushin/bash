@@ -54,7 +54,7 @@ extern char *strcpy (char *, const char *);
 #endif
 
 #if !defined (savestring)
-#  define savestring(x) (char *)strcpy (xmalloc (1 + strlen (x)), (x))
+#  define savestring(x) (char *)strcpy ((char *)xmalloc (1 + strlen (x)), (x))
 #endif
 
 #ifndef member
@@ -189,7 +189,7 @@ STREQN(const char *a, const char *b, size_t n)
       { \
 	while ((cind) + (room) >= csize) \
 	  csize += (sincr); \
-	str = xrealloc (str, csize); \
+	str = (__typeof__(str)) xrealloc (str, csize); \
       } \
   } while (0)
 
@@ -353,7 +353,7 @@ extern void tilde_initialize (void);
 extern char *bash_tilde_find_word (const char *, int, size_t *);
 extern char *bash_tilde_expand (const char *, int);
 
-extern int group_member (gid_t);
+extern int sh_group_member (gid_t);
 extern char **get_group_list (int *);
 extern int *get_group_array (int *);
 

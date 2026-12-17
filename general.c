@@ -137,7 +137,7 @@ num_posix_options (void)
 char *
 get_posix_options (char *bitmap)
 {
-  register int i;
+   int i;
 
   if (bitmap == 0)
     bitmap = (char *)xmalloc (num_posix_options ());	/* no trailing NULL */
@@ -156,7 +156,7 @@ save_posix_options (void)
 void
 set_posix_options (const char *bitmap)
 {
-  register int i;
+   int i;
 
   for (i = 0; posix_vars[i].posix_mode_var; i++)
     *(posix_vars[i].posix_mode_var) = bitmap[i];
@@ -232,7 +232,7 @@ print_rlimtype (RLIMTYPE n, int addnl)
 int
 all_digits (const char *string)
 {
-  register const char *s;
+   const char *s;
 
   for (s = string; *s; s++)
     if (DIGIT (*s) == 0)
@@ -287,7 +287,7 @@ valid_number (const char *string, intmax_t *result)
 int
 valid_identifier (const char *name)
 {
-  register const char *s;
+   const char *s;
   unsigned char c;
 
   if (!name || !(c = *name) || (legal_variable_starter (c) == 0))
@@ -402,7 +402,7 @@ exportable_function_name (const char *string)
 int
 valid_alias_name (const char *string, int flags)
 {
-  register const char *s;
+   const char *s;
 
   for (s = string; *s; s++)
     if (shellbreak (*s) || shellxquote (*s) || shellexp (*s) || (*s == '/'))
@@ -539,7 +539,7 @@ assignment (const char *string, int flags)
 int
 line_isblank (const char *line)
 {
-  register int i;
+   int i;
 
   if (line == 0)
     return 0;		/* XXX */
@@ -738,7 +738,7 @@ move_to_high_fd (int fd, int check_new, int maxfd)
 int
 check_binary_file (const char *sample, int sample_len)
 {
-  register int i;
+   int i;
   int nline;
   unsigned char c;
 
@@ -1165,7 +1165,7 @@ bash_tilde_find_word (const char *s, int flags, size_t *lenp)
 	break;
     }
   l = r - s;
-  ret = xmalloc (l + 1);
+  ret = (char *)xmalloc (l + 1);
   strncpy (ret, s, l);
   ret[l] = '\0';
   if (lenp)
@@ -1215,7 +1215,7 @@ static GETGROUPS_T *group_array = (GETGROUPS_T *)NULL;
 static void
 initialize_group_array (void)
 {
-  register int i;
+   int i;
 
   if (maxgroups == 0)
     maxgroups = getmaxgroups ();
@@ -1266,10 +1266,10 @@ initialize_group_array (void)
 
 /* Return non-zero if GID is one that we have in our groups list. */
 int
-group_member (gid_t gid)
+sh_group_member (gid_t gid)
 {
 #if defined (HAVE_GETGROUPS)
-  register int i;
+   int i;
 #endif
 
   /* Short-circuit if possible, maybe saving a call to getgroups(). */
@@ -1297,7 +1297,7 @@ char **
 get_group_list (int *ngp)
 {
   static char **group_vector = (char **)NULL;
-  register int i;
+   int i;
 
   if (group_vector)
     {

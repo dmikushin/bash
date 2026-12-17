@@ -69,7 +69,7 @@ extern char *progname;
 void
 initialize_signames (void)
 {
-  register int i;
+   int i;
 #if defined (SIGRTMAX) || defined (SIGRTMIN)
   int rtmin, rtmax, rtcnt;
 #endif

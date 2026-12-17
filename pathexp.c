@@ -65,7 +65,7 @@ int glob_star = 0;
 int
 unquoted_glob_pattern_p (char *string)
 {
-  register int c;
+   int c;
   char *send;
   int open;
 
@@ -212,7 +212,7 @@ char *
 quote_string_for_globbing (const char *pathname, int qflags)
 {
   char *temp;
-  register int i, j;
+   int i, j;
   int cclass, collsym, equiv, c, last_was_backslash;
   int savei, savej;
   unsigned char cc;
@@ -512,7 +512,7 @@ glob_name_is_acceptable (const char *name)
 
   /* . and .. are never matched. We extend this to the terminal component of a
      pathname. */
-  n = strrchr (name, '/');
+  n = (char *)strrchr (name, '/');
   if (n == 0 || n[1] == 0)
     n = (char *)name;
   else

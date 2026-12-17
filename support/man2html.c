@@ -147,26 +147,26 @@ strerror(int e)
 static char *
 strgrow(char *old, int len)
 {
-	char   *new = realloc(old, (strlen(old) + len + 1) * sizeof(char));
+	char   *newp = (char *)realloc(old, (strlen(old) + len + 1) * sizeof(char));
 
-	if (!new) {
+	if (!newp) {
 		fprintf(stderr, "man2html: out of memory");
 		exit(EXIT_FAILURE);
 	}
-	return new;
+	return newp;
 }
 
 static char *
 stralloc(int len)
 {
 	/* allocate enough for len + NULL */
-	char   *new = malloc((len + 1) * sizeof(char));
+	char   *newp = (char *)malloc((len + 1) * sizeof(char));
 
-	if (!new) {
+	if (!newp) {
 		fprintf(stderr, "man2html: out of memory");
 		exit(EXIT_FAILURE);
 	}
-	return new;
+	return newp;
 }
 
 void *
@@ -189,10 +189,10 @@ xmalloc (size_t size)
 static char *
 strduplicate(char *from)
 {
-	char   *new = stralloc(strlen(from));
+	char   *newp = stralloc(strlen(from));
 
-	strcpy(new, from);
-	return new;
+	strcpy(newp, from);
+	return newp;
 }
 
 /* Assumes space for n plus a null */
@@ -240,7 +240,7 @@ static char *
 escape_input(char *str)
 {
 	int     i, j = 0;
-	static char new[NULL_TERMINATED(MED_STR_MAX)];
+	static char newp[NULL_TERMINATED(MED_STR_MAX)];
 
 	if (strlen(str) * 2 + 1 > MED_STR_MAX) {
 		fprintf(stderr,
@@ -252,14 +252,14 @@ escape_input(char *str)
 		if (!(((str[i] >= 'A') && (str[i] <= 'Z')) ||
 		      ((str[i] >= 'a') && (str[i] <= 'z')) ||
 		      ((str[i] >= '0') && (str[i] <= '9')))) {
-			new[j] = '\\';
+			newp[j] = '\\';
 			j++;
 		}
-		new[j] = str[i];
+		newp[j] = str[i];
 		j++;
 	}
-	new[j] = '\0';
-	return new;
+	newp[j] = '\0';
+	return newp;
 }
 
 static void
@@ -807,7 +807,7 @@ out_html(char *c)
 			if (buffpos >= buffmax) {
 				char   *h;
 
-				h = realloc(buffer, buffmax * 2);
+				h = (char *)realloc(buffer, buffmax * 2);
 				if (!h)
 					return;
 				buffer = h;

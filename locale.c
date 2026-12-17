@@ -403,7 +403,7 @@ localetrans (const char *string, int len, size_t *lenp)
 char *
 mk_msgstr (char *string, int *foundnlp)
 {
-  register int c, len;
+   int c, len;
   char *result, *r, *s;
 
   for (len = 0, s = string; s && *s; s++)
@@ -472,7 +472,7 @@ locale_expand (const char *string, int start, int end, int lineno, size_t *lenp)
 	{
 	  foundnl = 0;
 	  t = mk_msgstr (temp, &foundnl);
-	  t2 = foundnl ? "\"\"\n" : "";
+	  t2 = (char *)(foundnl ? "\"\"\n" : "");
 
 	  printf ("#: %s:%d\nmsgid %s%s\nmsgstr \"\"\n",
 			yy_input_name (), lineno, t2, t);

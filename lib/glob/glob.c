@@ -430,7 +430,7 @@ mbskipname (char *pat, char *dname, int flags)
 void
 udequote_pathname (char *pathname)
 {
-  register int i, j;
+   int i, j;
 
   for (i = j = 0; pathname && pathname[i]; )
     {
@@ -1032,7 +1032,7 @@ glob_dir_to_array (char *dir, char **array, int flags)
   unsigned int i;
   size_t l;
   int add_slash;
-  char **result, *new;
+  char **result, *newp;
   struct stat sb;
 
   l = strlen (dir);
@@ -1044,12 +1044,12 @@ glob_dir_to_array (char *dir, char **array, int flags)
 	    if ((stat (array[i], &sb) == 0) && S_ISDIR (sb.st_mode))
 	      {
 		l = strlen (array[i]);
-		new = (char *)realloc (array[i], l + 2);
-		if (new == 0)
+		newp = (char *)realloc (array[i], l + 2);
+		if (newp == 0)
 		  return NULL;
-		new[l] = '/';
-		new[l+1] = '\0';
-		array[i] = new;
+		newp[l] = '/';
+		newp[l+1] = '\0';
+		array[i] = newp;
 	      }
 	  }
       return (array);
@@ -1514,7 +1514,7 @@ only_filename:
 	    dflags &= ~GX_ADDCURDIR;
 	}
       temp_results = glob_vector (filename,
-				  (directory_len == 0 ? "." : directory_name),
+				  (char *)(directory_len == 0 ? "." : directory_name),
 				  dflags);
 
       if (temp_results == NULL || temp_results == (char **)&glob_error_return)
@@ -1526,7 +1526,7 @@ only_filename:
 	  return (temp_results);
 	}
 
-      result = glob_dir_to_array ((dflags & GX_ALLDIRS) ? "" : directory_name, temp_results, flags);
+      result = glob_dir_to_array ((char *)((dflags & GX_ALLDIRS) ? "" : directory_name), temp_results, flags);
 
       if (free_dirname)
 	free (directory_name);
@@ -1539,7 +1539,7 @@ only_filename:
  memory_error:
   if (result != NULL)
     {
-      register unsigned int i;
+       unsigned int i;
       for (i = 0; result[i] != NULL; ++i)
 	free (result[i]);
       free ((char *) result);

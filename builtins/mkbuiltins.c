@@ -58,7 +58,7 @@ extern int errno;
 static void *xmalloc (size_t);
 static void *xrealloc (void *, size_t);
 
-#define savestring(x) strcpy (xmalloc (1 + strlen (x)), (x))
+#define savestring(x) strcpy ((char *)xmalloc (1 + strlen (x)), (x))
 #define whitespace(c) (((c) == ' ') || ((c) == '\t'))
 
 /* Flag values that builtins can have. */
@@ -258,7 +258,7 @@ main (int argc, char **argv)
 	  if (error_directory)
 	    free (error_directory);
 
-	  error_directory = xmalloc (2 + strlen (argv[arg_index]));
+	  error_directory = (char *)xmalloc (2 + strlen (argv[arg_index]));
 	  strcpy (error_directory, argv[arg_index]);
 	  len = strlen (error_directory);
 
@@ -298,7 +298,7 @@ main (int argc, char **argv)
       /* Open the files. */
       if (struct_filename)
 	{
-	  temp_struct_filename = xmalloc (15);
+	  temp_struct_filename = (char *)xmalloc (15);
 	  sprintf (temp_struct_filename, "mk-%ld", (long) getpid ());
 	  structfile = fopen (temp_struct_filename, "w");
 
@@ -328,7 +328,7 @@ main (int argc, char **argv)
   /* Process the .def files. */
   while (arg_index < argc)
     {
-      register char *arg;
+       char *arg;
 
       arg = argv[arg_index++];
 
@@ -399,7 +399,7 @@ array_create (int width)
 ARRAY *
 copy_string_array (ARRAY *array)
 {
-  register int i;
+   int i;
   ARRAY *copy;
 
   if (!array)
@@ -484,7 +484,7 @@ HANDLER_ENTRY handlers[] = {
 HANDLER_ENTRY *
 find_directive (char *directive)
 {
-  register int i;
+   int i;
 
   for (i = 0; handlers[i].directive; i++)
     if (strcmp (handlers[i].directive, directive) == 0)
@@ -513,7 +513,7 @@ int output_cpp_line_info = 0;
 void
 extract_info (char *filename, FILE *structfile, FILE *externfile)
 {
-  register int i;
+   int i;
   DEF_FILE *defs;
   struct stat finfo;
   size_t file_size;
@@ -529,7 +529,7 @@ extract_info (char *filename, FILE *structfile, FILE *externfile)
     file_error (filename);
 
   file_size = (size_t)finfo.st_size;
-  buffer = xmalloc (1 + file_size);
+  buffer = (char *)xmalloc (1 + file_size);
 
   if ((nr = read (fd, buffer, file_size)) < 0)
     file_error (filename);
@@ -578,14 +578,14 @@ extract_info (char *filename, FILE *structfile, FILE *externfile)
 
       if (*line == '$')
 	{
-	  register int j;
+	   int j;
 	  char *directive;
 	  HANDLER_ENTRY *handler;
 
 	  /* Isolate the directive. */
 	  for (j = 0; line[j] && !whitespace (line[j]); j++);
 
-	  directive = xmalloc (j);
+	  directive = (char *)xmalloc (j);
 	  strncpy (directive, line + 1, j - 1);
 	  directive[j -1] = '\0';
 
@@ -653,7 +653,7 @@ extract_info (char *filename, FILE *structfile, FILE *externfile)
 static void
 free_builtin (BUILTIN_DESC *builtin)
 {
-  register int i;
+   int i;
 
   free_safely (builtin->name);
   free_safely (builtin->function);
@@ -675,8 +675,8 @@ free_builtin (BUILTIN_DESC *builtin)
 void
 free_defs (DEF_FILE *defs)
 {
-  register int i;
-  register BUILTIN_DESC *builtin;
+   int i;
+   BUILTIN_DESC *builtin;
 
   if (defs->production)
     free (defs->production);
@@ -718,7 +718,7 @@ strip_whitespace (char *string)
 void
 remove_trailing_whitespace (char *string)
 {
-  register int i;
+   int i;
 
   i = strlen (string) - 1;
 
@@ -735,14 +735,14 @@ remove_trailing_whitespace (char *string)
 char *
 get_arg (char *for_whom, DEF_FILE *defs, char *string)
 {
-  char *new;
+  char *newp;
 
-  new = strip_whitespace (string);
+  newp = strip_whitespace (string);
 
-  if (!*new)
+  if (!*newp)
     line_error (defs, "%s requires an argument", for_whom, "");
 
-  return (savestring (new));
+  return (savestring (newp));
 }
 
 /* Error if not building a builtin. */
@@ -769,7 +769,7 @@ current_builtin (char *directive, DEF_FILE *defs)
 void
 add_documentation (DEF_FILE *defs, char *line)
 {
-  register BUILTIN_DESC *builtin;
+   BUILTIN_DESC *builtin;
 
   builtin = current_builtin ("(implied LONGDOC)", defs);
 
@@ -788,7 +788,7 @@ add_documentation (DEF_FILE *defs, char *line)
 int
 builtin_handler (char *self, DEF_FILE *defs, char *arg)
 {
-  BUILTIN_DESC *new;
+  BUILTIN_DESC *newp;
   char *name;
 
   /* If we are already building a builtin, we cannot start a new one. */
@@ -807,27 +807,27 @@ builtin_handler (char *self, DEF_FILE *defs, char *arg)
   if (!defs->builtins)
     defs->builtins = array_create (sizeof (BUILTIN_DESC *));
 
-  new = (BUILTIN_DESC *)xmalloc (sizeof (BUILTIN_DESC));
-  new->name = name;
-  new->function = (char *)NULL;
-  new->shortdoc = (char *)NULL;
-  new->docname = (char *)NULL;
-  new->longdoc = (ARRAY *)NULL;
-  new->dependencies = (ARRAY *)NULL;
-  new->flags = 0;
+  newp = (BUILTIN_DESC *)xmalloc (sizeof (BUILTIN_DESC));
+  newp->name = name;
+  newp->function = (char *)NULL;
+  newp->shortdoc = (char *)NULL;
+  newp->docname = (char *)NULL;
+  newp->longdoc = (ARRAY *)NULL;
+  newp->dependencies = (ARRAY *)NULL;
+  newp->flags = 0;
 
   if (is_special_builtin (name))
-    new->flags |= BUILTIN_FLAG_SPECIAL;
+    newp->flags |= BUILTIN_FLAG_SPECIAL;
   if (is_assignment_builtin (name))
-    new->flags |= BUILTIN_FLAG_ASSIGNMENT;
+    newp->flags |= BUILTIN_FLAG_ASSIGNMENT;
   if (is_localvar_builtin (name))
-    new->flags |= BUILTIN_FLAG_LOCALVAR;
+    newp->flags |= BUILTIN_FLAG_LOCALVAR;
   if (is_posix_builtin (name))
-    new->flags |= BUILTIN_FLAG_POSIX_BUILTIN;
+    newp->flags |= BUILTIN_FLAG_POSIX_BUILTIN;
   if (is_arrayvar_builtin (name))
-    new->flags |= BUILTIN_FLAG_ARRAYREF_ARG;
+    newp->flags |= BUILTIN_FLAG_ARRAYREF_ARG;
 
-  array_add ((char *)new, defs->builtins);
+  array_add ((char *)newp, defs->builtins);
   building_builtin = 1;
 
   return (0);
@@ -837,7 +837,7 @@ builtin_handler (char *self, DEF_FILE *defs, char *arg)
 int
 function_handler (char *self, DEF_FILE *defs, char *arg)
 {
-  register BUILTIN_DESC *builtin;
+   BUILTIN_DESC *builtin;
 
   builtin = current_builtin (self, defs);
 
@@ -859,7 +859,7 @@ function_handler (char *self, DEF_FILE *defs, char *arg)
 int
 docname_handler (char *self, DEF_FILE *defs, char *arg)
 {
-  register BUILTIN_DESC *builtin;
+   BUILTIN_DESC *builtin;
 
   builtin = current_builtin (self, defs);
 
@@ -876,7 +876,7 @@ docname_handler (char *self, DEF_FILE *defs, char *arg)
 int
 short_doc_handler (char *self, DEF_FILE *defs, char *arg)
 {
-  register BUILTIN_DESC *builtin;
+   BUILTIN_DESC *builtin;
 
   builtin = current_builtin (self, defs);
 
@@ -900,7 +900,7 @@ comment_handler (char *self, DEF_FILE *defs, char *arg)
 int
 depends_on_handler (char *self, DEF_FILE *defs, char *arg)
 {
-  register BUILTIN_DESC *builtin;
+   BUILTIN_DESC *builtin;
   char *dependent;
 
   builtin = current_builtin (self, defs);
@@ -1032,21 +1032,21 @@ memory_error_and_abort (void)
 BUILTIN_DESC *
 copy_builtin (BUILTIN_DESC *builtin)
 {
-  BUILTIN_DESC *new;
+  BUILTIN_DESC *newp;
 
-  new = (BUILTIN_DESC *)xmalloc (sizeof (BUILTIN_DESC));
+  newp = (BUILTIN_DESC *)xmalloc (sizeof (BUILTIN_DESC));
 
-  new->name = savestring (builtin->name);
-  new->shortdoc = savestring (builtin->shortdoc);
-  new->longdoc = copy_string_array (builtin->longdoc);
-  new->dependencies = copy_string_array (builtin->dependencies);
+  newp->name = savestring (builtin->name);
+  newp->shortdoc = savestring (builtin->shortdoc);
+  newp->longdoc = copy_string_array (builtin->longdoc);
+  newp->dependencies = copy_string_array (builtin->dependencies);
 
-  new->function =
+  newp->function =
     builtin->function ? savestring (builtin->function) : (char *)NULL;
-  new->docname =
+  newp->docname =
     builtin->docname  ? savestring (builtin->docname)  : (char *)NULL;
 
-  return (new);
+  return (newp);
 }
 
 /* How to save away a builtin. */
@@ -1130,7 +1130,7 @@ char *structfile_footer[] = {
 void
 write_file_headers (FILE *structfile, FILE *externfile)
 {
-  register int i;
+   int i;
 
   if (structfile)
     {
@@ -1156,7 +1156,7 @@ write_file_headers (FILE *structfile, FILE *externfile)
 void
 write_file_footers (FILE *structfile, FILE *externfile)
 {
-  register int i;
+   int i;
 
   /* Write out the footers. */
   if (structfile)
@@ -1171,12 +1171,12 @@ write_file_footers (FILE *structfile, FILE *externfile)
 void
 write_builtins (DEF_FILE *defs, FILE *structfile, FILE *externfile)
 {
-  register int i;
+   int i;
 
   /* Write out the information. */
   if (defs->builtins)
     {
-      register BUILTIN_DESC *builtin;
+       BUILTIN_DESC *builtin;
 
       for (i = 0; i < defs->builtins->sindex; i++)
 	{
@@ -1205,7 +1205,7 @@ write_builtins (DEF_FILE *defs, FILE *structfile, FILE *externfile)
 	      /* Write the structure definition. */
 	      if (structfile)
 		{
-		  fprintf (structfile, "  { \"%s\", ", builtin->name);
+		  fprintf (structfile, "  { (char *)\"%s\", ", builtin->name);
 
 		  if (builtin->function && inhibit_functions == 0)
 		    fprintf (structfile, "%s, ", builtin->function);
@@ -1275,8 +1275,8 @@ write_builtins (DEF_FILE *defs, FILE *structfile, FILE *externfile)
 void
 write_longdocs (FILE *stream, ARRAY *builtins)
 {
-  register int i;
-  register BUILTIN_DESC *builtin;
+   int i;
+   BUILTIN_DESC *builtin;
   char *dname;
   char *sarray[2];
 
@@ -1312,7 +1312,7 @@ write_longdocs (FILE *stream, ARRAY *builtins)
 void
 write_dummy_declarations (FILE *stream, ARRAY *builtins)
 {
-  register int i;
+   int i;
   BUILTIN_DESC *builtin;
 
   for (i = 0; structfile_header[i]; i++)
@@ -1336,7 +1336,7 @@ write_dummy_declarations (FILE *stream, ARRAY *builtins)
 void
 write_ifdefs (FILE *stream, char **defines)
 {
-  register int i;
+   int i;
 
   if (!stream)
     return;
@@ -1365,7 +1365,7 @@ write_ifdefs (FILE *stream, char **defines)
 void
 write_endifs (FILE *stream, char **defines)
 {
-  register int i;
+   int i;
 
   if (!stream)
     return;
@@ -1390,8 +1390,8 @@ write_endifs (FILE *stream, char **defines)
 void
 write_documentation (FILE *stream, char **documentation, int indentation, int flags)
 {
-  register int i, j;
-  register char *line;
+   int i, j;
+   char *line;
   int string_array, texinfo, base_indent, filename_p;
 
   if (stream == 0)
@@ -1559,7 +1559,7 @@ write_helpfiles (ARRAY *builtins)
 static int
 _find_in_table (char *name, char **name_table)
 {
-  register int i;
+   int i;
 
   for (i = 0; name_table[i]; i++)
     if (strcmp (name, name_table[i]) == 0)

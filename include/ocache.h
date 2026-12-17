@@ -28,9 +28,9 @@
 #define OC_MEMSET(memp, xch, nbytes)					\
 do {									\
   if ((nbytes) <= 32) {							\
-    register char * mzp = (char *)(memp);				\
+     char * mzp = (char *)(memp);				\
     unsigned long mctmp = (nbytes);					\
-    register long mcn;							\
+     long mcn;							\
     if (mctmp < 8) mcn = 0; else { mcn = (mctmp-1)/8; mctmp &= 7; }	\
     switch (mctmp) {							\
       case 0: for(;;) { *mzp++ = xch;					\

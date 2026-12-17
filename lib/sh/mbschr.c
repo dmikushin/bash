@@ -81,5 +81,5 @@ mbschr (const char *s, int c)
     }
   else
 #endif
-  return (strchr (s, c));
+  return (char *)(strchr (s, c));
 }

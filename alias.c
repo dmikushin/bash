@@ -146,7 +146,7 @@ add_alias (const char *name, const char *value)
 static void
 free_alias_data (PTR_T data)
 {
-  register alias_t *a;
+   alias_t *a;
 
   a = (alias_t *)data;
 
@@ -197,7 +197,7 @@ delete_all_aliases (void)
 static alias_t **
 map_over_aliases (sh_alias_map_func_t *function)
 {
-  register int i;
+   int i;
   BUCKET_CONTENTS *tlist;
   alias_t *alias, **list;
   int list_index;

@@ -70,7 +70,7 @@ static void
 uw_restore_lastcom (void *x)
 {
   FREE (the_printed_command_except_trap);
-  the_printed_command_except_trap = x;
+  the_printed_command_except_trap = (char *)x;
 }
 
 static void

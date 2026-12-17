@@ -48,7 +48,7 @@ dispose_command (COMMAND *command)
     case cm_select:
 #endif
       {
-	register FOR_COM *c;
+	 FOR_COM *c;
 #if defined (SELECT_COMMAND)
 	if (command->type == cm_select)
 	  c = (FOR_COM *)command->value.Select;
@@ -65,7 +65,7 @@ dispose_command (COMMAND *command)
 #if defined (ARITH_FOR_COMMAND)
     case cm_arith_for:
       {
-	register ARITH_FOR_COM *c;
+	 ARITH_FOR_COM *c;
 
 	c = command->value.ArithFor;
 	dispose_words (c->init);
@@ -101,7 +101,7 @@ dispose_command (COMMAND *command)
 
     case cm_case:
       {
-	register CASE_COM *c;
+	 CASE_COM *c;
 	PATTERN_LIST *t, *p;
 
 	c = command->value.Case;
@@ -122,7 +122,7 @@ dispose_command (COMMAND *command)
     case cm_until:
     case cm_while:
       {
-	register WHILE_COM *c;
+	 WHILE_COM *c;
 
 	c = command->value.While;
 	dispose_command (c->test);
@@ -133,7 +133,7 @@ dispose_command (COMMAND *command)
 
     case cm_if:
       {
-	register IF_COM *c;
+	 IF_COM *c;
 
 	c = command->value.If;
 	dispose_command (c->test);
@@ -145,7 +145,7 @@ dispose_command (COMMAND *command)
 
     case cm_simple:
       {
-	register SIMPLE_COM *c;
+	 SIMPLE_COM *c;
 
 	c = command->value.Simple;
 	dispose_words (c->words);
@@ -156,7 +156,7 @@ dispose_command (COMMAND *command)
 
     case cm_connection:
       {
-	register CONNECTION *c;
+	 CONNECTION *c;
 
 	c = command->value.Connection;
 	dispose_command (c->first);
@@ -168,7 +168,7 @@ dispose_command (COMMAND *command)
 #if defined (DPAREN_ARITHMETIC)
     case cm_arith:
       {
-	register ARITH_COM *c;
+	 ARITH_COM *c;
 
 	c = command->value.Arith;
 	dispose_words (c->exp);
@@ -180,7 +180,7 @@ dispose_command (COMMAND *command)
 #if defined (COND_COMMAND)
     case cm_cond:
       {
-	register COND_COM *c;
+	 COND_COM *c;
 
 	c = command->value.Cond;
 	dispose_cond_node (c);
@@ -190,7 +190,7 @@ dispose_command (COMMAND *command)
 
     case cm_function_def:
       {
-	register FUNCTION_DEF *c;
+	 FUNCTION_DEF *c;
 
 	c = command->value.Function_def;
 	dispose_function_def (c);
@@ -207,7 +207,7 @@ dispose_command (COMMAND *command)
 void
 uw_dispose_command (void *command)
 {
-  dispose_command (command);
+  dispose_command ((COMMAND *)command);
 }
 
 #if defined (COND_COMMAND)
@@ -281,7 +281,7 @@ dispose_words (WORD_LIST *list)
 void
 uw_dispose_words (void *list)
 {
-  dispose_words (list);
+  dispose_words ((WORD_LIST *)list);
 }
 
 #ifdef INCLUDE_UNUSED
@@ -290,7 +290,7 @@ uw_dispose_words (void *list)
 void
 dispose_word_array (char **array)
 {
-  register int count;
+   int count;
 
   if (array == 0)
     return;
@@ -306,7 +306,7 @@ dispose_word_array (char **array)
 void
 dispose_redirects (REDIRECT *list)
 {
-  register REDIRECT *t;
+   REDIRECT *t;
 
   while (list)
     {

@@ -33,7 +33,7 @@ extern char **environ;
 int
 main (int argc, char **argv)
 {
-  register char **envp, *eval;
+   char **envp, *eval;
   int len;
 
   argv++;

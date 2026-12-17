@@ -175,7 +175,7 @@ jobs_builtin (WORD_LIST *list)
 static int
 execute_list_with_replacements (WORD_LIST *list)
 {
-  register WORD_LIST *l;
+  WORD_LIST *l;
   int job, result;
   COMMAND *command;
   JOB *j;

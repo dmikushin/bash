@@ -858,7 +858,7 @@ assign_vars:
 	      free (t1);
 	    }
 	  else
-	    var = bind_read_variable (varname, t ? t : "", bindflags);
+	    var = bind_read_variable (varname, t ? t : (char *)"", bindflags);
 	}
       else
 	{
@@ -924,7 +924,7 @@ assign_vars:
       free (t);
     }
   else
-    var = bind_read_variable (list->word->word, input_string ? input_string : "", bindflags);
+    var = bind_read_variable (list->word->word, input_string ? input_string : (char *)"", bindflags);
 
   if (var)
     {
@@ -1030,7 +1030,7 @@ ttyrestore (struct ttsave *ttp)
 static void
 uw_ttyrestore (void *ttp)
 {
-  ttyrestore (ttp);
+  ttyrestore ((struct ttsave *)ttp);
 }
 
 void

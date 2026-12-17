@@ -156,7 +156,7 @@ enable_builtin (WORD_LIST *list)
 static void
 list_some_builtins (int filter)
 {
-  register int i;
+  int i;
 
   for (i = 0; i < num_shell_builtins; i++)
     {

@@ -54,7 +54,7 @@ extern int locale_decpoint (void);
 double
 strtod (const char *nptr, char **endptr)
 {
-  register const char *s;
+   const char *s;
   short sign;
 
   /* The number so far.  */

@@ -104,7 +104,7 @@ exit_or_logout (WORD_LIST *list)
   /* Check for stopped jobs if the user wants to. */
   if (exit_immediate_okay == 0)
     {
-      register int i;
+      int i;
       for (i = stopmsg = 0; i < js.j_jobslots; i++)
 	if (jobs[i] && STOPPED (i))
 	  stopmsg = JSTOPPED;

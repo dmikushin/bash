@@ -28,7 +28,7 @@
 /* Messages are not translated: the shell is built without Native Language
    Support.  _() and N_() mark them as they always have. */
 #define _(msgid)	((char *) (msgid))
-#define N_(msgid)	msgid
+#define N_(msgid)	((char *) (msgid))
 
 #define P_(m1, m2, n)	((n) == 1 ? (m1) : (m2))
 

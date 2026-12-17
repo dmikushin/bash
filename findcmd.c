@@ -185,7 +185,7 @@ file_status (const char *name)
     }
 
   /* If we are in the owning group, the group permissions apply. */
-  else if (group_member (finfo.st_gid))
+  else if (sh_group_member (finfo.st_gid))
     {
       if (exec_name_should_ignore (name) == 0 && (finfo.st_mode & S_IXGRP))
 	r |= FS_EXECABLE;
@@ -436,7 +436,7 @@ search_for_command (const char *pathname, int flags)
 char *
 user_command_matches (const char *name, int flags, int state)
 {
-  register int i;
+   int i;
   int  path_index;
   size_t name_len;
   char *path_list, *path_element, *match;

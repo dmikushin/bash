@@ -329,7 +329,7 @@ reset_shell_flags (void)
 void
 initialize_flags (void)
 {
-  register int i;
+   int i;
 
   for (i = 0; shell_flags[i].name; i++)
     optflags[i+1] = shell_flags[i].name;

@@ -119,8 +119,8 @@ static char *glue_prefix_and_suffix (char *, const char *, int);
 static int
 tilde_find_prefix (const char *string, int *len)
 {
-  register int i, j, string_len;
-  register char **prefixes;
+   int i, j, string_len;
+   char **prefixes;
 
   prefixes = tilde_additional_prefixes;
 
@@ -185,7 +185,7 @@ tilde_expand (const char *string)
   size_t result_size, result_index;
 
   result_index = result_size = 0;
-  if (result = strchr (string, '~'))
+  if (result = (char *)strchr (string, '~'))
     result = (char *)xmalloc (result_size = (strlen (string) + 16));
   else
     result = (char *)xmalloc (result_size = (strlen (string) + 1));

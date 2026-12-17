@@ -116,7 +116,7 @@ run_callback (const char *callback, unsigned int curindex, const char *curline)
   /* 1 for each space between %s and %d,
      another 1 for the last nul char for C string. */
   execlen += 3;
-  execstr = xmalloc (execlen);
+  execstr = (char *)xmalloc (execlen);
 
   flags = 0;
 #if 0

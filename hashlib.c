@@ -62,7 +62,7 @@ HASH_TABLE *
 hash_create (int buckets)
 {
   HASH_TABLE *new_table;
-  register int i;
+   int i;
 
   new_table = (HASH_TABLE *)xmalloc (sizeof (HASH_TABLE));
   if (buckets == 0)
@@ -109,7 +109,7 @@ copy_bucket_array (BUCKET_CONTENTS *ba, sh_copy_func_t *cpdata)
         }
 
       n->key = savestring (e->key);
-      n->data = e->data ? (cpdata ? (*cpdata) (e->data) : savestring (e->data))
+      n->data = e->data ? (cpdata ? (*cpdata) (e->data) : savestring ((char *)e->data))
 			: NULL;
       n->khash = e->khash;
       n->times_found = e->times_found;
@@ -207,7 +207,7 @@ FNV_PRIME	1099511628211
 unsigned int
 hash_string (const char *s)
 {
-  register unsigned int i;
+   unsigned int i;
 
   for (i = FNV_OFFSET; *s; s++)
     {
@@ -356,7 +356,7 @@ void
 hash_flush (HASH_TABLE *table, sh_free_func_t *free_data)
 {
   int i;
-  register BUCKET_CONTENTS *bucket, *item;
+   BUCKET_CONTENTS *bucket, *item;
 
   if (table == 0 || HASH_ENTRIES (table) == 0)
     return;
@@ -396,7 +396,7 @@ hash_dispose (HASH_TABLE *table)
 void
 hash_walk (HASH_TABLE *table, hash_wfunc *func)
 {
-  register int i;
+   int i;
   BUCKET_CONTENTS *item;
 
   if (table == 0 || HASH_ENTRIES (table) == 0)
@@ -414,8 +414,8 @@ hash_walk (HASH_TABLE *table, hash_wfunc *func)
 void
 hash_pstats (HASH_TABLE *table, char *name)
 {
-  register int slot, bcount;
-  register BUCKET_CONTENTS *bc;
+   int slot, bcount;
+   BUCKET_CONTENTS *bc;
 
   if (name == 0)
     name = "unknown hash table";

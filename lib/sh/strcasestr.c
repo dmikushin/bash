@@ -32,7 +32,7 @@
 char *
 strcasestr (const char *s1, const char *s2)
 {
-  register int i, l, len, c;
+   int i, l, len, c;
 
   c = TOLOWER ((unsigned char)s2[0]);
   len = strlen (s1);

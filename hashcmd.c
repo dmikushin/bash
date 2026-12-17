@@ -64,7 +64,7 @@ phash_flush (void)
 int
 phash_remove (const char *filename)
 {
-  register BUCKET_CONTENTS *item;
+   BUCKET_CONTENTS *item;
 
   if (hashing_enabled == 0)
     return 0;
@@ -92,7 +92,7 @@ phash_remove (const char *filename)
 void
 phash_insert (char *filename, char *full_path, int check_dot, int found)
 {
-  register BUCKET_CONTENTS *item;
+   BUCKET_CONTENTS *item;
 
   if (hashing_enabled == 0)
     return;
@@ -125,7 +125,7 @@ phash_insert (char *filename, char *full_path, int check_dot, int found)
 char *
 phash_search (const char *filename)
 {
-  register BUCKET_CONTENTS *item;
+   BUCKET_CONTENTS *item;
   char *path, *dotted_filename, *tail;
   int same;
 

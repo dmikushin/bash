@@ -114,11 +114,11 @@ inet_addr(const char *cp)
 int
 inet_aton(const char *cp, struct in_addr *addr)
 {
-	register u_bits32_t val;
-	register int base, n;
-	register unsigned char c;
+	 u_bits32_t val;
+	 int base, n;
+	 unsigned char c;
 	unsigned int parts[4];
-	register unsigned int *pp = parts;
+	 unsigned int *pp = parts;
 
 	c = *cp;
 	for (;;) {

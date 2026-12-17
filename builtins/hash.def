@@ -80,7 +80,7 @@ static int list_hashed_filename_targets (WORD_LIST *, int);
 int
 hash_builtin (WORD_LIST *list)
 {
-  int expunge_hash_table, list_targets, list_portably, delete, opt;
+  int expunge_hash_table, list_targets, list_portably, do_delete, opt;
   char *w, *pathname;
 
   if (hashing_enabled == 0)
@@ -89,7 +89,7 @@ hash_builtin (WORD_LIST *list)
       return (EXECUTION_FAILURE);
     }
 
-  expunge_hash_table = list_targets = list_portably = delete = 0;
+  expunge_hash_table = list_targets = list_portably = do_delete = 0;
   pathname = (char *)NULL;
   reset_internal_getopt ();
   while ((opt = internal_getopt (list, "dlp:rt")) != -1)
@@ -97,7 +97,7 @@ hash_builtin (WORD_LIST *list)
       switch (opt)
 	{
 	case 'd':
-	  delete = 1;
+	  do_delete = 1;
 	  break;
 	case 'l':
 	  list_portably = 1;
@@ -120,9 +120,9 @@ hash_builtin (WORD_LIST *list)
   list = loptend;
 
   /* hash -t requires at least one argument. */
-  if (list == 0 && (delete || list_targets))
+  if (list == 0 && (do_delete || list_targets))
     {
-      sh_needarg (delete ? "-d" : "-t");
+      sh_needarg (do_delete ? "-d" : "-t");
       return (sh_chkwrite (EXECUTION_FAILURE));
     }
 
@@ -194,7 +194,7 @@ hash_builtin (WORD_LIST *list)
 	  else
 	    phash_insert (w, pathname, 0, 0);
 	}
-      else if (delete)
+      else if (do_delete)
 	{
 	  if (phash_remove (w))
 	    {

@@ -915,7 +915,7 @@ static void
 uidset (void)
 {
   char buff[INT_STRLEN_BOUND(uid_t) + 1], *b;
-  register SHELL_VAR *v;
+   SHELL_VAR *v;
 
   b = inttostr (current_user.uid, buff, sizeof (buff));
   v = find_variable ("UID");
@@ -976,8 +976,8 @@ make_vers_array (void)
 void
 print_var_list (SHELL_VAR **list)
 {
-  register int i;
-  register SHELL_VAR *var;
+   int i;
+   SHELL_VAR *var;
 
   for (i = 0; list && (var = list[i]); i++)
     if (invisible_p (var) == 0)
@@ -989,8 +989,8 @@ print_var_list (SHELL_VAR **list)
 void
 print_func_list (SHELL_VAR **list)
 {
-  register int i;
-  register SHELL_VAR *var;
+   int i;
+   SHELL_VAR *var;
 
   for (i = 0; list && (var = list[i]); i++)
     {
@@ -1448,7 +1448,7 @@ assign_bash_argv0 (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
 
   /* Need these gyrations because shell_name isn't dynamically allocated */
   vlen = STRLEN (value);
-  static_shell_name = xrealloc (static_shell_name, vlen + 1);
+  static_shell_name = (char *)xrealloc (static_shell_name, vlen + 1);
   strcpy (static_shell_name, value);
   
   shell_name = static_shell_name;
@@ -1470,7 +1470,7 @@ get_bash_command (SHELL_VAR *var)
 {
   char *p;
 
-  p = the_printed_command_except_trap ? the_printed_command_except_trap : "";
+  p = (char *)(the_printed_command_except_trap ? the_printed_command_except_trap : "");
   return (set_string_value (var, p, 0));
 }
 
@@ -1504,7 +1504,7 @@ get_dirstack (SHELL_VAR *self)
 static SHELL_VAR *
 get_groupset (SHELL_VAR *self)
 {
-  register int i;
+   int i;
   int ng;
   ARRAY *a;
   static char **group_set = (char **)NULL;
@@ -2889,21 +2889,21 @@ static SHELL_VAR *
 optimized_assignment (SHELL_VAR *entry, const char *value, int aflags)
 {
   size_t len, vlen;
-  char *v, *new;
+  char *v, *newp;
 
   v = value_cell (entry);
   len = STRLEN (v);
   vlen = STRLEN (value);
 
-  new = (char *)xrealloc (v, len + vlen + 8);	/* for now */
+  newp = (char *)xrealloc (v, len + vlen + 8);	/* for now */
   if (vlen == 1)
     {
-      new[len] = *value;
-      new[len+1] = '\0';
+      newp[len] = *value;
+      newp[len+1] = '\0';
     }
   else
-    strcpy (new + len, value);
-  var_setvalue (entry, new);
+    strcpy (newp + len, value);
+  var_setvalue (entry, newp);
   return entry;
 }
 
@@ -3245,7 +3245,7 @@ bind_variable_value (SHELL_VAR *var, char *value, int aflags)
 SHELL_VAR *
 bind_int_variable (const char *lhs, const char *rhs, int flags)
 {
-  register SHELL_VAR *v;
+   SHELL_VAR *v;
   int isint, isarr, implicitarray, vflags, avflags;
 
   isint = isarr = implicitarray = 0;
@@ -4010,7 +4010,7 @@ vlist_realloc (VARLIST *vlist, size_t n)
 static void
 vlist_add (VARLIST *vlist, SHELL_VAR *var, int flags)
 {
-  register int i;
+   int i;
 
   for (i = 0; i < vlist->list_len; i++)
     if (STREQ (var->name, vlist->list[i]->name))
@@ -4079,8 +4079,8 @@ map_over_funcs (sh_var_map_func_t *function)
 static void
 flatten (HASH_TABLE *var_hash_table, sh_var_map_func_t *func, VARLIST *vlist, int flags)
 {
-  register int i;
-  register BUCKET_CONTENTS *tlist;
+   int i;
+   BUCKET_CONTENTS *tlist;
   int r;
   SHELL_VAR *var;
 
@@ -4543,9 +4543,9 @@ flush_temporary_env (void)
 void *
 copyvar (void *v)
 {
-  SHELL_VAR *new;
-  new = copy_variable ((SHELL_VAR *)v);
-  return new;
+  SHELL_VAR *newp;
+  newp = copy_variable ((SHELL_VAR *)v);
+  return newp;
 }
 
 HASH_TABLE *
@@ -4703,8 +4703,8 @@ valid_exportstr (SHELL_VAR *v)
 static char **
 make_env_array_from_var_list (SHELL_VAR **vars)
 {
-  register int i, list_index;
-  register SHELL_VAR *var;
+   int i, list_index;
+   SHELL_VAR *var;
   char **list, *value;
 
   list = strvec_create ((1 + strvec_len ((char **)vars)));
@@ -4827,7 +4827,7 @@ do \
 char **
 add_or_supercede_exported_var (char *assign, int do_alloc)
 {
-  register int i;
+   int i;
   int equal_offset;
 
   equal_offset = assignment (assign, 0);
@@ -4857,7 +4857,7 @@ add_or_supercede_exported_var (char *assign, int do_alloc)
 static void
 add_temp_array_to_env (char **temp_array, int do_alloc, int do_supercede)
 {
-  register int i;
+   int i;
 
   if (temp_array == 0)
     return;
@@ -4918,7 +4918,7 @@ chkexport (char *name)
 void
 maybe_make_export_env (void)
 {
-  register char **temp_array;
+   char **temp_array;
   int new_size;
   VAR_CONTEXT *tcxt, *icxt;
 
@@ -5674,7 +5674,7 @@ sv_compare (struct name_and_function *sv1, struct name_and_function *sv2)
 static inline int
 find_special_var (const char *name)
 {
-  register int i, r;
+   int i, r;
 
   for (i = 0; special_vars[i].name; i++)
     {
@@ -5898,7 +5898,7 @@ set_pipestatus_array (int *ps, int nproc)
   SHELL_VAR *v;
   ARRAY *a;
   ARRAY_ELEMENT *ae;
-  register int i;
+   int i;
   char *t, tbuf[INT_STRLEN_BOUND(int) + 1];
 
   v = find_variable ("PIPESTATUS");

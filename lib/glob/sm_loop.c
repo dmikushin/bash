@@ -397,8 +397,8 @@ PARSE_SUBBRACKET (CHAR *p, int flags)
 static CHAR *
 BRACKMATCH (CHAR *p, U_CHAR test, int flags)
 {
-  register CHAR cstart, cend, c;
-  register int not;    /* Nonzero if the sense of the character class is inverted.  */
+   CHAR cstart, cend, c;
+   int not;    /* Nonzero if the sense of the character class is inverted.  */
   int forcecoll, isrange;
   INT pc;
   CHAR *savep;

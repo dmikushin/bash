@@ -149,7 +149,7 @@ int suppress_debug_trap_verbose = 0;
 void
 initialize_traps (void)
 {
-  register int i;
+   int i;
 
   initialize_signames();
 
@@ -327,7 +327,7 @@ static int catch_flag;
 void
 run_pending_traps (void)
 {
-  register int sig;
+   int sig;
   int x;
   volatile int old_exit_value, old_running, old_context;
   WORD_LIST *save_subst_varlist;
@@ -615,7 +615,7 @@ trap_handler (int sig)
 int
 next_pending_trap (int start)
 {
-  register int i;
+   int i;
 
   for (i = start; i < NSIG; i++)
     if (pending_traps[i])
@@ -634,7 +634,7 @@ first_pending_trap (void)
 int
 any_signals_trapped (void)
 {
-  register int i;
+   int i;
 
   for (i = 1; i < NSIG; i++)
     if ((sigmodes[i] & SIG_TRAPPED) && (sigmodes[i] & SIG_IGNORED) == 0)
@@ -645,7 +645,7 @@ any_signals_trapped (void)
 void
 clear_pending_traps (void)
 {
-  register int i;
+   int i;
 
   for (i = 1; i < NSIG; i++)
     pending_traps[i] = 0;
@@ -740,7 +740,7 @@ set_debug_trap (const char *command)
 void
 uw_maybe_set_debug_trap (void *command)
 {
-  trap_if_untrapped (DEBUG_TRAP, command);
+  trap_if_untrapped (DEBUG_TRAP, (const char *)command);
 }
 
 void
@@ -752,13 +752,13 @@ set_error_trap (const char *command)
 void
 uw_set_error_trap (void *command)
 {
-  set_error_trap (command);
+  set_error_trap ((const char *)command);
 }
 
 void
 uw_maybe_set_error_trap (void *command)
 {
-  trap_if_untrapped (ERROR_TRAP, command);
+  trap_if_untrapped (ERROR_TRAP, (const char *)command);
 }
 
 void
@@ -770,7 +770,7 @@ set_return_trap (const char *command)
 void
 uw_maybe_set_return_trap (void *command)
 {
-  trap_if_untrapped (RETURN_TRAP, command);
+  trap_if_untrapped (RETURN_TRAP, (const char *)command);
 }
 
 #ifdef INCLUDE_UNUSED
@@ -902,7 +902,7 @@ get_original_signal (int sig)
 void
 get_all_original_signals (void)
 {
-  register int i;
+   int i;
 
   for (i = 1; i < NSIG; i++)
     GET_ORIGINAL_SIGNAL (i);
@@ -1327,7 +1327,7 @@ run_interrupt_trap (int will_throw)
 void
 free_trap_strings (void)
 {
-  register int i;
+   int i;
 
   for (i = 0; i < NSIG; i++)
     {
@@ -1394,7 +1394,7 @@ restore_signal (int sig)
 static void
 reset_or_restore_signal_handlers (sh_resetsig_func_t *reset)
 {
-  register int i;
+   int i;
 
   /* Take care of the exit trap first */
   if (sigmodes[EXIT_TRAP] & SIG_TRAPPED)

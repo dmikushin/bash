@@ -353,7 +353,7 @@ assoc_to_kvpair (HASH_TABLE *hash, int quoted)
   if (hash == 0 || assoc_empty (hash))
     return (char *)0;
 
-  ret = xmalloc (rsize = 128);
+  ret = (char *)xmalloc (rsize = 128);
   ret[rlen = 0] = '\0';
 
   for (i = 0; i < hash->nbuckets; i++)
@@ -421,7 +421,7 @@ assoc_to_assign (HASH_TABLE *hash, int quoted)
   if (hash == 0 || assoc_empty (hash))
     return (char *)0;
 
-  ret = xmalloc (rsize = 128);
+  ret = (char *)xmalloc (rsize = 128);
   ret[0] = '(';
   rlen = 1;
 

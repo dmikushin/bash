@@ -344,7 +344,7 @@ make_builtin_argv (WORD_LIST *list, int *ip)
 void
 remember_args (WORD_LIST *list, int destructive)
 {
-  register int i;
+   int i;
 
   posparam_count = 0;
 
@@ -415,7 +415,7 @@ int
 number_of_args (void)
 {
 #if 0
-  register WORD_LIST *list;
+   WORD_LIST *list;
   int n;
 
   for (n = 0; n < 9 && dollar_vars[n+1]; n++)
@@ -675,7 +675,7 @@ get_job_by_name (const char *name, int flags)
 int
 get_job_spec (WORD_LIST *list)
 {
-  register char *word;
+   char *word;
   int job, jflags;
 
   if (list == 0)
@@ -730,7 +730,7 @@ get_job_spec (WORD_LIST *list)
 int
 display_signal_list (WORD_LIST *list, int forcecols)
 {
-  register int i, column;
+   int i, column;
   char *name;
   int result, signum, dflags;
   intmax_t lsignum;

@@ -47,7 +47,7 @@ char *progname;
 void
 write_signames (FILE *stream)
 {
-  register int i;
+   int i;
 
   fprintf (stream, "/* This file was automatically created by %s.\n",
 	   progname);
@@ -61,7 +61,7 @@ write_signames (FILE *stream)
   fprintf (stream, "char *signal_names[NSIG + 4] = {\n");
 
   for (i = 0; i <= LASTSIG; i++)
-    fprintf (stream, "    \"%s\",\n", signal_names[i]);
+    fprintf (stream, "    (char *) \"%s\",\n", signal_names[i]);
 
   fprintf (stream, "    (char *)0x0\n");
   fprintf (stream, "};\n\n");

@@ -113,24 +113,24 @@ strlist_remove (STRINGLIST *sl, const char *s)
 STRINGLIST *
 strlist_copy (STRINGLIST *sl)
 {
-  STRINGLIST *new;
+  STRINGLIST *newp;
   int i;
 
   if (sl == 0)
     return ((STRINGLIST *)0);
-  new = strlist_create (sl->list_size);
+  newp = strlist_create (sl->list_size);
   /* I'd like to use strvec_copy, but that doesn't copy everything. */
   if (sl->list)
     {
       for (i = 0; i < sl->list_size; i++)
-	new->list[i] = STRDUP (sl->list[i]);
+	newp->list[i] = STRDUP (sl->list[i]);
     }
-  new->list_size = sl->list_size;
-  new->list_len = sl->list_len;
+  newp->list_size = sl->list_size;
+  newp->list_len = sl->list_len;
   /* just being careful */
-  if (new->list)
-    new->list[new->list_len] = (char *)NULL;
-  return new;
+  if (newp->list)
+    newp->list[newp->list_len] = (char *)NULL;
+  return newp;
 }
 
 /* Return a new STRINGLIST with everything from M1 and M2. */

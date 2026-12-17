@@ -109,7 +109,7 @@ int
 type_builtin (WORD_LIST *list)
 {
   int dflags, any_failed, opt;
-  WORD_LIST *this;
+  WORD_LIST *thisp;
 
   if (list == 0)
     return (EXECUTION_SUCCESS);
@@ -121,24 +121,24 @@ type_builtin (WORD_LIST *list)
      the arguments and converting those options to the form that
      internal_getopt recognizes. Converts `--type', `--path', and `--all'
      also. THIS SHOULD REALLY GO AWAY. */
-  for (this = list; this && this->word->word[0] == '-'; this = this->next)
+  for (thisp = list; thisp && thisp->word->word[0] == '-'; thisp = thisp->next)
     {
-      char *flag = &(this->word->word[1]);
+      char *flag = &(thisp->word->word[1]);
 
       if (STREQ (flag, "type") || STREQ (flag, "-type"))
 	{
-	  this->word->word[1] = 't';
-	  this->word->word[2] = '\0';
+	  thisp->word->word[1] = 't';
+	  thisp->word->word[2] = '\0';
 	}
       else if (STREQ (flag, "path") || STREQ (flag, "-path"))
 	{
-	  this->word->word[1] = 'p';
-	  this->word->word[2] = '\0';
+	  thisp->word->word[1] = 'p';
+	  thisp->word->word[2] = '\0';
 	}
       else if (STREQ (flag, "all") || STREQ (flag, "-all"))
 	{
-	  this->word->word[1] = 'a';
-	  this->word->word[2] = '\0';
+	  thisp->word->word[1] = 'a';
+	  thisp->word->word[2] = '\0';
 	}
     }
 

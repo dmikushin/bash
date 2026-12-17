@@ -206,7 +206,7 @@ static int termsigs_initialized = 0;
 void
 initialize_terminating_signals (void)
 {
-  register int i;
+   int i;
 #if defined (HAVE_POSIX_SIGNALS)
   struct sigaction act, oact;
 #endif
@@ -317,7 +317,7 @@ initialize_shell_signals (void)
 void
 reset_terminating_signals (void)
 {
-  register int i;
+   int i;
 #if defined (HAVE_POSIX_SIGNALS)
   struct sigaction act;
 #endif

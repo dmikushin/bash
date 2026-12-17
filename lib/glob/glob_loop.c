@@ -23,8 +23,8 @@ static int INTERNAL_GLOB_PATTERN_P (const GCHAR *);
 static int
 INTERNAL_GLOB_PATTERN_P (const GCHAR *pattern)
 {
-  register const GCHAR *p;
-  register GCHAR c;
+   const GCHAR *p;
+   GCHAR c;
   int bopen, bsquote;
 
   p = pattern;

@@ -52,7 +52,7 @@ strregerror (int err, const regex_t *regex_p)
   size_t size;
 
   size = regerror (err, regex_p, (char *)0, 0);
-  str = xmalloc (size);
+  str = (char *)xmalloc (size);
   (void)regerror (err, regex_p, str, size);
 
   return str;
@@ -105,7 +105,7 @@ sh_regmatch (const char *string, const char *pattern, int flags, char **errbuf)
 
 #if defined (ARRAY_VARS)
   subexp_len = strlen (string) + 10;
-  subexp_str = malloc (subexp_len + 1);
+  subexp_str = (char *)malloc (subexp_len + 1);
 
   /* Store the parenthesized subexpressions in the array BASH_REMATCH.
      Element 0 is the portion that matched the entire regexp.  Element 1

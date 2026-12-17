@@ -585,7 +585,7 @@ integral(double real, double *ip)
 static char *
 numtoa(double number, int base, int precision, char **fract)
 {
-  register int i, j;
+   int i, j;
   double ip, fp; /* integer and fraction part */
   double fraction;
   int digits, sign;
@@ -1589,7 +1589,7 @@ conv_break:
 static void
 ldfallback (struct DATA *data, const char *fs, const char *fe, long double ld)
 {
-  register char *x;
+   char *x;
   char fmtbuf[FALLBACK_FMTSIZE], *obuf;
   int fl;
 
@@ -1619,7 +1619,7 @@ ldfallback (struct DATA *data, const char *fs, const char *fe, long double ld)
 static void
 dfallback (struct DATA *data, const char *fs, const char *fe, double d)
 {
-  register char *x;
+   char *x;
   char fmtbuf[FALLBACK_FMTSIZE], obuf[FALLBACK_BASE];
   int fl;
 

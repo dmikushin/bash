@@ -126,7 +126,7 @@ setpwd (char *dirname)
     return EXECUTION_FAILURE;
   if (tvar && old_anm == 0 && array_needs_making && exported_p (tvar))
     {
-      update_export_env_inplace ("PWD=", 4, dirname ? dirname : "");
+      update_export_env_inplace ("PWD=", 4, (char *)(dirname ? dirname : ""));
       array_needs_making = 0;
     }
   return EXECUTION_SUCCESS;

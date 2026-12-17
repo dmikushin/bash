@@ -91,7 +91,7 @@ static void show_longdoc (int);
 int
 help_builtin (WORD_LIST *list)
 {
-  register int i;
+  int i;
   char *pattern, *name;
   int match_found, sflag, dflag, mflag, m, pass, this_found;
   size_t plen;
@@ -223,7 +223,7 @@ open_helpfile (const char *name)
 static void
 show_longdoc (int i)
 {
-  register int j;
+  int j;
   char * const *doc;
   int fd;
 
@@ -286,7 +286,7 @@ show_desc (char *name, int i)
 static void
 show_manpage (char *name, int i)
 {
-  register int j;
+  int j;
   ssize_t r;
   char * const *doc;
   char *line;

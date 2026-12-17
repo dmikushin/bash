@@ -98,7 +98,7 @@ make_bare_word (const char *string)
 WORD_DESC *
 make_word_flags (WORD_DESC *w, const char *string)
 {
-  register int i;
+   int i;
   size_t slen;
   DECLARE_MBSTATE;
 
@@ -566,7 +566,7 @@ make_here_document (REDIRECT *temp, int lineno)
      need to perform backslash-quoted newline removal. */
   while (full_line = read_secondary_line (delim_unquoted))
     {
-      register char *line;
+       char *line;
       size_t len;
 
       here_doc_first_line = 0;
