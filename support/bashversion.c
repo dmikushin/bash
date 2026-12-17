@@ -43,8 +43,8 @@
 #define LFLAG	0x0020
 #define XFLAG	0x0040
 
-extern char *dist_version;
-extern int patch_level;
+extern const char * const dist_version;
+extern const int patch_level;
 
 extern char *shell_version_string (void);
 extern void show_shell_version (int);

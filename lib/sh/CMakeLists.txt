@@ -1,6 +1,6 @@
 # libsh: the shell's portability and utility functions, with the replacements
 # for what the C library lacks (configure's LIBOBJS).
-add_library(bash-sh STATIC
+set(BASH_SH_SOURCES
   clktck.c clock.c getenv.c oslib.c setlinebuf.c strnlen.c
   itos.c zread.c zwrite.c shtty.c shmatch.c eaccess.c
   netconn.c netopen.c timeval.c makepath.c pathcanon.c
@@ -13,8 +13,10 @@ add_library(bash-sh STATIC
   utf8.c random.c gettimeofday.c timers.c wcsnwidth.c)
 list(REMOVE_DUPLICATES BASH_LIBOBJS)
 foreach(_object IN LISTS BASH_LIBOBJS)
-  target_sources(bash-sh PRIVATE ${_object}.c)
+  list(APPEND BASH_SH_SOURCES ${_object}.c)
 endforeach()
+bash_cxx(${BASH_SH_SOURCES})
+add_library(bash-sh STATIC ${BASH_SH_SOURCES})
 set_target_properties(bash-sh PROPERTIES OUTPUT_NAME sh)
 target_compile_definitions(bash-sh PRIVATE SHELL)
 target_include_directories(bash-sh PRIVATE

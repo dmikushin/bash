@@ -39,7 +39,11 @@ extern int errno;
 #if FNMATCH_EQUIV_FALLBACK
 /* We don't include <fnmatch.h> in order to avoid namespace collisions; the
    internal strmatch still uses the FNM_ constants. */
+#ifdef __cplusplus
+extern "C" int fnmatch (const char *, const char *, int) noexcept;
+#else
 extern int fnmatch (const char *, const char *, int);
+#endif
 #endif
 
 /* First, compile `sm_loop.c' for single-byte characters. */
@@ -333,6 +337,14 @@ is_cclass (int c, const char *name)
 #define CTYPE_T			enum char_class
 #define IS_CCLASS(C, S)		is_cclass((C), (S))
 #include "sm_loop.c"
+#ifdef __cplusplus
+/* sm_loop.c defines glob_patscan over UNSIGNED_CHAR * (the byte type it is
+   instantiated with); the rest of the shell declares it over char *. */
+char *glob_patscan (char *a, char *b, int c, int d)
+{
+  return (char *)glob_patscan ((unsigned char *)a, (unsigned char *)b, c, d);
+}
+#endif
 
 #if HANDLE_MULTIBYTE
 

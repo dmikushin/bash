@@ -39,7 +39,7 @@ extern int errno;
 #endif
 
 extern ssize_t zread (int, char *, size_t);
-extern int zwrite (int, char *, ssize_t);
+extern int zwrite (int, char *, size_t);
 
 /* Dump contents of file descriptor FD to OFD.  FN is the filename for
    error messages (not used right now). */

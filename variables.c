@@ -651,9 +651,9 @@ set_machine_vars (void)
 {
   SHELL_VAR *temp_var;
 
-  temp_var = set_if_not ("HOSTTYPE", HOSTTYPE);
-  temp_var = set_if_not ("OSTYPE", OSTYPE);
-  temp_var = set_if_not ("MACHTYPE", MACHTYPE);
+  temp_var = set_if_not ("HOSTTYPE", (char *)HOSTTYPE);
+  temp_var = set_if_not ("OSTYPE", (char *)OSTYPE);
+  temp_var = set_if_not ("MACHTYPE", (char *)MACHTYPE);
 
   temp_var = set_if_not ("HOSTNAME", current_host_name);
 }
@@ -958,8 +958,8 @@ make_vers_array (void)
   array_insert (av, 2, s);
   s = inttostr (build_version, b, sizeof (b));
   array_insert (av, 3, s);
-  array_insert (av, 4, release_status);
-  array_insert (av, 5, MACHTYPE);
+  array_insert (av, 4, (char *)release_status);
+  array_insert (av, 5, (char *)MACHTYPE);
 
   VSETATTR (vv, att_readonly);
 }

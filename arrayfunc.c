@@ -60,7 +60,7 @@ static char *quote_compound_array_word (char *, int);
 static char *array_value_internal (const char *, int, int, array_eltstate_t *);
 
 /* Standard error message to use when encountering an invalid array subscript */
-const char * const bash_badsub_errmsg = N_("bad array subscript");
+extern const char * const bash_badsub_errmsg = N_("bad array subscript");
 
 /* **************************************************************** */
 /*								    */
@@ -308,7 +308,7 @@ bind_assoc_variable (SHELL_VAR *entry, const char *name, char *key, const char *
   return (bind_assoc_var_internal (entry, assoc_cell (entry), key, value, flags));
 }
 
-inline void
+void
 init_eltstate (array_eltstate_t *estatep)
 {
   if (estatep)
@@ -320,7 +320,7 @@ init_eltstate (array_eltstate_t *estatep)
     }
 }
 
-inline void
+void
 flush_eltstate (array_eltstate_t *estatep)
 {
   if (estatep)

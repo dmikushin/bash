@@ -734,7 +734,7 @@ unquoted_substring (const char *substr, const char *string)
    of space allocated to TARGET.  SOURCE can be NULL, in which
    case nothing happens.  Gets rid of SOURCE by freeing it.
    Returns TARGET in case the location has changed. */
-INLINE char *
+char *
 sub_append_string (char *source, char *target, size_t *indx, size_t *size)
 {
   if (source)

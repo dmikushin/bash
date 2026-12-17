@@ -1,4 +1,5 @@
 # libglob: bash's pattern matching and pathname expansion.
+bash_cxx(glob.c strmatch.c smatch.c xmbsrtowcs.c gmisc.c)
 add_library(bash-glob STATIC glob.c strmatch.c smatch.c xmbsrtowcs.c gmisc.c)
 set_target_properties(bash-glob PROPERTIES OUTPUT_NAME glob)
 target_compile_definitions(bash-glob PRIVATE SHELL)

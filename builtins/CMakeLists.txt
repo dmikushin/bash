@@ -18,6 +18,7 @@ set(_includes
 
 # The build tools of this directory, compiled like its objects.
 function(bash_builtins_tool name)
+  bash_cxx(${ARGN})
   add_executable(bash-${name} ${ARGN})
   set_target_properties(bash-${name} PROPERTIES OUTPUT_NAME ${name})
   target_compile_definitions(bash-${name} PRIVATE SHELL)
@@ -68,9 +69,10 @@ add_custom_command(OUTPUT pipesize.h
   DEPENDS bash-psize.aux psize.sh
   COMMENT "Generating pipesize.h")
 
-add_library(bash-builtins STATIC
-  "${CMAKE_CURRENT_BINARY_DIR}/builtins.c" ${_generated}
-  common.c evalfile.c evalstring.c getopt.c bashgetopt.c
+set(_sources "${CMAKE_CURRENT_BINARY_DIR}/builtins.c" ${_generated}
+  common.c evalfile.c evalstring.c getopt.c bashgetopt.c)
+bash_cxx(${_sources})
+add_library(bash-builtins STATIC ${_sources}
   "${CMAKE_CURRENT_BINARY_DIR}/builtext.h" "${CMAKE_CURRENT_BINARY_DIR}/pipesize.h")
 set_target_properties(bash-builtins PROPERTIES OUTPUT_NAME builtins)
 target_compile_definitions(bash-builtins PRIVATE SHELL)

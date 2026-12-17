@@ -146,7 +146,7 @@ int pipefail_opt = 0;
 /*								    */
 /* **************************************************************** */
 
-const struct flags_alist shell_flags[] = {
+extern const struct flags_alist shell_flags[] = {
   /* Standard sh flags. */
   { 'a', &mark_modified_vars },
   { 'b', &asynchronous_notification },

@@ -1,4 +1,5 @@
 # libtilde: tilde expansion.
+bash_cxx(tilde.c)
 add_library(bash-tilde STATIC tilde.c)
 set_target_properties(bash-tilde PROPERTIES OUTPUT_NAME tilde)
 target_compile_definitions(bash-tilde PRIVATE SHELL)

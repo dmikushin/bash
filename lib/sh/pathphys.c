@@ -46,7 +46,7 @@
 extern int errno;
 #endif /* !errno */
 
-extern char *get_working_directory (char *);
+extern char *get_working_directory (const char *);
 
 static inline ssize_t
 _path_readlink (char *path, char *buf, size_t bufsiz)

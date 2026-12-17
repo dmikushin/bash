@@ -41,7 +41,7 @@
 #  define MP_IGNDOT	0x08
 #endif
 
-extern char *get_working_directory (char *);
+extern char *get_working_directory (const char *);
 
 static char *nullpath = (char *)"";
 

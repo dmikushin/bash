@@ -13,8 +13,28 @@ if(NOT DEFINED CMAKE_C_FLAGS AND NOT DEFINED ENV{CFLAGS} AND NOT CMAKE_BUILD_TYP
   set(CMAKE_C_FLAGS_INIT "-g -O2")
   set(BASH_AUTO_CFLAGS ON)
 endif()
+if(NOT DEFINED CMAKE_CXX_FLAGS AND NOT DEFINED ENV{CXXFLAGS} AND NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_CXX_FLAGS_INIT "-g -O2")
+  set(BASH_AUTO_CFLAGS ON)
+endif()
 
-project(bash VERSION 5.3 DESCRIPTION "GNU Bourne Again SHell" LANGUAGES C)
+# bash is C++: every source below is compiled as C++17. The C language is
+# enabled only for configure's probe programs, which CMake's check modules
+# compile as C (they decide the config.h defines, not the shell's objects).
+project(bash VERSION 5.3 DESCRIPTION "GNU Bourne Again SHell" LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS ON)
+
+# The shell keeps C idioms: no exceptions or RTTI to unwind through setjmp,
+# and or/not/and are ordinary identifiers in its sources.
+add_compile_options(-fno-exceptions -fno-rtti -fno-operator-names)
+
+# Compile ARGN as C++ although the files carry the .c suffix.
+function(bash_cxx)
+  set_source_files_properties(${ARGN} PROPERTIES LANGUAGE CXX)
+endfunction()
 
 if(CMAKE_CROSSCOMPILING)
   message(FATAL_ERROR "bash builds and runs host tools (mksignames, mksyntax, mkbuiltins, "
@@ -110,6 +130,7 @@ set(BASH_SYSTEM_DEFINITIONS
 # Targets are named bash-<tool>, so that a project bash is added to keeps its
 # own names; the files keep theirs.
 function(bash_build_tool name)
+  bash_cxx(${ARGN})
   add_executable(bash-${name} ${ARGN})
   set_target_properties(bash-${name} PROPERTIES OUTPUT_NAME ${name})
   target_compile_definitions(bash-${name} PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
@@ -140,6 +161,7 @@ add_custom_command(OUTPUT syntax.c
   COMMENT "Generating syntax.c")
 
 # bashversion prints the version; bashbug and the tests ask it.
+bash_cxx(version.c)
 add_library(bash-buildversion OBJECT version.c)
 target_compile_definitions(bash-buildversion PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL BUILDTOOL)
 target_include_directories(bash-buildversion PRIVATE
@@ -163,7 +185,7 @@ set(BASH_SIGLIST_SOURCE "")
 if(BASH_SIGLIST_O)
   set(BASH_SIGLIST_SOURCE siglist.c)
 endif()
-add_executable(bash
+set(BASH_SOURCES
   shell.c eval.c y.tab.c general.c make_cmd.c print_cmd.c
   dispose_cmd.c execute_cmd.c variables.c copy_cmd.c error.c
   expr.c flags.c jobs.c subst.c hashcmd.c hashlib.c
@@ -171,6 +193,8 @@ add_executable(bash
   alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
   "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c)
+bash_cxx(${BASH_SOURCES})
+add_executable(bash ${BASH_SOURCES})
 add_dependencies(bash bash-generated-headers)
 target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
 target_include_directories(bash PRIVATE

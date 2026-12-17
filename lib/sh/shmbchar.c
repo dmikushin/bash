@@ -34,7 +34,7 @@ extern int errno;
 /* Bit table of characters in the POSIX "portable character set", which
    POSIX guarantees to be single-byte and in practice are safe to treat
    like the ISO C "basic character set".  */
-const unsigned int is_basic_table [UCHAR_MAX / 32 + 1] =
+extern const unsigned int is_basic_table [UCHAR_MAX / 32 + 1] =
 {
   0x00003f81,           /* '\0' '\007' '\010' '\t' '\n' '\v' '\f' '\r' */
   0xffffffff,           /* ' '......'?' */

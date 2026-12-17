@@ -129,8 +129,8 @@ extern int check_jobs_at_exit;
 extern int autocd;
 
 /* from version.c */
-extern int build_version, patch_level;
-extern char *dist_version, *release_status;
+extern const int build_version, patch_level;
+extern const char * const dist_version, * const release_status;
 
 extern int locale_mb_cur_max;
 extern int locale_utf8locale;

@@ -36,7 +36,7 @@
 #include "shmbchar.h"
 #include "shmbutil.h"
 
-extern char *ansic_quote (char *, int, int *);
+extern char *ansic_quote (const char *, int, int *);
 extern int ansic_shouldquote (const char *);
 
 /* Default set of characters that should be backslash-quoted in strings */

@@ -1635,7 +1635,7 @@ set_shell_name (char *argv0)
 	  "execl ("/bin/bash", "-", NULL)".
      If so, default the name of this shell to our name. */
   if (!shell_name || !*shell_name || (shell_name[0] == '-' && !shell_name[1]))
-    shell_name = PROGRAM;
+    shell_name = (char *)PROGRAM;
 }
 
 static void

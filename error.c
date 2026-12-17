@@ -60,7 +60,7 @@ static void error_prolog (int);
 #define MAINTAINER "bash-maintainers@gnu.org"
 #endif
 
-const char * const the_current_maintainer = MAINTAINER;
+extern const char * const the_current_maintainer = MAINTAINER;
 
 int gnu_error_format = 0;
 
@@ -105,7 +105,7 @@ get_name_for_error (void)
     name = base_pathname (shell_name);
   if (name == 0)
 #if defined (PROGRAM)
-    name = PROGRAM;
+    name = (char *)PROGRAM;
 #else
     name = "bash";
 #endif

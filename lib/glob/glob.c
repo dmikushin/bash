@@ -108,6 +108,9 @@ static int skipname (char *, char *, int);
 static int mbskipname (char *, char *, int);
 #endif
 void udequote_pathname (char *);
+#ifdef __cplusplus
+void udequote_pathname (unsigned char *p) { udequote_pathname ((char *)p); }
+#endif
 #if HANDLE_MULTIBYTE
 void wcdequote_pathname (wchar_t *);
 static void wdequote_pathname (char *);
@@ -123,7 +126,7 @@ extern char *glob_patscan (char *, char *, int, int);
 extern wchar_t *glob_patscan_wc (wchar_t *, wchar_t *, wint_t, int);
 
 /* And this from gmisc.c/gm_loop.c */
-extern int wextglob_pattern_p (wchar_t *);
+extern int wextglob_pattern_p (const wchar_t *);
 
 extern char *glob_dirscan (char *, int);
 
