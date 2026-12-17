@@ -19,7 +19,7 @@
 */
 
 #ifdef HAVE_CONFIG_H
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #if defined (HAVE_UNISTD_H)
@@ -74,7 +74,7 @@ static char * const all_digs = (char *)"0123456789abcdefghijklmnopqrstuvwxyzABCD
    base.  The caller passes the output buffer and the size.  This should
    check for buffer underflow, but currently does not. */
 char *
-fmtulong (UNSIGNED_LONG ui, int base, char *buf, size_t len, int flags)
+Bash::fmtulong (UNSIGNED_LONG ui, int base, char *buf, size_t len, int flags)
 {
   char *p;
   int sign;

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 
@@ -47,7 +47,7 @@ extern int errno;
 
 #if defined (HAVE_SETITIMER)
 unsigned int
-falarm (unsigned int secs, unsigned int usecs)
+Bash::falarm (unsigned int secs, unsigned int usecs)
 {
   struct itimerval it, oit;
 
@@ -85,8 +85,8 @@ falarm (unsigned int secs, unsigned int usecs)
    `usleep', but it's already taken */
 
 #if defined (HAVE_NANOSLEEP)
-static int
-nsleep (unsigned int sec, unsigned int usec)
+       int
+Bash::nsleep (unsigned int sec, unsigned int usec)
 {
   int r;
   struct timespec req, rem;
@@ -107,8 +107,8 @@ nsleep (unsigned int sec, unsigned int usec)
 #endif
 
 #if defined (HAVE_TIMEVAL) && (defined (HAVE_SELECT) || defined (HAVE_PSELECT))
-static int
-ssleep (unsigned int sec, unsigned int usec)
+       int
+Bash::ssleep (unsigned int sec, unsigned int usec)
 {
   int e, r;
   sigset_t blocked_sigs;
@@ -164,7 +164,7 @@ ancientsleep(unsigned int sec, unsigned int usec)
 #endif
 
 int
-fsleep(unsigned int sec, unsigned int usec)
+Bash::fsleep(unsigned int sec, unsigned int usec)
 {
 #if defined (HAVE_NANOSLEEP)
   return (nsleep (sec, usec));

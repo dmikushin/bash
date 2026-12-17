@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
@@ -37,7 +37,7 @@
 /* Allocate a new STRINGLIST, with room for N strings. */
 
 STRINGLIST *
-strlist_create (size_t n)
+Bash::strlist_create (size_t n)
 {
   STRINGLIST *ret;
   int i;
@@ -60,7 +60,7 @@ strlist_create (size_t n)
 }
 
 STRINGLIST *
-strlist_resize (STRINGLIST *sl, size_t n)
+Bash::strlist_resize (STRINGLIST *sl, size_t n)
 {
   size_t i;
 
@@ -78,7 +78,7 @@ strlist_resize (STRINGLIST *sl, size_t n)
 }
 
 void
-strlist_flush (STRINGLIST *sl)
+Bash::strlist_flush (STRINGLIST *sl)
 {
   if (sl == 0 || sl->list == 0)
     return;
@@ -87,7 +87,7 @@ strlist_flush (STRINGLIST *sl)
 }
   
 void
-strlist_dispose (STRINGLIST *sl)
+Bash::strlist_dispose (STRINGLIST *sl)
 {
   if (sl == 0)
     return;
@@ -97,7 +97,7 @@ strlist_dispose (STRINGLIST *sl)
 }
 
 int
-strlist_remove (STRINGLIST *sl, const char *s)
+Bash::strlist_remove (STRINGLIST *sl, const char *s)
 {
   int r;
 
@@ -111,7 +111,7 @@ strlist_remove (STRINGLIST *sl, const char *s)
 }
 
 STRINGLIST *
-strlist_copy (STRINGLIST *sl)
+Bash::strlist_copy (STRINGLIST *sl)
 {
   STRINGLIST *newp;
   int i;
@@ -136,7 +136,7 @@ strlist_copy (STRINGLIST *sl)
 /* Return a new STRINGLIST with everything from M1 and M2. */
 
 STRINGLIST *
-strlist_merge (STRINGLIST *m1, STRINGLIST *m2)
+Bash::strlist_merge (STRINGLIST *m1, STRINGLIST *m2)
 {
   STRINGLIST *sl;
   size_t i, n, l1, l2;
@@ -156,7 +156,7 @@ strlist_merge (STRINGLIST *m1, STRINGLIST *m2)
 
 /* Make STRINGLIST M1 contain everything in M1 and M2. */
 STRINGLIST *
-strlist_append (STRINGLIST *m1, STRINGLIST *m2)
+Bash::strlist_append (STRINGLIST *m1, STRINGLIST *m2)
 {
   size_t i, n, len1, len2;
 
@@ -179,7 +179,7 @@ strlist_append (STRINGLIST *m1, STRINGLIST *m2)
 }
 
 STRINGLIST *
-strlist_prefix_suffix (STRINGLIST *sl, const char *prefix, const char *suffix)
+Bash::strlist_prefix_suffix (STRINGLIST *sl, const char *prefix, const char *suffix)
 {
   size_t plen, slen, tlen, llen, i;
   char *t;
@@ -211,7 +211,7 @@ strlist_prefix_suffix (STRINGLIST *sl, const char *prefix, const char *suffix)
 }
    
 void
-strlist_print (STRINGLIST *sl, const char *prefix)
+Bash::strlist_print (STRINGLIST *sl, const char *prefix)
 {
   int i;
 
@@ -222,19 +222,19 @@ strlist_print (STRINGLIST *sl, const char *prefix)
 }
 
 void
-strlist_walk (STRINGLIST *sl, sh_strlist_map_func_t *func)
+Bash::strlist_walk (STRINGLIST *sl, sh_strlist_map_func_t func)
 {
   int i;
 
   if (sl == 0)
     return;
   for (i = 0; i < sl->list_len; i++)
-    if ((*func)(sl->list[i]) < 0)
+    if ((this->*func) (sl->list[i]) < 0)
       break;
 } 
      
 void
-strlist_sort (STRINGLIST *sl)
+Bash::strlist_sort (STRINGLIST *sl)
 {
   if (sl == 0 || sl->list_len == 0 || sl->list == 0)
     return;
@@ -242,7 +242,7 @@ strlist_sort (STRINGLIST *sl)
 }
 
 STRINGLIST *
-strlist_from_word_list (WORD_LIST *list, int alloc, int starting_index, int *ip)
+Bash::strlist_from_word_list (WORD_LIST *list, int alloc, int starting_index, int *ip)
 {
   STRINGLIST *ret;
   int slen, len;
@@ -264,7 +264,7 @@ strlist_from_word_list (WORD_LIST *list, int alloc, int starting_index, int *ip)
 }
 
 WORD_LIST *
-strlist_to_word_list (STRINGLIST *sl, int alloc, int starting_index)
+Bash::strlist_to_word_list (STRINGLIST *sl, int alloc, int starting_index)
 {
   WORD_LIST *list;
 

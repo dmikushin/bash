@@ -20,7 +20,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 
@@ -32,28 +32,28 @@
 
 #include "shell.h"
 
-static PATTERN_LIST *copy_case_clause (PATTERN_LIST *);
-static PATTERN_LIST *copy_case_clauses (PATTERN_LIST *);
-static FOR_COM *copy_for_command (FOR_COM *);
+                                                       
+                                                        
+                                             
 #if defined (ARITH_FOR_COMMAND)
-static ARITH_FOR_COM *copy_arith_for_command (ARITH_FOR_COM *);
+                                                               
 #endif
-static GROUP_COM *copy_group_command (GROUP_COM *);
-static SUBSHELL_COM *copy_subshell_command (SUBSHELL_COM *);
-static COPROC_COM *copy_coproc_command (COPROC_COM *);
-static CASE_COM *copy_case_command (CASE_COM *);
-static WHILE_COM *copy_while_command (WHILE_COM *);
-static IF_COM *copy_if_command (IF_COM *);
+                                                   
+                                                            
+                                                      
+                                                
+                                                   
+                                          
 #if defined (DPAREN_ARITHMETIC)
-static ARITH_COM *copy_arith_command (ARITH_COM *);
+                                                   
 #endif
 #if defined (COND_COMMAND)
-static COND_COM *copy_cond_command (COND_COM *);
+                                                
 #endif
-static SIMPLE_COM *copy_simple_command (SIMPLE_COM *);
+                                                      
 
 WORD_DESC *
-copy_word (WORD_DESC *w)
+Bash::copy_word (WORD_DESC *w)
 {
   WORD_DESC *new_word;
 
@@ -65,7 +65,7 @@ copy_word (WORD_DESC *w)
 /* Copy the chain of words in LIST.  Return a pointer to
    the new chain. */
 WORD_LIST *
-copy_word_list (WORD_LIST *list)
+Bash::copy_word_list (WORD_LIST *list)
 {
   WORD_LIST *new_list, *tl;
 
@@ -83,8 +83,8 @@ copy_word_list (WORD_LIST *list)
   return (new_list);
 }
 
-static PATTERN_LIST *
-copy_case_clause (PATTERN_LIST *clause)
+       PATTERN_LIST *
+Bash::copy_case_clause (PATTERN_LIST *clause)
 {
   PATTERN_LIST *new_clause;
 
@@ -95,8 +95,8 @@ copy_case_clause (PATTERN_LIST *clause)
   return (new_clause);
 }
 
-static PATTERN_LIST *
-copy_case_clauses (PATTERN_LIST *clauses)
+       PATTERN_LIST *
+Bash::copy_case_clauses (PATTERN_LIST *clauses)
 {
   PATTERN_LIST *new_list, *new_clause;
 
@@ -111,7 +111,7 @@ copy_case_clauses (PATTERN_LIST *clauses)
 
 /* Copy a single redirect. */
 REDIRECT *
-copy_redirect (REDIRECT *redirect)
+Bash::copy_redirect (REDIRECT *redirect)
 {
   REDIRECT *new_redirect;
 
@@ -153,7 +153,7 @@ copy_redirect (REDIRECT *redirect)
 }
 
 REDIRECT *
-copy_redirects (REDIRECT *list)
+Bash::copy_redirects (REDIRECT *list)
 {
   REDIRECT *new_list, *temp;
 
@@ -166,8 +166,8 @@ copy_redirects (REDIRECT *list)
   return (REVERSE_LIST (new_list, REDIRECT *));
 }
 
-static FOR_COM *
-copy_for_command (FOR_COM *com)
+       FOR_COM *
+Bash::copy_for_command (FOR_COM *com)
 {
   FOR_COM *new_for;
 
@@ -181,8 +181,8 @@ copy_for_command (FOR_COM *com)
 }
 
 #if defined (ARITH_FOR_COMMAND)
-static ARITH_FOR_COM *
-copy_arith_for_command (ARITH_FOR_COM *com)
+       ARITH_FOR_COM *
+Bash::copy_arith_for_command (ARITH_FOR_COM *com)
 {
   ARITH_FOR_COM *new_arith_for;
 
@@ -197,8 +197,8 @@ copy_arith_for_command (ARITH_FOR_COM *com)
 }
 #endif /* ARITH_FOR_COMMAND */
 
-static GROUP_COM *
-copy_group_command (GROUP_COM *com)
+       GROUP_COM *
+Bash::copy_group_command (GROUP_COM *com)
 {
   GROUP_COM *new_group;
 
@@ -207,8 +207,8 @@ copy_group_command (GROUP_COM *com)
   return (new_group);
 }
 
-static SUBSHELL_COM *
-copy_subshell_command (SUBSHELL_COM *com)
+       SUBSHELL_COM *
+Bash::copy_subshell_command (SUBSHELL_COM *com)
 {
   SUBSHELL_COM *new_subshell;
 
@@ -219,8 +219,8 @@ copy_subshell_command (SUBSHELL_COM *com)
   return (new_subshell);
 }
 
-static COPROC_COM *
-copy_coproc_command (COPROC_COM *com)
+       COPROC_COM *
+Bash::copy_coproc_command (COPROC_COM *com)
 {
   COPROC_COM *new_coproc;
 
@@ -231,8 +231,8 @@ copy_coproc_command (COPROC_COM *com)
   return (new_coproc);
 }
 
-static CASE_COM *
-copy_case_command (CASE_COM *com)
+       CASE_COM *
+Bash::copy_case_command (CASE_COM *com)
 {
   CASE_COM *new_case;
 
@@ -244,8 +244,8 @@ copy_case_command (CASE_COM *com)
   return (new_case);
 }
 
-static WHILE_COM *
-copy_while_command (WHILE_COM *com)
+       WHILE_COM *
+Bash::copy_while_command (WHILE_COM *com)
 {
   WHILE_COM *new_while;
 
@@ -256,8 +256,8 @@ copy_while_command (WHILE_COM *com)
   return (new_while);
 }
 
-static IF_COM *
-copy_if_command (IF_COM *com)
+       IF_COM *
+Bash::copy_if_command (IF_COM *com)
 {
   IF_COM *new_if;
 
@@ -270,8 +270,8 @@ copy_if_command (IF_COM *com)
 }
 
 #if defined (DPAREN_ARITHMETIC)
-static ARITH_COM *
-copy_arith_command (ARITH_COM *com)
+       ARITH_COM *
+Bash::copy_arith_command (ARITH_COM *com)
 {
   ARITH_COM *new_arith;
 
@@ -285,8 +285,8 @@ copy_arith_command (ARITH_COM *com)
 #endif
 
 #if defined (COND_COMMAND)
-static COND_COM *
-copy_cond_command (COND_COM *com)
+       COND_COM *
+Bash::copy_cond_command (COND_COM *com)
 {
   COND_COM *new_cond;
 
@@ -302,8 +302,8 @@ copy_cond_command (COND_COM *com)
 }
 #endif
 
-static SIMPLE_COM *
-copy_simple_command (SIMPLE_COM *com)
+       SIMPLE_COM *
+Bash::copy_simple_command (SIMPLE_COM *com)
 {
   SIMPLE_COM *new_simple;
 
@@ -316,7 +316,7 @@ copy_simple_command (SIMPLE_COM *com)
 }
 
 FUNCTION_DEF *
-copy_function_def_contents (FUNCTION_DEF *old, FUNCTION_DEF *new_def)
+Bash::copy_function_def_contents (FUNCTION_DEF *old, FUNCTION_DEF *new_def)
 {
   new_def->name = copy_word (old->name);
   new_def->command = old->command ? copy_command (old->command) : old->command;
@@ -327,7 +327,7 @@ copy_function_def_contents (FUNCTION_DEF *old, FUNCTION_DEF *new_def)
 }
 
 FUNCTION_DEF *
-copy_function_def (FUNCTION_DEF *com)
+Bash::copy_function_def (FUNCTION_DEF *com)
 {
   FUNCTION_DEF *new_def;
 
@@ -340,7 +340,7 @@ copy_function_def (FUNCTION_DEF *com)
    copy.  Don't you forget to dispose_command () on this pointer
    later! */
 COMMAND *
-copy_command (COMMAND *command)
+Bash::copy_command (COMMAND *command)
 {
   COMMAND *new_command;
 

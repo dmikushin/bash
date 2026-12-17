@@ -32,7 +32,7 @@ Exit Status:
 Returns exit status of command or success if command is null.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
 #    include <sys/types.h>
@@ -46,7 +46,7 @@ $END
 
 /* Parse the string that these words make, and execute the command found. */
 int
-eval_builtin (WORD_LIST *list)
+Bash::eval_builtin (WORD_LIST *list)
 {
   if (no_options (list))
     return (EX_USAGE);

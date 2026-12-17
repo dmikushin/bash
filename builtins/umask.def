@@ -39,7 +39,7 @@ Exit Status:
 Returns success unless MODE is invalid or an invalid option is given.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "../bashtypes.h"
 #include "filecntl.h"
@@ -67,13 +67,13 @@ $END
 /*                                                                  */
 /* **************************************************************** */
 
-static void print_symbolic_umask (mode_t);
-static int symbolic_umask (WORD_LIST *);
+                                          
+                                        
 
 /* Set or display the mask used by the system when creating files.  Flag
    of -S means display the umask in a symbolic mode. */
 int
-umask_builtin (WORD_LIST *list)
+Bash::umask_builtin (WORD_LIST *list)
 {
   int print_symbolically, opt, umask_value, pflag;
   mode_t umask_arg;
@@ -144,8 +144,8 @@ umask_builtin (WORD_LIST *list)
 
 /* Print the umask in a symbolic form.  In the output, a letter is
    printed if the corresponding bit is clear in the umask. */
-static void
-print_symbolic_umask (mode_t um)
+       void
+Bash::print_symbolic_umask (mode_t um)
 {
   char ubits[4], gbits[4], obits[4];		/* u=rwx,g=rwx,o=rwx */
   int i;
@@ -180,24 +180,24 @@ print_symbolic_umask (mode_t um)
   printf ("u=%s,g=%s,o=%s\n", ubits, gbits, obits);
 }
 
-static inline mode_t
-copyuser (mode_t mask)
+              mode_t
+Bash::copyuser (mode_t mask)
 {
   return ((mask & S_IRUSR) ? S_IRUGO : 0) |
 	 ((mask & S_IWUSR) ? S_IWUGO : 0) |
 	 ((mask & S_IXUSR) ? S_IXUGO : 0);
 }
 
-static inline mode_t
-copygroup (mode_t mask)
+              mode_t
+Bash::copygroup (mode_t mask)
 {
   return ((mask & S_IRGRP) ? S_IRUGO : 0) |
 	 ((mask & S_IWGRP) ? S_IWUGO : 0) |
 	 ((mask & S_IXGRP) ? S_IXUGO : 0);
 }
 
-static inline mode_t
-copyother (mode_t mask)
+              mode_t
+Bash::copyother (mode_t mask)
 {
   return ((mask & S_IROTH) ? S_IRUGO : 0) |
 	 ((mask & S_IWOTH) ? S_IWUGO : 0) |
@@ -205,7 +205,7 @@ copyother (mode_t mask)
 }
 
 int
-parse_symbolic_mode (char *mode, mode_t initial_bits)
+Bash::parse_symbolic_mode (char *mode, mode_t initial_bits)
 {
   char op, c;
   mode_t who, perm, bits;
@@ -285,7 +285,7 @@ start_op:
 	    case 'X':
 	      /* for chmod, this includes S_ISDIR but that doesn't make sense for umask */
 #if defined (S_IFDIR)
-	      if (this_shell_builtin != umask_builtin && (initial_bits & S_IFDIR) == 0)
+	      if (this_shell_builtin != &Bash::umask_builtin && (initial_bits & S_IFDIR) == 0)
 		break;
 #endif
 	      if ((initial_bits & S_IXUGO) == 0)
@@ -353,8 +353,8 @@ spec_error:
 /* Set the umask from a symbolic mode string similar to that accepted
    by chmod.  If the -S argument is given, then print the umask in a
    symbolic form. */
-static int
-symbolic_umask (WORD_LIST *list)
+       int
+Bash::symbolic_umask (WORD_LIST *list)
 {
   mode_t um;
   int bits;

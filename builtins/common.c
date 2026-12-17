@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -63,8 +63,8 @@ extern int errno;
 extern const char * const bash_getcwd_errstr;
 
 /* Used by some builtins and the mainline code. */
-sh_builtin_func_t *last_shell_builtin = (sh_builtin_func_t *)NULL;
-sh_builtin_func_t *this_shell_builtin = (sh_builtin_func_t *)NULL;
+                                                                  
+                                                                  
 
 /* **************************************************************** */
 /*								    */
@@ -76,8 +76,8 @@ sh_builtin_func_t *this_shell_builtin = (sh_builtin_func_t *)NULL;
    instead of shell control structures, and it won't ever exit the
    shell. */
 
-static void
-builtin_error_prolog (void)
+       void
+Bash::builtin_error_prolog (void)
 {
   char *name;
 
@@ -92,7 +92,7 @@ builtin_error_prolog (void)
 }
 
 void
-builtin_error (const char *format, ...)
+Bash::builtin_error (const char *format, ...)
 {
   va_list args;
 
@@ -106,7 +106,7 @@ builtin_error (const char *format, ...)
 }
 
 void
-builtin_warning (const char *format, ...)
+Bash::builtin_warning (const char *format, ...)
 {
   va_list args;
 
@@ -122,7 +122,7 @@ builtin_warning (const char *format, ...)
 
 /* Print a usage summary for the currently-executing builtin command. */
 void
-builtin_usage (void)
+Bash::builtin_usage (void)
 {
   if (this_command_name && *this_command_name)
     fprintf (stderr, _("%s: usage: "), this_command_name);
@@ -133,7 +133,7 @@ builtin_usage (void)
 /* Return if LIST is NULL else barf and jump to top_level.  Used by some
    builtins that do not accept arguments. */
 void
-no_args (WORD_LIST *list, int fatal)
+Bash::no_args (WORD_LIST *list, int fatal)
 {
   if (list)
     {
@@ -151,7 +151,7 @@ no_args (WORD_LIST *list, int fatal)
 /* Check that no options were given to the currently-executing builtin,
    and return 0 if there were options. */
 int
-no_options (WORD_LIST *list)
+Bash::no_options (WORD_LIST *list)
 {
   int opt;
 
@@ -170,19 +170,19 @@ no_options (WORD_LIST *list)
 }
 
 void
-sh_needarg (const char *s)
+Bash::sh_needarg (const char *s)
 {
   builtin_error (_("%s: option requires an argument"), s);
 }
 
 void
-sh_neednumarg (const char *s)
+Bash::sh_neednumarg (const char *s)
 {
   builtin_error (_("%s: numeric argument required"), s);
 }
 
 void
-sh_notfound (const char *s)
+Bash::sh_notfound (const char *s)
 {
   builtin_error (_("%s: not found"), s);
 }
@@ -190,25 +190,25 @@ sh_notfound (const char *s)
 /* Function called when one of the builtin commands detects an invalid
    option. */
 void
-sh_invalidopt (const char *s)
+Bash::sh_invalidopt (const char *s)
 {
   builtin_error (_("%s: invalid option"), s);
 }
 
 void
-sh_invalidoptname (const char *s)
+Bash::sh_invalidoptname (const char *s)
 {
   builtin_error (_("%s: invalid option name"), s);
 }
 
 void
-sh_invalidid (const char *s)
+Bash::sh_invalidid (const char *s)
 {
   builtin_error (_("`%s': not a valid identifier"), s);
 }
 
 void
-sh_invalidnum (const char *s)
+Bash::sh_invalidnum (const char *s)
 {
   char *msg;
 
@@ -222,31 +222,31 @@ sh_invalidnum (const char *s)
 }
 
 void
-sh_invalidsig (const char *s)
+Bash::sh_invalidsig (const char *s)
 {
   builtin_error (_("%s: invalid signal specification"), s);
 }
 
 void
-sh_badpid (const char *s)
+Bash::sh_badpid (const char *s)
 {
   builtin_error (_("`%s': not a pid or valid job spec"), s);
 }
 
 void
-sh_readonly (const char *s)
+Bash::sh_readonly (const char *s)
 {
   builtin_error (_("%s: readonly variable"), s);
 }
 
 void
-sh_noassign (const char *s)
+Bash::sh_noassign (const char *s)
 {
   internal_error (_("%s: cannot assign"), s);	/* XXX */
 }
 
 void
-sh_erange (const char *s, const char *desc)
+Bash::sh_erange (const char *s, const char *desc)
 {
   if (s)
     builtin_error (_("%s: %s out of range"), s, desc ? desc : _("argument"));
@@ -255,13 +255,13 @@ sh_erange (const char *s, const char *desc)
 }
 
 void
-sh_badjob (const char *s)
+Bash::sh_badjob (const char *s)
 {
   builtin_error (_("%s: no such job"), s);
 }
 
 void
-sh_invalidjob (const char *s)
+Bash::sh_invalidjob (const char *s)
 {
   builtin_error (_("%s: invalid job specification"), s);
 }
@@ -269,7 +269,7 @@ sh_invalidjob (const char *s)
 
 #if defined (RESTRICTED_SHELL)
 void
-sh_restricted (const char *s)
+Bash::sh_restricted (const char *s)
 {
   if (s)
     builtin_error (_("%s: restricted"), s);
@@ -279,13 +279,13 @@ sh_restricted (const char *s)
 #endif
 
 void
-sh_notbuiltin (const char *s)
+Bash::sh_notbuiltin (const char *s)
 {
   builtin_error (_("%s: not a shell builtin"), s);
 }
 
 void
-sh_wrerror (void)
+Bash::sh_wrerror (void)
 {
 #if defined (DONT_REPORT_BROKEN_PIPE_WRITE_ERRORS) && defined (EPIPE)
   if (errno != EPIPE)
@@ -294,7 +294,7 @@ sh_wrerror (void)
 }
 
 void
-sh_ttyerror (int set)
+Bash::sh_ttyerror (int set)
 {
   if (set)
     builtin_error ("%s: %s", _("error setting terminal attributes"), strerror (errno));
@@ -303,7 +303,7 @@ sh_ttyerror (int set)
 }
 
 int
-sh_chkwrite (int s)
+Bash::sh_chkwrite (int s)
 {
   QUIT;
   fflush (stdout);
@@ -328,7 +328,7 @@ sh_chkwrite (int s)
    in the list in *IP, if IP is non-null.  A convenience function for
    the builtins. */
 char **
-make_builtin_argv (WORD_LIST *list, int *ip)
+Bash::make_builtin_argv (WORD_LIST *list, int *ip)
 {
   char **argv;
 
@@ -342,7 +342,7 @@ make_builtin_argv (WORD_LIST *list, int *ip)
    only discard the ones that are to be replaced.  Set POSPARAM_COUNT
    to the number of args assigned (length of LIST). */
 void
-remember_args (WORD_LIST *list, int destructive)
+Bash::remember_args (WORD_LIST *list, int destructive)
 {
    int i;
 
@@ -380,7 +380,7 @@ remember_args (WORD_LIST *list, int destructive)
 }
 
 void
-shift_args (int times)
+Bash::shift_args (int times)
 {
   WORD_LIST *temp;
   int count;
@@ -412,7 +412,7 @@ shift_args (int times)
 }
 
 int
-number_of_args (void)
+Bash::number_of_args (void)
 {
 #if 0
    WORD_LIST *list;
@@ -430,28 +430,28 @@ if (n != posparam_count)
 #endif
 }
 
-static int changed_dollar_vars;
+                               
 
 /* Have the dollar variables been reset to new values since we last
    checked? */
 int
-dollar_vars_changed (void)
+Bash::dollar_vars_changed (void)
 {
   return (changed_dollar_vars);
 }
 
 void
-set_dollar_vars_unchanged (void)
+Bash::set_dollar_vars_unchanged (void)
 {
   changed_dollar_vars = 0;
 }
 
 void
-set_dollar_vars_changed (void)
+Bash::set_dollar_vars_changed (void)
 {
   if (variable_context)
     changed_dollar_vars |= ARGS_FUNC;
-  else if (this_shell_builtin == set_builtin)
+  else if (this_shell_builtin == &Bash::set_builtin)
     changed_dollar_vars |= ARGS_SETBLTIN;
   else
     changed_dollar_vars |= ARGS_INVOC;
@@ -471,7 +471,7 @@ set_dollar_vars_changed (void)
    current command; if FATAL is 0, return an indication of an invalid
    number by setting *NUMOK == 0 and return -1. */
 int
-get_numeric_arg (WORD_LIST *list, int fatal, intmax_t *count)
+Bash::get_numeric_arg (WORD_LIST *list, int fatal, intmax_t *count)
 {
   char *arg;
 
@@ -502,7 +502,7 @@ get_numeric_arg (WORD_LIST *list, int fatal, intmax_t *count)
 
 /* Get an eight-bit status value from LIST */
 int
-get_exitstat (WORD_LIST *list)
+Bash::get_exitstat (WORD_LIST *list)
 {
   int status;
   intmax_t sval;
@@ -522,10 +522,10 @@ get_exitstat (WORD_LIST *list)
 	 trap gets to change $?, though, since that is part of its reason for
 	 existing, and because the extended debug mode does things with the
 	 return value. */
-      if (this_shell_builtin == return_builtin && running_trap > 0 && running_trap != DEBUG_TRAP+1 && trap_return_context == funcnest + sourcenest)
+      if (this_shell_builtin == &Bash::return_builtin && running_trap > 0 && running_trap != DEBUG_TRAP+1 && trap_return_context == funcnest + sourcenest)
 	return (trap_saved_exit_value);
       /* The same interp applies to the exit builtin. */
-      if (this_shell_builtin == exit_builtin && running_trap > 0 && running_trap != DEBUG_TRAP+1 && trap_return_context == funcnest + sourcenest)
+      if (this_shell_builtin == &Bash::exit_builtin && running_trap > 0 && running_trap != DEBUG_TRAP+1 && trap_return_context == funcnest + sourcenest)
 	return (trap_saved_exit_value);
       return (last_command_exit_value);
     }
@@ -545,7 +545,7 @@ get_exitstat (WORD_LIST *list)
 /* Return the octal number parsed from STRING, or -1 to indicate
    that the string contained a bad number. */
 int
-read_octal (char *string)
+Bash::read_octal (char *string)
 {
   int result, digits;
 
@@ -572,10 +572,10 @@ read_octal (char *string)
 
 /* Return a consed string which is the current working directory.
    FOR_WHOM is the name of the caller for error printing.  */
-char *the_current_working_directory = (char *)NULL;
+                                                   
 
 char *
-get_working_directory (const char *for_whom)
+Bash::get_working_directory (const char *for_whom)
 {
   if (no_symbolic_links)
     {
@@ -606,7 +606,7 @@ get_working_directory (const char *for_whom)
 
 /* Make NAME our internal idea of the current working directory. */
 void
-set_working_directory (const char *name)
+Bash::set_working_directory (const char *name)
 {
   FREE (the_current_working_directory);
   the_current_working_directory = savestring (name);
@@ -619,7 +619,7 @@ set_working_directory (const char *name)
 /* **************************************************************** */
 
 int
-get_job_by_name (const char *name, int flags)
+Bash::get_job_by_name (const char *name, int flags)
 {
   int i, match, job;
   size_t wl, cl;
@@ -673,7 +673,7 @@ get_job_by_name (const char *name, int flags)
 
 /* Return the job spec found in LIST. */
 int
-get_job_spec (WORD_LIST *list)
+Bash::get_job_spec (WORD_LIST *list)
 {
    char *word;
   int job, jflags;
@@ -728,7 +728,7 @@ get_job_spec (WORD_LIST *list)
  * NOTE:  `kill' calls this function with forcecols == 0
  */
 int
-display_signal_list (WORD_LIST *list, int forcecols)
+Bash::display_signal_list (WORD_LIST *list, int forcecols)
 {
    int i, column;
   char *name;
@@ -797,12 +797,12 @@ display_signal_list (WORD_LIST *list, int forcecols)
 	    }
 	  /* POSIX.2 says that `kill -l signum' prints the signal name without
 	     the `SIG' prefix. */
-	  printf ("%s\n", (this_shell_builtin == kill_builtin && signum > 0) ? name + 3 : name);
+	  printf ("%s\n", (this_shell_builtin == &Bash::kill_builtin && signum > 0) ? name + 3 : name);
 	}
       else
 	{
 	  dflags = DSIG_NOCASE;
-	  if (posixly_correct == 0 || this_shell_builtin != kill_builtin)
+	  if (posixly_correct == 0 || this_shell_builtin != &Bash::kill_builtin)
 	    dflags |= DSIG_SIGPREFIX;
 	  signum = decode_signal (list->word->word, dflags);
 	  if (signum == NO_SIG)
@@ -831,7 +831,7 @@ display_signal_list (WORD_LIST *list, int forcecols)
    Return the address of the builtin.
    DISABLED_OKAY means find it even if the builtin is disabled. */
 struct builtin *
-builtin_address_internal (const char *name, int disabled_okay)
+Bash::builtin_address_internal (const char *name, int disabled_okay)
 {
   int hi, lo, mid, j;
 
@@ -866,33 +866,30 @@ builtin_address_internal (const char *name, int disabled_okay)
 }
 
 /* Return the pointer to the function implementing builtin command NAME. */
-sh_builtin_func_t *
-find_shell_builtin (const char *name)
+sh_builtin_func_t Bash::find_shell_builtin (const char *name)
 {
   current_builtin = builtin_address_internal (name, 0);
-  return (current_builtin ? current_builtin->function : (sh_builtin_func_t *)NULL);
+  return (current_builtin ? current_builtin->function : (sh_builtin_func_t )NULL);
 }
 
 /* Return the address of builtin with NAME, whether it is enabled or not. */
-sh_builtin_func_t *
-builtin_address (const char *name)
+sh_builtin_func_t Bash::builtin_address (const char *name)
 {
   current_builtin = builtin_address_internal (name, 1);
-  return (current_builtin ? current_builtin->function : (sh_builtin_func_t *)NULL);
+  return (current_builtin ? current_builtin->function : (sh_builtin_func_t )NULL);
 }
 
 /* Return the function implementing the builtin NAME, but only if it is a
    POSIX.2 special builtin. */
-sh_builtin_func_t *
-find_special_builtin (const char *name)
+sh_builtin_func_t Bash::find_special_builtin (const char *name)
 {
   current_builtin = builtin_address_internal (name, 0);
   return ((current_builtin && (current_builtin->flags & SPECIAL_BUILTIN)) ?
   			current_builtin->function :
-  			(sh_builtin_func_t *)NULL);
+  			(sh_builtin_func_t )NULL);
 }
 
-static int
+       int
 shell_builtin_compare (const struct builtin *sbp1, const struct builtin *sbp2)
 {
   int result;
@@ -906,7 +903,7 @@ shell_builtin_compare (const struct builtin *sbp1, const struct builtin *sbp2)
 /* Sort the table of shell builtins so that the binary search will work
    in find_shell_builtin. */
 void
-initialize_shell_builtins (void)
+Bash::initialize_shell_builtins (void)
 {
   qsort (shell_builtins, num_shell_builtins, sizeof (struct builtin),
     (QSFUNC *)shell_builtin_compare);
@@ -928,7 +925,7 @@ builtin_help (void)
 
 /* Assign NAME=VALUE, passing FLAGS to the assignment functions. */
 SHELL_VAR *
-builtin_bind_variable (char *name, char *value, int flags)
+Bash::builtin_bind_variable (char *name, char *value, int flags)
 {
   SHELL_VAR *v;
   int vflags, bindflags;
@@ -957,7 +954,7 @@ builtin_bind_variable (char *name, char *value, int flags)
 }
 
 SHELL_VAR *
-builtin_bind_var_to_int (char *name, intmax_t val, int flags)
+Bash::builtin_bind_var_to_int (char *name, intmax_t val, int flags)
 {
   SHELL_VAR *v;
 
@@ -967,7 +964,7 @@ builtin_bind_var_to_int (char *name, intmax_t val, int flags)
 
 #if defined (ARRAY_VARS)
 SHELL_VAR *
-builtin_find_indexed_array (char *array_name, int flags)
+Bash::builtin_find_indexed_array (char *array_name, int flags)
 {
   SHELL_VAR *entry;
 
@@ -1000,7 +997,7 @@ builtin_find_indexed_array (char *array_name, int flags)
 /* Like check_unbind_variable, but for use by builtins (only matters for
    error messages). */
 int
-builtin_unbind_variable (const char *vname)
+Bash::builtin_unbind_variable (const char *vname)
 {
   SHELL_VAR *v;
 
@@ -1019,7 +1016,7 @@ builtin_unbind_variable (const char *vname)
 }
 
 int
-builtin_arrayref_flags (WORD_DESC *w, int baseflags)
+Bash::builtin_arrayref_flags (WORD_DESC *w, int baseflags)
 {
   int vflags;
 
@@ -1049,7 +1046,7 @@ builtin_arrayref_flags (WORD_DESC *w, int baseflags)
 
 #if defined (ARRAY_VARS)
 int
-set_expand_once (int nval, int uwp)
+Bash::set_expand_once (int nval, int uwp)
 {
   int oa;
 

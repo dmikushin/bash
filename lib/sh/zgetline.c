@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <sys/types.h>
 
@@ -61,7 +61,7 @@ typedef ssize_t creadfunc_t (int, char *);
    Returns number of bytes read or -1 on error. */
 
 ssize_t
-zgetline (int fd, char **lineptr, size_t *n, int delim, int unbuffered_read)
+Bash::zgetline (int fd, char **lineptr, size_t *n, int delim, int unbuffered_read)
 {
   ssize_t retval;
   ssize_t nr;

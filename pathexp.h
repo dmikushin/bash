@@ -1,3 +1,4 @@
+class Bash;
 /* pathexp.h -- The shell interface to the globbing library. */
 
 /* Copyright (C) 1987-2023 Free Software Foundation, Inc.
@@ -87,14 +88,14 @@ struct ign {
   int flags;
 };
 
-typedef int sh_iv_item_func_t (struct ign *);
+typedef int (Bash::*sh_iv_item_func_t)(struct ign *);
 
 struct ignorevar {
   char *varname;	/* FIGNORE, GLOBIGNORE, or EXECIGNORE */
   struct ign *ignores;	/* Store the ignore strings here */
   int num_ignores;	/* How many are there? */
   char *last_ignoreval;	/* Last value of variable - cached for speed */
-  sh_iv_item_func_t *item_func; /* Called when each item is parsed from $`varname' */
+  sh_iv_item_func_t item_func; /* Called when each item is parsed from $`varname' */
 };
 
 extern void setup_ignore_patterns (struct ignorevar *);

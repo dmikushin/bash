@@ -18,7 +18,7 @@
 
 #if EXTENDED_GLOB
 int
-EXTGLOB_PATTERN_P (const CHAR *pat)
+Bash::EXTGLOB_PATTERN_P (const CHAR *pat)
 {
   switch (pat[0])
     {
@@ -41,7 +41,7 @@ EXTGLOB_PATTERN_P (const CHAR *pat)
    versions.  FLAGS is a subset of strmatch flags; used to do case-insensitive
    matching for now. */
 int
-MATCH_PATTERN_CHAR (CHAR *pat, CHAR *string, int flags)
+Bash::MATCH_PATTERN_CHAR (CHAR *pat, CHAR *string, int flags)
 {
   CHAR c;
 
@@ -68,7 +68,7 @@ MATCH_PATTERN_CHAR (CHAR *pat, CHAR *string, int flags)
 }
 
 int
-MATCHLEN (CHAR *pat, size_t max)
+Bash::MATCHLEN (CHAR *pat, size_t max)
 {
   CHAR c;
   int matlen, bracklen, in_cclass, in_collsym, in_equiv;

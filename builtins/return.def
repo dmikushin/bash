@@ -34,7 +34,7 @@ Exit Status:
 Returns N, or failure if the shell is not executing a function or script.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -54,7 +54,7 @@ $END
    specified as an argument.  if no argument is given, then the last
    exit status is used. */
 int
-return_builtin (WORD_LIST *list)
+Bash::return_builtin (WORD_LIST *list)
 {
   CHECK_HELPOPT (list);
 

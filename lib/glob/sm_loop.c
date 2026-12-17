@@ -16,7 +16,6 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-extern int interrupt_state, terminating_signal;
 
 struct STRUCT
 {
@@ -36,7 +35,7 @@ extern void DEQUOTE_PATHNAME (CHAR *);
 /*static*/ CHAR *PATSCAN (CHAR *, CHAR *, INT, int);
 
 int
-FCT (CHAR *pattern, CHAR *string, int flags)
+Bash::FCT (CHAR *pattern, CHAR *string, int flags)
 {
   CHAR *se, *pe;
 
@@ -51,8 +50,8 @@ FCT (CHAR *pattern, CHAR *string, int flags)
 
 /* Match STRING against the filename pattern PATTERN, returning zero if
    it matches, FNM_NOMATCH if not.  */
-static int
-GMATCH (CHAR *string, CHAR *se, CHAR *pattern, CHAR *pe, struct STRUCT *ends, int flags)
+       int
+Bash::GMATCH (CHAR *string, CHAR *se, CHAR *pattern, CHAR *pe, struct STRUCT *ends, int flags)
 {
   CHAR *p, *n;		/* pattern, string */
   INT c;		/* current pattern character - XXX U_CHAR? */
@@ -379,8 +378,8 @@ fprintf(stderr, "gmatch: pattern = %s; pe = %s\n", pattern, pe);
    starting at P, and return the position of the terminating .], =], or :].
    P points to the character after the opening bracket. Returns NULL if the
    symbol isn't correctly terminated. */
-static inline CHAR *
-PARSE_SUBBRACKET (CHAR *p, int flags)
+              CHAR *
+Bash::PARSE_SUBBRACKET (CHAR *p, int flags)
 {
   CHAR type;		/* the type of special bracket expression symbol */
 
@@ -394,8 +393,8 @@ PARSE_SUBBRACKET (CHAR *p, int flags)
 }
 
 /* Use prototype definition here because of type promotion. */
-static CHAR *
-BRACKMATCH (CHAR *p, U_CHAR test, int flags)
+       CHAR *
+Bash::BRACKMATCH (CHAR *p, U_CHAR test, int flags)
 {
    CHAR cstart, cend, c;
    int not;    /* Nonzero if the sense of the character class is inverted.  */
@@ -673,7 +672,7 @@ matched:
    first character after the matching DELIM or NULL if the pattern is
    empty or invalid. */
 /*static*/ CHAR *
-PATSCAN (CHAR *string, CHAR *end, INT delim,  int flags)
+Bash::PATSCAN (CHAR *string, CHAR *end, INT delim,  int flags)
 {
   int pnest, bnest, skip;
   CHAR *s, c, *bfirst, *t;
@@ -757,8 +756,8 @@ PATSCAN (CHAR *string, CHAR *end, INT delim,  int flags)
 }
 
 /* Return 0 if dequoted pattern matches S in the current locale. */
-static int
-STRCOMPARE (CHAR *p, CHAR *pe, CHAR *s, CHAR *se)
+       int
+Bash::STRCOMPARE (CHAR *p, CHAR *pe, CHAR *s, CHAR *se)
 {
   int ret;
   CHAR c1, c2;
@@ -796,8 +795,8 @@ STRCOMPARE (CHAR *p, CHAR *pe, CHAR *s, CHAR *se)
    0 on success.  This is handed the entire rest of the pattern and string
    the first time an extended pattern specifier is encountered, so it calls
    gmatch recursively. */
-static int
-EXTMATCH (INT xc, CHAR *s, CHAR *se, CHAR *p, CHAR *pe, int flags)
+       int
+Bash::EXTMATCH (INT xc, CHAR *s, CHAR *se, CHAR *p, CHAR *pe, int flags)
 {
   CHAR *prest;			/* pointer to rest of pattern */
   CHAR *psub;			/* pointer to sub-pattern */

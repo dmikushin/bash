@@ -71,7 +71,7 @@ Set variable values and attributes.
 A synonym for `declare'.  See `help declare'.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -91,15 +91,15 @@ $END
 #include "builtext.h"
 #include "bashgetopt.h"
 
-static SHELL_VAR *declare_find_variable (const char *, int, int);
-static char *declare_build_newname (char *, char *, int, char *, int);
-static char *declare_transform_name (char *, int, int);
+                                                                 
+                                                                      
+                                                       
 
-static int declare_internal (WORD_LIST *, int);
+                                               
 
 /* Declare or change variable attributes. */
 int
-declare_builtin (WORD_LIST *list)
+Bash::declare_builtin (WORD_LIST *list)
 {
   return (declare_internal (list, 0));
 }
@@ -123,7 +123,7 @@ Returns success unless an invalid option is supplied, a variable
 assignment error occurs, or the shell is not executing a function.
 $END
 int
-local_builtin (WORD_LIST *list)
+Bash::local_builtin (WORD_LIST *list)
 {
   /* Catch a straight `local --help' before checking function context */
   if (list && list->word && STREQ (list->word->word, "--help"))
@@ -147,8 +147,8 @@ local_builtin (WORD_LIST *list)
 #  define DECLARE_OPTS	(char *)"+cfgilnprtuxFGI"
 #endif
 
-static SHELL_VAR *
-declare_find_variable (const char *name, int mkglobal, int chklocal)
+       SHELL_VAR *
+Bash::declare_find_variable (const char *name, int mkglobal, int chklocal)
 {
   SHELL_VAR *var;
 
@@ -164,8 +164,8 @@ declare_find_variable (const char *name, int mkglobal, int chklocal)
 /* Build a new string
 	NAME[SUBSCRIPT][[+]=VALUE]
    from expanding a nameref into NAME */
-static char *
-declare_build_newname (char *name, char *subscript_start, int offset, char *value, int aflags)
+       char *
+Bash::declare_build_newname (char *name, char *subscript_start, int offset, char *value, int aflags)
 {
   size_t namelen, savelen;
   char *ret;
@@ -194,8 +194,8 @@ declare_build_newname (char *name, char *subscript_start, int offset, char *valu
   return (ret);
 }
 
-static char *
-declare_transform_name (char *name, int flags_on, int flags_off)
+       char *
+Bash::declare_transform_name (char *name, int flags_on, int flags_off)
 {
   SHELL_VAR *var, *v;
   char *newname;
@@ -218,8 +218,8 @@ declare_transform_name (char *name, int flags_on, int flags_off)
 }
 
 /* Some option combinations that don't make any sense */
-static int
-declare_invalid_opts (int flags_on, int flags_off)
+       int
+Bash::declare_invalid_opts (int flags_on, int flags_off)
 {
   if ((flags_on & att_function) && (flags_on & (att_array|att_assoc|att_integer|att_nameref)))
     {
@@ -257,8 +257,8 @@ declare_invalid_opts (int flags_on, int flags_off)
 }
 
 /* The workhorse function. */
-static int
-declare_internal (WORD_LIST *list, int local_var)
+       int
+Bash::declare_internal (WORD_LIST *list, int local_var)
 {
   int flags_on, flags_off, *flags;
   int any_failed, assign_error, pflag, nodefs, opt, onref, offref;

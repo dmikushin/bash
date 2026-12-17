@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #if !defined (_MINIX) && defined (HAVE_SYS_FILE_H)
@@ -62,14 +62,14 @@ extern void termsig_handler (int);
 /* Functions to handle reading input on systems that don't restart read(2)
    if a signal is received. */
 
-static char localbuf[1024];
-static int local_index = 0, local_bufused = 0;
+                           
+                                              
 
 /* Posix and USG systems do not guarantee to restart read () if it is
    interrupted by a signal.  We do the read ourselves, and restart it
    if it returns EINTR. */
 int
-getc_with_restart (FILE *stream)
+Bash::getc_with_restart (FILE *stream)
 {
   unsigned char uc;
 
@@ -116,7 +116,7 @@ getc_with_restart (FILE *stream)
 }
 
 int
-ungetc_with_restart (int c, FILE *stream)
+Bash::ungetc_with_restart (int c, FILE *stream)
 {
   if (local_index == 0 || c == EOF)
     return EOF;
@@ -141,22 +141,22 @@ ungetc_with_restart (int c, FILE *stream)
 #endif
 #define min(a, b)	((a) > (b) ? (b) : (a))
 
-int bash_input_fd_changed;
+                          
 
 /* This provides a way to map from a file descriptor to the buffer
    associated with that file descriptor, rather than just the other
    way around.  This is needed so that buffers are managed properly
    in constructs like 3<&4.  buffers[x]->b_fd == x -- that is how the
    correspondence is maintained. */
-static BUFFERED_STREAM **buffers = (BUFFERED_STREAM **)NULL;
-static int nbuffers;
+                                                            
+                    
 
 #define ALLOCATE_BUFFERS(n) \
 	do { if ((n) >= nbuffers) allocate_buffers (n); } while (0)
 
 /* Make sure `buffers' has at least N elements. */
-static void
-allocate_buffers (int n)
+       void
+Bash::allocate_buffers (int n)
 {
    int i, orig_nbuffers;
 
@@ -172,8 +172,8 @@ allocate_buffers (int n)
 
 /* Construct and return a BUFFERED_STREAM corresponding to file descriptor
    FD, using BUFFER. */
-static BUFFERED_STREAM *
-make_buffered_stream (int fd, char *buffer, size_t bufsize)
+       BUFFERED_STREAM *
+Bash::make_buffered_stream (int fd, char *buffer, size_t bufsize)
 {
   BUFFERED_STREAM *bp;
 
@@ -193,8 +193,8 @@ make_buffered_stream (int fd, char *buffer, size_t bufsize)
 }
 
 /* Allocate a new BUFFERED_STREAM, copy BP to it, and return the new copy. */
-static BUFFERED_STREAM *
-copy_buffered_stream (BUFFERED_STREAM *bp)
+       BUFFERED_STREAM *
+Bash::copy_buffered_stream (BUFFERED_STREAM *bp)
 {
   BUFFERED_STREAM *nbp;
 
@@ -207,7 +207,7 @@ copy_buffered_stream (BUFFERED_STREAM *bp)
 }
 
 int
-set_bash_input_fd (int fd)
+Bash::set_bash_input_fd (int fd)
 {
   if (bash_input.type == st_bstream)
     bash_input.location.buffered_fd = fd;
@@ -217,7 +217,7 @@ set_bash_input_fd (int fd)
 }
 
 int
-fd_is_bash_input (int fd)
+Bash::fd_is_bash_input (int fd)
 {
   if (bash_input.type == st_bstream && bash_input.location.buffered_fd == fd)
     return 1;
@@ -231,7 +231,7 @@ fd_is_bash_input (int fd)
    NEW_FD is -1, a new file descriptor is allocated with fcntl.  The new
    file descriptor is returned on success, -1 on error. */
 int
-save_bash_input (int fd, int new_fd)
+Bash::save_bash_input (int fd, int new_fd)
 {
   int nfd;
 
@@ -296,7 +296,7 @@ save_bash_input (int fd, int new_fd)
    fd 0, sync_buffered_stream is used instead, to cooperate with input
    redirection (look at redir.c:add_undo_redirect()). */
 int
-check_bash_input (int fd)
+Bash::check_bash_input (int fd)
 {
   int nfd;
 
@@ -318,7 +318,7 @@ check_bash_input (int fd)
    BUFFERS[fd1] is copied to BUFFERS[fd2].  This is called by the
    redirect code for constructs like 4<&0 and 3</etc/rc.local. */
 int
-duplicate_buffered_stream (int fd1, int fd2)
+Bash::duplicate_buffered_stream (int fd1, int fd2)
 {
   int is_bash_input, m;
 
@@ -373,7 +373,7 @@ duplicate_buffered_stream (int fd1, int fd2)
    corresponding to it.  If something is wrong and the file descriptor
    is invalid, return a NULL stream. */
 BUFFERED_STREAM *
-fd_to_buffered_stream (int fd)
+Bash::fd_to_buffered_stream (int fd)
 {
   char *buffer;
   size_t size;
@@ -395,7 +395,7 @@ fd_to_buffered_stream (int fd)
 
 /* Return a buffered stream corresponding to FILE, a file name. */
 BUFFERED_STREAM *
-open_buffered_stream (char *file)
+Bash::open_buffered_stream (char *file)
 {
   int fd;
 
@@ -406,7 +406,7 @@ open_buffered_stream (char *file)
 /* Deallocate a buffered stream and free up its resources.  Make sure we
    zero out the slot in BUFFERS that points to BP. */
 void
-free_buffered_stream (BUFFERED_STREAM *bp)
+Bash::free_buffered_stream (BUFFERED_STREAM *bp)
 {
   int n;
 
@@ -423,7 +423,7 @@ free_buffered_stream (BUFFERED_STREAM *bp)
 /* Close the file descriptor associated with BP, a buffered stream, and free
    up the stream.  Return the status of closing BP's file descriptor. */
 int
-close_buffered_stream (BUFFERED_STREAM *bp)
+Bash::close_buffered_stream (BUFFERED_STREAM *bp)
 {
   int fd;
 
@@ -439,7 +439,7 @@ close_buffered_stream (BUFFERED_STREAM *bp)
 /* Deallocate the buffered stream associated with file descriptor FD, and
    close FD.  Return the status of the close on FD. */
 int
-close_buffered_fd (int fd)
+Bash::close_buffered_fd (int fd)
 {
   if (fd < 0)
     {
@@ -454,7 +454,7 @@ close_buffered_fd (int fd)
 /* Make the BUFFERED_STREAM associated with buffers[FD] be BP, and return
    the old BUFFERED_STREAM. */
 BUFFERED_STREAM *
-set_buffered_stream (int fd, BUFFERED_STREAM *bp)
+Bash::set_buffered_stream (int fd, BUFFERED_STREAM *bp)
 {
   BUFFERED_STREAM *ret;
 
@@ -465,13 +465,13 @@ set_buffered_stream (int fd, BUFFERED_STREAM *bp)
 
 /* Return the BUFFERED_STREAM associated with FD, if any. */
 BUFFERED_STREAM *
-get_buffered_stream (int fd)
+Bash::get_buffered_stream (int fd)
 {
   return (buffers && fd < nbuffers) ? buffers[fd] : (BUFFERED_STREAM *)0;
 }
 
 int
-fd_berror (int fd)
+Bash::fd_berror (int fd)
 {
   BUFFERED_STREAM *bp;
 
@@ -480,8 +480,8 @@ fd_berror (int fd)
 }
 
 /* Read a buffer full of characters from BP, a buffered stream. */
-static int
-b_fill_buffer (BUFFERED_STREAM *bp)
+       int
+Bash::b_fill_buffer (BUFFERED_STREAM *bp)
 {
   ssize_t nr;
   off_t o;
@@ -532,8 +532,8 @@ b_fill_buffer (BUFFERED_STREAM *bp)
 		: bp->b_buffer[bp->b_inputp++] & 0xFF
 
 /* Push C back onto buffered stream BP. */
-static int
-bufstream_ungetc(int c, BUFFERED_STREAM *bp)
+       int
+Bash::bufstream_ungetc(int c, BUFFERED_STREAM *bp)
 {
   if (c == EOF || bp == 0 || bp->b_inputp == 0)
     return (EOF);
@@ -545,7 +545,7 @@ bufstream_ungetc(int c, BUFFERED_STREAM *bp)
 /* Seek backwards on file BFD to synchronize what we've read so far
    with the underlying file pointer. */
 int
-sync_buffered_stream (int bfd)
+Bash::sync_buffered_stream (int bfd)
 {
   BUFFERED_STREAM *bp;
   off_t chars_left;
@@ -561,7 +561,7 @@ sync_buffered_stream (int bfd)
 }
 
 int
-buffered_getchar (void)
+Bash::buffered_getchar (void)
 {
   CHECK_TERMSIG;
 
@@ -580,14 +580,14 @@ buffered_getchar (void)
 }
 
 int
-buffered_ungetchar (int c)
+Bash::buffered_ungetchar (int c)
 {
   return (bufstream_ungetc (c, buffers[bash_input.location.buffered_fd]));
 }
 
 /* Make input come from file descriptor BFD through a buffered stream. */
 void
-with_input_from_buffered_stream (int bfd, char *name)
+Bash::with_input_from_buffered_stream (int bfd, char *name)
 {
   INPUT_STREAM location;
   BUFFERED_STREAM *bp;
@@ -595,6 +595,6 @@ with_input_from_buffered_stream (int bfd, char *name)
   location.buffered_fd = bfd;
   /* Make sure the buffered stream exists. */
   bp = fd_to_buffered_stream (bfd);
-  init_yy_io (bp == 0 ? return_EOF : buffered_getchar,
-	      buffered_ungetchar, st_bstream, name, location);
+  init_yy_io (bp == 0 ? &Bash::return_EOF : &Bash::buffered_getchar,
+	      &Bash::buffered_ungetchar, st_bstream, name, location);
 }

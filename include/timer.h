@@ -1,3 +1,5 @@
+#ifndef _TIMER_H
+#define _TIMER_H
 /* timer.h -- data structures used by the shell timers in lib/sh/timers.c */
 
 /* Copyright (C) 2021 Free Software Foundation, Inc.
@@ -62,3 +64,5 @@ extern int shtimer_chktimeout (sh_timer *);
 
 extern int shtimer_select (sh_timer *);
 extern int shtimer_alrm (sh_timer *);
+
+#endif

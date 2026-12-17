@@ -53,7 +53,7 @@ Returns the status of the last command executed in FILENAME; fails if
 FILENAME cannot be read.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "../bashtypes.h"
 #include "posixstat.h"
@@ -79,18 +79,18 @@ $END
 #include "../trap.h"
 
 #if !defined (errno)
-extern int errno;
+                 
 #endif /* !errno */
 
-static void uw_maybe_pop_dollar_vars (void *);
+                                              
 
 /* If non-zero, `.' uses $PATH to look up the script to be sourced when -p is
    not supplied. */
-int source_uses_path = 1;
+                         
 
 /* If non-zero, `.' looks in the current directory if the filename argument
    is not found in the $PATH. */
-int source_searches_cwd = 1;
+                            
 
 /* If this . script is supplied arguments, we save the dollar vars and
    replace them with the script arguments for the duration of the script's
@@ -98,8 +98,8 @@ int source_searches_cwd = 1;
    what we saved.  If the dollar vars are changed in the script, and we are
    not executing a shell function, we leave the new values alone and free
    the saved values. */
-static void
-uw_maybe_pop_dollar_vars (void *ignore)
+       void
+Bash::uw_maybe_pop_dollar_vars (void *ignore)
 {
   if (variable_context == 0 && (dollar_vars_changed () & ARGS_SETBLTIN))
     dispose_saved_dollar_vars ();
@@ -116,7 +116,7 @@ uw_maybe_pop_dollar_vars (void *ignore)
    take place in there.  So, I open the file, place it into a large string,
    close the file, and then execute the string. */
 int
-source_builtin (WORD_LIST *list)
+Bash::source_builtin (WORD_LIST *list)
 {
   int result, search_cwd, opt;
   char *filename, *debug_trap, *x, *pathstring;
@@ -191,12 +191,12 @@ source_builtin (WORD_LIST *list)
     }
 
   begin_unwind_frame ((char *)"source");
-  add_unwind_protect (xfree, filename);
+  add_unwind_protect (&Bash::xfree, filename);
 
   if (list->next)
     {
       push_dollar_vars ();
-      add_unwind_protect (uw_maybe_pop_dollar_vars, NULL);
+      add_unwind_protect (&Bash::uw_maybe_pop_dollar_vars, NULL);
       if (debugging_mode || shell_compatibility_level <= 44)
 	init_bash_argv ();	/* Initialize BASH_ARGV and BASH_ARGC */
       remember_args (list->next, 1);
@@ -212,8 +212,8 @@ source_builtin (WORD_LIST *list)
   if (debug_trap && function_trace_mode == 0)
     {
       debug_trap = savestring (debug_trap);
-      add_unwind_protect (xfree, debug_trap);
-      add_unwind_protect (uw_maybe_set_debug_trap, debug_trap);
+      add_unwind_protect (&Bash::xfree, debug_trap);
+      add_unwind_protect (&Bash::uw_maybe_set_debug_trap, debug_trap);
       restore_default_signal (DEBUG_TRAP);
     }
 

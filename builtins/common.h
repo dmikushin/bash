@@ -1,3 +1,5 @@
+#pragma once
+class Bash;
 /* common.h -- extern declarations for functions defined in common.c. */
 
 /* Copyright (C) 1993-2022 Free Software Foundation, Inc.
@@ -132,9 +134,9 @@ extern int display_signal_list (WORD_LIST *, int);
 /* It's OK to declare a function as returning a Function * without
    providing a definition of what a `Function' is. */
 extern struct builtin *builtin_address_internal (const char *, int);
-extern sh_builtin_func_t *find_shell_builtin (const char *);
-extern sh_builtin_func_t *builtin_address (const char *);
-extern sh_builtin_func_t *find_special_builtin (const char *);
+extern sh_builtin_func_t find_shell_builtin (const char *);
+extern sh_builtin_func_t builtin_address (const char *);
+extern sh_builtin_func_t find_special_builtin (const char *);
 extern void initialize_shell_builtins (void);
 
 #if defined (ARRAY_VARS)
@@ -226,8 +228,8 @@ extern int force_execute_file (const char *, int);
 extern int source_file (const char *, int);
 
 /* variables from common.c */
-extern sh_builtin_func_t *this_shell_builtin;
-extern sh_builtin_func_t *last_shell_builtin;
+extern sh_builtin_func_t this_shell_builtin;
+extern sh_builtin_func_t last_shell_builtin;
 
 extern SHELL_VAR *builtin_bind_variable (char *, char *, int);
 extern SHELL_VAR *builtin_bind_var_to_int (char *, intmax_t, int);

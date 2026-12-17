@@ -24,7 +24,7 @@
 #  define _GNU_SOURCE 1
 #endif
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <bashansi.h>
 
@@ -57,11 +57,11 @@ extern char *strchrnul (const char *, int);
 /* On some locales (ex. ja_JP.sjis), mbsrtowc doesn't convert 0x5c to U<0x5c>.
    So, this function is made for converting 0x5c to U<0x5c>. */
 
-static mbstate_t local_state;
-static int local_state_use = 0;
+                             
+                               
 
 size_t
-xmbsrtowcs (wchar_t *dest, const char **src, size_t len, mbstate_t *pstate)
+Bash::xmbsrtowcs (wchar_t *dest, const char **src, size_t len, mbstate_t *pstate)
 {
   mbstate_t *ps;
   size_t mblength, wclength, n;
@@ -146,8 +146,8 @@ xmbsrtowcs (wchar_t *dest, const char **src, size_t len, mbstate_t *pstate)
    Fast multiple-character version of xdupmbstowcs used when the indices are
    not required and mbsnrtowcs is available. */
 
-static size_t
-xdupmbstowcs2 (wchar_t **destp, const char *src)
+       size_t
+Bash::xdupmbstowcs2 (wchar_t **destp, const char *src)
 {
   const char *p;	/* Conversion start position of src */
   wchar_t *wsbuf;	/* Buffer for wide characters. */
@@ -270,7 +270,7 @@ xdupmbstowcs2 (wchar_t **destp, const char *src)
    of DESTP and INDICESP are NULL. */
 
 size_t
-xdupmbstowcs (wchar_t **destp, char ***indicesp, const char *src)
+Bash::xdupmbstowcs (wchar_t **destp, char ***indicesp, const char *src)
 {
   const char *p;	/* Conversion start position of src */
   wchar_t wc;		/* Created wide character by conversion */
@@ -417,7 +417,7 @@ xdupmbstowcs (wchar_t **destp, char ***indicesp, const char *src)
 /* Convert wide character string *SRCP to a multibyte character string and
    store the result in DEST. Store at most LEN bytes in DEST. */
 size_t
-xwcsrtombs (char *dest, const wchar_t **srcp, size_t len, mbstate_t *ps)
+Bash::xwcsrtombs (char *dest, const wchar_t **srcp, size_t len, mbstate_t *ps)
 {
   const wchar_t *src;
   size_t cur_max;			/* XXX - locale_cur_max */

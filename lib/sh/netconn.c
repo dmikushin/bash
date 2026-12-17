@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <bashtypes.h>
 #if ! defined(_MINIX) && defined (HAVE_SYS_FILE_H)
@@ -41,7 +41,7 @@
 
 /* Is FD a socket or network connection? */
 int
-isnetconn (int fd)
+Bash::isnetconn (int fd)
 {
 #if defined (HAVE_SYS_SOCKET_H) && defined (HAVE_GETPEERNAME) && !defined (SVR4_2) && !defined (__BEOS__)
   int rv;

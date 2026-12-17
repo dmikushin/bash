@@ -19,7 +19,7 @@
 */
 
 #if defined (HAVE_CONFIG_H)
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #if defined (HAVE_UNISTD_H)
@@ -74,8 +74,8 @@ extern char *substring (const char *, size_t, size_t);
 #endif
 
 #if defined (HANDLE_MULTIBYTE)
-static wchar_t
-cval (char *s, int i, int l)
+       wchar_t
+Bash::cval (char *s, int i, int l)
 {
   size_t tmp;
   wchar_t wc;
@@ -96,7 +96,7 @@ cval (char *s, int i, int l)
 /* Modify the case of characters in STRING matching PAT based on the value of
    FLAGS.  If PAT is null, modify the case of each character */
 char *
-sh_modcase (const char *string, char *pat, int flags)
+Bash::sh_modcase (const char *string, char *pat, int flags)
 {
   int start, next, end, retind;
   int inword, c, nc, nop, match, usewords;

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_TIMEVAL)
 
@@ -35,7 +35,7 @@ extern int locale_decpoint (void);
 #include <stdio.h>
 
 struct timeval *
-difftimeval (struct timeval *d, struct timeval *t1, struct timeval *t2)
+Bash::difftimeval (struct timeval *d, struct timeval *t1, struct timeval *t2)
 {
   d->tv_sec = t2->tv_sec - t1->tv_sec;
   d->tv_usec = t2->tv_usec - t1->tv_usec;
@@ -53,7 +53,7 @@ difftimeval (struct timeval *d, struct timeval *t1, struct timeval *t2)
 }
 
 struct timeval *
-addtimeval (struct timeval *d, struct timeval *t1, struct timeval *t2)
+Bash::addtimeval (struct timeval *d, struct timeval *t1, struct timeval *t2)
 {
   d->tv_sec = t1->tv_sec + t2->tv_sec;
   d->tv_usec = t1->tv_usec + t2->tv_usec;
@@ -66,7 +66,7 @@ addtimeval (struct timeval *d, struct timeval *t1, struct timeval *t2)
 }
 
 struct timeval *
-multimeval (struct timeval *d, int m)
+Bash::multimeval (struct timeval *d, int m)
 {
   time_t t;
 
@@ -77,7 +77,7 @@ multimeval (struct timeval *d, int m)
 }
 
 struct timeval *
-divtimeval (struct timeval *d, int m)
+Bash::divtimeval (struct timeval *d, int m)
 {
   time_t t;
 
@@ -90,7 +90,7 @@ divtimeval (struct timeval *d, int m)
 /* Do "cpu = ((user + sys) * 10000) / real;" with timevals.
    Barely-tested code from Deven T. Corzine <deven@ties.org>. */
 int
-timeval_to_cpu (struct timeval *rt, struct timeval *ut, struct timeval *st)
+Bash::timeval_to_cpu (struct timeval *rt, struct timeval *ut, struct timeval *st)
 {
   struct timeval t1, t2;
    int i;
@@ -129,7 +129,7 @@ timeval_to_cpu (struct timeval *rt, struct timeval *ut, struct timeval *st)
    is 10000000, this just returns the tv_usec field. This does rounding on
    the fractional part, not just truncation to three places. */
 void
-timeval_to_secs (struct timeval *tvp, time_t *sp, long *sfp, int maxval)
+Bash::timeval_to_secs (struct timeval *tvp, time_t *sp, long *sfp, int maxval)
 {
   int rest;
 
@@ -155,7 +155,7 @@ timeval_to_secs (struct timeval *tvp, time_t *sp, long *sfp, int maxval)
 /* Print the contents of a struct timeval * in a standard way to stdio
    stream FP.  */
 void
-print_timeval (FILE *fp, struct timeval *tvp)
+Bash::print_timeval (FILE *fp, struct timeval *tvp)
 {
   time_t timestamp;
   long minutes;

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "bashansi.h"
 
@@ -50,16 +50,16 @@
    don't discard the upper 32 bits of the value, if present. */
 #define HASH_BUCKET(s, t, h) (((h) = hash_string (s)) & ((t)->nbuckets - 1))
 
-static BUCKET_CONTENTS *copy_bucket_array (BUCKET_CONTENTS *, sh_copy_func_t *);
+                                                                                
 
-static void hash_rehash (HASH_TABLE *, int);
-static void hash_grow (HASH_TABLE *);
-static void hash_shrink (HASH_TABLE *);
+                                            
+                                     
+                                       
 
 /* Make a new hash table with BUCKETS number of buckets.  Initialize
    each slot in the table to NULL. */
 HASH_TABLE *
-hash_create (int buckets)
+Bash::hash_create (int buckets)
 {
   HASH_TABLE *new_table;
    int i;
@@ -80,15 +80,15 @@ hash_create (int buckets)
 }
 
 int
-hash_size (HASH_TABLE *table)
+Bash::hash_size (HASH_TABLE *table)
 {
   return (HASH_ENTRIES(table));
 }
 
 /* Copy a hash table bucket array. Call (*cpdata) to copy the data from
    each element. */
-static BUCKET_CONTENTS *
-copy_bucket_array (BUCKET_CONTENTS *ba, sh_copy_func_t *cpdata)
+       BUCKET_CONTENTS *
+Bash::copy_bucket_array (BUCKET_CONTENTS *ba, sh_copy_func_t cpdata)
 {
   BUCKET_CONTENTS *new_bucket, *n, *e;
 
@@ -109,7 +109,7 @@ copy_bucket_array (BUCKET_CONTENTS *ba, sh_copy_func_t *cpdata)
         }
 
       n->key = savestring (e->key);
-      n->data = e->data ? (cpdata ? (*cpdata) (e->data) : savestring ((char *)e->data))
+      n->data = e->data ? (cpdata ? (this->*cpdata) (e->data) : savestring ((char *)e->data))
 			: NULL;
       n->khash = e->khash;
       n->times_found = e->times_found;
@@ -119,8 +119,8 @@ copy_bucket_array (BUCKET_CONTENTS *ba, sh_copy_func_t *cpdata)
   return new_bucket;  
 }
 
-static void
-hash_rehash (HASH_TABLE *table, int nsize)
+       void
+Bash::hash_rehash (HASH_TABLE *table, int nsize)
 {
   int osize, i, j;
   BUCKET_CONTENTS **old_bucket_array, *item, *next;
@@ -150,8 +150,8 @@ hash_rehash (HASH_TABLE *table, int nsize)
   free (old_bucket_array);
 }
 
-static void
-hash_grow (HASH_TABLE *table)
+       void
+Bash::hash_grow (HASH_TABLE *table)
 {
   int nsize;
 
@@ -160,8 +160,8 @@ hash_grow (HASH_TABLE *table)
     hash_rehash (table, nsize);
 }
 
-static void
-hash_shrink (HASH_TABLE *table)
+       void
+Bash::hash_shrink (HASH_TABLE *table)
 {
   int nsize;
 
@@ -171,7 +171,7 @@ hash_shrink (HASH_TABLE *table)
 
 /* Copy an entire hash table. (*cpdata) copies the data in each element. */
 HASH_TABLE *
-hash_copy (HASH_TABLE *table, sh_copy_func_t *cpdata)
+Bash::hash_copy (HASH_TABLE *table, sh_copy_func_t cpdata)
 {
   HASH_TABLE *new_table;
   int i;
@@ -205,7 +205,7 @@ FNV_PRIME	1099511628211
 /* The `khash' check below requires that strings that compare equally with
    strcmp hash to the same value. */
 unsigned int
-hash_string (const char *s)
+Bash::hash_string (const char *s)
 {
    unsigned int i;
 
@@ -225,7 +225,7 @@ hash_string (const char *s)
    for STRING.  TABLE is a pointer to a HASH_TABLE. */
 
 int
-hash_bucket (const char *string, HASH_TABLE *table)
+Bash::hash_bucket (const char *string, HASH_TABLE *table)
 {
   unsigned int h;
 
@@ -235,7 +235,7 @@ hash_bucket (const char *string, HASH_TABLE *table)
 /* Return a pointer to the hashed item.  If the HASH_CREATE flag is passed,
    create a new hash table entry for STRING, otherwise return NULL. */
 BUCKET_CONTENTS *
-hash_search (const char *string, HASH_TABLE *table, int flags)
+Bash::hash_search (const char *string, HASH_TABLE *table, int flags)
 {
   BUCKET_CONTENTS *list;
   int bucket;
@@ -284,7 +284,7 @@ hash_search (const char *string, HASH_TABLE *table, int flags)
    The item removed is returned, so you can free its contents.  If
    the item isn't in this table NULL is returned. */
 BUCKET_CONTENTS *
-hash_remove (const char *string, HASH_TABLE *table, int flags)
+Bash::hash_remove (const char *string, HASH_TABLE *table, int flags)
 {
   int bucket;
   BUCKET_CONTENTS *prev, *temp;
@@ -315,7 +315,7 @@ hash_remove (const char *string, HASH_TABLE *table, int flags)
 /* Create an entry for STRING, in TABLE.  If the entry already
    exists, then return it (unless the HASH_NOSRCH flag is set). */
 BUCKET_CONTENTS *
-hash_insert (char *string, HASH_TABLE *table, int flags)
+Bash::hash_insert (char *string, HASH_TABLE *table, int flags)
 {
   BUCKET_CONTENTS *item;
   int bucket;
@@ -353,7 +353,7 @@ hash_insert (char *string, HASH_TABLE *table, int flags)
    is a function to call to dispose of a hash item's data.  Otherwise,
    free() is called. */
 void
-hash_flush (HASH_TABLE *table, sh_free_func_t *free_data)
+Bash::hash_flush (HASH_TABLE *table, sh_free_func_t free_data)
 {
   int i;
    BUCKET_CONTENTS *bucket, *item;
@@ -371,7 +371,7 @@ hash_flush (HASH_TABLE *table, sh_free_func_t *free_data)
 	  bucket = bucket->next;
 
 	  if (free_data)
-	    (*free_data) (item->data);
+	    (this->*free_data) (item->data);
 	  else
 	    free (item->data);
 	  free (item->key);
@@ -385,7 +385,7 @@ hash_flush (HASH_TABLE *table, sh_free_func_t *free_data)
 
 /* Free the hash table pointed to by TABLE. */
 void
-hash_dispose (HASH_TABLE *table)
+Bash::hash_dispose (HASH_TABLE *table)
 {
   free (table->bucket_array);
   free (table);
@@ -394,7 +394,7 @@ hash_dispose (HASH_TABLE *table)
 /* Call (*FUNC) for each element in TABLE. If FUNC returns < 0, abort the
    walk. */
 void
-hash_walk (HASH_TABLE *table, hash_wfunc *func)
+Bash::hash_walk (HASH_TABLE *table, hash_wfunc func)
 {
    int i;
   BUCKET_CONTENTS *item;
@@ -405,7 +405,7 @@ hash_walk (HASH_TABLE *table, hash_wfunc *func)
   for (i = 0; i < table->nbuckets; i++)
     {
       for (item = hash_items (i, table); item; item = item->next)
-	if ((*func) (item) < 0)
+	if ((this->*func) (item) < 0)
 	  return;
     }
 }
@@ -510,8 +510,8 @@ main (int c, char **v)
 
   hash_pstats (table, "hash test");
 
-  ntable = hash_copy (table, (sh_string_func_t *)NULL);
-  hash_flush (table, (sh_free_func_t *)NULL);
+  ntable = hash_copy (table, (sh_string_func_t )NULL);
+  hash_flush (table, (sh_free_func_t )NULL);
   hash_pstats (ntable, "hash copy test");
 
   exit (0);

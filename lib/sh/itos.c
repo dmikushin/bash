@@ -19,7 +19,7 @@
 */
 
 #ifdef HAVE_CONFIG_H
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #if defined (HAVE_UNISTD_H)
@@ -30,7 +30,7 @@
 #include "shell.h"
 
 char *
-inttostr (intmax_t i, char *buf, size_t len)
+Bash::inttostr (intmax_t i, char *buf, size_t len)
 {
   return (fmtumax (i, 10, buf, len, 0));
 }
@@ -38,7 +38,7 @@ inttostr (intmax_t i, char *buf, size_t len)
 /* Integer to string conversion.  This conses the string; the
    caller should free it. */
 char *
-itos (intmax_t i)
+Bash::itos (intmax_t i)
 {
   char *p, lbuf[INT_STRLEN_BOUND(intmax_t) + 1];
 
@@ -49,7 +49,7 @@ itos (intmax_t i)
 /* Integer to string conversion.  This conses the string using strdup;
    caller should free it and be prepared to deal with NULL return. */
 char *
-mitos (intmax_t i)
+Bash::mitos (intmax_t i)
 {
   char *p, lbuf[INT_STRLEN_BOUND(intmax_t) + 1];
 
@@ -58,7 +58,7 @@ mitos (intmax_t i)
 }
 
 char *
-uinttostr (uintmax_t i, char *buf, size_t len)
+Bash::uinttostr (uintmax_t i, char *buf, size_t len)
 {
   return (fmtumax (i, 10, buf, len, FL_UNSIGNED));
 }
@@ -66,7 +66,7 @@ uinttostr (uintmax_t i, char *buf, size_t len)
 /* Integer to string conversion.  This conses the string; the
    caller should free it. */
 char *
-uitos (uintmax_t i)
+Bash::uitos (uintmax_t i)
 {
   char *p, lbuf[INT_STRLEN_BOUND(uintmax_t) + 1];
 

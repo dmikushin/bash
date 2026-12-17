@@ -19,7 +19,7 @@ You should have received a copy of the GNU General Public License
 along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 
 $PRODUCES cd.c
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -51,27 +51,27 @@ $PRODUCES cd.c
 #include "bashgetopt.h"
 
 #if !defined (errno)
-extern int errno;
+                 
 #endif /* !errno */
 
-extern const char * const bash_getcwd_errstr;
+                                             
 
-static int bindpwd (int);
-static int setpwd (char *);
-static char *resetpwd (char *);
-static int change_to_directory (char *, int, int);
+                         
+                           
+                               
+                                                  
 
-static int cdxattr (char *, char **);
-static void resetxattr (void);
+                                     
+                              
 
 /* Change this to 1 to get cd spelling correction by default. */
-int cdspelling = 0;
+                   
 
-int cdable_vars;
+                
 
-static int eflag;	/* file scope so bindpwd() can see it */
-static int xattrflag;	/* O_XATTR support for openat */
-static int xattrfd = -1;
+                 	/* file scope so bindpwd() can see it */
+                     	/* O_XATTR support for openat */
+                        
 
 $BUILTIN cd
 $FUNCTION cd_builtin
@@ -114,8 +114,8 @@ Returns 0 if the directory is changed, and if $PWD is set successfully when
 $END
 
 /* Just set $PWD, don't change OLDPWD.  Used by `pwd -P' in posix mode. */
-static int
-setpwd (char *dirname)
+       int
+Bash::setpwd (char *dirname)
 {
   int old_anm;
   SHELL_VAR *tvar;
@@ -132,8 +132,8 @@ setpwd (char *dirname)
   return EXECUTION_SUCCESS;
 }
 
-static int
-bindpwd (int no_symlinks)
+       int
+Bash::bindpwd (int no_symlinks)
 {
   char *dirname, *pwdvar;
   int old_anm, r, canon_failed;
@@ -179,8 +179,8 @@ bindpwd (int no_symlinks)
 
 /* Call get_working_directory to reset the value of
    the_current_working_directory () */
-static char *
-resetpwd (char *caller)
+       char *
+Bash::resetpwd (char *caller)
 {
   char *tdir;
       
@@ -191,8 +191,8 @@ resetpwd (char *caller)
 }
 
 /* return new constructed directory name in *NDIRP */
-static int
-cdxattr (char *dir, char **ndirp)
+       int
+Bash::cdxattr (char *dir, char **ndirp)
 {
 #if defined (O_XATTR)
   int apfd, fd, r, e;
@@ -235,8 +235,8 @@ cdxattr (char *dir, char **ndirp)
 }
 
 /* Clean up the O_XATTR baggage.  Currently only closes xattrfd */
-static void
-resetxattr (void)
+       void
+Bash::resetxattr (void)
 {
 #if defined (O_XATTR)
   if (xattrfd >= 0)
@@ -259,7 +259,7 @@ resetxattr (void)
    so the programming interface is simple, and it handles errors and
    restrictions properly. */
 int
-cd_builtin (WORD_LIST *list)
+Bash::cd_builtin (WORD_LIST *list)
 {
   char *dirname, *cdpath, *path, *temp;
   int path_index, no_symlinks, opt, lflag, e;
@@ -450,11 +450,11 @@ $END
 
 /* Non-zero means that pwd always prints the physical directory, without
    symbolic links. */
-static int verbatim_pwd;
+                        
 
 /* Print the name of the current working directory. */
 int
-pwd_builtin (WORD_LIST *list)
+Bash::pwd_builtin (WORD_LIST *list)
 {
   char *directory;
   int opt, pflag;
@@ -518,8 +518,8 @@ pwd_builtin (WORD_LIST *list)
    getcwd() will eventually be called), or set to a string corresponding
    to the working directory.  Return 1 on success, 0 on failure. */
 
-static int
-change_to_directory (char *newdir, int nolinks, int xattr)
+       int
+Bash::change_to_directory (char *newdir, int nolinks, int xattr)
 {
   char *t, *tdir, *ndir;
   int err, canon_failed, r, ndlen;

@@ -31,7 +31,7 @@ loops.
 Exit Status:
 The exit status is 0 unless N is not greater than or equal to 1.
 $END
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -46,21 +46,21 @@ $END
 #include "../execute_cmd.h"
 #include "common.h"
 
-static int check_loop_level (void);
+                                   
 
 /* The depth of while's and until's. */
-int loop_level = 0;
+                   
 
 /* Non-zero when a "break" instruction is encountered. */
-int breaking = 0;
+                 
 
 /* Non-zero when we have encountered a continue instruction. */
-int continuing = 0;
+                   
 
 /* Set up to break x levels, where x defaults to 1, but can be specified
    as the first argument. */
 int
-break_builtin (WORD_LIST *list)
+Bash::break_builtin (WORD_LIST *list)
 {
   intmax_t newbreak;
 
@@ -105,7 +105,7 @@ $END
 /* Set up to continue x levels, where x defaults to 1, but can be specified
    as the first argument. */
 int
-continue_builtin (WORD_LIST *list)
+Bash::continue_builtin (WORD_LIST *list)
 {
   intmax_t newcont;
 
@@ -137,8 +137,8 @@ continue_builtin (WORD_LIST *list)
 
 /* Return non-zero if a break or continue command would be okay.
    Print an error message if break or continue is meaningless here. */
-static int
-check_loop_level (void)
+       int
+Bash::check_loop_level (void)
 {
 #if defined (BREAK_COMPLAINS)
   if (loop_level == 0 && posixly_correct == 0)

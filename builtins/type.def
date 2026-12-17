@@ -50,7 +50,7 @@ Exit Status:
 Returns success if all of the NAMEs are found; fails if any are not found.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "../bashtypes.h"
 #include "posixstat.h"
@@ -106,7 +106,7 @@ $END
  */
 
 int
-type_builtin (WORD_LIST *list)
+Bash::type_builtin (WORD_LIST *list)
 {
   int dflags, any_failed, opt;
   WORD_LIST *thisp;
@@ -208,7 +208,7 @@ type_builtin (WORD_LIST *list)
  * return after finding it once.
  */
 int
-describe_command (char *command, int dflags)
+Bash::describe_command (char *command, int dflags)
 {
   int found, i, found_file, f, all, skipbuiltin;
   char *full_path, *x, *pathlist;

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -47,12 +47,12 @@
 
 #  include "jobs.h"
 
-static sighandler alrm_catcher (int);
+                                     
 
 /* Read and execute commands until EOF is reached.  This assumes that
    the input source has already been initialized. */
 int
-reader_loop (void)
+Bash::reader_loop (void)
 {
   int our_indirection_level;
   COMMAND * volatile current_command;
@@ -79,7 +79,7 @@ reader_loop (void)
       /* XXX - why do we set this every time through the loop?  And why do
 	 it if SIGINT is trapped in an interactive shell? */
       if (interactive_shell && signal_is_ignored (SIGINT) == 0 && signal_is_trapped (SIGINT) == 0)
-	set_signal_handler (SIGINT, sigint_sighandler);
+	set_signal_handler (SIGINT, bash_tramp_sigint);
 
       if (code != NOT_JUMPED)
 	{
@@ -187,7 +187,7 @@ reader_loop (void)
 
 /* Pretty print shell scripts */
 int
-pretty_print_loop (void)
+Bash::pretty_print_loop (void)
 {
   COMMAND *current_command;
   char *command_to_print;
@@ -227,8 +227,8 @@ pretty_print_loop (void)
   return (EXECUTION_SUCCESS);
 }
 
-static sighandler
-alrm_catcher(int i)
+       sighandler
+Bash::alrm_catcher(int i)
 {
   char *msg;
 
@@ -244,7 +244,7 @@ alrm_catcher(int i)
    Input is read from the current input stream (bash_input).  yyparse
    leaves the parsed command in the global variable GLOBAL_COMMAND. */
 int
-parse_command (void)
+Bash::parse_command (void)
 {
   int r, old_parsing;
 
@@ -276,7 +276,7 @@ parse_command (void)
    is left in the globval variable GLOBAL_COMMAND for use by reader_loop.
    This is where the shell timeout code is executed. */
 int
-read_command (void)
+Bash::read_command (void)
 {
   SHELL_VAR *tmout_var;
   int tmout_len, result;
@@ -299,7 +299,7 @@ read_command (void)
 	  tmout_len = atoi (value_cell (tmout_var));
 	  if (tmout_len > 0)
 	    {
-	      old_alrm = set_signal_handler (SIGALRM, alrm_catcher);
+	      old_alrm = set_signal_handler (SIGALRM, bash_tramp_alrm_catcher);
 	      alarm (tmout_len);
 	    }
 	}

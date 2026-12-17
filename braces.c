@@ -20,7 +20,7 @@
 
 /* Stuff in curly braces gets expanded before all other shell expansions. */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if defined (BRACE_EXPANSION)
 
@@ -80,12 +80,12 @@ extern int asprintf (char **, const char *, ...) __attribute__((__format__ (prin
 /* The character which is used to separate arguments. */
 static const int brace_arg_separator = ',';
 
-static int brace_gobbler (char *, size_t, int *, int *, int);
-static char **expand_amble (char *, size_t, int);
-static char **expand_seqterm (char *, size_t);
-static int valid_seqterm (char *, size_t);
-static char **mkseq (intmax_t, intmax_t, intmax_t, int, size_t);
-static char **array_concat (char **, char **);
+                                                             
+                                                 
+                                              
+                                          
+                                                                
+                                              
 
 #if 0
 static void
@@ -101,7 +101,7 @@ dump_result (a)
 
 /* Return an array of strings; the brace expansion of TEXT. */
 char **
-brace_expand (char *text)
+Bash::brace_expand (char *text)
 {
   int start;
   size_t tlen;
@@ -296,8 +296,8 @@ add_tack:
    text at BRACE_ARG_SEPARATORs into separate strings.  We then brace
    expand each slot which needs it, until there are no more slots which
    need it. */
-static char **
-expand_amble (char *text, size_t tlen, int flags)
+       char **
+Bash::expand_amble (char *text, size_t tlen, int flags)
 {
   char **result, **partial, **tresult;
   char *tem;
@@ -369,8 +369,8 @@ expand_amble (char *text, size_t tlen, int flags)
 #define ST_CHAR	2
 #define ST_ZINT	3
 
-static char **
-mkseq (intmax_t start, intmax_t end, intmax_t incr, int type, size_t width)
+       char **
+Bash::mkseq (intmax_t start, intmax_t end, intmax_t incr, int type, size_t width)
 {
   intmax_t prevn, n, abs_incr;
   size_t nelem, i;
@@ -476,8 +476,8 @@ mkseq (intmax_t start, intmax_t end, intmax_t incr, int type, size_t width)
 }
 
 /* For now. */
-static int
-valid_seqterm (char *text, size_t tlen)
+       int
+Bash::valid_seqterm (char *text, size_t tlen)
 {
   char *t, *lhs, *rhs;
   int lhs_t, rhs_t;
@@ -513,8 +513,8 @@ valid_seqterm (char *text, size_t tlen)
   return 1;
 }
 
-static char **
-expand_seqterm (char *text, size_t tlen)
+       char **
+Bash::expand_seqterm (char *text, size_t tlen)
 {
   char *t, *lhs, *rhs;
   int lhs_t, rhs_t;
@@ -634,8 +634,8 @@ expand_seqterm (char *text, size_t tlen)
 	1) to count as an arg separator, a comma or `..' has to be outside
 	   an inner set of braces.	 
 */
-static int
-brace_gobbler (char *text, size_t tlen, int *indx, int *typep, int satisfy)
+       int
+Bash::brace_gobbler (char *text, size_t tlen, int *indx, int *typep, int satisfy)
 {
   int i, c, quoted, level, commas, pass_next, btype;
 #if defined (SHELL)
@@ -809,8 +809,8 @@ comsub:
    len (arr1) * len (arr2) long.  For convenience, ARR1 (and its contents)
    are free ()'ed.  ARR1 can be NULL, in that case, a new version of ARR2
    is returned. */
-static char **
-array_concat (char **arr1, char **arr2)
+       char **
+Bash::array_concat (char **arr1, char **arr2)
 {
   int i, j, len;
   size_t len1, len2;

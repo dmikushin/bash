@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <bashtypes.h>
 #if defined (HAVE_SYS_PARAM_H)
@@ -48,8 +48,8 @@ extern int errno;
 
 extern char *get_working_directory (const char *);
 
-static inline ssize_t
-_path_readlink (char *path, char *buf, size_t bufsiz)
+              ssize_t
+Bash::_path_readlink (char *path, char *buf, size_t bufsiz)
 {
 #ifdef HAVE_READLINK
   return readlink (path, buf, bufsiz);
@@ -69,7 +69,7 @@ _path_readlink (char *path, char *buf, size_t bufsiz)
  */
 
 char *
-sh_physpath (char *path, int flags)
+Bash::sh_physpath (char *path, int flags)
 {
   char tbuf[PATH_MAX+1], linkbuf[PATH_MAX+1];
   char *result, *p, *q, *qsave, *qbase, *workpath;
@@ -245,7 +245,7 @@ error:
 }
 
 char *
-sh_realpath (const char *pathname, char *resolved)
+Bash::sh_realpath (const char *pathname, char *resolved)
 {
   char *tdir, *wd;
 

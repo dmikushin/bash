@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HANDLE_MULTIBYTE)
 
@@ -59,19 +59,19 @@ extern const char *locale_charset (void);
 extern char *get_locale_var (const char *);
 #endif
 
-extern int locale_utf8locale;
+                            ;
 
-static int u32init = 0;
-static int utf8locale = 0;
+                       
+                          
 #if defined (HAVE_ICONV)
-static iconv_t localconv;
+                         
 #endif
 
 #ifndef HAVE_LOCALE_CHARSET
-static char charsetbuf[40];
+                           
 
-static char *
-stub_charset (void)
+       char *
+Bash::stub_charset (void)
 {
   char *locale, *s, *t;
 
@@ -98,7 +98,7 @@ stub_charset (void)
 #endif
 
 void
-u32reset (void)
+Bash::u32reset (void)
 {
 #if defined (HAVE_ICONV)
   if (u32init && localconv != (iconv_t)-1)
@@ -113,7 +113,7 @@ u32reset (void)
 
 /* u32toascii ? */
 int
-u32tochar (unsigned long x, char *s)
+Bash::u32tochar (unsigned long x, char *s)
 {
   int l;
 
@@ -138,7 +138,7 @@ u32tochar (unsigned long x, char *s)
 }
 
 int
-u32tocesc (u_bits32_t wc, char *s)
+Bash::u32tocesc (u_bits32_t wc, char *s)
 {
   int l;
 
@@ -151,7 +151,7 @@ u32tocesc (u_bits32_t wc, char *s)
 
 /* Convert unsigned 32-bit int to utf-8 character string */
 int
-u32toutf8 (u_bits32_t wc, char *s)
+Bash::u32toutf8 (u_bits32_t wc, char *s)
 {
   int l;
 
@@ -212,7 +212,7 @@ u32toutf8 (u_bits32_t wc, char *s)
 /* Convert a 32-bit unsigned int (unicode) to a UTF-16 string.  Rarely used,
    only if sizeof(wchar_t) == 2. */
 int
-u32toutf16 (u_bits32_t c, wchar_t *s)
+Bash::u32toutf16 (u_bits32_t c, wchar_t *s)
 {
   int l;
 
@@ -236,7 +236,7 @@ u32toutf16 (u_bits32_t c, wchar_t *s)
 /* convert a single unicode-32 character into a multibyte string and put the
    result in S, which must be large enough (at least max(10,MB_LEN_MAX) bytes) */
 int
-u32cconv (unsigned long c, char *s)
+Bash::u32cconv (unsigned long c, char *s)
 {
   wchar_t wc;
   wchar_t ws[3];

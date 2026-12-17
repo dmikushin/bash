@@ -77,7 +77,7 @@ $END
 
 #if !defined (_MINIX)
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "../bashtypes.h"
 #if defined (HAVE_SYS_PARAM_H)
@@ -100,7 +100,7 @@ $END
 #include <chartypes.h>
 
 #if !defined (errno)
-extern int errno;
+                 
 #endif
 
 /* For some reason, HPUX chose to make these definitions visible only if
@@ -142,57 +142,57 @@ extern int errno;
 /* Alternate names */
 
 /* Some systems use RLIMIT_NOFILE, others use RLIMIT_OFILE */
-#if defined (HAVE_RESOURCE) && defined (RLIMIT_OFILE) && !defined (RLIMIT_NOFILE)
-#  define RLIMIT_NOFILE RLIMIT_OFILE
-#endif /* HAVE_RESOURCE && RLIMIT_OFILE && !RLIMIT_NOFILE */
+                                                                                 
+                                    
+                                                            
 
-#if defined (HAVE_RESOURCE) && defined (RLIMIT_POSIXLOCKS) && !defined (RLIMIT_LOCKS)
-#  define RLIMIT_LOCKS RLIMIT_POSIXLOCKS
-#endif /* HAVE_RESOURCE && RLIMIT_POSIXLOCKS && !RLIMIT_LOCKS */
+                                                                                     
+                                        
+                                                                
 
-/* Some systems have these, some do not. */
-#ifdef RLIMIT_FSIZE
-#  define RLIMIT_FILESIZE	RLIMIT_FSIZE
-#else
-#  define RLIMIT_FILESIZE	256
-#endif
+                                           
+                   
+                                      
+     
+                             
+      
 
-#ifndef RLIMIT_PIPESIZE
-#  define RLIMIT_PIPESIZE	257
-#endif
+                       
+                             
+      
 
-#ifdef RLIMIT_NOFILE
-#  define RLIMIT_OPENFILES	RLIMIT_NOFILE
-#else
-#  define RLIMIT_OPENFILES	258
-#endif
+                    
+                                        
+     
+                              
+      
 
-#ifdef RLIMIT_VMEM
-#  define RLIMIT_VIRTMEM	RLIMIT_VMEM
-#  define RLIMIT_VMBLKSZ	1024
-#else
-#  ifdef RLIMIT_AS
-#    define RLIMIT_VIRTMEM	RLIMIT_AS
-#    define RLIMIT_VMBLKSZ	1024
-#  else
-#    define RLIMIT_VIRTMEM	259
-#    define RLIMIT_VMBLKSZ	1
-#  endif
-#endif
+                  
+                                    
+                             
+     
+                  
+                                    
+                               
+       
+                              
+                            
+        
+      
 
-#ifdef RLIMIT_NPROC
-#  define RLIMIT_MAXUPROC	RLIMIT_NPROC
-#else
-#  define RLIMIT_MAXUPROC	260
-#endif
+                   
+                                      
+     
+                             
+      
 
-#if !defined (RLIMIT_PTHREAD) && defined (RLIMIT_NTHR)
-#  define RLIMIT_PTHREAD RLIMIT_NTHR
-#endif
+                                                      
+                                    
+      
 
-#if !defined (RLIM_INFINITY)
-#  define RLIM_INFINITY 0x7fffffff
-#endif
+                            
+                                  
+      
 
 #if !defined (RLIM_SAVED_CUR)
 #  define RLIM_SAVED_CUR RLIM_INFINITY
@@ -207,106 +207,106 @@ extern int errno;
 
 /* "Blocks" are defined as 512 bytes when in Posix mode and 1024 bytes
    otherwise. */
-#define POSIXBLK	-2
+                   
 
-#define BLOCKSIZE(x)	(((x) == POSIXBLK) ? (posixly_correct ? 512 : 1024) : (x))
+                                                                               
 
-static int _findlim (int);
+                          
 
-static int ulimit_internal (int, char *, int, int);
+                                                   
 
-static int get_limit (int, RLIMTYPE *, RLIMTYPE *);
-static int set_limit (int, RLIMTYPE, int);
+                                                   
+                                          
 
-static void printone (int, RLIMTYPE, int);
-static void print_all_limits (int);
+                                          
+                                   
 
-static int set_all_limits (int, RLIMTYPE);
+                                          
 
-static int filesize (RLIMTYPE *);
-static int pipesize (RLIMTYPE *);
-static int getmaxuprc (RLIMTYPE *);
-static int getmaxvm (RLIMTYPE *, RLIMTYPE *);
+                                 
+                                 
+                                   
+                                             
 
-typedef struct {
-  int  option;			/* The ulimit option for this limit. */
-  int  parameter;		/* Parameter to pass to get_limit (). */
-  int  block_factor;		/* Blocking factor for specific limit. */
-  const char * const description;	/* Descriptive string to output. */
-  const char * const units;	/* scale */
-} RESOURCE_LIMITS;
+                
+                                                        
+                                                           
+                                                               
+                                                                     
+                                       
+                  
 
-static RESOURCE_LIMITS limits[] = {
-#ifdef RLIMIT_NPTS
-  { 'P',	RLIMIT_NPTS,  1,	"number of pseudoterminals",	(char *)NULL },
-#endif
-#ifdef RLIMIT_RTTIME
-  { 'R',	RLIMIT_RTTIME,  1,	"real-time non-blocking time",	"microseconds" },
-#endif
-#ifdef RLIMIT_PTHREAD
-  { 'T',	RLIMIT_PTHREAD, 1,	"number of threads",	(char *)NULL },
-#endif
-#ifdef RLIMIT_SBSIZE
-  { 'b',	RLIMIT_SBSIZE,  1,	"socket buffer size",	"bytes" },
-#endif
-#ifdef RLIMIT_CORE
-  { 'c',	RLIMIT_CORE,  POSIXBLK,	"core file size",	"blocks" },
-#endif
-#ifdef RLIMIT_DATA
-  { 'd',	RLIMIT_DATA,  1024,	"data seg size",	"kbytes" },
-#endif
-#ifdef RLIMIT_NICE
-  { 'e',	RLIMIT_NICE,  1,	"scheduling priority",	(char *)NULL },
-#endif
-  { 'f',	RLIMIT_FILESIZE, POSIXBLK,	"file size",		"blocks" },
-#ifdef RLIMIT_SIGPENDING
-  { 'i',	RLIMIT_SIGPENDING, 1,	"pending signals",	(char *)NULL },
-#endif
-#ifdef RLIMIT_KQUEUES
-  { 'k',	RLIMIT_KQUEUES, 1,	"max kqueues",		(char *)NULL },
-#endif
-#ifdef RLIMIT_MEMLOCK
-  { 'l',	RLIMIT_MEMLOCK, 1024,	"max locked memory",	"kbytes" },
-#endif
-#ifdef RLIMIT_RSS
-  { 'm',	RLIMIT_RSS,   1024,	"max memory size",	"kbytes" },
-#endif /* RLIMIT_RSS */
-  { 'n',	RLIMIT_OPENFILES, 1,	"open files",		(char *)NULL},
-  { 'p',	RLIMIT_PIPESIZE, 512,	"pipe size", 		"512 bytes" },
-#ifdef RLIMIT_MSGQUEUE
-  { 'q',	RLIMIT_MSGQUEUE, 1,	"POSIX message queues",	"bytes" },
-#endif
-#ifdef RLIMIT_RTPRIO
-  { 'r',	RLIMIT_RTPRIO,  1,	"real-time priority",	(char *)NULL },
-#endif
-#ifdef RLIMIT_STACK
-  { 's',	RLIMIT_STACK, 1024,	"stack size",		"kbytes" },
-#endif
-#ifdef RLIMIT_CPU
-  { 't',	RLIMIT_CPU,      1,	"cpu time",		"seconds" },
-#endif /* RLIMIT_CPU */
-  { 'u',	RLIMIT_MAXUPROC, 1,	"max user processes",	(char *)NULL },
-#if defined (HAVE_RESOURCE)
-  { 'v',	RLIMIT_VIRTMEM, RLIMIT_VMBLKSZ, "virtual memory", "kbytes" },
-#endif
-#ifdef RLIMIT_SWAP
-  { 'w',	RLIMIT_SWAP,	1024,	"swap size",		"kbytes" },
-#endif
-#ifdef RLIMIT_LOCKS
-  { 'x',	RLIMIT_LOCKS,	1,	"file locks",		(char *)NULL },
-#endif
-  { -1, -1, -1, (char *)NULL, (char *)NULL }
-};
-#define NCMDS	(sizeof(limits) / sizeof(limits[0]))
+                                   
+                  
+                                                                      
+      
+                    
+                                                                            
+      
+                     
+                                                                
+      
+                    
+                                                            
+      
+                  
+                                                              
+      
+                  
+                                                         
+      
+                  
+                                                                
+      
+                                                             
+                        
+                                                                 
+      
+                     
+                                                           
+      
+                     
+                                                               
+      
+                 
+                                                           
+                       
+                                                           
+                                                            
+                      
+                                                               
+      
+                    
+                                                                 
+      
+                   
+                                                       
+      
+                 
+                                                      
+                       
+                                                                  
+                           
+                                                                      
+      
+                  
+                                                     
+      
+                   
+                                                        
+      
+                                            
+  
+                                                  
 
-typedef struct _cmd {
-  int cmd;
-  char *arg;
-} ULCMD;
+                     
+          
+            
+        
 
-static ULCMD *cmdlist;
-static int ncmd;
-static size_t cmdlistsz;
+                      
+                
+                        
 
 #if !defined (HAVE_RESOURCE) && !defined (HAVE_ULIMIT)
 long
@@ -317,8 +317,8 @@ ulimit (int cmd, long newlim)
 }
 #endif /* !HAVE_RESOURCE && !HAVE_ULIMIT */
 
-static int
-_findlim (int opt)
+       int
+Bash::_findlim (int opt)
 {
   int i;
 
@@ -328,12 +328,12 @@ _findlim (int opt)
   return -1;
 }
 
-static char optstring[4 + 2 * NCMDS];
+                                     
 
 /* Report or set limits associated with certain per-process resources.
    See the help documentation in builtins.c for a full description. */
 int
-ulimit_builtin (WORD_LIST *list)
+Bash::ulimit_builtin (WORD_LIST *list)
 {
   char *s;
   int c, limind, mode, opt, all_limits;
@@ -447,8 +447,8 @@ ulimit_builtin (WORD_LIST *list)
   return (sh_chkwrite (EXECUTION_SUCCESS));
 }
 
-static int
-ulimit_internal (int cmd, char *cmdarg, int mode, int multiple)
+       int
+Bash::ulimit_internal (int cmd, char *cmdarg, int mode, int multiple)
 {
   int opt, limind, setting;
   int block_factor;
@@ -516,8 +516,8 @@ ulimit_internal (int cmd, char *cmdarg, int mode, int multiple)
   return (EXECUTION_SUCCESS);
 }
 
-static int
-get_limit (int ind, RLIMTYPE *softlim, RLIMTYPE *hardlim)
+       int
+Bash::get_limit (int ind, RLIMTYPE *softlim, RLIMTYPE *hardlim)
 {
   RLIMTYPE value;
 #if defined (HAVE_RESOURCE)
@@ -575,8 +575,8 @@ get_limit (int ind, RLIMTYPE *softlim, RLIMTYPE *hardlim)
     }
 }
 
-static int
-set_limit (int ind, RLIMTYPE newlim, int mode)
+       int
+Bash::set_limit (int ind, RLIMTYPE newlim, int mode)
 {
 #if defined (HAVE_RESOURCE)
    struct rlimit limit;
@@ -637,8 +637,8 @@ set_limit (int ind, RLIMTYPE newlim, int mode)
     }
 }
 
-static int
-getmaxvm (RLIMTYPE *softlim, RLIMTYPE *hardlim)
+       int
+Bash::getmaxvm (RLIMTYPE *softlim, RLIMTYPE *hardlim)
 {
 #if defined (HAVE_RESOURCE)
   struct rlimit datalim, stacklim;
@@ -659,8 +659,8 @@ getmaxvm (RLIMTYPE *softlim, RLIMTYPE *hardlim)
 #endif /* HAVE_RESOURCE */
 }
 
-static int
-filesize (RLIMTYPE *valuep)
+       int
+Bash::filesize (RLIMTYPE *valuep)
 {
 #if !defined (HAVE_RESOURCE)
   long result;
@@ -678,8 +678,8 @@ filesize (RLIMTYPE *valuep)
 /* The longtime problem here is that PIPE_BUF has atomicity restrictions, and
    is not the true pipe capacity. Only a few systems can retrieve this at
    runtime. */
-static int
-pipesize (RLIMTYPE *valuep)
+       int
+Bash::pipesize (RLIMTYPE *valuep)
 {
 #if defined (HAVE_PATHCONF) && defined (_PC_PIPE_BUF)
   long r;
@@ -712,8 +712,8 @@ pipesize (RLIMTYPE *valuep)
 #endif /* PIPE_BUF */
 }
 
-static int
-getmaxuprc (RLIMTYPE *valuep)
+       int
+Bash::getmaxuprc (RLIMTYPE *valuep)
 {
   long maxchild;
 
@@ -730,8 +730,8 @@ getmaxuprc (RLIMTYPE *valuep)
     }
 }
 
-static void
-print_all_limits (int mode)
+       void
+Bash::print_all_limits (int mode)
 {
   int i;
   RLIMTYPE softlim, hardlim;
@@ -750,8 +750,8 @@ print_all_limits (int mode)
     }
 }
 
-static void
-printone (int limind, RLIMTYPE curlim, int pdesc)
+       void
+Bash::printone (int limind, RLIMTYPE curlim, int pdesc)
 {
   char unitstr[64];
   int factor;

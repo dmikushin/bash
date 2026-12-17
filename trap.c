@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
@@ -69,63 +69,63 @@ extern int errno;
 /* An array of such flags, one for each signal, describing what the
    shell will do with a signal.  DEBUG_TRAP == NSIG; some code below
    assumes this. */
-static int sigmodes[BASH_NSIG];
+                               
 
-static void free_trap_command (int);
-static void change_signal (int, char *);
+                                    
+                                        
 
-static int _run_trap_internal (int, char *);
+                                            
 
-static void free_trap_string (int);
-static void reset_signal (int);
-static void restore_signal (int);
-static void reset_or_restore_signal_handlers (sh_resetsig_func_t *);
-static void reinit_trap (int);
+                                   
+                               
+                                 
+                                                                    
+                              
 
-static void trap_if_untrapped (int, const char *);
+                                                  
 
 /* Variables used here but defined in other files. */
 
-extern volatile int from_return_trap;
-extern int waiting_for_child;
+                                    ;
+                            ;
 
-extern WORD_LIST *subst_assign_varlist;
+                                      ;
 
 /* The list of things to do originally, before we started trapping. */
-SigHandler *original_signals[NSIG];
+                                   
 
 /* For each signal, a slot for a string, which is a command to be
    executed when that signal is received.  The slot can also contain
    DEFAULT_SIG, which means do whatever you were going to do before
    you were so rudely interrupted, or IGNORE_SIG, which says ignore
    this signal. */
-char *trap_list[BASH_NSIG];
+                           
 
 /* A bitmap of signals received for which we have trap handlers. */
-int pending_traps[NSIG];
+                        
 
 /* Set to the number of the signal we're running the trap for + 1.
    Used in execute_cmd.c and builtins/common.c to clean up when
    parse_and_execute does not return normally after executing the
    trap command (e.g., when `return' is executed in the trap command). */
-int running_trap;
+                 
 
 /* The execution context (function/source execution level) when we began
    running this trap command. This is used to determine whether we have
    executed any shell functions or sourced files from the trap action, and
    determines where `return' without arguments gets its return status. */
-int trap_return_context;
+                        
 
 /* Set to last_command_exit_value before running a trap. */
-int trap_saved_exit_value;
+                          
 
 /* The (trapped) signal received while executing in the `wait' builtin */
-int wait_signal_received;
+                         
 
-int trapped_signal_received;
+                            
 
 /* Set to 1 to suppress the effect of `set v' in the DEBUG trap. */
-int suppress_debug_trap_verbose = 0;
+                                    
 
 #define GETORIGSIG(sig) \
   do { \
@@ -147,7 +147,7 @@ int suppress_debug_trap_verbose = 0;
     GETORIGSIG(sig)
 
 void
-initialize_traps (void)
+Bash::initialize_traps (void)
 {
    int i;
 
@@ -216,7 +216,7 @@ trap_handler_string (int sig)
 
 /* Return the print name of this signal. */
 char *
-signal_name (int sig)
+Bash::signal_name (int sig)
 {
   char *ret;
 
@@ -233,7 +233,7 @@ signal_name (int sig)
    then (int)2 is returned.  Return NO_SIG if STRING doesn't
    contain a valid signal descriptor. */
 int
-decode_signal (const char *string, int flags)
+Bash::decode_signal (const char *string, int flags)
 {
   intmax_t sig;
   char *name;
@@ -293,8 +293,8 @@ decode_signal (const char *string, int flags)
   return (NO_SIG);
 }
 
-static char *
-save_bash_trapsig (void)
+       char *
+Bash::save_bash_trapsig (void)
 {
   char *ret;
 
@@ -303,14 +303,14 @@ save_bash_trapsig (void)
   return ret;
 }
 
-static void
-set_bash_trapsig (int sig)
+       void
+Bash::set_bash_trapsig (int sig)
 {
   bind_var_to_int ("BASH_TRAPSIG", sig, 0);
 }
 
-static void
-restore_bash_trapsig (char *oldval)
+       void
+Bash::restore_bash_trapsig (char *oldval)
 {
   if (oldval == 0)
     unbind_variable_noref ("BASH_TRAPSIG");
@@ -322,10 +322,10 @@ restore_bash_trapsig (char *oldval)
 }
 
 /* Non-zero when we catch a trapped signal. */
-static int catch_flag;
+                      
 
 void
-run_pending_traps (void)
+Bash::run_pending_traps (void)
 {
    int sig;
   int x;
@@ -538,7 +538,7 @@ run_pending_traps (void)
 /* Set the private state variables noting that we received a signal SIG
    for which we have a trap set. */
 void
-set_trap_state (int sig)
+Bash::set_trap_state (int sig)
 {
   catch_flag = 1;
   pending_traps[sig]++;
@@ -546,7 +546,7 @@ set_trap_state (int sig)
 }
     
 sighandler
-trap_handler (int sig)
+Bash::trap_handler (int sig)
 {
   int oerrno;
 
@@ -593,12 +593,12 @@ trap_handler (int sig)
 #  if defined (SIGCHLD)
       if (sig != SIGCHLD)
 #  endif /* SIGCHLD */
-      set_signal_handler (sig, trap_handler);
+      set_signal_handler (sig, bash_tramp_trap);
 #endif /* MUST_REINSTALL_SIGHANDLERS */
 
       set_trap_state (sig);
 
-      if (this_shell_builtin && (this_shell_builtin == wait_builtin))
+      if (this_shell_builtin && (this_shell_builtin == &Bash::wait_builtin))
 	{
 	  wait_signal_received = sig;
 	  if (waiting_for_child && wait_intr_flag)
@@ -613,7 +613,7 @@ trap_handler (int sig)
 }
 
 int
-next_pending_trap (int start)
+Bash::next_pending_trap (int start)
 {
    int i;
 
@@ -624,7 +624,7 @@ next_pending_trap (int start)
 }
 
 int
-first_pending_trap (void)
+Bash::first_pending_trap (void)
 {
   return (next_pending_trap (1));
 }
@@ -632,7 +632,7 @@ first_pending_trap (void)
 /* Return > 0 if any of the "real" signals (not fake signals like EXIT) are
    trapped. */
 int
-any_signals_trapped (void)
+Bash::any_signals_trapped (void)
 {
    int i;
 
@@ -643,7 +643,7 @@ any_signals_trapped (void)
 }
 
 void
-clear_pending_traps (void)
+Bash::clear_pending_traps (void)
 {
    int i;
 
@@ -652,7 +652,7 @@ clear_pending_traps (void)
 }
 
 void
-check_signals (void)
+Bash::check_signals (void)
 {
   /* Add any other shell timeouts here */
   check_read_timeout ();	/* set by the read builtin */
@@ -661,7 +661,7 @@ check_signals (void)
 
 /* Convenience functions the rest of the shell can use */
 void
-check_signals_and_traps (void)
+Bash::check_signals_and_traps (void)
 {
   check_signals ();
 
@@ -685,7 +685,7 @@ set_sigchld_trap (const char *command_string)
    reset the disposition to the default and not have the original signal
    accidentally restored, undoing the user's command. */
 void
-uw_maybe_set_sigchld_trap (void *command_string)
+Bash::uw_maybe_set_sigchld_trap (void *command_string)
 {
   if ((sigmodes[SIGCHLD] & SIG_TRAPPED) == 0 && trap_list[SIGCHLD] == (char *)IMPOSSIBLE_TRAP_HANDLER)
     set_signal (SIGCHLD, (const char *)command_string);
@@ -695,7 +695,7 @@ uw_maybe_set_sigchld_trap (void *command_string)
    as a sentinel in run_sigchld_trap and maybe_set_sigchld_trap to see whether
    or not a SIGCHLD trap handler reset SIGCHLD disposition to the default. */
 void
-set_impossible_sigchld_trap (void)
+Bash::set_impossible_sigchld_trap (void)
 {
   restore_default_signal (SIGCHLD);
   change_signal (SIGCHLD, (char *)IMPOSSIBLE_TRAP_HANDLER);
@@ -706,7 +706,7 @@ set_impossible_sigchld_trap (void)
    pending_traps[SIGCHLD] by that amount.  This allows us to still run the
    SIGCHLD trap once for each exited child. */
 void
-queue_sigchld_trap (int nchild)
+Bash::queue_sigchld_trap (int nchild)
 {
   if (nchild > 0)
     {
@@ -718,15 +718,15 @@ queue_sigchld_trap (int nchild)
 #endif /* SIGCHLD */
 
 /* Set a trap for SIG only if SIG is not already trapped. */
-static inline void
-trap_if_untrapped (int sig, const char *command)
+              void
+Bash::trap_if_untrapped (int sig, const char *command)
 {
   if ((sigmodes[sig] & SIG_TRAPPED) == 0)
     set_signal (sig, command);
 }
 
 void
-set_debug_trap (const char *command)
+Bash::set_debug_trap (const char *command)
 {
   set_signal (DEBUG_TRAP, command);
 }
@@ -738,37 +738,37 @@ set_debug_trap (const char *command)
    SIG_TRAPPED will be set and we don't bother restoring the original trap string.
    This is used by both functions and the source builtin. */
 void
-uw_maybe_set_debug_trap (void *command)
+Bash::uw_maybe_set_debug_trap (void *command)
 {
   trap_if_untrapped (DEBUG_TRAP, (const char *)command);
 }
 
 void
-set_error_trap (const char *command)
+Bash::set_error_trap (const char *command)
 {
   set_signal (ERROR_TRAP, command);
 }
 
 void
-uw_set_error_trap (void *command)
+Bash::uw_set_error_trap (void *command)
 {
   set_error_trap ((const char *)command);
 }
 
 void
-uw_maybe_set_error_trap (void *command)
+Bash::uw_maybe_set_error_trap (void *command)
 {
   trap_if_untrapped (ERROR_TRAP, (const char *)command);
 }
 
 void
-set_return_trap (const char *command)
+Bash::set_return_trap (const char *command)
 {
   set_signal (RETURN_TRAP, command);
 }
 
 void
-uw_maybe_set_return_trap (void *command)
+Bash::uw_maybe_set_return_trap (void *command)
 {
   trap_if_untrapped (RETURN_TRAP, (const char *)command);
 }
@@ -785,7 +785,7 @@ set_sigint_trap (const char *command)
    things, like waiting for command substitution or executing commands
    in explicit subshells ( ( cmd ) ), can catch interrupts properly. */
 SigHandler *
-set_sigint_handler (void)
+Bash::set_sigint_handler (void)
 {
   if (sigmodes[SIGINT] & SIG_HARD_IGNORE)
     return ((SigHandler *)SIG_IGN);
@@ -794,33 +794,33 @@ set_sigint_handler (void)
     return ((SigHandler *)set_signal_handler (SIGINT, SIG_IGN)); /* XXX */
 
   else if (sigmodes[SIGINT] & SIG_TRAPPED)
-    return ((SigHandler *)set_signal_handler (SIGINT, trap_handler));
+    return ((SigHandler *)set_signal_handler (SIGINT, bash_tramp_trap));
 
   /* The signal is not trapped, so set the handler to the shell's special
      interrupt handler. Make sure this agrees with code in sig.c and
      builtins/trap.def */
   else if (interactive)	/* XXX - was interactive_shell */
-    return (set_signal_handler (SIGINT, sigint_sighandler));
+    return (set_signal_handler (SIGINT, bash_tramp_sigint));
   else
-    return (set_signal_handler (SIGINT, termsig_sighandler));
+    return (set_signal_handler (SIGINT, bash_tramp_termsig));
 }
 
 /* Return the correct handler for signal SIG according to the values in
    sigmodes[SIG]. */
 SigHandler *
-trap_to_sighandler (int sig)
+Bash::trap_to_sighandler (int sig)
 {
   if (sigmodes[sig] & (SIG_IGNORED|SIG_HARD_IGNORE))
     return (SIG_IGN);
   else if (sigmodes[sig] & SIG_TRAPPED)
-    return (trap_handler);
+    return (bash_tramp_trap);
   else
     return (SIG_DFL);
 }
 
 /* Set SIG to call STRING as a command. */
 void
-set_signal (int sig, const char *string)
+Bash::set_signal (int sig, const char *string)
 {
   sigset_t set, oset;
 
@@ -856,15 +856,15 @@ set_signal (int sig, const char *string)
     {
       BLOCK_SIGNAL (sig, set, oset);
       change_signal (sig, savestring (string));
-      set_signal_handler (sig, trap_handler);
+      set_signal_handler (sig, bash_tramp_trap);
       UNBLOCK_SIGNAL (oset);
     }
   else
     change_signal (sig, savestring (string));
 }
 
-static void
-free_trap_command (int sig)
+       void
+Bash::free_trap_command (int sig)
 {
   if ((sigmodes[sig] & SIG_TRAPPED) && trap_list[sig] &&
       (trap_list[sig] != (char *)IGNORE_SIG) &&
@@ -875,8 +875,8 @@ free_trap_command (int sig)
 
 /* If SIG has a string assigned to it, get rid of it.  Then give it
    VALUE. */
-static void
-change_signal (int sig, char *value)
+       void
+Bash::change_signal (int sig, char *value)
 {
   if ((sigmodes[sig] & SIG_INPROGRESS) == 0)
     free_trap_command (sig);
@@ -892,7 +892,7 @@ change_signal (int sig, char *value)
 }
 
 void
-get_original_signal (int sig)
+Bash::get_original_signal (int sig)
 {
   /* If we aren't sure the of the original value, then get it. */
   if (sig > 0 && sig < NSIG && original_signals[sig] == (SigHandler *)IMPOSSIBLE_TRAP_HANDLER)
@@ -900,7 +900,7 @@ get_original_signal (int sig)
 }
 
 void
-get_all_original_signals (void)
+Bash::get_all_original_signals (void)
 {
    int i;
 
@@ -909,7 +909,7 @@ get_all_original_signals (void)
 }
 
 void
-set_original_signal (int sig, SigHandler *handler)
+Bash::set_original_signal (int sig, SigHandler *handler)
 {
   if (sig > 0 && sig < NSIG && original_signals[sig] == (SigHandler *)IMPOSSIBLE_TRAP_HANDLER)
     SETORIGSIG (sig, handler);
@@ -920,7 +920,7 @@ set_original_signal (int sig, SigHandler *handler)
    from trap_builtin (), which takes care to restore the handlers for
    the signals the shell treats specially. */
 void
-restore_default_signal (int sig)
+Bash::restore_default_signal (int sig)
 {
   if (SPECIAL_TRAP (sig))
     {
@@ -974,7 +974,7 @@ restore_default_signal (int sig)
 
 /* Make this signal be ignored. */
 void
-ignore_signal (int sig)
+Bash::ignore_signal (int sig)
 {
   if (SPECIAL_TRAP (sig) && ((sigmodes[sig] & SIG_IGNORED) == 0))
     {
@@ -1009,7 +1009,7 @@ ignore_signal (int sig)
    the command to be executed includes an "exit".  This is why we have
    to provide our own place for top_level to jump to. */
 int
-run_exit_trap (void)
+Bash::run_exit_trap (void)
 {
   char *trap_command;
   char *old_trapsig;
@@ -1080,7 +1080,7 @@ run_exit_trap (void)
 }
 
 void
-run_trap_cleanup (int sig)
+Bash::run_trap_cleanup (int sig)
 {
   /* XXX - should we clean up trap_list[sig] == IMPOSSIBLE_TRAP_HANDLER? */
   sigmodes[sig] &= ~(SIG_INPROGRESS|SIG_CHANGED);
@@ -1090,8 +1090,8 @@ run_trap_cleanup (int sig)
 
 /* Run a trap command for SIG.  SIG is one of the signals the shell treats
    specially.  Returns the exit status of the executed trap command list. */
-static int
-_run_trap_internal (int sig, char *tag)
+       int
+Bash::_run_trap_internal (int sig, char *tag)
 {
   char *trap_command, *old_trap;
   char *old_trapsig;
@@ -1241,7 +1241,7 @@ _run_trap_internal (int sig, char *tag)
 }
 
 int
-run_debug_trap (void)
+Bash::run_debug_trap (void)
 {
   int trap_exit_value, old_verbose;
   pid_t save_pgrp;
@@ -1280,14 +1280,14 @@ run_debug_trap (void)
 }
 
 void
-run_error_trap (void)
+Bash::run_error_trap (void)
 {
   if ((sigmodes[ERROR_TRAP] & SIG_TRAPPED) && ((sigmodes[ERROR_TRAP] & SIG_IGNORED) == 0) && (sigmodes[ERROR_TRAP] & SIG_INPROGRESS) == 0)
     _run_trap_internal (ERROR_TRAP, (char *)"error trap");
 }
 
 void
-run_return_trap (void)
+Bash::run_return_trap (void)
 {
   int old_exit_value;
 
@@ -1308,7 +1308,7 @@ run_return_trap (void)
    declared here to localize the trap functions. */
 /* WILL_THROW indicates whether we're run from throw_to_top_level */
 void
-run_interrupt_trap (int will_throw)
+Bash::run_interrupt_trap (int will_throw)
 {
   if (will_throw && running_trap > 0)
     run_trap_cleanup (running_trap - 1);
@@ -1325,7 +1325,7 @@ run_interrupt_trap (int will_throw)
    reset_or_restore_signal_handlers and not change the disposition of signals
    that are set to be ignored. */
 void
-free_trap_strings (void)
+Bash::free_trap_strings (void)
 {
    int i;
 
@@ -1347,8 +1347,8 @@ free_trap_strings (void)
 
 /* Free a trap command string associated with SIG without changing signal
    disposition.  Intended to be called from free_trap_strings()  */
-static void
-free_trap_string (int sig)
+       void
+Bash::free_trap_string (int sig)
 {
   change_signal (sig, (char *)DEFAULT_SIG);
   sigmodes[sig] &= ~SIG_TRAPPED;		/* XXX - SIG_INPROGRESS? */
@@ -1356,8 +1356,8 @@ free_trap_string (int sig)
 
 /* Reset the handler for SIG to the original value but leave the trap string
    in place. */
-static void
-reset_signal (int sig)
+       void
+Bash::reset_signal (int sig)
 {
 #if 1
   /* If we have a trapped signal that was previously ignored because it was
@@ -1374,8 +1374,8 @@ reset_signal (int sig)
 
 /* Set the handler signal SIG to the original and free any trap
    command associated with it. */
-static void
-restore_signal (int sig)
+       void
+Bash::restore_signal (int sig)
 {
 #if 1
   /* If we have a trapped signal that was previously ignored because it was
@@ -1391,8 +1391,8 @@ restore_signal (int sig)
   sigmodes[sig] &= ~SIG_TRAPPED;
 }
 
-static void
-reset_or_restore_signal_handlers (sh_resetsig_func_t *reset)
+       void
+Bash::reset_or_restore_signal_handlers (sh_resetsig_func_t reset)
 {
    int i;
 
@@ -1400,7 +1400,7 @@ reset_or_restore_signal_handlers (sh_resetsig_func_t *reset)
   if (sigmodes[EXIT_TRAP] & SIG_TRAPPED)
     {
       sigmodes[EXIT_TRAP] &= ~SIG_TRAPPED;	/* XXX - SIG_INPROGRESS? */
-      if (reset != reset_signal)
+      if (reset != &Bash::reset_signal)
 	{
 	  free_trap_command (EXIT_TRAP);
 	  trap_list[EXIT_TRAP] = (char *)NULL;
@@ -1414,10 +1414,10 @@ reset_or_restore_signal_handlers (sh_resetsig_func_t *reset)
 	  if (trap_list[i] == (char *)IGNORE_SIG)
 	    set_signal_handler (i, SIG_IGN);
 	  else
-	    (*reset) (i);
+	    (this->*reset) (i);
 	}
       else if (sigmodes[i] & SIG_SPECIAL)
-	(*reset) (i);
+	(this->*reset) (i);
       pending_traps[i] = 0;	/* XXX */
     }
 
@@ -1439,24 +1439,24 @@ reset_or_restore_signal_handlers (sh_resetsig_func_t *reset)
    trap strings.  Called by the command substitution code and other places
    that create a "subshell environment". */
 void
-reset_signal_handlers (void)
+Bash::reset_signal_handlers (void)
 {
-  reset_or_restore_signal_handlers (reset_signal);
+  reset_or_restore_signal_handlers (&Bash::reset_signal);
 }
 
 /* Reset all trapped signals to their original values.  Signals set to be
    ignored with trap '' SIGNAL should be ignored, so we make sure that they
    are.  Called by child processes after they are forked. */
 void
-restore_original_signals (void)
+Bash::restore_original_signals (void)
 {
-  reset_or_restore_signal_handlers (restore_signal);
+  reset_or_restore_signal_handlers (&Bash::restore_signal);
 }
 
 /* Change the flags associated with signal SIG without changing the trap
    string. The string is TRAP_LIST[SIG] if we need it. */
-static void
-reinit_trap (int sig)
+       void
+Bash::reinit_trap (int sig)
 {
   sigmodes[sig] |= SIG_TRAPPED;
   if (trap_list[sig] == (char *)IGNORE_SIG)
@@ -1471,7 +1471,7 @@ reinit_trap (int sig)
    leaves the trap strings in place. This understands how reset_signal_handlers
    works. */
 void
-restore_traps (void)
+Bash::restore_traps (void)
 {
   char *trapstr;
   int i;
@@ -1526,7 +1526,7 @@ restore_traps (void)
 /* If a trap handler exists for signal SIG, then call it; otherwise just
    return failure.  Returns 1 if it called the trap handler. */
 int
-maybe_call_trap_handler (int sig)
+Bash::maybe_call_trap_handler (int sig)
 {
   /* Call the trap handler for SIG if the signal is trapped and not ignored. */
   if ((sigmodes[sig] & SIG_TRAPPED) && ((sigmodes[sig] & SIG_IGNORED) == 0))
@@ -1556,63 +1556,63 @@ maybe_call_trap_handler (int sig)
 }
 
 int
-signal_is_trapped (int sig)
+Bash::signal_is_trapped (int sig)
 {
   return (sigmodes[sig] & SIG_TRAPPED);
 }
 
 int
-signal_is_pending (int sig)
+Bash::signal_is_pending (int sig)
 {
   return (pending_traps[sig]);
 }
 
 int
-signal_is_special (int sig)
+Bash::signal_is_special (int sig)
 {
   return (sigmodes[sig] & SIG_SPECIAL);
 }
 
 int
-signal_is_ignored (int sig)
+Bash::signal_is_ignored (int sig)
 {
   return (sigmodes[sig] & SIG_IGNORED);
 }
 
 int
-signal_is_hard_ignored (int sig)
+Bash::signal_is_hard_ignored (int sig)
 {
   return (sigmodes[sig] & SIG_HARD_IGNORE);
 }
 
 void
-set_signal_hard_ignored (int sig)
+Bash::set_signal_hard_ignored (int sig)
 {
   sigmodes[sig] |= SIG_HARD_IGNORE;
   original_signals[sig] = SIG_IGN;
 }
 
 void
-set_signal_ignored (int sig)
+Bash::set_signal_ignored (int sig)
 {
   original_signals[sig] = SIG_IGN;
 }
 
 void
-set_signal_async_ignored (int sig)
+Bash::set_signal_async_ignored (int sig)
 {
   original_signals[sig] = SIG_IGN;
   sigmodes[sig] |= SIG_ASYNCSIG|SIG_IGNORED;
 }
 
 int
-signal_is_async_ignored (int sig)
+Bash::signal_is_async_ignored (int sig)
 {
   return (sigmodes[sig] & SIG_ASYNCSIG);
 }
 
 int
-signal_in_progress (int sig)
+Bash::signal_in_progress (int sig)
 {
   return (sigmodes[sig] & SIG_INPROGRESS);
 }

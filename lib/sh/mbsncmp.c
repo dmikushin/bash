@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if !defined (HAVE_MBSNCMP) && defined (HANDLE_MULTIBYTE)
 
@@ -28,11 +28,11 @@
 
 #include <wchar.h>
 
-extern int locale_utf8locale;
+                            ;
 
 /* Compare MBS1 and MBS2 up to N multibyte characters. */
 int
-mbsncmp (const char *mbs1, const char *mbs2, size_t n)
+Bash::mbsncmp (const char *mbs1, const char *mbs2, size_t n)
 {
   int len1, len2, mb_cur_max;
   wchar_t c1, c2;

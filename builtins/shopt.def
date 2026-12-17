@@ -41,7 +41,7 @@ Returns success if OPTNAME is enabled; fails if an invalid option is
 given or OPTNAME is disabled.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -65,143 +65,143 @@ $END
 
 #define OPTFMT		"%-20s\t%s\n"
 
-extern int allow_null_glob_expansion, fail_glob_expansion, glob_dot_filenames;
-extern int cdable_vars, source_uses_path;
-extern int no_exit_on_failed_exec, print_shift_error;
-extern int check_hashed_filenames;
-extern int cdspelling, expand_aliases;
-extern int extended_quote;
-extern int glob_ignore_case, match_ignore_case;
-extern int hup_on_exit;
-extern int xpg_echo;
-extern int gnu_error_format;
-extern int check_jobs_at_exit;
-extern int autocd;
-extern int glob_star;
-extern int glob_asciirange;
-extern int glob_always_skip_dot_and_dotdot;
-extern int lastpipe_opt;
-extern int inherit_errexit;
-extern int localvar_inherit;
-extern int localvar_unset;
-extern int varassign_redir_autoclose;
-extern int singlequote_translations;
-extern int patsub_replacement;
-extern int bash_source_fullpath;
+                                                                              
+                                         
+                                                     
+                                  
+                                      
+                          
+                                               
+                       
+                    
+                            
+                              
+                  
+                     
+                           
+                                           
+                        
+                           
+                            
+                          
+                                     
+                                    
+                              
+                                
 
 #if defined (EXTENDED_GLOB)
-extern int extended_glob;
+                         
 #endif
 
 
 #if defined (DEBUGGER)
-extern int debugging_mode;
+                          
 #endif
 
 #if defined (ARRAY_VARS)
-extern int array_expand_once;
-int expand_once_flag;
+                             
+                     
 #endif
 
 
-static void shopt_error (char *);
+                                 
 
-static int set_shellopts_after_change (char *, int);
-static int set_compatibility_level (char *, int);
+                                                    
+                                                 
 
 #if defined (RESTRICTED_SHELL)
-static int set_restricted_shell (char *, int);
+                                              
 #endif
 
 
 #if defined (ARRAY_VARS)
-static int set_array_expand (char *, int);
+                                          
 #endif
 
 #if defined (EXTENDED_GLOB)
-int extglob_flag = EXTGLOB_DEFAULT;
-static int shopt_set_extglob (char *, int);
+                                   
+                                           
 #endif
 
-int expaliases_flag = 0;
-static int shopt_set_expaliases (char *, int);
+                        
+                                              
 
-static int shopt_set_debug_mode (char *, int);
+                                              
 
-static int shopt_login_shell;
-static int shopt_compat31;
-static int shopt_compat32;
-static int shopt_compat40;
-static int shopt_compat41;
-static int shopt_compat42;
-static int shopt_compat43;
-static int shopt_compat44;
+                             
+                          
+                          
+                          
+                          
+                          
+                          
+                          
 
-typedef int shopt_set_func_t (char *, int);
+                                           
 
 /* If you add a new variable name here, make sure to set the default value
    appropriately in reset_shopt_options. */
 
-static struct {
-  char *name;
-  int  *value;
-  shopt_set_func_t *set_func;
-} shopt_vars[] = {
-#if defined (ARRAY_VARS)
-  { (char *)"array_expand_once", &expand_once_flag, set_array_expand },
-  { (char *)"assoc_expand_once", &expand_once_flag, set_array_expand },
-#endif
-  { (char *)"autocd", &autocd, (shopt_set_func_t *)NULL },
-#if defined (ARRAY_VARS)
-  { (char *)"bash_source_fullpath", &bash_source_fullpath, (shopt_set_func_t *)NULL },
-#endif
-  { (char *)"cdable_vars", &cdable_vars, (shopt_set_func_t *)NULL },
-  { (char *)"cdspell", &cdspelling, (shopt_set_func_t *)NULL },
-  { (char *)"checkhash", &check_hashed_filenames, (shopt_set_func_t *)NULL },
-  { (char *)"checkjobs", &check_jobs_at_exit, (shopt_set_func_t *)NULL },
-  { (char *)"compat31", &shopt_compat31, set_compatibility_level },
-  { (char *)"compat32", &shopt_compat32, set_compatibility_level },
-  { (char *)"compat40", &shopt_compat40, set_compatibility_level },
-  { (char *)"compat41", &shopt_compat41, set_compatibility_level },
-  { (char *)"compat42", &shopt_compat42, set_compatibility_level },
-  { (char *)"compat43", &shopt_compat43, set_compatibility_level },
-  { (char *)"compat44", &shopt_compat44, set_compatibility_level },
-  { (char *)"dotglob", &glob_dot_filenames, (shopt_set_func_t *)NULL },
-  { (char *)"execfail", &no_exit_on_failed_exec, (shopt_set_func_t *)NULL },
-  { (char *)"expand_aliases", &expaliases_flag, shopt_set_expaliases },
-#if defined (DEBUGGER)
-  { (char *)"extdebug", &debugging_mode, shopt_set_debug_mode },
-#endif
-#if defined (EXTENDED_GLOB)
-  { (char *)"extglob", &extglob_flag, shopt_set_extglob },
-#endif
-  { (char *)"extquote", &extended_quote, (shopt_set_func_t *)NULL },
-  { (char *)"failglob", &fail_glob_expansion, (shopt_set_func_t *)NULL },
-  { (char *)"globasciiranges", &glob_asciirange, (shopt_set_func_t *)NULL },
-  { (char *)"globskipdots", &glob_always_skip_dot_and_dotdot, (shopt_set_func_t *)NULL },
-  { (char *)"globstar", &glob_star, (shopt_set_func_t *)NULL },
-  { (char *)"gnu_errfmt", &gnu_error_format, (shopt_set_func_t *)NULL },
-  { (char *)"huponexit", &hup_on_exit, (shopt_set_func_t *)NULL },
-  { (char *)"inherit_errexit", &inherit_errexit, (shopt_set_func_t *)NULL },
-  { (char *)"interactive_comments", &interactive_comments, set_shellopts_after_change },
-  { (char *)"lastpipe", &lastpipe_opt, (shopt_set_func_t *)NULL },
-  { (char *)"localvar_inherit", &localvar_inherit, (shopt_set_func_t *)NULL },
-  { (char *)"localvar_unset", &localvar_unset, (shopt_set_func_t *)NULL },
-  { (char *)"login_shell", &shopt_login_shell, set_login_shell },
-  { (char *)"nocaseglob", &glob_ignore_case, (shopt_set_func_t *)NULL },
-  { (char *)"nocasematch", &match_ignore_case, (shopt_set_func_t *)NULL },
-  { (char *)"noexpand_translation", &singlequote_translations, (shopt_set_func_t *)NULL },
-  { (char *)"nullglob",	&allow_null_glob_expansion, (shopt_set_func_t *)NULL },
-  { (char *)"patsub_replacement", &patsub_replacement, (shopt_set_func_t *)NULL },
-#if defined (RESTRICTED_SHELL)
-  { (char *)"restricted_shell", &restricted_shell, set_restricted_shell },
-#endif
-  { (char *)"shift_verbose", &print_shift_error, (shopt_set_func_t *)NULL },
-  { (char *)"sourcepath", &source_uses_path, (shopt_set_func_t *)NULL },
-  { (char *)"varredir_close", &varassign_redir_autoclose, (shopt_set_func_t *)NULL },
-  { (char *)"xpg_echo", &xpg_echo, (shopt_set_func_t *)NULL },
-  { (char *)0, (int *)0, (shopt_set_func_t *)NULL }
-};
+               
+             
+              
+                             
+                  
+                        
+                                                                       
+                                                                       
+      
+                                                          
+                        
+                                                                                      
+      
+                                                                    
+                                                               
+                                                                             
+                                                                         
+                                                                   
+                                                                   
+                                                                   
+                                                                   
+                                                                   
+                                                                   
+                                                                   
+                                                                       
+                                                                            
+                                                                       
+                      
+                                                                
+      
+                           
+                                                          
+      
+                                                                    
+                                                                         
+                                                                            
+                                                                                         
+                                                               
+                                                                        
+                                                                  
+                                                                            
+                                                                                        
+                                                                  
+                                                                              
+                                                                          
+                                                                 
+                                                                        
+                                                                          
+                                                                                          
+                                                                               
+                                                                                  
+                              
+                                                                          
+      
+                                                                            
+                                                                        
+                                                                                     
+                                                              
+                                                   
+  
 
 #define N_SHOPT_OPTIONS		(sizeof (shopt_vars) / sizeof (shopt_vars[0]))
 
@@ -210,14 +210,14 @@ static struct {
 static const char * const on = "on";
 static const char * const off = "off";
 
-static int find_shopt (char *);
-static int toggle_shopts (int, WORD_LIST *, int);
-static void print_shopt (char *, int, int);
-static int list_shopts (WORD_LIST *, int);
-static int list_some_shopts (int, int);
-static int list_shopt_o_options (WORD_LIST *, int);
-static int list_some_o_options (int, int);
-static int set_shopt_o_options (int, WORD_LIST *, int);
+                               
+                                                 
+                                           
+                                          
+                                       
+                                                   
+                                          
+                                                       
 
 #define SFLAG	0x01
 #define UFLAG	0x02
@@ -226,7 +226,7 @@ static int set_shopt_o_options (int, WORD_LIST *, int);
 #define PFLAG	0x10
 
 int
-shopt_builtin (WORD_LIST *list)
+Bash::shopt_builtin (WORD_LIST *list)
 {
   int opt, flags, rval;
 
@@ -284,7 +284,7 @@ shopt_builtin (WORD_LIST *list)
 /* Reset the options managed by `shopt' to the values they would have at
    shell startup.  Variables from shopt_vars. */
 void
-reset_shopt_options (void)
+Bash::reset_shopt_options (void)
 {
   autocd = cdable_vars = cdspelling = 0;
   check_hashed_filenames = CHECKHASH_DEFAULT;
@@ -334,8 +334,8 @@ reset_shopt_options (void)
   shopt_login_shell = login_shell;
 }
 
-static int
-find_shopt (char *name)
+       int
+Bash::find_shopt (char *name)
 {
   int i;
 
@@ -345,14 +345,14 @@ find_shopt (char *name)
   return -1;
 }
 
-static void
-shopt_error (char *s)
+       void
+Bash::shopt_error (char *s)
 {
   builtin_error (_("%s: invalid shell option name"), s);
 }
 
-static int
-toggle_shopts (int mode, WORD_LIST *list, int quiet)
+       int
+Bash::toggle_shopts (int mode, WORD_LIST *list, int quiet)
 {
   WORD_LIST *l;
   int ind, rval;
@@ -370,7 +370,7 @@ toggle_shopts (int mode, WORD_LIST *list, int quiet)
 	{
 	  *shopt_vars[ind].value = mode;	/* 1 for set, 0 for unset */
 	  if (shopt_vars[ind].set_func)
-	    (*shopt_vars[ind].set_func) (shopt_vars[ind].name, mode);
+	    (this->*shopt_vars[ind].set_func) (shopt_vars[ind].name, mode);
 	}
     }
 
@@ -380,8 +380,8 @@ toggle_shopts (int mode, WORD_LIST *list, int quiet)
   return (rval);
 }
 
-static void
-print_shopt (char *name, int val, int flags)
+       void
+Bash::print_shopt (char *name, int val, int flags)
 {
   if (flags & PFLAG)
     printf ("shopt %s %s\n", val ? "-s" : "-u", name);
@@ -391,8 +391,8 @@ print_shopt (char *name, int val, int flags)
 
 /* List the values of all or any of the `shopt' options.  Returns 0 if
    all were listed or all variables queried were on; 1 otherwise. */
-static int
-list_shopts (WORD_LIST *list, int flags)
+       int
+Bash::list_shopts (WORD_LIST *list, int flags)
 {
   WORD_LIST *l;
   int i, val, rval;
@@ -427,8 +427,8 @@ list_shopts (WORD_LIST *list, int flags)
   return (sh_chkwrite (rval));
 }
 
-static int
-list_some_shopts (int mode, int flags)
+       int
+Bash::list_some_shopts (int mode, int flags)
 {
   int val, i;
 
@@ -441,8 +441,8 @@ list_some_shopts (int mode, int flags)
   return (sh_chkwrite (EXECUTION_SUCCESS));
 }
 
-static int
-list_shopt_o_options (WORD_LIST *list, int flags)
+       int
+Bash::list_shopt_o_options (WORD_LIST *list, int flags)
 {
   WORD_LIST *l;
   int val, rval;
@@ -476,16 +476,16 @@ list_shopt_o_options (WORD_LIST *list, int flags)
   return (sh_chkwrite (rval));
 }
 
-static int
-list_some_o_options (int mode, int flags)
+       int
+Bash::list_some_o_options (int mode, int flags)
 {
   if ((flags & QFLAG) == 0)
     list_minus_o_opts (mode, (flags & PFLAG));
   return (sh_chkwrite (EXECUTION_SUCCESS));
 }
 
-static int
-set_shopt_o_options (int mode, WORD_LIST *list, int quiet)
+       int
+Bash::set_shopt_o_options (int mode, WORD_LIST *list, int quiet)
 {
   WORD_LIST *l;
   int rval;
@@ -501,15 +501,15 @@ set_shopt_o_options (int mode, WORD_LIST *list, int quiet)
 
 /* If we set or unset interactive_comments with shopt, make sure the
    change is reflected in $SHELLOPTS. */
-static int
-set_shellopts_after_change (char *option_name, int mode)
+       int
+Bash::set_shellopts_after_change (char *option_name, int mode)
 {
   set_shellopts ();
   return (0);
 }
 
-static int
-shopt_set_debug_mode (char *option_name, int mode)
+       int
+Bash::shopt_set_debug_mode (char *option_name, int mode)
 {
 #if defined (DEBUGGER)
   error_trace_mode = function_trace_mode = debugging_mode;
@@ -520,16 +520,16 @@ shopt_set_debug_mode (char *option_name, int mode)
   return (0);
 }
 
-static int
-shopt_set_expaliases (char *option_name, int mode)
+       int
+Bash::shopt_set_expaliases (char *option_name, int mode)
 {
   expand_aliases = expaliases_flag;
   return 0;
 }
 
 #if defined (EXTENDED_GLOB)
-static int
-shopt_set_extglob (char *option_name, int mode)
+       int
+Bash::shopt_set_extglob (char *option_name, int mode)
 {
   extended_glob = extglob_flag;
   return 0;
@@ -537,8 +537,8 @@ shopt_set_extglob (char *option_name, int mode)
 #endif
 
 
-static int
-set_compatibility_level (char *option_name, int mode)
+       int
+Bash::set_compatibility_level (char *option_name, int mode)
 {
   int ind, oldval;
   char *rhs;
@@ -590,7 +590,7 @@ set_compatibility_level (char *option_name, int mode)
 /* Set and unset the various compatibility options from the value of
    shell_compatibility_level; used by sv_shcompat */
 void
-set_compatibility_opts (void)
+Bash::set_compatibility_opts (void)
 {
   shopt_compat31 = shopt_compat32 = 0;
   shopt_compat40 = shopt_compat41 = shopt_compat42 = shopt_compat43 = 0;
@@ -625,8 +625,8 @@ set_compatibility_opts (void)
 #if defined (RESTRICTED_SHELL)
 /* Don't allow the value of restricted_shell to be modified. */
 
-static int
-set_restricted_shell (char *option_name, int mode)
+       int
+Bash::set_restricted_shell (char *option_name, int mode)
 {
   static int save_restricted = -1;
 
@@ -640,14 +640,14 @@ set_restricted_shell (char *option_name, int mode)
 
 /* Not static so shell.c can call it to initialize shopt_login_shell */
 int
-set_login_shell (char *option_name, int mode)
+Bash::set_login_shell (char *option_name, int mode)
 {
   shopt_login_shell = login_shell != 0;
   return (0);
 }
 
 char **
-get_shopt_options (void)
+Bash::get_shopt_options (void)
 {
   char **ret;
   int i;
@@ -667,7 +667,7 @@ get_shopt_options (void)
  * REUSABLE is 1 if we want to print output in a form that may be reused.
  */
 int
-shopt_setopt (char *name, int mode)
+Bash::shopt_setopt (char *name, int mode)
 {
   WORD_LIST *wl;
   int r;
@@ -679,7 +679,7 @@ shopt_setopt (char *name, int mode)
 }
 
 int
-shopt_listopt (char *name, int reusable)
+Bash::shopt_listopt (char *name, int reusable)
 {
   int i;
 
@@ -698,7 +698,7 @@ shopt_listopt (char *name, int reusable)
 }
 
 void
-set_bashopts (void)
+Bash::set_bashopts (void)
 {
   char *value;
   char tflag[N_SHOPT_OPTIONS];
@@ -752,7 +752,7 @@ set_bashopts (void)
 }
 
 void
-parse_bashopts (char *value)
+Bash::parse_bashopts (char *value)
 {
   char *vname;
   int vptr, ind;
@@ -765,14 +765,14 @@ parse_bashopts (char *value)
 	{
           *shopt_vars[ind].value = 1;
 	  if (shopt_vars[ind].set_func)
-	    (*shopt_vars[ind].set_func) (shopt_vars[ind].name, 1);
+	    (this->*shopt_vars[ind].set_func) (shopt_vars[ind].name, 1);
 	}
       free (vname);
     }
 }
 
 void
-initialize_bashopts (int no_bashopts)
+Bash::initialize_bashopts (int no_bashopts)
 {
   char *temp;
   SHELL_VAR *var;
@@ -797,8 +797,8 @@ initialize_bashopts (int no_bashopts)
 }
 
 #if defined (ARRAY_VARS)
-static int
-set_array_expand (char *option_name, int mode)
+       int
+Bash::set_array_expand (char *option_name, int mode)
 {
 #if 0 /* leave this disabled */
   if (shell_compatibility_level <= 51)

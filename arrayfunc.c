@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if defined (ARRAY_VARS)
 
@@ -47,17 +47,17 @@
 
 /* This variable means to not expand associative or indexed array subscripts
    more than once, when performing variable expansion. */
-int array_expand_once = 0;
+                          
 
-static SHELL_VAR *bind_array_var_internal (SHELL_VAR *, arrayind_t, char *, const char *, int);
-static SHELL_VAR *assign_array_element_internal (SHELL_VAR *, const char *, char *, char *, int, const char *, int, array_eltstate_t *);
+                                                                                               
+                                                                                                                                        
 
-static void assign_assoc_from_kvlist (SHELL_VAR *, WORD_LIST *, HASH_TABLE *, int);
+                                                                                   
 
-static char *quote_assign (const char *);
-static void quote_array_assignment_chars (WORD_LIST *);
-static char *quote_compound_array_word (char *, int);
-static char *array_value_internal (const char *, int, int, array_eltstate_t *);
+                                         
+                                                       
+                                                     
+                                                                               
 
 /* Standard error message to use when encountering an invalid array subscript */
 extern const char * const bash_badsub_errmsg = N_("bad array subscript");
@@ -71,7 +71,7 @@ extern const char * const bash_badsub_errmsg = N_("bad array subscript");
 /* Convert a shell variable to an array variable.  The original value is
    saved as array[0]. */
 SHELL_VAR *
-convert_var_to_array (SHELL_VAR *var)
+Bash::convert_var_to_array (SHELL_VAR *var)
 {
   char *oldval;
   ARRAY *array;
@@ -85,8 +85,8 @@ convert_var_to_array (SHELL_VAR *var)
   var_setarray (var, array);
 
   /* these aren't valid anymore */
-  var->dynamic_value = (sh_var_value_func_t *)NULL;
-  var->assign_func = (sh_var_assign_func_t *)NULL;
+  var->dynamic_value = (sh_var_value_func_t )NULL;
+  var->assign_func = (sh_var_assign_func_t )NULL;
 
   INVALIDATE_EXPORTSTR (var);
   if (exported_p (var))
@@ -108,7 +108,7 @@ convert_var_to_array (SHELL_VAR *var)
 /* Convert a shell variable to an array variable.  The original value is
    saved as array[0]. */
 SHELL_VAR *
-convert_var_to_assoc (SHELL_VAR *var)
+Bash::convert_var_to_assoc (SHELL_VAR *var)
 {
   char *oldval;
   HASH_TABLE *hash;
@@ -122,8 +122,8 @@ convert_var_to_assoc (SHELL_VAR *var)
   var_setassoc (var, hash);
 
   /* these aren't valid anymore */
-  var->dynamic_value = (sh_var_value_func_t *)NULL;
-  var->assign_func = (sh_var_assign_func_t *)NULL;
+  var->dynamic_value = (sh_var_value_func_t )NULL;
+  var->assign_func = (sh_var_assign_func_t )NULL;
 
   INVALIDATE_EXPORTSTR (var);
   if (exported_p (var))
@@ -145,7 +145,7 @@ convert_var_to_assoc (SHELL_VAR *var)
 /* Copy the array (ARRAY *) or assoc (HASH_TABLE *) from variable V1 to V2,
    and return V2. */
 SHELL_VAR *
-arrayvar_copyval (SHELL_VAR *v1, SHELL_VAR *v2)
+Bash::arrayvar_copyval (SHELL_VAR *v1, SHELL_VAR *v2)
 {
   FREE (value_cell (v2));
   VUNSETATTR (v2, (att_array | att_assoc));
@@ -163,7 +163,7 @@ arrayvar_copyval (SHELL_VAR *v1, SHELL_VAR *v2)
 }
 
 char *
-make_array_variable_value (SHELL_VAR *entry, arrayind_t ind, const char *key, const char *value, int flags)
+Bash::make_array_variable_value (SHELL_VAR *entry, arrayind_t ind, const char *key, const char *value, int flags)
 {
   SHELL_VAR *dentry;
   char *newval;
@@ -204,8 +204,8 @@ make_array_variable_value (SHELL_VAR *entry, arrayind_t ind, const char *key, co
    of it.
    XXX - make sure that any dynamic associative array variables recreate the
    hash table on each assignment. BASH_CMDS and BASH_ALIASES already do this */
-static SHELL_VAR *
-bind_assoc_var_internal (SHELL_VAR *entry, HASH_TABLE *hash, char *key, const char *value, int flags)
+       SHELL_VAR *
+Bash::bind_assoc_var_internal (SHELL_VAR *entry, HASH_TABLE *hash, char *key, const char *value, int flags)
 {
   char *newval;
 
@@ -214,7 +214,7 @@ bind_assoc_var_internal (SHELL_VAR *entry, HASH_TABLE *hash, char *key, const ch
 
   if (entry->assign_func)
     {
-      (*entry->assign_func) (entry, newval, 0, key);
+      (this->*entry->assign_func) (entry, newval, 0, key);
       FREE (key);
     }
   else
@@ -230,15 +230,15 @@ bind_assoc_var_internal (SHELL_VAR *entry, HASH_TABLE *hash, char *key, const ch
 
 /* Perform ENTRY[IND]=VALUE or ENTRY[KEY]=VALUE. This is not called for every
    assignment to an associative array; see assign_compound_array_list below. */
-static SHELL_VAR *
-bind_array_var_internal (SHELL_VAR *entry, arrayind_t ind, char *key, const char *value, int flags)
+       SHELL_VAR *
+Bash::bind_array_var_internal (SHELL_VAR *entry, arrayind_t ind, char *key, const char *value, int flags)
 {
   char *newval;
 
   newval = make_array_variable_value (entry, ind, key, value, flags);
 
   if (entry->assign_func)
-    (*entry->assign_func) (entry, newval, ind, key);
+    (this->*entry->assign_func) (entry, newval, ind, key);
   else if (assoc_p (entry))
     assoc_insert (assoc_cell (entry), key, newval);
   else
@@ -259,7 +259,7 @@ bind_array_var_internal (SHELL_VAR *entry, arrayind_t ind, char *key, const char
    If NAME does not exist, just create an array variable, no matter what
    IND's value may be. */
 SHELL_VAR *
-bind_array_variable (const char *name, arrayind_t ind, const char *value, int flags)
+Bash::bind_array_variable (const char *name, arrayind_t ind, const char *value, int flags)
 {
   SHELL_VAR *entry;
 
@@ -290,13 +290,13 @@ bind_array_variable (const char *name, arrayind_t ind, const char *value, int fl
 }
 
 SHELL_VAR *
-bind_array_element (SHELL_VAR *entry, arrayind_t ind, char *value, int flags)
+Bash::bind_array_element (SHELL_VAR *entry, arrayind_t ind, char *value, int flags)
 {
   return (bind_array_var_internal (entry, ind, 0, value, flags));
 }
                     
 SHELL_VAR *
-bind_assoc_variable (SHELL_VAR *entry, const char *name, char *key, const char *value, int flags)
+Bash::bind_assoc_variable (SHELL_VAR *entry, const char *name, char *key, const char *value, int flags)
 {
   if (ASSIGN_DISALLOWED (entry, flags))
     {
@@ -309,7 +309,7 @@ bind_assoc_variable (SHELL_VAR *entry, const char *name, char *key, const char *
 }
 
 void
-init_eltstate (array_eltstate_t *estatep)
+Bash::init_eltstate (array_eltstate_t *estatep)
 {
   if (estatep)
     {
@@ -321,7 +321,7 @@ init_eltstate (array_eltstate_t *estatep)
 }
 
 void
-flush_eltstate (array_eltstate_t *estatep)
+Bash::flush_eltstate (array_eltstate_t *estatep)
 {
   if (estatep)
     FREE (estatep->key);
@@ -331,7 +331,7 @@ flush_eltstate (array_eltstate_t *estatep)
    assign VALUE to that array element by calling bind_array_variable().
    Flags are ASS_ assignment flags */
 SHELL_VAR *
-assign_array_element (const char *name, const char *value, int flags, array_eltstate_t *estatep)
+Bash::assign_array_element (const char *name, const char *value, int flags, array_eltstate_t *estatep)
 {
   char *sub, *vname;
   int sublen, isassoc, avflags;
@@ -378,8 +378,8 @@ assign_array_element (const char *name, const char *value, int flags, array_elts
    VNAME. NAME is the complete variable reference. FLAGS are ASS_ assignment
    flags. ENTRY is the SHELL_VAR corresponding to VNAME. The caller
    initializes ESTATEP, and we set it to the values we compute. */
-static SHELL_VAR *
-assign_array_element_internal (SHELL_VAR *entry, const char *name, char *vname,
+       SHELL_VAR *
+Bash::assign_array_element_internal (SHELL_VAR *entry, const char *name, char *vname,
 			       char *sub, int sublen, const char *value,
 			       int flags, array_eltstate_t *estatep)
 {
@@ -451,7 +451,7 @@ assign_array_element_internal (SHELL_VAR *entry, const char *name, char *vname,
    create an associative array. If FLAGS&4 is non-zero, we return noassign
    variables instead of NULL because the caller wants to handle them. */
 SHELL_VAR *
-find_or_make_array_variable (const char *name, int flags)
+Bash::find_or_make_array_variable (const char *name, int flags)
 {
   SHELL_VAR *var;
 
@@ -504,7 +504,7 @@ find_or_make_array_variable (const char *name, int flags)
 /* Perform a compound assignment statement for array NAME, where VALUE is
    the text between the parens:  NAME=( VALUE ) */
 SHELL_VAR *
-assign_array_from_string (const char *name, char *value, int flags)
+Bash::assign_array_from_string (const char *name, char *value, int flags)
 {
   SHELL_VAR *var;
   int vflags;
@@ -524,7 +524,7 @@ assign_array_from_string (const char *name, char *value, int flags)
 /* Sequentially assign the indices of indexed array variable VAR from the
    words in LIST. */
 SHELL_VAR *
-assign_array_var_from_word_list (SHELL_VAR *var, WORD_LIST *list, int flags)
+Bash::assign_array_var_from_word_list (SHELL_VAR *var, WORD_LIST *list, int flags)
 {
    arrayind_t i;
    WORD_LIST *l;
@@ -554,7 +554,7 @@ assign_array_var_from_word_list (SHELL_VAR *var, WORD_LIST *list, int flags)
 }
 
 WORD_LIST *
-expand_compound_array_assignment (SHELL_VAR *var, char *value, int flags)
+Bash::expand_compound_array_assignment (SHELL_VAR *var, char *value, int flags)
 {
   WORD_LIST *list, *nlist;
   char *val;
@@ -620,14 +620,14 @@ expand_compound_array_assignment (SHELL_VAR *var, char *value, int flags)
 #if ASSOC_KVPAIR_ASSIGNMENT
 /* If non-zero, we split the words in kv-pair compound array assignments in
    addition to performing the other expansions. */
-int split_kvpair_assignments = 0;
+                                 
 
 /* We have a set of key-value pairs that should be expanded and split
    (because they are not assignment statements). They are not expanded
    and split in expand_compound_array_assignment because assoc_p (var)
    is true. We defer the expansion until now. */
-static void
-assign_assoc_from_kvlist (SHELL_VAR *var, WORD_LIST *nlist, HASH_TABLE *h, int flags)
+       void
+Bash::assign_assoc_from_kvlist (SHELL_VAR *var, WORD_LIST *nlist, HASH_TABLE *h, int flags)
 {
   WORD_LIST *list, *explist;
   char *akey, *aval, *k, *v;
@@ -668,13 +668,13 @@ assign_assoc_from_kvlist (SHELL_VAR *var, WORD_LIST *nlist, HASH_TABLE *h, int f
 /* Return non-zero if L appears to be a key-value pair associative array
    compound assignment. */ 
 int
-kvpair_assignment_p (WORD_LIST *l)
+Bash::kvpair_assignment_p (WORD_LIST *l)
 {
   return (l && (l->word->flags & W_ASSIGNMENT) == 0 && l->word->word[0] != '[');	/*]*/
 }
 
 char *
-expand_and_quote_kvpair_word (const char *w)
+Bash::expand_and_quote_kvpair_word (const char *w)
 {
   char *r, *s, *t;
 
@@ -697,7 +697,7 @@ expand_and_quote_kvpair_word (const char *w)
    If this is an associative array, we perform the assignments into NHASH and
    set NHASH to be the value of VAR after processing the assignments in NLIST */
 int
-assign_compound_array_list (SHELL_VAR *var, WORD_LIST *nlist, int flags)
+Bash::assign_compound_array_list (SHELL_VAR *var, WORD_LIST *nlist, int flags)
 {
   ARRAY *a;
   HASH_TABLE *h, *nhash;
@@ -768,7 +768,7 @@ assign_compound_array_list (SHELL_VAR *var, WORD_LIST *nlist, int flags)
 		}
 	      nval = make_variable_value (var, w, flags);
 	      if (var->assign_func)
-		(*var->assign_func) (var, nval, last_ind, 0);
+		(this->*var->assign_func) (var, nval, last_ind, 0);
 	      else
 		array_insert (a, last_ind, nval);
 	      FREE (nval);
@@ -907,7 +907,7 @@ assign_compound_array_list (SHELL_VAR *var, WORD_LIST *nlist, int flags)
    VALUE has already had the parentheses stripped. FLAGS are ASS_
    assignment flags. */
 SHELL_VAR *
-assign_array_var_from_string (SHELL_VAR *var, char *value, int flags)
+Bash::assign_array_var_from_string (SHELL_VAR *var, char *value, int flags)
 {
   WORD_LIST *nlist;
   int aflags, r;
@@ -934,8 +934,8 @@ assign_array_var_from_string (SHELL_VAR *var, char *value, int flags)
 /* Quote globbing chars and characters in $IFS before the `=' in an assignment
    statement (usually a compound array assignment) to protect them from
    unwanted filename expansion or word splitting. */
-static char *
-quote_assign (const char *string)
+       char *
+Bash::quote_assign (const char *string)
 {
   size_t slen;
   int saw_eq;
@@ -980,8 +980,8 @@ quote_assign (const char *string)
    to prevent further expansion. This is called for compound assignments to
    indexed arrays. W has already undergone word expansions. If W has no [IND]=,
    just single-quote and return it. */
-static char *
-quote_compound_array_word (char *w, int type)
+       char *
+Bash::quote_compound_array_word (char *w, int type)
 {
   char *nword, *sub, *value, *t;
   int ind, wlen, i;
@@ -1028,7 +1028,7 @@ quote_compound_array_word (char *w, int type)
    Used for compound assignments to associative arrays that are arguments to
    declaration builtins (declare -A a=( list )). */
 char *
-expand_and_quote_assoc_word (char *w, int type)
+Bash::expand_and_quote_assoc_word (char *w, int type)
 {
   char *nword, *key, *value, *s, *t;
   int ind, wlen, i;
@@ -1079,7 +1079,7 @@ expand_and_quote_assoc_word (char *w, int type)
    the = sign (and any `+') alone. If it's not an assignment, just single-
    quote the word. This is used for indexed arrays. */
 void
-quote_compound_array_list (WORD_LIST *list, int type)
+Bash::quote_compound_array_list (WORD_LIST *list, int type)
 {
   char *s, *t;
   WORD_LIST *l;
@@ -1104,8 +1104,8 @@ quote_compound_array_list (WORD_LIST *list, int type)
 
 /* For each word in a compound array assignment, if the word looks like
    [ind]=value, quote globbing chars and characters in $IFS before the `='. */
-static void
-quote_array_assignment_chars (WORD_LIST *list)
+       void
+Bash::quote_array_assignment_chars (WORD_LIST *list)
 {
   char *nword;
   WORD_LIST *l;
@@ -1138,7 +1138,7 @@ quote_array_assignment_chars (WORD_LIST *list)
    the subscript, we just assume the subscript ends with a close bracket,
    if one is present, and use what's inside the brackets. */
 int
-unbind_array_element (SHELL_VAR *var, char *sub, int flags)
+Bash::unbind_array_element (SHELL_VAR *var, char *sub, int flags)
 {
   arrayind_t ind;
   char *akey;
@@ -1236,7 +1236,7 @@ unbind_array_element (SHELL_VAR *var, char *sub, int flags)
 /* Format and output an array assignment in compound form VAR=(VALUES),
    suitable for re-use as input. */
 void
-print_array_assignment (SHELL_VAR *var, int quoted)
+Bash::print_array_assignment (SHELL_VAR *var, int quoted)
 {
   char *vstr;
 
@@ -1254,7 +1254,7 @@ print_array_assignment (SHELL_VAR *var, int quoted)
 /* Format and output an associative array assignment in compound form
    VAR=(VALUES), suitable for re-use as input. */
 void
-print_assoc_assignment (SHELL_VAR *var, int quoted)
+Bash::print_assoc_assignment (SHELL_VAR *var, int quoted)
 {
   char *vstr;
 
@@ -1285,7 +1285,7 @@ print_assoc_assignment (SHELL_VAR *var, int quoted)
    not be modified. */
 /* We need to reserve 1 for FLAGS, which we pass to skipsubscript. */
 int
-tokenize_array_reference (const char *name, int flags, char **subp)
+Bash::tokenize_array_reference (const char *name, int flags, char **subp)
 {
   char *t;
   int r, len, isassoc, ssflags;
@@ -1345,7 +1345,7 @@ tokenize_array_reference (const char *name, int flags, char **subp)
 
 /* We need to reserve 1 for FLAGS, which we pass to skipsubscript. */
 int
-valid_array_reference (const char *name, int flags)
+Bash::valid_array_reference (const char *name, int flags)
 {
   return tokenize_array_reference (name, flags, (char **)NULL);
 }
@@ -1353,7 +1353,7 @@ valid_array_reference (const char *name, int flags)
 /* Expand the array index beginning at S and extending LEN characters. FLAGS
    are AV_ flags saying how to compute the array value. */
 arrayind_t
-array_expand_index (SHELL_VAR *var, const char *s, int len, int flags)
+Bash::array_expand_index (SHELL_VAR *var, const char *s, int len, int flags)
 {
   char *exp, *t, *savecmd;
   int expok, eflag;
@@ -1395,7 +1395,7 @@ array_expand_index (SHELL_VAR *var, const char *s, int len, int flags)
    in *SUBP. If LENP is non-null, the length of the subscript is returned
    in *LENP.  This returns newly-allocated memory. */
 char *
-array_variable_name (const char *s, int flags, char **subp, int *lenp)
+Bash::array_variable_name (const char *s, int flags, char **subp, int *lenp)
 {
   char *t, *ret;
   int ind, ni, ssflags;
@@ -1445,7 +1445,7 @@ array_variable_name (const char *s, int flags, char **subp, int *lenp)
    non-null, return a pointer to the start of the subscript in *SUBP.
    If LENP is non-null, the length of the subscript is returned in *LENP. */
 SHELL_VAR *
-array_variable_part (const char *s, int flags, char **subp, int *lenp)
+Bash::array_variable_part (const char *s, int flags, char **subp, int *lenp)
 {
   char *t;
   SHELL_VAR *var;
@@ -1479,8 +1479,8 @@ array_variable_part (const char *s, int flags, char **subp, int *lenp)
    to the expansion of $* and $@ including double quoting.  If RTYPE
    is non-null it gets 1 if the array reference is name[*], 2 if the
    reference is name[@], and 0 otherwise. */
-static char *
-array_value_internal (const char *s, int quoted, int flags, array_eltstate_t *estatep)
+       char *
+Bash::array_value_internal (const char *s, int quoted, int flags, array_eltstate_t *estatep)
 {
   int len, isassoc, subtype;
   arrayind_t ind;
@@ -1644,7 +1644,7 @@ array_value_internal (const char *s, int quoted, int flags, array_eltstate_t *es
 /* Return a string containing the elements described by the array and
    subscript contained in S, obeying quoting for subscripts * and @. */
 char *
-array_value (const char *s, int quoted, int flags, array_eltstate_t *estatep)
+Bash::array_value (const char *s, int quoted, int flags, array_eltstate_t *estatep)
 {
   char *retval;
 
@@ -1657,7 +1657,7 @@ array_value (const char *s, int quoted, int flags, array_eltstate_t *estatep)
    is used by other parts of the shell such as the arithmetic expression
    evaluator in expr.c. */
 char *
-get_array_value (const char *s, int flags, array_eltstate_t *estatep)
+Bash::get_array_value (const char *s, int flags, array_eltstate_t *estatep)
 {
   char *retval;
 
@@ -1666,7 +1666,7 @@ get_array_value (const char *s, int flags, array_eltstate_t *estatep)
 }
 
 char *
-array_keys (const char *s, int quoted, int pflags)
+Bash::array_keys (const char *s, int quoted, int pflags)
 {
   int len;
   char *retval, *t, *temp;

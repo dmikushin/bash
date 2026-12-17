@@ -132,7 +132,7 @@ typedef struct job {
   JOB_STATE state; /* The state that this job is in. */
   int flags;	   /* Flags word: J_NOTIFIED, J_FOREGROUND, ... */
   COMMAND *deferred;	/* Commands that will execute when this job is done. */
-  sh_vptrfunc_t *j_cleanup; /* Cleanup function to call when job marked JDEAD */
+  sh_vptrfunc_t j_cleanup; /* Cleanup function to call when job marked JDEAD */
   PTR_T cleanarg;	/* Argument passed to (*j_cleanup)() */
 } JOB;
 

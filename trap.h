@@ -50,7 +50,7 @@
 #define DSIG_NOCASE	0x02		/* case-insensitive comparison */
 
 /* A value which can never be the target of a trap handler. */
-#define IMPOSSIBLE_TRAP_HANDLER (SigHandler *)initialize_traps
+#define IMPOSSIBLE_TRAP_HANDLER (SigHandler *)bash_impossible_trap_handler
 
 #define signal_object_p(x,f) (decode_signal (x,f) != NO_SIG)
 

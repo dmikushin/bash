@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <sys/types.h>
 
@@ -36,7 +36,7 @@ extern int errno;
    it is interrupted.  We retry three times if we get a zero-length
    write.  Any other signal causes this function to return prematurely. */
 int
-zwrite (int fd, char *buf, size_t nb)
+Bash::zwrite (int fd, char *buf, size_t nb)
 {
   int nt;
   size_t n;

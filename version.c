@@ -21,7 +21,7 @@
 /* assume C90/POSIX-1992 compilation environment if cross-compiling */
 
 #ifndef CROSS_COMPILING
-#  include <config.h>
+#include "bash_class.h"
 #else
 #  include <buildconf.h>
 #endif
@@ -34,7 +34,7 @@
 
 #include "bashintl.h"
 
-extern char *shell_name;
+                       ;
 
 /* Defines from version.h */
 extern const char * const dist_version = DISTVERSION;
@@ -52,13 +52,13 @@ extern const char * const bash_license = N_("License GPLv3+: GNU GPL version 3 o
 
 /* If == 31, shell compatible with bash-3.1, == 32 with bash-3.2, and so on */
 extern const int default_compatibility_level = DEFAULT_COMPAT_LEVEL;
-int shell_compatibility_level = DEFAULT_COMPAT_LEVEL;
+                                                     
 
 /* Functions for getting, setting, and displaying the shell version. */
 
 /* Forward declarations so we don't have to include externs.h */
-extern char *shell_version_string (void);
-extern void show_shell_version (int);
+                                         
+                                     
 
 /* Give version information about this shell. */
 char *

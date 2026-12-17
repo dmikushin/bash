@@ -69,7 +69,7 @@
 /* First part of user prologue.  */
 #line 21 "parse.y"
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include "bashansi.h"
@@ -159,12 +159,12 @@ do { \
 #endif
 
 #if defined (EXTENDED_GLOB)
-extern int extended_glob, extglob_flag;
+                                      ;
 #endif
 
 #if defined (TRANSLATABLE_STRINGS)
-extern int dump_translatable_strings, dump_po_strings;
-extern int singlequote_translations;
+                                                     ;
+                                   ;
 #endif /* TRANSLATABLE_STRINGS */
 
 #if !defined (errno)
@@ -186,199 +186,199 @@ static void dump_tflags (int);
 static void dump_pflags (int);
 #endif
 
-static int yy_getc (void);
-static int yy_ungetc (int);
+                          
+                           
 
 
-static int yy_string_get (void);
-static int yy_string_unget (int);
-static int yy_stream_get (void);
-static int yy_stream_unget (int);
+                                
+                                 
+                                
+                                 
 
-static int shell_getc (int);
-static void shell_ungetc (int);
-static int discard_until (int);
+                            
+                               
+                               
 
-static void push_string (char *, int, alias_t *);
-static void pop_string (void);
-static void free_string_list (void);
+                                                 
+                              
+                                    
 
-static char *read_a_line (int);
+                               
 
-static int set_compoundcmd_top (int);
-static int reserved_word_acceptable (int);
-static int yylex (void);
+                                     
+                                          
+                        
 
-static void push_heredoc (REDIRECT *);
-static char *mk_alexpansion (const char *);
-static int alias_expand_token (const char *);
-static int time_command_acceptable (void);
-static int special_case_tokens (const char *);
-static int read_token (int);
-static char *parse_matched_pair (int, int, int, size_t *, int);
-static char *parse_comsub (int, int, int, size_t *, int);
+                                      
+                                           
+                                             
+                                          
+                                              
+                            
+                                                               
+                                                         
 #if defined (ARRAY_VARS)
-static char *parse_compound_assignment (size_t *);
+                                                  
 #endif
 #if defined (DPAREN_ARITHMETIC) || defined (ARITH_FOR_COMMAND)
-static int parse_dparen (int);
-static int parse_arith_cmd (char **, int);
+                              
+                                          
 #endif
 #if defined (COND_COMMAND)
-static void cond_error (void);
-static COND_COM *cond_expr (void);
-static COND_COM *cond_or (void);
-static COND_COM *cond_and (void);
-static COND_COM *cond_term (void);
-static int cond_skip_newlines (void);
-static COMMAND *parse_cond_command (void);
+                              
+                                  
+                                
+                                 
+                                  
+                                     
+                                          
 #endif
 #if defined (ARRAY_VARS)
-static int token_is_assignment (const char *, int);
-static int token_is_ident (char *, int);
+                                                   
+                                        
 #endif
-static int read_token_word (int);
-static void discard_parser_constructs (int);
+                                 
+                                            
 
-static char *error_token_from_token (int);
-static char *error_token_from_text (void);
-static void print_offending_line (void);
-static void report_syntax_error (const char *);
+                                          
+                                          
+                                        
+                                               
 
-static void handle_eof_input_unit (void);
-static void prompt_again (int);
-static void print_prompt (void);
+                                         
+                               
+                                
 
 #if defined (HANDLE_MULTIBYTE)
-static void set_line_mbstate (void);
-static char *shell_input_line_property = NULL;
-static size_t shell_input_line_propsize = 0;
+                                    
+                                              
+                                            
 #else
 #  define set_line_mbstate()
 #endif
 
-extern int yyerror (const char *);
+                                  
 
 #ifdef DEBUG
 extern int yydebug;
 #endif
 
 /* Default prompt strings */
-char *primary_prompt = PPROMPT;
-char *secondary_prompt = SPROMPT;
+                               
+                                 
 
 /* PROMPT_STRING_POINTER points to one of these, never to an actual string. */
-char *ps1_prompt, *ps2_prompt;
+                              
 
 /* Displayed after reading a command but before executing it in an interactive shell */
 
 /* Handle on the current prompt string.  Indirectly points through
    ps1_ or ps2_prompt. */
-char **prompt_string_pointer = (char **)NULL;
-char *current_prompt_string;
+                                             
+                            
 
 /* Non-zero means we expand aliases in commands. */
-int expand_aliases = 0;
+                       
 
 /* If non-zero, $'...' and $"..." are expanded when they appear within
    a ${...} expansion, even when the expansion appears within double
    quotes. */
-int extended_quote = 1;
+                       
 
 /* The number of lines read from input while creating the current command. */
-int current_command_line_count;
+                               
 
 /* The number of lines in a command saved while we run parse_and_execute */
-int saved_command_line_count;
+                             
 
 /* The token that currently denotes the end of parse. */
-int shell_eof_token;
+                    
 
 /* The token currently being read. */
-int current_token;
+                  
 
 /* The current parser state. */
-int parser_state;
+                 
 
 /* Variables to manage the task of reading here documents, because we need to
    defer the reading until after a complete command has been collected. */
-static REDIRECT *redir_stack[HEREDOC_MAX];
-int need_here_doc;
+                                          
+                  
 
 /* Are we reading a here-document from a string? (alias) */
-int heredoc_string;
+                   
 
 /* Where shell input comes from.  History expansion is performed on each
    line when the shell is interactive. */
-static char *shell_input_line = (char *)NULL;
-static size_t shell_input_line_index;
-static size_t shell_input_line_size;	/* Amount allocated for shell_input_line. */
-static size_t shell_input_line_len;	/* strlen (shell_input_line) */
+                                             
+                                     
+                                    	/* Amount allocated for shell_input_line. */
+                                   	/* strlen (shell_input_line) */
 
 /* Either zero or EOF. */
-static int shell_input_line_terminator;
+                                       
 
 /* This implements one-character lookahead/lookbehind across physical input
    lines, to avoid something being lost because it's pushed back with
    shell_ungetc when we're at the start of a line. */
-static int eol_ungetc_lookahead = 0;
+                                    
 
-static int simplecmd_lineno = -1;
-static int save_simple_lineno = -1;
+                                 
+                                   
 
 /* The line number in a script on which a function definition starts. */
-static int function_dstart;
-static int save_dstart = -1;
+                           
+                            
 
 /* The line number in a script on which a function body starts. */
-static int function_bstart;
-static int save_bstart = -1;
+                           
+                            
 
 /* The line number in a script at which an arithmetic for command starts. */
-static int arith_for_lineno;
+                            
 
 /* The expanded prompt string. */
-static char *current_decoded_prompt;
+                                    
 
 /* The last read token, or NULL.  read_token () uses this for context
    checking. */
-static int last_read_token;
+                           
 
 /* The token read prior to last_read_token. */
-static int token_before_that;
+                             
 
 /* The token read prior to token_before_that. */
-static int two_tokens_ago;
+                          
 
 /* compoundcmd_lineno is an array of these structs. This holds information
    about the current compound command the parser is reading (token) and
    where it begins (lineno). */
-struct tokeninfo {
-  int lineno;
-  int token;
-};
+                  
+             
+            
+  
 
 /* The line number in a script where a compound command begins. The
    compound commands for which this is tracked are the ones listed in
    set_compoundcmd_top().
    This is a nested command maximum, since the array index is decremented
    after a compound command is parsed. */
-#define MAX_COMPOUND_NEST	256
-static struct tokeninfo compoundcmd_lineno[MAX_COMPOUND_NEST+1];
-static int compoundcmd_top = -1;
+                             
+                                                                
+                                
 
 /* If non-zero, it is the token that we want read_token to return
    regardless of what text is (or isn't) present to be read.  This
    is reset by read_token.  If token_to_read == WORD or
    ASSIGNMENT_WORD, yylval.word should be set to word_desc_to_read. */
-static int token_to_read;
-static WORD_DESC *word_desc_to_read;
+                         
+                                    
 
-static REDIRECTEE source;
-static REDIRECTEE redir;
+                         
+                        
 
-static FILE *yyoutstream;
-static FILE *yyerrstream;
+                         
+                         
 
 #line 384 "y.tab.c"
 
@@ -554,122 +554,122 @@ typedef union YYSTYPE YYSTYPE;
 #endif
 
 
-extern YYSTYPE yylval;
+                     ;
 
 
-int yyparse (void);
+                   
 
 
 #endif /* !YY_YY_Y_TAB_H_INCLUDED  */
 /* Symbol kind.  */
-enum yysymbol_kind_t
-{
-  YYSYMBOL_YYEMPTY = -2,
-  YYSYMBOL_YYEOF = 0,                      /* "end of file"  */
-  YYSYMBOL_YYerror = 1,                    /* error  */
-  YYSYMBOL_YYUNDEF = 2,                    /* "invalid token"  */
-  YYSYMBOL_IF = 3,                         /* IF  */
-  YYSYMBOL_THEN = 4,                       /* THEN  */
-  YYSYMBOL_ELSE = 5,                       /* ELSE  */
-  YYSYMBOL_ELIF = 6,                       /* ELIF  */
-  YYSYMBOL_FI = 7,                         /* FI  */
-  YYSYMBOL_CASE = 8,                       /* CASE  */
-  YYSYMBOL_ESAC = 9,                       /* ESAC  */
-  YYSYMBOL_FOR = 10,                       /* FOR  */
-  YYSYMBOL_SELECT = 11,                    /* SELECT  */
-  YYSYMBOL_WHILE = 12,                     /* WHILE  */
-  YYSYMBOL_UNTIL = 13,                     /* UNTIL  */
-  YYSYMBOL_DO = 14,                        /* DO  */
-  YYSYMBOL_DONE = 15,                      /* DONE  */
-  YYSYMBOL_FUNCTION = 16,                  /* FUNCTION  */
-  YYSYMBOL_COPROC = 17,                    /* COPROC  */
-  YYSYMBOL_COND_START = 18,                /* COND_START  */
-  YYSYMBOL_COND_END = 19,                  /* COND_END  */
-  YYSYMBOL_COND_ERROR = 20,                /* COND_ERROR  */
-  YYSYMBOL_IN = 21,                        /* IN  */
-  YYSYMBOL_BANG = 22,                      /* BANG  */
-  YYSYMBOL_TIME = 23,                      /* TIME  */
-  YYSYMBOL_TIMEOPT = 24,                   /* TIMEOPT  */
-  YYSYMBOL_TIMEIGN = 25,                   /* TIMEIGN  */
-  YYSYMBOL_WORD = 26,                      /* WORD  */
-  YYSYMBOL_ASSIGNMENT_WORD = 27,           /* ASSIGNMENT_WORD  */
-  YYSYMBOL_REDIR_WORD = 28,                /* REDIR_WORD  */
-  YYSYMBOL_NUMBER = 29,                    /* NUMBER  */
-  YYSYMBOL_ARITH_CMD = 30,                 /* ARITH_CMD  */
-  YYSYMBOL_ARITH_FOR_EXPRS = 31,           /* ARITH_FOR_EXPRS  */
-  YYSYMBOL_COND_CMD = 32,                  /* COND_CMD  */
-  YYSYMBOL_AND_AND = 33,                   /* AND_AND  */
-  YYSYMBOL_OR_OR = 34,                     /* OR_OR  */
-  YYSYMBOL_GREATER_GREATER = 35,           /* GREATER_GREATER  */
-  YYSYMBOL_LESS_LESS = 36,                 /* LESS_LESS  */
-  YYSYMBOL_LESS_AND = 37,                  /* LESS_AND  */
-  YYSYMBOL_LESS_LESS_LESS = 38,            /* LESS_LESS_LESS  */
-  YYSYMBOL_GREATER_AND = 39,               /* GREATER_AND  */
-  YYSYMBOL_SEMI_SEMI = 40,                 /* SEMI_SEMI  */
-  YYSYMBOL_SEMI_AND = 41,                  /* SEMI_AND  */
-  YYSYMBOL_SEMI_SEMI_AND = 42,             /* SEMI_SEMI_AND  */
-  YYSYMBOL_LESS_LESS_MINUS = 43,           /* LESS_LESS_MINUS  */
-  YYSYMBOL_AND_GREATER = 44,               /* AND_GREATER  */
-  YYSYMBOL_AND_GREATER_GREATER = 45,       /* AND_GREATER_GREATER  */
-  YYSYMBOL_LESS_GREATER = 46,              /* LESS_GREATER  */
-  YYSYMBOL_GREATER_BAR = 47,               /* GREATER_BAR  */
-  YYSYMBOL_BAR_AND = 48,                   /* BAR_AND  */
-  YYSYMBOL_DOLPAREN = 49,                  /* DOLPAREN  */
-  YYSYMBOL_DOLBRACE = 50,                  /* DOLBRACE  */
-  YYSYMBOL_51_ = 51,                       /* '&'  */
-  YYSYMBOL_52_ = 52,                       /* ';'  */
-  YYSYMBOL_53_n_ = 53,                     /* '\n'  */
-  YYSYMBOL_yacc_EOF = 54,                  /* yacc_EOF  */
-  YYSYMBOL_55_ = 55,                       /* '|'  */
-  YYSYMBOL_56_ = 56,                       /* '>'  */
-  YYSYMBOL_57_ = 57,                       /* '<'  */
-  YYSYMBOL_58_ = 58,                       /* '-'  */
-  YYSYMBOL_59_ = 59,                       /* '{'  */
-  YYSYMBOL_60_ = 60,                       /* '}'  */
-  YYSYMBOL_61_ = 61,                       /* '('  */
-  YYSYMBOL_62_ = 62,                       /* ')'  */
-  YYSYMBOL_YYACCEPT = 63,                  /* $accept  */
-  YYSYMBOL_inputunit = 64,                 /* inputunit  */
-  YYSYMBOL_word_list = 65,                 /* word_list  */
-  YYSYMBOL_redirection = 66,               /* redirection  */
-  YYSYMBOL_simple_command_element = 67,    /* simple_command_element  */
-  YYSYMBOL_redirection_list = 68,          /* redirection_list  */
-  YYSYMBOL_simple_command = 69,            /* simple_command  */
-  YYSYMBOL_command = 70,                   /* command  */
-  YYSYMBOL_shell_command = 71,             /* shell_command  */
-  YYSYMBOL_for_command = 72,               /* for_command  */
-  YYSYMBOL_arith_for_command = 73,         /* arith_for_command  */
-  YYSYMBOL_select_command = 74,            /* select_command  */
-  YYSYMBOL_case_command = 75,              /* case_command  */
-  YYSYMBOL_function_def = 76,              /* function_def  */
-  YYSYMBOL_function_body = 77,             /* function_body  */
-  YYSYMBOL_subshell = 78,                  /* subshell  */
-  YYSYMBOL_comsub = 79,                    /* comsub  */
-  YYSYMBOL_funsub = 80,                    /* funsub  */
-  YYSYMBOL_coproc = 81,                    /* coproc  */
-  YYSYMBOL_if_command = 82,                /* if_command  */
-  YYSYMBOL_group_command = 83,             /* group_command  */
-  YYSYMBOL_arith_command = 84,             /* arith_command  */
-  YYSYMBOL_cond_command = 85,              /* cond_command  */
-  YYSYMBOL_elif_clause = 86,               /* elif_clause  */
-  YYSYMBOL_case_clause = 87,               /* case_clause  */
-  YYSYMBOL_pattern_list = 88,              /* pattern_list  */
-  YYSYMBOL_case_clause_sequence = 89,      /* case_clause_sequence  */
-  YYSYMBOL_pattern = 90,                   /* pattern  */
-  YYSYMBOL_compound_list = 91,             /* compound_list  */
-  YYSYMBOL_list0 = 92,                     /* list0  */
-  YYSYMBOL_list1 = 93,                     /* list1  */
-  YYSYMBOL_simple_list_terminator = 94,    /* simple_list_terminator  */
-  YYSYMBOL_list_terminator = 95,           /* list_terminator  */
-  YYSYMBOL_nullcmd_terminator = 96,        /* nullcmd_terminator  */
-  YYSYMBOL_newline_list = 97,              /* newline_list  */
-  YYSYMBOL_simple_list = 98,               /* simple_list  */
-  YYSYMBOL_simple_list1 = 99,              /* simple_list1  */
-  YYSYMBOL_pipeline_command = 100,         /* pipeline_command  */
-  YYSYMBOL_pipeline = 101,                 /* pipeline  */
-  YYSYMBOL_timespec = 102                  /* timespec  */
-};
-typedef enum yysymbol_kind_t yysymbol_kind_t;
+                    
+ 
+                        
+                                                               
+                                                       
+                                                                 
+                                                    
+                                                      
+                                                      
+                                                      
+                                                    
+                                                      
+                                                      
+                                                     
+                                                        
+                                                       
+                                                       
+                                                    
+                                                      
+                                                          
+                                                        
+                                                            
+                                                          
+                                                            
+                                                    
+                                                      
+                                                      
+                                                         
+                                                         
+                                                      
+                                                                 
+                                                            
+                                                        
+                                                           
+                                                                 
+                                                          
+                                                         
+                                                       
+                                                                 
+                                                           
+                                                          
+                                                                
+                                                             
+                                                           
+                                                          
+                                                               
+                                                                 
+                                                             
+                                                                     
+                                                              
+                                                             
+                                                         
+                                                          
+                                                          
+                                                     
+                                                     
+                                                      
+                                                          
+                                                     
+                                                     
+                                                     
+                                                     
+                                                     
+                                                     
+                                                     
+                                                     
+                                                         
+                                                           
+                                                           
+                                                             
+                                                                        
+                                                                  
+                                                                
+                                                         
+                                                               
+                                                             
+                                                                   
+                                                                
+                                                              
+                                                              
+                                                               
+                                                          
+                                                        
+                                                        
+                                                        
+                                                            
+                                                               
+                                                               
+                                                              
+                                                             
+                                                             
+                                                              
+                                                                      
+                                                         
+                                                               
+                                                       
+                                                       
+                                                                        
+                                                                 
+                                                                    
+                                                              
+                                                             
+                                                              
+                                                                  
+                                                          
+                                                          
+  
+                                             
 
 
 
@@ -1683,8 +1683,8 @@ int yydebug;
 | Release the memory associated to this symbol.  |
 `-----------------------------------------------*/
 
-static void
-yydestruct (const char *yymsg,
+       void
+Bash::yydestruct (const char *yymsg,
             yysymbol_kind_t yykind, YYSTYPE *yyvaluep)
 {
   YY_USE (yyvaluep);
@@ -1699,12 +1699,12 @@ yydestruct (const char *yymsg,
 
 
 /* Lookahead token kind.  */
-int yychar;
+           
 
 /* The semantic value of the lookahead symbol.  */
-YYSTYPE yylval;
+               
 /* Number of syntax errors so far.  */
-int yynerrs;
+            
 
 
 
@@ -1714,7 +1714,7 @@ int yynerrs;
 `----------*/
 
 int
-yyparse (void)
+Bash::yyparse (void)
 {
     yy_state_fast_t yystate = 0;
     /* Number of tokens to shift before error messages enabled.  */
@@ -3848,7 +3848,7 @@ yyreturnlab:
 #endif
 
 /* Global var is non-zero when end of file has been reached. */
-int EOF_Reached = 0;
+                    
 
 #ifdef DEBUG
 static void
@@ -3872,33 +3872,33 @@ debug_parser (int i)
 
 /* Unconditionally returns end-of-file. */
 int
-return_EOF (void)
+Bash::return_EOF (void)
 {
   return (EOF);
 }
 
 /* Variable containing the current get and unget functions.
    See ./input.h for a clearer description. */
-BASH_INPUT bash_input;
+                      
 
 /* Set all of the fields in BASH_INPUT to NULL.  Free bash_input.name if it
    is non-null, avoiding a memory leak. */
 void
-initialize_bash_input (void)
+Bash::initialize_bash_input (void)
 {
   bash_input.type = st_none;
   FREE (bash_input.name);
   bash_input.name = (char *)NULL;
   bash_input.location.file = (FILE *)NULL;
   bash_input.location.string = (char *)NULL;
-  bash_input.getter = (sh_cget_func_t *)NULL;
-  bash_input.ungetter = (sh_cunget_func_t *)NULL;
+  bash_input.getter = (sh_cget_func_t )NULL;
+  bash_input.ungetter = (sh_cunget_func_t )NULL;
 }
 
 /* Set the contents of the current bash input stream from
    GET, UNGET, TYPE, NAME, and LOCATION. */
 void
-init_yy_io (sh_cget_func_t *get, sh_cunget_func_t *unget, enum stream_type type, const char *name, INPUT_STREAM location)
+Bash::init_yy_io (sh_cget_func_t get, sh_cunget_func_t unget, enum stream_type type, const char *name, INPUT_STREAM location)
 {
   bash_input.type = type;
   FREE (bash_input.name);
@@ -3915,31 +3915,31 @@ init_yy_io (sh_cget_func_t *get, sh_cunget_func_t *unget, enum stream_type type,
 }
 
 char *
-yy_input_name (void)
+Bash::yy_input_name (void)
 {
   return (char *)(bash_input.name ? bash_input.name : "stdin");
 }
 
 /* Call this to get the next character of input. */
-static int
-yy_getc (void)
+       int
+Bash::yy_getc (void)
 {
 #ifndef __MSYS__
-  return (*(bash_input.getter)) ();
+  return (this->*(bash_input.getter)) ();
 #else
   int c;
   /* skip \r entirely on MSYS */
-  while ((c = (*(bash_input.getter)) ()) == '\r');
+  while ((c = (this->*(bash_input.getter)) ()) == '\r');
   return c;
 #endif
 }
 
 /* Call this to unget C.  That is, to make C the next character
    to be read. */
-static int
-yy_ungetc (int c)
+       int
+Bash::yy_ungetc (int c)
 {
-  return (*(bash_input.ungetter)) (c);
+  return (this->*(bash_input.ungetter)) (c);
 }
 
 #ifdef INCLUDE_UNUSED
@@ -3965,8 +3965,8 @@ input_file_descriptor (void)
 /*								    */
 /* **************************************************************** */
 
-static int
-yy_string_get (void)
+       int
+Bash::yy_string_get (void)
 {
   char *string;
   unsigned char c;
@@ -3984,8 +3984,8 @@ yy_string_get (void)
     return (EOF);
 }
 
-static int
-yy_string_unget (int c)
+       int
+Bash::yy_string_unget (int c)
 {
   if (c == EOF && *bash_input.location.string == '\0')
     return EOF;
@@ -3995,12 +3995,12 @@ yy_string_unget (int c)
 }
 
 void
-with_input_from_string (char *string, const char *name)
+Bash::with_input_from_string (char *string, const char *name)
 {
   INPUT_STREAM location;
 
   location.string = string;
-  init_yy_io (yy_string_get, yy_string_unget, st_string, name, location);
+  init_yy_io (&Bash::yy_string_get, &Bash::yy_string_unget, st_string, name, location);
 }
 
 /* Count the number of characters we've consumed from bash_input.location.string
@@ -4009,7 +4009,7 @@ with_input_from_string (char *string, const char *name)
    that number of characters, so it points to the last character actually
    consumed by the parser. */
 void
-rewind_input_string (void)
+Bash::rewind_input_string (void)
 {
   int xchars;
 
@@ -4042,8 +4042,8 @@ rewind_input_string (void)
    signals received during a read(2) will not cause the read to be restarted.
    We will need to restart it ourselves. */
 
-static int
-yy_stream_get (void)
+       int
+Bash::yy_stream_get (void)
 {
   int result;
 
@@ -4057,43 +4057,43 @@ yy_stream_get (void)
   return (result);
 }
 
-static int
-yy_stream_unget (int c)
+       int
+Bash::yy_stream_unget (int c)
 {
   return (ungetc_with_restart (c, bash_input.location.file));
 }
 
 void
-with_input_from_stream (FILE *stream, const char *name)
+Bash::with_input_from_stream (FILE *stream, const char *name)
 {
   INPUT_STREAM location;
 
   location.file = stream;
-  init_yy_io (yy_stream_get, yy_stream_unget, st_stream, name, location);
+  init_yy_io (&Bash::yy_stream_get, &Bash::yy_stream_unget, st_stream, name, location);
 }
 
-typedef struct stream_saver {
-  struct stream_saver *next;
-  BASH_INPUT bash_input;
-  int line;
-  BUFFERED_STREAM *bstream;
-} STREAM_SAVER;
+                             
+                            
+                        
+           
+                           
+               
 
 /* The globally known line number. */
-int line_number = 0;
+                    
 
 /* The line number offset set by assigning to LINENO.  Not currently used. */
-int line_number_base = 0;
+                         
 
 #if defined (COND_COMMAND)
-static int cond_lineno;
-static int cond_token;
+                       
+                      
 #endif
 
-STREAM_SAVER *stream_list = (STREAM_SAVER *)NULL;
+                                                 
 
 void
-push_stream (int reset_lineno)
+Bash::push_stream (int reset_lineno)
 {
   STREAM_SAVER *saver = (STREAM_SAVER *)xmalloc (sizeof (STREAM_SAVER));
 
@@ -4115,7 +4115,7 @@ push_stream (int reset_lineno)
 }
 
 void
-pop_stream (void)
+Bash::pop_stream (void)
 {
   if (!stream_list)
     EOF_Reached = 1;
@@ -4161,7 +4161,7 @@ pop_stream (void)
 
 /* Return 1 if a stream of type TYPE is saved on the stack. */
 int
-stream_on_stack (enum stream_type type)
+Bash::stream_on_stack (enum stream_type type)
 {
   STREAM_SAVER *s;
 
@@ -4173,7 +4173,7 @@ stream_on_stack (enum stream_type type)
 
 /* Save the current token state and return it in a malloced array. */
 int *
-save_token_state (void)
+Bash::save_token_state (void)
 {
   int *ret;
 
@@ -4187,7 +4187,7 @@ save_token_state (void)
 }
 
 void
-restore_token_state (int *ts)
+Bash::restore_token_state (int *ts)
 {
   if (ts == 0)
     return;
@@ -4223,19 +4223,19 @@ restore_token_state (int *ts)
 #define PSH_SOURCE	0x04
 #define PSH_ARRAY	0x08
 
-typedef struct string_saver {
-  struct string_saver *next;
-  int expand_alias;  /* Value to set expand_alias to when string is popped. */
-  char *saved_line;
-#if defined (ALIAS)
-  alias_t *expander;   /* alias that caused this line to be pushed. */
-#endif
-  size_t saved_line_size, saved_line_index, saved_line_len;
-  int saved_line_terminator;
-  int flags;
-} STRING_SAVER;
+                             
+                            
+                                                                              
+                   
+                   
+                                                                      
+      
+                                                           
+                            
+            
+               
 
-STRING_SAVER *pushed_string_list = (STRING_SAVER *)NULL;
+                                                        
 
 /*
  * Push the current shell_input_line onto a stack of such lines and make S
@@ -4245,8 +4245,8 @@ STRING_SAVER *pushed_string_list = (STRING_SAVER *)NULL;
  * alias expands to multiple words.  TOKEN is the token that was expanded
  * into S; it is saved and used to prevent infinite recursive expansion.
  */
-static void
-push_string (char *s, int expand, alias_t *ap)
+       void
+Bash::push_string (char *s, int expand, alias_t *ap)
 {
   STRING_SAVER *temp = (STRING_SAVER *)xmalloc (sizeof (STRING_SAVER));
 
@@ -4284,8 +4284,8 @@ push_string (char *s, int expand, alias_t *ap)
  * when it thinks it has consumed the string generated by an alias expansion
  * and needs to return to the original input line.
  */
-static void
-pop_string (void)
+       void
+Bash::pop_string (void)
 {
   STRING_SAVER *t;
 
@@ -4314,8 +4314,8 @@ pop_string (void)
   set_line_mbstate ();
 }
 
-static void
-free_string_list (void)
+       void
+Bash::free_string_list (void)
 {
   STRING_SAVER *t, *t1;
 
@@ -4334,7 +4334,7 @@ free_string_list (void)
 }
 
 void
-free_pushed_string_input (void)
+Bash::free_pushed_string_input (void)
 {
 #if defined (ALIAS) || defined (DPAREN_ARITHMETIC)
   free_string_list ();
@@ -4342,13 +4342,13 @@ free_pushed_string_input (void)
 }
 
 int
-parser_expanding_alias (void)
+Bash::parser_expanding_alias (void)
 {
   return (expanding_alias ());
 }
 
 void
-parser_save_alias (void)
+Bash::parser_save_alias (void)
 {
 #if defined (ALIAS) || defined (DPAREN_ARITHMETIC)
   push_string ((char *)NULL, 0, (alias_t *)NULL);
@@ -4359,7 +4359,7 @@ parser_save_alias (void)
 }
 
 void
-parser_restore_alias (void)
+Bash::parser_restore_alias (void)
 {
 #if defined (ALIAS) || defined (DPAREN_ARITHMETIC)
   if (pushed_string_list)
@@ -4373,7 +4373,7 @@ parser_restore_alias (void)
 /* Before freeing AP, make sure that there aren't any cases of pointer
    aliasing that could cause us to reference freed memory later on. */
 void
-clear_string_list_expander (alias_t *ap)
+Bash::clear_string_list_expander (alias_t *ap)
 {
   STRING_SAVER *t;
 
@@ -4386,7 +4386,7 @@ clear_string_list_expander (alias_t *ap)
 #endif
 
 void
-clear_shell_input_line (void)
+Bash::clear_shell_input_line (void)
 {
   if (shell_input_line)
     shell_input_line[shell_input_line_index = 0] = '\0';
@@ -4396,8 +4396,8 @@ clear_shell_input_line (void)
    If there is no more input, then we return NULL.  If REMOVE_QUOTED_NEWLINE
    is non-zero, we remove unquoted \<newline> pairs.  This is used by
    read_secondary_line to read here documents. */
-static char *
-read_a_line (int remove_quoted_newline)
+       char *
+Bash::read_a_line (int remove_quoted_newline)
 {
   static char *line_buffer = (char *)NULL;
   static size_t buffer_size = 0;
@@ -4519,7 +4519,7 @@ read_a_line (int remove_quoted_newline)
    newlines quoted with backslashes while reading the line.  It is
    non-zero unless the delimiter of the here document was quoted. */
 char *
-read_secondary_line (int remove_quoted_newline)
+Bash::read_secondary_line (int remove_quoted_newline)
 {
   char *ret;
 
@@ -4538,76 +4538,76 @@ read_secondary_line (int remove_quoted_newline)
 
 /* Reserved words.  These are only recognized as the first word of a
    command. */
-STRING_INT_ALIST word_token_alist[] = {
-  { (char *)"if", IF },
-  { (char *)"then", THEN },
-  { (char *)"else", ELSE },
-  { (char *)"elif", ELIF },
-  { (char *)"fi", FI },
-  { (char *)"case", CASE },
-  { (char *)"esac", ESAC },
-  { (char *)"for", FOR },
-#if defined (SELECT_COMMAND)
-  { (char *)"select", SELECT },
-#endif
-  { (char *)"while", WHILE },
-  { (char *)"until", UNTIL },
-  { (char *)"do", DO },
-  { (char *)"done", DONE },
-  { (char *)"in", IN },
-  { (char *)"function", FUNCTION },
-#if defined (COMMAND_TIMING)
-  { (char *)"time", TIME },
-#endif
-  { (char *)"{", '{' },
-  { (char *)"}", '}' },
-  { (char *)"!", BANG },
-#if defined (COND_COMMAND)
-  { (char *)"[[", COND_START },
-  { (char *)"]]", COND_END },
-#endif
-#if defined (COPROCESS_SUPPORT)
-  { (char *)"coproc", COPROC },
-#endif
-  { (char *)NULL, 0}
-};
+                                       
+                       
+                           
+                           
+                           
+                       
+                           
+                           
+                         
+                            
+                               
+      
+                             
+                             
+                       
+                           
+                       
+                                   
+                            
+                           
+      
+                       
+                       
+                        
+                          
+                               
+                             
+      
+                               
+                               
+      
+                    
+  
 
 /* other tokens that can be returned by read_token() */
-STRING_INT_ALIST other_token_alist[] = {
-  /* Multiple-character tokens with special values */
-  { (char *)"--", TIMEIGN },
-  { (char *)"-p", TIMEOPT },
-  { (char *)"&&", AND_AND },
-  { (char *)"||", OR_OR },
-  { (char *)">>", GREATER_GREATER },
-  { (char *)"<<", LESS_LESS },
-  { (char *)"<&", LESS_AND },
-  { (char *)">&", GREATER_AND },
-  { (char *)";;", SEMI_SEMI },
-  { (char *)";&", SEMI_AND },
-  { (char *)";;&", SEMI_SEMI_AND },
-  { (char *)"<<-", LESS_LESS_MINUS },
-  { (char *)"<<<", LESS_LESS_LESS },
-  { (char *)"&>", AND_GREATER },
-  { (char *)"&>>", AND_GREATER_GREATER },
-  { (char *)"<>", LESS_GREATER },
-  { (char *)">|", GREATER_BAR },
-  { (char *)"|&", BAR_AND },
-  { (char *)"EOF", yacc_EOF },
-  /* Tokens whose value is the character itself */
-  { (char *)">", '>' },
-  { (char *)"<", '<' },
-  { (char *)"-", '-' },
-  { (char *)"{", '{' },
-  { (char *)"}", '}' },
-  { (char *)";", ';' },
-  { (char *)"(", '(' },
-  { (char *)")", ')' },
-  { (char *)"|", '|' },
-  { (char *)"&", '&' },
-  { (char *)"newline", '\n' },
-  { (char *)NULL, 0}
-};
+                                        
+                                                     
+                            
+                            
+                            
+                          
+                                    
+                              
+                             
+                                
+                              
+                             
+                                   
+                                     
+                                    
+                                
+                                         
+                                 
+                                
+                            
+                              
+                                                  
+                       
+                       
+                       
+                       
+                       
+                       
+                       
+                       
+                       
+                       
+                              
+                    
+  
 
 /* others not listed here:
 	WORD			look at yylval.word
@@ -4622,12 +4622,12 @@ STRING_INT_ALIST other_token_alist[] = {
    can see them. */
 
 /* The primary delimiter stack. */
-struct dstack dstack = {  (char *)NULL, 0, 0 };
+                                               
 
 /* A temporary delimiter stack to be used when decoding prompt strings.
    This is needed because command substitutions in prompt strings (e.g., PS2)
    can screw up the parser's quoting state. */
-static struct dstack temp_dstack = { (char *)NULL, 0, 0 };
+                                                          
 
 /* Macro for accessing the top delimiter on the stack.  Returns the
    delimiter or zero if none. */
@@ -4655,10 +4655,10 @@ static struct dstack temp_dstack = { (char *)NULL, 0, 0 };
    read the next line.  This is called by read_token when the shell is
    processing normal command input. */
 
-static int unquoted_backslash = 0;
+                                  
 
-static int
-shell_getc (int remove_quoted_newline)
+       int
+Bash::shell_getc (int remove_quoted_newline)
 {
   int i;
   int c, truncating, last_was_backslash;
@@ -5028,8 +5028,8 @@ pop_alias:
    character different than we read, shell_input_line_property doesn't need
    to change when manipulating shell_input_line.  The define for
    last_shell_getc_is_singlebyte should take care of it, though. */
-static void
-shell_ungetc (int c)
+       void
+Bash::shell_ungetc (int c)
 {
   if (shell_input_line && shell_input_line_index)
     shell_input_line[--shell_input_line_index] = c;
@@ -5039,7 +5039,7 @@ shell_ungetc (int c)
 
 /* Push S back into shell_input_line; updating shell_input_line_index */
 void
-shell_ungets (char *s)
+Bash::shell_ungets (char *s)
 {
   size_t slen, chars_left;
 
@@ -5091,7 +5091,7 @@ shell_ungets (char *s)
 }
 
 char *
-parser_remaining_input (void)
+Bash::parser_remaining_input (void)
 {
   if (shell_input_line == 0)
     return 0;
@@ -5112,8 +5112,8 @@ shell_ungetchar (void)
 
 /* Discard input until CHARACTER is seen, then push that character back
    onto the input stream. */
-static int
-discard_until (int character)
+       int
+Bash::discard_until (int character)
 {
   int c;
 
@@ -5126,7 +5126,7 @@ discard_until (int character)
 }
 
 void
-push_token (int x)
+Bash::push_token (int x)
 {
   two_tokens_ago = token_before_that;
   token_before_that = last_read_token;
@@ -5137,10 +5137,10 @@ push_token (int x)
 
 /* Place to remember the token.  We try to keep the buffer
    at a reasonable size, but it can grow. */
-static char *token = (char *)NULL;
+                                  
 
 /* Current size of the token buffer. */
-static size_t token_buffer_size;
+                                
 
 /* Command to read_token () explaining what we want it to do. */
 #define READ 0
@@ -5148,8 +5148,8 @@ static size_t token_buffer_size;
 
 /* Function for yyparse to call.  yylex keeps track of
    the last two tokens read, and calls read_token.  */
-static int
-yylex (void)
+       int
+Bash::yylex (void)
 {
   if (interactive && (current_token == 0 || current_token == '\n'))
     {
@@ -5182,15 +5182,15 @@ yylex (void)
 
 /* When non-zero, we have read the required tokens
    which allow ESAC to be the next one read. */
-static int esacs_needed_count;
+                              
 
 /* When non-zero, we can read IN as an acceptable token, regardless of how
    many newlines we read. */
-static int expecting_in_token;
-static int expecting_in_command;	/* XXX - maybe save previous? */
+                              
+                                	/* XXX - maybe save previous? */
 
-static void
-push_heredoc (REDIRECT *r)
+       void
+Bash::push_heredoc (REDIRECT *r)
 {
   if (need_here_doc >= HEREDOC_MAX)
     {
@@ -5204,7 +5204,7 @@ push_heredoc (REDIRECT *r)
 }
 
 void
-gather_here_documents (void)
+Bash::gather_here_documents (void)
 {
   int r;
 
@@ -5224,7 +5224,7 @@ gather_here_documents (void)
 
 /* When non-zero, an open-brace used to create a group is awaiting a close
    brace partner. */
-static int open_brace_count;
+                            
 
 /* In the following three macros, `token' is always last_read_token */
 
@@ -5310,8 +5310,8 @@ static int open_brace_count;
        Special cases that disqualify:
 	 In a pattern list in a case statement (parser_state & PST_CASEPAT). */
 
-static char *
-mk_alexpansion (const char *s)
+       char *
+Bash::mk_alexpansion (const char *s)
 {
   size_t l;
   char *r;
@@ -5332,8 +5332,8 @@ mk_alexpansion (const char *s)
   return r;
 }
 
-static int
-alias_expand_token (const char *tokstr)
+       int
+Bash::alias_expand_token (const char *tokstr)
 {
   char *expanded;
   alias_t *ap;
@@ -5369,8 +5369,8 @@ alias_expand_token (const char *tokstr)
 }
 #endif /* ALIAS */
 
-static int
-time_command_acceptable (void)
+       int
+Bash::time_command_acceptable (void)
 {
 #if defined (COMMAND_TIMING)
   int i;
@@ -5449,8 +5449,8 @@ time_command_acceptable (void)
 	preceded by one of `;', `\n', `||', `&&', or `&'.
 */
 
-static int
-special_case_tokens (const char *tokstr)
+       int
+Bash::special_case_tokens (const char *tokstr)
 {
   /* Posix grammar rule 6 */
   if ((last_read_token == WORD) &&
@@ -5578,7 +5578,7 @@ special_case_tokens (const char *tokstr)
 /* Called from shell.c when Control-C is typed at top level.  Or
    by the error rule at top level. */
 void
-reset_parser (void)
+Bash::reset_parser (void)
 {
   dstack.delimiter_depth = 0;	/* No delimiters found so far. */
   open_brace_count = 0;
@@ -5626,22 +5626,22 @@ reset_parser (void)
 }
 
 void
-reset_readahead_token (void)
+Bash::reset_readahead_token (void)
 {
   if (token_to_read == '\n')
     token_to_read = 0;
 }
 
 void
-unset_readahead_token (void)
+Bash::unset_readahead_token (void)
 {
   token_to_read = 0;
 }
 
 /* Read the next token.  Command can be READ (normal operation) or
    RESET (to normalize state). */
-static int
-read_token (int command)
+       int
+Bash::read_token (int command)
 {
   int character;		/* Current character. */
   int peek_char;		/* Temporary look-ahead character. */
@@ -5957,11 +5957,11 @@ tokword:
       } \
   } while (0)
 
-static char matched_pair_error;
+                               
 
 /* QC == `"' if this construct is within double quotes */
-static char *
-parse_matched_pair (int qc, int open, int close, size_t *lenp, int flags)
+       char *
+Bash::parse_matched_pair (int qc, int open, int close, size_t *lenp, int flags)
 {
   int count, ch, prevch, tflags, start_lineno;
   size_t nestlen, ttranslen;
@@ -6534,8 +6534,8 @@ dump_pflags (int flags)
 
 /* Parse a $(...) command substitution.  This reads input from the current
    input stream. QC == `"' if this construct is within double quotes */
-static char *
-parse_comsub (int qc, int open, int close, size_t *lenp, int flags)
+       char *
+Bash::parse_comsub (int qc, int open, int close, size_t *lenp, int flags)
 {
   int peekc, r;
   int dolbrace_spec, local_extglob, was_extpat;
@@ -6769,7 +6769,7 @@ INTERNAL_DEBUG(("current_token (%d) != shell_eof_token (%c)", current_token, she
    called by the word expansion code and so does not have to reset as much
    parser state before calling yyparse(). */
 char *
-xparse_dolparen (const char *base, char *string, size_t *indp, int flags)
+Bash::xparse_dolparen (const char *base, char *string, size_t *indp, int flags)
 {
   sh_parser_state_t ps;
   sh_input_line_state_t ls;
@@ -6915,7 +6915,7 @@ xparse_dolparen (const char *base, char *string, size_t *indp, int flags)
    substitution to a COMMAND *. This is called from command_substitute() and
    has the same parser state constraints as xparse_dolparen(). */
 COMMAND *
-parse_string_to_command (char *string, int flags)
+Bash::parse_string_to_command (char *string, int flags)
 {
   sh_parser_state_t ps;
   sh_input_line_state_t ls;
@@ -6983,8 +6983,8 @@ parse_string_to_command (char *string, int flags)
    command, an arithmetic `for' command, or a nested subshell.  Returns
    the parsed token, -1 on error, or -2 if we didn't do anything and
    should just go on. */
-static int
-parse_dparen (int c)
+       int
+Bash::parse_dparen (int c)
 {
   int cmdtyp, sline;
   char *wval;
@@ -7045,8 +7045,8 @@ parse_dparen (int c)
    return 0.  In any case, put the characters we've consumed into a locally-
    allocated buffer and make *ep point to that buffer.  Return -1 on an
    error, for example EOF. */
-static int
-parse_arith_cmd (char **ep, int adddq)
+       int
+Bash::parse_arith_cmd (char **ep, int adddq)
 {
   int exp_lineno, rval, c;
   char *ttok, *tokstr;
@@ -7095,8 +7095,8 @@ parse_arith_cmd (char **ep, int adddq)
 #endif /* DPAREN_ARITHMETIC || ARITH_FOR_COMMAND */
 
 #if defined (COND_COMMAND)
-static void
-cond_error (void)
+       void
+Bash::cond_error (void)
 {
   char *etext;
 
@@ -7114,14 +7114,14 @@ cond_error (void)
     }
 }
 
-static COND_COM *
-cond_expr (void)
+       COND_COM *
+Bash::cond_expr (void)
 {
   return (cond_or ());  
 }
 
-static COND_COM *
-cond_or (void)
+       COND_COM *
+Bash::cond_or (void)
 {
   COND_COM *l, *r;
 
@@ -7134,8 +7134,8 @@ cond_or (void)
   return l;
 }
 
-static COND_COM *
-cond_and (void)
+       COND_COM *
+Bash::cond_and (void)
 {
   COND_COM *l, *r;
 
@@ -7148,8 +7148,8 @@ cond_and (void)
   return l;
 }
 
-static int
-cond_skip_newlines (void)
+       int
+Bash::cond_skip_newlines (void)
 {
   while ((cond_token = read_token (READ)) == '\n')
     {
@@ -7162,8 +7162,8 @@ cond_skip_newlines (void)
 #define COND_RETURN_ERROR() \
   do { cond_token = COND_ERROR; return ((COND_COM *)NULL); } while (0)
 
-static COND_COM *
-cond_term (void)
+       COND_COM *
+Bash::cond_term (void)
 {
   WORD_DESC *op;
   COND_COM *term, *tleft, *tright;
@@ -7336,8 +7336,8 @@ cond_term (void)
 
 /* This is kind of bogus -- we slip a mini recursive-descent parser in
    here to handle the conditional statement syntax. */
-static COMMAND *
-parse_cond_command (void)
+       COMMAND *
+Bash::parse_cond_command (void)
 {
   COND_COM *cexp;
 
@@ -7352,8 +7352,8 @@ parse_cond_command (void)
    in case assignment() ends up doing something like parsing a command
    substitution that will reallocate atoken.  We don't want to write beyond
    the end of an allocated buffer. */
-static int
-token_is_assignment (const char *t, int i)
+       int
+Bash::token_is_assignment (const char *t, int i)
 {
   int r;
   char *atoken;
@@ -7373,8 +7373,8 @@ token_is_assignment (const char *t, int i)
 }
 
 /* XXX - possible changes here for `+=' */
-static int
-token_is_ident (char *t, int i)
+       int
+Bash::token_is_ident (char *t, int i)
 {
   unsigned char c;
   int r;
@@ -7387,8 +7387,8 @@ token_is_ident (char *t, int i)
 }
 #endif
 
-static int
-read_token_word (int character)
+       int
+Bash::read_token_word (int character)
 {
   /* The value for YYLVAL when a WORD is read. */
   WORD_DESC *the_word;
@@ -7952,8 +7952,8 @@ got_token:
   return (result);
 }
 
-static inline int
-set_compoundcmd_top (int t)
+              int
+Bash::set_compoundcmd_top (int t)
 {
   switch (t)
     {
@@ -7979,8 +7979,8 @@ set_compoundcmd_top (int t)
 
 /* Return 1 if TOKSYM is a token that after being read would allow
    a reserved word to be seen, else 0. */
-static inline int
-reserved_word_acceptable (int toksym)
+              int
+Bash::reserved_word_acceptable (int toksym)
 {
   switch (toksym)
     {
@@ -8033,7 +8033,7 @@ reserved_word_acceptable (int toksym)
 /* Return the index of TOKEN in the alist of reserved words, or -1 if
    TOKEN is not a shell reserved word. */
 int
-find_reserved_word (const char *tokstr)
+Bash::find_reserved_word (const char *tokstr)
 {
   int i;
   for (i = 0; word_token_alist[i].word; i++)
@@ -8045,7 +8045,7 @@ find_reserved_word (const char *tokstr)
 /* An interface to let the rest of the shell (primarily the completion
    system) know what the parser is expecting. */
 int
-parser_in_command_position (void)
+Bash::parser_in_command_position (void)
 {
   return (command_token_position (last_read_token));
 }
@@ -8056,8 +8056,8 @@ parser_in_command_position (void)
 
 /* Issue a prompt, or prepare to issue a prompt when the next character
    is read. */
-static void
-prompt_again (int force)
+       void
+Bash::prompt_again (int force)
 {
   char *temp_prompt;
 
@@ -8090,20 +8090,20 @@ prompt_again (int force)
 }
 
 int
-get_current_prompt_level (void)
+Bash::get_current_prompt_level (void)
 {
   return ((current_prompt_string && current_prompt_string == ps2_prompt) ? 2 : 1);
 }
 
 void
-set_current_prompt_level (int x)
+Bash::set_current_prompt_level (int x)
 {
   prompt_string_pointer = (x == 2) ? &ps2_prompt : &ps1_prompt;
   current_prompt_string = *prompt_string_pointer;
 }
       
-static void
-print_prompt (void)
+       void
+Bash::print_prompt (void)
 {
   fprintf (stderr, "%s", current_decoded_prompt);
   fflush (stderr);
@@ -8115,7 +8115,7 @@ print_prompt (void)
    arithmetic expansion and quote removal, as POSIX specifies for PS1. There
    are no backslash escapes. */
 char *
-expand_prompt (char *string)
+Bash::expand_prompt (char *string)
 {
   WORD_LIST *list;
   char *result, *last_lastarg;
@@ -8159,7 +8159,7 @@ expand_prompt (char *string)
 /* Report a syntax error, and restart the parser.  Call here for fatal
    errors. */
 int
-yyerror (const char *msg)
+Bash::yyerror (const char *msg)
 {
   if ((parser_state & PST_NOERROR) == 0)
     report_syntax_error ((char *)NULL);
@@ -8167,8 +8167,8 @@ yyerror (const char *msg)
   return (0);
 }
 
-static char *
-error_token_from_token (int tok)
+       char *
+Bash::error_token_from_token (int tok)
 {
   char *t;
 
@@ -8206,8 +8206,8 @@ error_token_from_token (int tok)
   return t;
 }
 
-static char *
-error_token_from_text (void)
+       char *
+Bash::error_token_from_text (void)
 {
   char *msg, *t;
   int token_end, i;
@@ -8248,8 +8248,8 @@ error_token_from_text (void)
   return (msg);
 }
 
-static void
-print_offending_line (void)
+       void
+Bash::print_offending_line (void)
 {
   char *msg;
   int token_end;
@@ -8267,8 +8267,8 @@ print_offending_line (void)
    Call here for recoverable errors.  If you have a message to print,
    then place it in MESSAGE, otherwise pass NULL and this will figure
    out an appropriate message for you. */
-static void
-report_syntax_error (const char *message)
+       void
+Bash::report_syntax_error (const char *message)
 {
   char *msg, *p;
 
@@ -8360,8 +8360,8 @@ report_syntax_error (const char *message)
    allocated objects to the memory pool.  In the case of no error, we want
    to throw away the information about where the allocated objects live.
    (dispose_command () will actually free the command.) */
-static void
-discard_parser_constructs (int error_p)
+       void
+Bash::discard_parser_constructs (int error_p)
 {
 }
 
@@ -8374,18 +8374,18 @@ discard_parser_constructs (int error_p)
 /* Do that silly `type "bye" to exit' stuff.  You know, "ignoreeof". */
 
 /* A flag denoting whether or not ignoreeof is set. */
-int ignoreeof = 0;
+                  
 
 /* The number of times that we have encountered an EOF character without
    another character intervening.  When this gets above the limit, the
    shell terminates. */
-int eof_encountered = 0;
+                        
 
 /* The limit for eof_encountered. */
-int eof_encountered_limit = 10;
+                               
 
 int
-handle_ignoreeof (int reset_prompt)
+Bash::handle_ignoreeof (int reset_prompt)
 {
   if (eof_encountered < eof_encountered_limit)
     {
@@ -8407,8 +8407,8 @@ handle_ignoreeof (int reset_prompt)
    the shell.  If the shell is not interactive, then just leave.
    Otherwise, if ignoreeof is set, and we haven't done this the
    required number of times in a row, print a message. */
-static void
-handle_eof_input_unit (void)
+       void
+Bash::handle_eof_input_unit (void)
 {
   if (interactive)
     {
@@ -8424,7 +8424,7 @@ handle_eof_input_unit (void)
       reset_parser ();
 
       last_shell_builtin = this_shell_builtin;
-      this_shell_builtin = exit_builtin;
+      this_shell_builtin = &Bash::exit_builtin;
       exit_builtin ((WORD_LIST *)NULL);
     }
   else
@@ -8442,12 +8442,12 @@ handle_eof_input_unit (void)
 /* It's very important that these two functions treat the characters
    between ( and ) identically. */
 
-static WORD_LIST parse_string_error;
+                                    
 
 /* Take a string and run it through the shell parser, returning the
    resultant word list.  Used by compound array assignment. */
 WORD_LIST *
-parse_string_to_word_list (char *s, int flags, const char *whom)
+Bash::parse_string_to_word_list (char *s, int flags, const char *whom)
 {
   WORD_LIST *wl;
   int tok, orig_current_token, orig_line_number;
@@ -8532,8 +8532,8 @@ parse_string_to_word_list (char *s, int flags, const char *whom)
   return (REVERSE_LIST (wl, WORD_LIST *));
 }
 
-static char *
-parse_compound_assignment (size_t *retlenp)
+       char *
+Bash::parse_compound_assignment (size_t *retlenp)
 {
   WORD_LIST *wl, *rl;
   int tok, orig_line_number, assignok, ea, restore_pushed_strings;
@@ -8650,7 +8650,7 @@ parse_compound_assignment (size_t *retlenp)
  ************************************************/
 
 sh_parser_state_t *
-save_parser_state (sh_parser_state_t *ps)
+Bash::save_parser_state (sh_parser_state_t *ps)
 {
   if (ps == 0)
     ps = (sh_parser_state_t *)xmalloc (sizeof (sh_parser_state_t));
@@ -8708,7 +8708,7 @@ save_parser_state (sh_parser_state_t *ps)
 }
 
 void
-restore_parser_state (sh_parser_state_t *ps)
+Bash::restore_parser_state (sh_parser_state_t *ps)
 {
   if (ps == 0)
     return;
@@ -8768,14 +8768,14 @@ restore_parser_state (sh_parser_state_t *ps)
 }
 
 void
-uw_restore_parser_state (void *ps)
+Bash::uw_restore_parser_state (void *ps)
 {
   restore_parser_state ((sh_parser_state_t *)ps);
 }
 
 /* Free the parts of a parser state struct that have allocated memory. */
 void
-flush_parser_state (sh_parser_state_t *ps)
+Bash::flush_parser_state (sh_parser_state_t *ps)
 {
   if (ps == 0)
     return;
@@ -8797,7 +8797,7 @@ flush_parser_state (sh_parser_state_t *ps)
 }
 
 sh_input_line_state_t *
-save_input_line_state (sh_input_line_state_t *ls)
+Bash::save_input_line_state (sh_input_line_state_t *ls)
 {
   if (ls == 0)
     ls = (sh_input_line_state_t *)xmalloc (sizeof (sh_input_line_state_t));
@@ -8827,7 +8827,7 @@ save_input_line_state (sh_input_line_state_t *ls)
 }
 
 void
-restore_input_line_state (sh_input_line_state_t *ls)
+Bash::restore_input_line_state (sh_input_line_state_t *ls)
 {
   FREE (shell_input_line);
   shell_input_line = ls->input_line;
@@ -8857,8 +8857,8 @@ restore_input_line_state (sh_input_line_state_t *ls)
 /* We don't let the property buffer get larger than this unless the line is */
 #define MAX_PROPSIZE 32768
 
-static void
-set_line_mbstate (void)
+       void
+Bash::set_line_mbstate (void)
 {
   int c;
   size_t i, previ, len;

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
@@ -67,10 +67,10 @@ extern int errno;
 #define FEVAL_RETRY		0x200
 
 /* How many `levels' of sourced files we have. */
-int sourcelevel = 0;
+                    
 
-static int
-evalfile_internal (const char *filename, int flags)
+       int
+Bash::evalfile_internal (const char *filename, int flags)
 {
   volatile int old_interactive;
   procenv_t old_return_catch;
@@ -80,7 +80,7 @@ evalfile_internal (const char *filename, int flags)
   char *string;
   struct stat finfo;
   size_t file_size;
-  sh_vmsg_func_t *errfunc;
+  sh_vmsg_func_t errfunc;
 #if defined (ARRAY_VARS)
   SHELL_VAR *funcname_v, *bash_source_v, *bash_lineno_v;
   ARRAY *funcname_a, *bash_source_a, *bash_lineno_a;
@@ -126,17 +126,17 @@ file_error_and_exit:
       				      : ((errno == ENOENT && (flags & FEVAL_ENOENTOK) != 0) ? 0 : -1));
     }
 
-  errfunc = ((flags & FEVAL_BUILTIN) ? builtin_error : internal_error);
+  errfunc = ((flags & FEVAL_BUILTIN) ? &Bash::builtin_error : &Bash::internal_error);
 
   if (S_ISDIR (finfo.st_mode))
     {
-      (*errfunc) (_("%s: is a directory"), filename);
+      (this->*errfunc) (_("%s: is a directory"), filename);
       close (fd);
       return ((flags & FEVAL_BUILTIN) ? EXECUTION_FAILURE : -1);
     }
   else if ((flags & FEVAL_REGFILE) && S_ISREG (finfo.st_mode) == 0)
     {
-      (*errfunc) (_("%s: not a regular file"), filename);
+      (this->*errfunc) (_("%s: not a regular file"), filename);
       close (fd);
       return ((flags & FEVAL_BUILTIN) ? EXECUTION_FAILURE : -1);
     }
@@ -145,7 +145,7 @@ file_error_and_exit:
   /* Check for overflow with large files. */
   if (file_size != finfo.st_size || file_size + 1 < file_size)
     {
-      (*errfunc) (_("%s: file is too large"), filename);
+      (this->*errfunc) (_("%s: file is too large"), filename);
       close (fd);
       return ((flags & FEVAL_BUILTIN) ? EXECUTION_FAILURE : -1);
     }
@@ -184,7 +184,7 @@ file_error_and_exit:
       check_binary_file (string, (nr > 80) ? 80 : nr))
     {
       free (string);
-      (*errfunc) ("%s: %s", filename, _("cannot execute binary file"));
+      (this->*errfunc) ("%s: %s", filename, _("cannot execute binary file"));
       return ((flags & FEVAL_BUILTIN) ? EX_BINARY_FILE : -1);
     }
 
@@ -202,7 +202,7 @@ file_error_and_exit:
 	    if ((flags & FEVAL_BUILTIN) && ++nnull > 256)
 	      {
 		free (string);
-		(*errfunc) ("%s: %s", filename, _("cannot execute binary file"));
+		(this->*errfunc) ("%s: %s", filename, _("cannot execute binary file"));
 		return ((flags & FEVAL_BUILTIN) ? EX_BINARY_FILE : -1);
 	      }
           }
@@ -260,7 +260,7 @@ file_error_and_exit:
   fa->funcname_a = funcname_a;
   fa->funcname_v = funcname_v;
   if (flags & FEVAL_UNWINDPROT)
-    add_unwind_protect (uw_restore_funcarray_state, fa);
+    add_unwind_protect (&Bash::uw_restore_funcarray_state, fa);
 
 #  if defined (DEBUGGER)
   /* Have to figure out a better way to do this when `source' is supplied
@@ -273,7 +273,7 @@ file_error_and_exit:
       tt[0] = '1'; tt[1] = '\0';
       array_push (bash_argc_a, tt);
       if (flags & FEVAL_UNWINDPROT)
-	add_unwind_protect (uw_pop_args, 0);
+	add_unwind_protect (&Bash::uw_pop_args, 0);
     }
 #  endif
 #endif
@@ -331,7 +331,7 @@ file_error_and_exit:
 }
 
 int
-maybe_execute_file (const char *fname, int force_noninteractive)
+Bash::maybe_execute_file (const char *fname, int force_noninteractive)
 {
   char *filename;
   int result, flags;
@@ -346,7 +346,7 @@ maybe_execute_file (const char *fname, int force_noninteractive)
 }
 
 int
-force_execute_file (const char *fname, int force_noninteractive)
+Bash::force_execute_file (const char *fname, int force_noninteractive)
 {
   char *filename;
   int result, flags;
@@ -362,7 +362,7 @@ force_execute_file (const char *fname, int force_noninteractive)
 
 
 int
-source_file (const char *filename, int sflags)
+Bash::source_file (const char *filename, int sflags)
 {
   int flags, rval;
 

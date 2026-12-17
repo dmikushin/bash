@@ -1,3 +1,5 @@
+#pragma once
+class Bash;
 /* shell.h -- The data structures used by the shell */
 
 /* Copyright (C) 1993-2024 Free Software Foundation, Inc.
@@ -201,7 +203,7 @@ typedef struct _sh_parser_state_t
 #if defined (ARRAY_VARS)
   ARRAY *pipestatus;
 #endif
-  sh_builtin_func_t *last_shell_builtin, *this_shell_builtin;
+  sh_builtin_func_t last_shell_builtin, this_shell_builtin;
 
   /* flags state affecting the parser */
   int expand_aliases;

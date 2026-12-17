@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <bashtypes.h>
 
@@ -35,33 +35,33 @@
 
 /* Allocate an array of strings with room for N members. */
 char **
-strvec_create (size_t n)
+Bash::strvec_create (size_t n)
 {
   return ((char **)xreallocarray (NULL, n, sizeof (char *)));
 }
 
 /* Allocate an array of strings with room for N members. */
 char **
-strvec_mcreate (size_t n)
+Bash::strvec_mcreate (size_t n)
 {
   return ((char **)reallocarray (NULL, n, sizeof (char *)));
 }
 
 char **
-strvec_resize (char **array, size_t nsize)
+Bash::strvec_resize (char **array, size_t nsize)
 {
   return ((char **)xreallocarray (array, nsize, sizeof (char *)));
 }
 
 char **
-strvec_mresize (char **array, size_t nsize)
+Bash::strvec_mresize (char **array, size_t nsize)
 {
   return ((char **)reallocarray (array, nsize, sizeof (char *)));
 }
 
 /* Return the length of ARRAY, a NULL terminated array of char *. */
 size_t
-strvec_len (char * const *array)
+Bash::strvec_len (char * const *array)
 {
    size_t i;
 
@@ -71,7 +71,7 @@ strvec_len (char * const *array)
 
 /* Free the contents of ARRAY, a NULL terminated array of char *. */
 void
-strvec_flush (char **array)
+Bash::strvec_flush (char **array)
 {
    size_t i;
 
@@ -83,7 +83,7 @@ strvec_flush (char **array)
 }
 
 void
-strvec_dispose (char **array)
+Bash::strvec_dispose (char **array)
 {
   if (array == 0)
     return;
@@ -93,7 +93,7 @@ strvec_dispose (char **array)
 }
 
 int
-strvec_remove (char **array, const char *name)
+Bash::strvec_remove (char **array, const char *name)
 {
   size_t i, j;
   char *x;
@@ -116,7 +116,7 @@ strvec_remove (char **array, const char *name)
 /* Find NAME in ARRAY.  Return the index of NAME, or -1 if not present.
    ARRAY should be NULL terminated. */
 ptrdiff_t
-strvec_search (char **array, const char *name)
+Bash::strvec_search (char **array, const char *name)
 {
   size_t i;
 
@@ -129,7 +129,7 @@ strvec_search (char **array, const char *name)
 
 /* Allocate and return a new copy of ARRAY and its contents. */
 char **
-strvec_copy (char * const *array)
+Bash::strvec_copy (char * const *array)
 {
   size_t i, len;
   char **ret;
@@ -184,12 +184,12 @@ strvec_strcmp (char **s1, char **s2)
 
 /* Sort ARRAY, a null terminated array of pointers to strings. */
 void
-strvec_sort (char **array, int posix)
+Bash::strvec_sort (char **array, int posix)
 {
   if (posix)
-    qsort (array, strvec_len (array), sizeof (char *), (QSFUNC *)strvec_posixcmp);
+    qsort (array, strvec_len (array), sizeof (char *), (QSFUNC *)&strvec_posixcmp);
   else
-    qsort (array, strvec_len (array), sizeof (char *), (QSFUNC *)strvec_strcmp);
+    qsort (array, strvec_len (array), sizeof (char *), (QSFUNC *)&strvec_strcmp);
 }
 
 /* Cons up a new array of words.  The words are taken from LIST,
@@ -201,7 +201,7 @@ strvec_sort (char **array, int posix)
    space at the beginning of the array. */
 
 char **
-strvec_from_word_list (WORD_LIST *list, int alloc, int starting_index, int *ip)
+Bash::strvec_from_word_list (WORD_LIST *list, int alloc, int starting_index, int *ip)
 {
   size_t count;
   char **array;
@@ -226,7 +226,7 @@ strvec_from_word_list (WORD_LIST *list, int alloc, int starting_index, int *ip)
    in ARRAY to begin. */
 
 WORD_LIST *
-strvec_to_word_list (char **array, int alloc, int starting_index)
+Bash::strvec_to_word_list (char **array, int alloc, int starting_index)
 {
   WORD_LIST *list;
   WORD_DESC *w;

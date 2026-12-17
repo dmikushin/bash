@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "bashtypes.h"
 
@@ -79,7 +79,7 @@ extern char *glob_patscan (char *, char *, int, int);
    is only called when extended_glob is set, so we have to skip over extglob
    patterns x(...) */
 char *
-glob_dirscan (char *pat, int dirsep)
+Bash::glob_dirscan (char *pat, int dirsep)
 {
   char *p, *d, *pe, *se;
 

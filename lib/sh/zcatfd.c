@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <sys/types.h>
 
@@ -44,7 +44,7 @@ extern int zwrite (int, char *, size_t);
 /* Dump contents of file descriptor FD to OFD.  FN is the filename for
    error messages (not used right now). */
 int
-zcatfd (int fd, int ofd, const char *fn)
+Bash::zcatfd (int fd, int ofd, const char *fn)
 {
   ssize_t nr;
   int rval;

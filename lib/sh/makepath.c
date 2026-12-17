@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -43,7 +43,7 @@
 
 extern char *get_working_directory (const char *);
 
-static char *nullpath = (char *)"";
+                                   
 
 /* Take PATH, an element from, e.g., $CDPATH, and DIR, a directory name,
    and paste them together into PATH/DIR.  Tilde expansion is performed on
@@ -63,7 +63,7 @@ static char *nullpath = (char *)"";
   } while (0)
 
 char *
-sh_makepath (const char *path, const char *dir, int flags)
+Bash::sh_makepath (const char *path, const char *dir, int flags)
 {
   size_t dirlen, pathlen;
   char *ret, *xpath, *xdir, *r, *s;

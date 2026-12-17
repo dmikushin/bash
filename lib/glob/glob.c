@@ -22,7 +22,7 @@
    Unix programs use to perform this function.  I wrote this from scratch
    based on specifications for the pattern matching.  --RMS.  */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if !defined (__GNUC__) && !defined (HAVE_ALLOCA_H) && defined (_AIX)
   #pragma alloca
@@ -70,11 +70,11 @@
 #  define ALLOCA_MAX	100000
 #endif
 
-struct globval
-  {
-    struct globval *next;
-    char *name;
-  };
+              
+   
+                         
+               
+    
 
 extern void throw_to_top_level (void);
 extern int sh_eaccess (const char *, int);
@@ -82,44 +82,44 @@ extern char *sh_makepath (const char *, const char *, int);
 extern int signal_is_pending (int);
 extern void run_pending_traps (void);
 
-extern int extended_glob;
+                        ;
 
 /* Global variable which controls whether or not * matches .*.
    Non-zero means don't match .*.  */
-int noglob_dot_filenames = 1;
+                             
 
 /* Global variable which controls whether or not filename globbing
    is done without regard to case. */
-int glob_ignore_case = 0;
+                         
 
 /* Global variable controlling whether globbing ever returns . or ..
    regardless of the pattern. If set to 1, no glob pattern will ever
    match `.' or `..'. Disabled by default. */
-int glob_always_skip_dot_and_dotdot = 1;
+                                        
 
 /* Global variable to return to signify an error in globbing. */
-char *glob_error_return;
+                        
 
-static struct globval finddirs_error_return;
+                                            
 
 /* Some forward declarations. */
-static int skipname (char *, char *, int);
+                                          
 #if HANDLE_MULTIBYTE
-static int mbskipname (char *, char *, int);
+                                            
 #endif
-void udequote_pathname (char *);
+                                
 #ifdef __cplusplus
-void udequote_pathname (unsigned char *p) { udequote_pathname ((char *)p); }
+void Bash::udequote_pathname (unsigned char *p) { udequote_pathname ((char *)p); }
 #endif
 #if HANDLE_MULTIBYTE
-void wcdequote_pathname (wchar_t *);
-static void wdequote_pathname (char *);
-static void dequote_pathname (char *);
+                                    
+                                       
+                                      
 #else
 #  define dequote_pathname(p) udequote_pathname(p)
 #endif
-static int glob_testdir (char *, int);
-static char **glob_dir_to_array (char *, char **, int);
+                                      
+                                                       
 
 /* Make sure these names continue to agree with what's in smatch.c */
 extern char *glob_patscan (char *, char *, int, int);
@@ -153,7 +153,7 @@ extern char *glob_dirscan (char *, int);
 /* And now a function that calls either the single-byte or multibyte version
    of internal_glob_pattern_p. */
 int
-glob_pattern_p (const char *pattern)
+Bash::glob_pattern_p (const char *pattern)
 {
 #if HANDLE_MULTIBYTE
   size_t n;
@@ -189,8 +189,8 @@ glob_pattern_p (const char *pattern)
 /* Return 1 if all subpatterns in the extended globbing pattern PAT indicate
    that the name should be skipped.  XXX - doesn't handle pattern negation,
    not sure if it should */
-static int
-extglob_skipname (char *pat, char *dname, int flags)
+       int
+Bash::extglob_skipname (char *pat, char *dname, int flags)
 {
   char *pp, *pe, *t, *se;
   int n, r, negate, wild, nullpat, xflags;
@@ -258,8 +258,8 @@ extglob_skipname (char *pat, char *dname, int flags)
 
 /* Return 1 if DNAME should be skipped according to PAT.  Mostly concerned
    with matching leading `.'. */
-static int
-skipname (char *pat, char *dname, int flags)
+       int
+Bash::skipname (char *pat, char *dname, int flags)
 {
 #if EXTENDED_GLOB
   if (extglob_pattern_p (pat))		/* XXX */
@@ -296,8 +296,8 @@ skipname (char *pat, char *dname, int flags)
 
 #if HANDLE_MULTIBYTE
 
-static int
-wskipname (wchar_t *pat, wchar_t *dname, int flags)
+       int
+Bash::wskipname (wchar_t *pat, wchar_t *dname, int flags)
 {
   if (glob_always_skip_dot_and_dotdot && WDOT_OR_DOTDOT (dname))
     return 1;
@@ -328,8 +328,8 @@ wskipname (wchar_t *pat, wchar_t *dname, int flags)
   return 0;
 }
 
-static int
-wextglob_skipname (wchar_t *pat, wchar_t *dname, int flags)
+       int
+Bash::wextglob_skipname (wchar_t *pat, wchar_t *dname, int flags)
 {
 #if EXTENDED_GLOB
   wchar_t *pp, *pe, *t, *se, n;
@@ -395,8 +395,8 @@ wextglob_skipname (wchar_t *pat, wchar_t *dname, int flags)
 
 /* Return 1 if DNAME should be skipped according to PAT.  Handles multibyte
    characters in PAT and DNAME.  Mostly concerned with matching leading `.'. */
-static int
-mbskipname (char *pat, char *dname, int flags)
+       int
+Bash::mbskipname (char *pat, char *dname, int flags)
 {
   int ret, ext;
   wchar_t *pat_wc, *dn_wc;
@@ -431,7 +431,7 @@ mbskipname (char *pat, char *dname, int flags)
 
 /* Remove backslashes quoting characters in PATHNAME by modifying PATHNAME. */
 void
-udequote_pathname (char *pathname)
+Bash::udequote_pathname (char *pathname)
 {
    int i, j;
 
@@ -452,7 +452,7 @@ udequote_pathname (char *pathname)
 #if HANDLE_MULTIBYTE
 /* Remove backslashes quoting characters in PATHNAME by modifying PATHNAME. */
 void
-wcdequote_pathname (wchar_t *wpathname)
+Bash::wcdequote_pathname (wchar_t *wpathname)
 {
   int i, j;
 
@@ -470,8 +470,8 @@ wcdequote_pathname (wchar_t *wpathname)
     wpathname[j] = L'\0';
 }
 
-static void
-wdequote_pathname (char *pathname)
+       void
+Bash::wdequote_pathname (char *pathname)
 {
   mbstate_t ps;
   size_t len, n;
@@ -512,8 +512,8 @@ wdequote_pathname (char *pathname)
   free (orig_wpathname);
 }
 
-static void
-dequote_pathname (char *pathname)
+       void
+Bash::dequote_pathname (char *pathname)
 {
   if (MB_CUR_MAX > 1)
     wdequote_pathname (pathname);
@@ -535,8 +535,8 @@ dequote_pathname (char *pathname)
 #endif /* !HAVE_LSTAT */
 
 /* Return 0 if DIR is a directory, -2 if DIR is a symlink,  -1 otherwise. */
-static int
-glob_testdir (char *dir, int flags)
+       int
+Bash::glob_testdir (char *dir, int flags)
 {
   struct stat finfo;
   int r;
@@ -567,8 +567,8 @@ glob_testdir (char *dir, int flags)
    element of the returned list.  NP, if non-null, is set to the number of
    directories in the returned list.  These two variables exist for the
    convenience of the caller (always glob_vector). */
-static struct globval *
-finddirs (char *pat, char *sdir, int flags, struct globval **ep, int *np)
+       struct globval *
+Bash::finddirs (char *pat, char *sdir, int flags, struct globval **ep, int *np)
 {
   char **r;
   int ndirs;
@@ -641,7 +641,7 @@ finddirs (char *pat, char *sdir, int flags, struct globval **ep, int *np)
    Look in errno for more information.  */
 
 char **
-glob_vector (char *pat, char *dir, int flags)
+Bash::glob_vector (char *pat, char *dir, int flags)
 {
   DIR *d;
   struct dirent *dp;
@@ -1029,8 +1029,8 @@ glob_vector (char *pat, char *dir, int flags)
    to DIR.  This function expects you to pass in an allocated ARRAY, and
    it takes care of free()ing that array.  Thus, you might think of this
    function as side-effecting ARRAY.  This should handle GX_MARKDIRS. */
-static char **
-glob_dir_to_array (char *dir, char **array, int flags)
+       char **
+Bash::glob_dir_to_array (char *dir, char **array, int flags)
 {
   unsigned int i;
   size_t l;
@@ -1118,7 +1118,7 @@ glob_dir_to_array (char *dir, char **array, int flags)
    If there isn't enough memory, then return NULL.
    If a file system error occurs, return -1; `errno' has the error code.  */
 char **
-glob_filename (char *pathname, int flags)
+Bash::glob_filename (char *pathname, int flags)
 {
   char **result, **new_result;
   unsigned int result_size;

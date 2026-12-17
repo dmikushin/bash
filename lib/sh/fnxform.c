@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
 #endif
@@ -41,20 +41,20 @@ extern char *get_locale_var (char *);
 #endif
 
 #if defined (HAVE_ICONV)
-static iconv_t conv_fromfs = (iconv_t)-1;
-static iconv_t conv_tofs = (iconv_t)-1;
+                                         
+                                       
 
 #define OUTLEN_MAX 4096
 
-static char *outbuf = 0;
-static size_t outlen = 0;
+                        
+                         
 
-static char *curencoding (void);
-static void init_tofs (void);
-static void init_fromfs (void);
+                                
+                             
+                               
 
-static char *
-curencoding (void)
+       char *
+Bash::curencoding (void)
 {
   char *loc;
 #if defined (HAVE_LOCALE_CHARSET)
@@ -76,8 +76,8 @@ curencoding (void)
 #endif
 }  
 
-static void
-init_tofs (void)
+       void
+Bash::init_tofs (void)
 {
   char *cur;
 
@@ -85,8 +85,8 @@ init_tofs (void)
   conv_tofs = iconv_open ("UTF-8-MAC", cur);
 }
 
-static void
-init_fromfs (void)
+       void
+Bash::init_fromfs (void)
 {
   char *cur;
 
@@ -95,7 +95,7 @@ init_fromfs (void)
 }
 
 char *
-fnx_tofs (char *string, size_t len)
+Bash::fnx_tofs (char *string, size_t len)
 {
 #ifdef MACOSX
   ICONV_CONST char *inbuf;
@@ -137,7 +137,7 @@ fnx_tofs (char *string, size_t len)
 }
 
 char *
-fnx_fromfs (char *string, size_t len)
+Bash::fnx_fromfs (char *string, size_t len)
 {
 #ifdef MACOSX
   ICONV_CONST char *inbuf;

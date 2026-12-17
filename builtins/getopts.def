@@ -62,7 +62,7 @@ Returns success if an option is found; fails if the end of options is
 encountered or an error occurs.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <stdio.h>
 
@@ -86,21 +86,21 @@ $END
 #define G_INVALID_OPT	-2
 #define G_ARG_MISSING	-3
 
-static int getopts_unbind_variable (char *);
-static int getopts_bind_variable (char *, char *);
-static int dogetopts (int, char **);
+                                            
+                                                  
+                                    
 
 /* getopts_reset is magic code for when OPTIND is reset.  N is the
    value that has just been assigned to OPTIND. */
 void
-getopts_reset (int newind)
+Bash::getopts_reset (int newind)
 {
   sh_optind = newind;
   sh_badopt = 0;
 }
 
-static int
-getopts_unbind_variable (char *name)
+       int
+Bash::getopts_unbind_variable (char *name)
 {
 #if 0
   return (unbind_variable (name));
@@ -109,8 +109,8 @@ getopts_unbind_variable (char *name)
 #endif
 }
 
-static int
-getopts_bind_variable (char *name, char *value)
+       int
+Bash::getopts_bind_variable (char *name, char *value)
 {
   SHELL_VAR *v;
 
@@ -155,8 +155,8 @@ getopts_bind_variable (char *name, char *value)
         fi
  */
 
-static int
-dogetopts (int argc, char **argv)
+       int
+Bash::dogetopts (int argc, char **argv)
 {
   int ret, special_error, old_opterr, i, n;
   char strval[2], numval[16];
@@ -307,7 +307,7 @@ dogetopts (int argc, char **argv)
 
 /* The getopts builtin.  Build an argv, and call dogetopts with it. */
 int
-getopts_builtin (WORD_LIST *list)
+Bash::getopts_builtin (WORD_LIST *list)
 {
   char **av;
   int ac, ret;

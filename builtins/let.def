@@ -64,7 +64,7 @@ Exit Status:
 If the last ARG evaluates to 0, let returns 1; let returns 0 otherwise.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -80,7 +80,7 @@ $END
 
 /* Arithmetic LET function. */
 int
-let_builtin (WORD_LIST *list)
+Bash::let_builtin (WORD_LIST *list)
 {
   intmax_t ret;
   int expok;

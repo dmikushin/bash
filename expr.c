@@ -66,7 +66,7 @@
  chet@po.cwru.edu
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include <stdio.h>
 #include "bashansi.h"
@@ -149,89 +149,89 @@
 #  define MAX_INT_LEN 32
 #endif
 
-struct lvalue
-{
-  char *tokstr;		/* possibly-rewritten lvalue if not NULL */
-  intmax_t tokval;	/* expression evaluated value */
-  SHELL_VAR *tokvar;	/* variable described by array or var reference */
-  intmax_t ind;		/* array index if not -1 */
-};
+             
+ 
+                                                            
+                                                   
+                                                                       
+                                            
+  
 
 /* A structure defining a single expression context. */
-typedef struct
-{
-  int curtok, lasttok;
-  char *expression, *tp, *lasttp;
-  intmax_t tokval;
-  char *tokstr;
-  int noeval;
-  struct lvalue lval;
-} EXPR_CONTEXT;
+              
+ 
+                      
+                                 
+                  
+               
+             
+                     
+               
 
-static char	*expression;	/* The current expression */
-static char	*tp;		/* token lexical position */
-static char	*lasttp;	/* pointer to last token position */
-static int	curtok;		/* the current token */
-static int	lasttok;	/* the previous token */
-static int	assigntok;	/* the OP in OP= */
-static char	*tokstr;	/* current token string */
-static intmax_t	tokval;		/* current token value */
-static int	noeval;		/* set to 1 if no assignment to be done */
-static procenv_t evalbuf;
+                        	/* The current expression */
+                		/* token lexical position */
+                    	/* pointer to last token position */
+                  		/* the current token */
+                   	/* the previous token */
+                     	/* the OP in OP= */
+                    	/* current token string */
+                       		/* current token value */
+                  		/* set to 1 if no assignment to be done */
+                         
 
 /* set to 1 if the expression has already been run through word expansion */
-static int	already_expanded;
+                            
 
-static struct lvalue curlval = {0, 0, 0, -1};
-static struct lvalue lastlval = {0, 0, 0, -1};
+                                             
+                                              
 
-static int	is_arithop (int);
-static int	is_multiop (int);
-static void	readtok (void);	/* lexical analyzer */
+                            
+                            
+                           	/* lexical analyzer */
 
-static void	init_lvalue (struct lvalue *);
-static struct lvalue *alloc_lvalue (void);
-static void	free_lvalue (struct lvalue *);
+                                          
+                                          
+                                          
 
-static intmax_t	expr_streval (char *, int, struct lvalue *);
-static intmax_t	strlong (char *);
-static void	evalerror (const char *);
+                                                            
+                                 
+                                     
 
 #if defined (ARRAYS)
 static int	expr_skipsubscript (char *, char *);
 #endif
 
-static void	pushexp (void);
-static void	popexp (void);
-static void	expr_unwind (void);
-static void	expr_bind_variable (const char *, const char *);
+                           
+                          
+                               
+                                                            
 #if defined (ARRAY_VARS)
-static void	expr_bind_array_element (const char *, arrayind_t, const char *);
+                                                                             
 #endif
 
-static intmax_t subexpr (const char *);
+                                       
 
-static intmax_t	expcomma (void);
-static intmax_t expassign (void);
-static intmax_t	expcond (void);
-static intmax_t explor (void);
-static intmax_t expland (void);
-static intmax_t	expbor (void);
-static intmax_t	expbxor (void);
-static intmax_t	expband (void);
-static intmax_t expeq (void);
-static intmax_t expcompare (void);
-static intmax_t expshift (void);
-static intmax_t expaddsub (void);
-static intmax_t expmuldiv (void);
-static intmax_t	exppower (void);
-static intmax_t expunary (void);
-static intmax_t exp0 (void);
+                                
+                                 
+                               
+                              
+                               
+                              
+                               
+                               
+                             
+                                  
+                                
+                                 
+                                 
+                                
+                                
+                            
 
 /* Global var which contains the stack of expression contexts. */
-static EXPR_CONTEXT **expr_stack;
-static int expr_depth;		   /* Location in the stack. */
-static size_t expr_stack_size;	   /* Number of slots already allocated. */
+                                 
+                      		   /* Location in the stack. */
+                              	   /* Number of slots already allocated. */
 
 #if defined (ARRAY_VARS)
 extern const char * const bash_badsub_errmsg;
@@ -263,8 +263,8 @@ extern const char * const bash_badsub_errmsg;
 
 /* Push and save away the contents of the globals describing the
    current expression context. */
-static void
-pushexp (void)
+       void
+Bash::pushexp (void)
 {
   EXPR_CONTEXT *context;
 
@@ -287,8 +287,8 @@ pushexp (void)
 
 /* Pop the the contents of the expression context stack into the
    globals describing the current expression context. */
-static void
-popexp (void)
+       void
+Bash::popexp (void)
 {
   EXPR_CONTEXT *context;
 
@@ -308,8 +308,8 @@ popexp (void)
   free (context);
 }
 
-static void
-expr_unwind (void)
+       void
+Bash::expr_unwind (void)
 {
   while (--expr_depth > 0)
     {
@@ -327,8 +327,8 @@ expr_unwind (void)
   noeval = 0;	/* XXX */
 }
 
-static void
-expr_bind_variable (const char *lhs, const char *rhs)
+       void
+Bash::expr_bind_variable (const char *lhs, const char *rhs)
 {
   SHELL_VAR *v;
   int aflags;
@@ -339,7 +339,7 @@ expr_bind_variable (const char *lhs, const char *rhs)
 #if defined (ARRAY_VARS)
   aflags = (array_expand_once && already_expanded) ? ASS_NOEXPAND : 0;	/* XXX */
 #if 0 /* TAG:bash-5.4 https://lists.gnu.org/archive/html/bug-bash/2024-12/msg00193.html */
-  if (this_shell_builtin == let_builtin && shell_compatibility_level > 51)
+  if (this_shell_builtin == &Bash::let_builtin && shell_compatibility_level > 51)
     aflags |= ASS_NOEXPAND;		/* we didn't quote subscripts */
 #endif
   aflags |= ASS_ALLOWALLSUB;		/* allow assoc[@]=value */
@@ -355,8 +355,8 @@ expr_bind_variable (const char *lhs, const char *rhs)
 #if defined (ARRAY_VARS)
 /* This is similar to the logic in arrayfunc.c:valid_array_reference when
    you pass VA_NOEXPAND. */
-static int
-expr_skipsubscript (char *vp, char *cp)
+       int
+Bash::expr_skipsubscript (char *vp, char *cp)
 {
   int flags, isassoc, noexp;
   SHELL_VAR *entry;
@@ -378,8 +378,8 @@ expr_skipsubscript (char *vp, char *cp)
 
 /* Rewrite tok, which is of the form vname[expression], to vname[ind], where
    IND is the already-calculated value of expression. */
-static void
-expr_bind_array_element (const char *tok, arrayind_t ind, const char *rhs)
+       void
+Bash::expr_bind_array_element (const char *tok, arrayind_t ind, const char *rhs)
 {
   char *lhs, *vname;
   size_t llen;
@@ -414,7 +414,7 @@ expr_bind_array_element (const char *tok, arrayind_t ind, const char *rhs)
    safe to let the loop terminate when expr_depth == 0, without freeing up
    any of the expr_depth[0] stuff. */
 intmax_t
-evalexp (const char *expr, int flags, int *validp)
+Bash::evalexp (const char *expr, int flags, int *validp)
 {
   intmax_t val;
   int c;
@@ -455,8 +455,8 @@ evalexp (const char *expr, int flags, int *validp)
   return (val);
 }
 
-static intmax_t
-subexpr (const char *expr)
+       intmax_t
+Bash::subexpr (const char *expr)
 {
   intmax_t val;
   const char *p;
@@ -492,8 +492,8 @@ subexpr (const char *expr)
   return val;
 }
 
-static intmax_t
-expcomma (void)
+       intmax_t
+Bash::expcomma (void)
 {
    intmax_t value;
 
@@ -507,8 +507,8 @@ expcomma (void)
   return value;
 }
   
-static intmax_t
-expassign (void)
+       intmax_t
+Bash::expassign (void)
 {
    intmax_t value;
   char *lhs, *rhs;
@@ -626,8 +626,8 @@ expassign (void)
 }
 
 /* Conditional expression (expr?expr:expr) */
-static intmax_t
-expcond (void)
+       intmax_t
+Bash::expcond (void)
 {
   intmax_t cval, val1, val2, rval;
   int set_noeval;
@@ -674,8 +674,8 @@ expcond (void)
 }
 
 /* Logical OR. */
-static intmax_t
-explor (void)
+       intmax_t
+Bash::explor (void)
 {
    intmax_t val1, val2;
   int set_noeval;
@@ -702,8 +702,8 @@ explor (void)
 }
 
 /* Logical AND. */
-static intmax_t
-expland (void)
+       intmax_t
+Bash::expland (void)
 {
    intmax_t val1, val2;
   int set_noeval;
@@ -730,8 +730,8 @@ expland (void)
 }
 
 /* Bitwise OR. */
-static intmax_t
-expbor (void)
+       intmax_t
+Bash::expbor (void)
 {
    intmax_t val1, val2;
 
@@ -749,8 +749,8 @@ expbor (void)
 }
 
 /* Bitwise XOR. */
-static intmax_t
-expbxor (void)
+       intmax_t
+Bash::expbxor (void)
 {
    intmax_t val1, val2;
 
@@ -768,8 +768,8 @@ expbxor (void)
 }
 
 /* Bitwise AND. */
-static intmax_t
-expband (void)
+       intmax_t
+Bash::expband (void)
 {
    intmax_t val1, val2;
 
@@ -786,8 +786,8 @@ expband (void)
   return (val1);
 }
 
-static intmax_t
-expeq (void)
+       intmax_t
+Bash::expeq (void)
 {
    intmax_t val1, val2;
 
@@ -808,8 +808,8 @@ expeq (void)
   return (val1);
 }
 
-static intmax_t
-expcompare (void)
+       intmax_t
+Bash::expcompare (void)
 {
    intmax_t val1, val2;
 
@@ -838,8 +838,8 @@ expcompare (void)
 }
 
 /* Left and right shifts. */
-static intmax_t
-expshift (void)
+       intmax_t
+Bash::expshift (void)
 {
    intmax_t val1, val2;
 
@@ -862,8 +862,8 @@ expshift (void)
   return (val1);
 }
 
-static intmax_t
-expaddsub (void)
+       intmax_t
+Bash::expaddsub (void)
 {
    intmax_t val1, val2;
 
@@ -885,8 +885,8 @@ expaddsub (void)
   return (val1);
 }
 
-static intmax_t
-expmuldiv (void)
+       intmax_t
+Bash::expmuldiv (void)
 {
    intmax_t val1, val2;
 #if defined (HAVE_IMAXDIV)
@@ -944,8 +944,8 @@ expmuldiv (void)
   return (val1);
 }
 
-static intmax_t
-ipow (intmax_t base, intmax_t exp)
+       intmax_t
+Bash::ipow (intmax_t base, intmax_t exp)
 {
   intmax_t result;
 
@@ -960,8 +960,8 @@ ipow (intmax_t base, intmax_t exp)
   return result;
 }
 
-static intmax_t
-exppower (void)
+       intmax_t
+Bash::exppower (void)
 {
    intmax_t val1, val2;
 
@@ -985,8 +985,8 @@ exppower (void)
   return (val1);
 }
 
-static intmax_t
-expunary (void)
+       intmax_t
+Bash::expunary (void)
 {
    intmax_t val;
 
@@ -1020,8 +1020,8 @@ expunary (void)
   return (val);
 }
 
-static intmax_t
-exp0 (void)
+       intmax_t
+Bash::exp0 (void)
 {
   intmax_t val, v2;
   char *vincdec;
@@ -1122,16 +1122,16 @@ exp0 (void)
   return (val);
 }
 
-static void
-init_lvalue (struct lvalue *lv)
+       void
+Bash::init_lvalue (struct lvalue *lv)
 {
   lv->tokstr = 0;
   lv->tokvar = 0;
   lv->tokval = lv->ind = -1;
 }
 
-static struct lvalue *
-alloc_lvalue (void)
+       struct lvalue *
+Bash::alloc_lvalue (void)
 {
   struct lvalue *lv;
 
@@ -1140,14 +1140,14 @@ alloc_lvalue (void)
   return (lv);
 }
 
-static void
-free_lvalue (struct lvalue *lv)
+       void
+Bash::free_lvalue (struct lvalue *lv)
 {
   free (lv);		/* should be inlined */
 }
 
-static intmax_t
-expr_streval (char *tok, int e, struct lvalue *lvalue)
+       intmax_t
+Bash::expr_streval (char *tok, int e, struct lvalue *lvalue)
 {
   SHELL_VAR *v;
   char *value;
@@ -1170,7 +1170,7 @@ expr_streval (char *tok, int e, struct lvalue *lvalue)
 #if defined (ARRAY_VARS)
   tflag = (array_expand_once && already_expanded) ? AV_NOEXPAND : 0;	/* for a start */
 #if 0 /* TAG:bash-5.4 https://lists.gnu.org/archive/html/bug-bash/2024-12/msg00193.html */
-  if (this_shell_builtin == let_builtin && shell_compatibility_level > 51)
+  if (this_shell_builtin == &Bash::let_builtin && shell_compatibility_level > 51)
     tflag |= AV_NOEXPAND;	/* we didn't quote subscripts */
 #endif
 #endif
@@ -1255,8 +1255,8 @@ expr_streval (char *tok, int e, struct lvalue *lvalue)
   return (tval);
 }
 
-static inline int
-is_multiop (int c)
+              int
+Bash::is_multiop (int c)
 {
   switch (c)
     {
@@ -1281,8 +1281,8 @@ is_multiop (int c)
     }
 }
 
-static inline int
-is_arithop (int c)
+              int
+Bash::is_arithop (int c)
 {
   switch (c)
     {
@@ -1315,8 +1315,8 @@ is_arithop (int c)
    next token and puts its value into curtok, while advancing past it.
    Updates value of tp.  May also set tokval (for number) or tokstr (for
    string). */
-static void
-readtok (void)
+       void
+Bash::readtok (void)
 {
   char *cp, *xp;
   unsigned char c, c1;
@@ -1521,8 +1521,8 @@ readtok (void)
   tp = cp;
 }
 
-static void
-evalerror (const char *msg)
+       void
+Bash::evalerror (const char *msg)
 {
   char *name, *t;
 
@@ -1548,8 +1548,8 @@ evalerror (const char *msg)
 
 #define VALID_NUMCHAR(c)	(ISALNUM(c) || ((c) == '_') || ((c) == '@'))
 
-static intmax_t
-strlong (char *num)
+       intmax_t
+Bash::strlong (char *num)
 {
    char *s;
    unsigned char c;

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #ifdef HAVE_STDLIB_H
 #  include <stdlib.h>
@@ -27,26 +27,26 @@
 #include "bashansi.h"
 #include "shmbutil.h"
 
-extern int locale_mb_cur_max;
-extern int locale_utf8locale;
+                            ;
+                            ;
 
 #if defined (HANDLE_MULTIBYTE)
 
 char *
-utf8_mbschr (const char *s, int c)
+Bash::utf8_mbschr (const char *s, int c)
 {
   return (char *)strchr (s, c);		/* for now */
 }
 
 int
-utf8_mbscmp (const char *s1, const char *s2)
+Bash::utf8_mbscmp (const char *s1, const char *s2)
 {
   /* Use the fact that the UTF-8 encoding preserves lexicographic order.  */
   return strcmp (s1, s2);
 }
 
 char *
-utf8_mbsmbchar (const char *str)
+Bash::utf8_mbsmbchar (const char *str)
 {
   char *s;
 
@@ -57,7 +57,7 @@ utf8_mbsmbchar (const char *str)
 }
 
 int
-utf8_mbsnlen(const char *src, size_t srclen, int maxlen)
+Bash::utf8_mbsnlen(const char *src, size_t srclen, int maxlen)
 {
   int sind, count;
 
@@ -71,7 +71,7 @@ utf8_mbsnlen(const char *src, size_t srclen, int maxlen)
 
 /* Adapted from GNU gnulib. Handles UTF-8 characters up to 4 bytes long */
 int
-utf8_mblen (const char *s, size_t n)
+Bash::utf8_mblen (const char *s, size_t n)
 {
   unsigned char c, c1, c2, c3;
 
@@ -165,7 +165,7 @@ utf8_mblen (const char *s, size_t n)
 /* We can optimize this if we know the locale is UTF-8, but needs to handle
    malformed byte sequences. */
 size_t
-utf8_mbstrlen (const char *s)
+Bash::utf8_mbstrlen (const char *s)
 {
   size_t clen, nc;
   int mb_cur_max;

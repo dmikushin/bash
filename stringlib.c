@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 
@@ -48,7 +48,7 @@
 /* Find STRING in ALIST, a list of string key/int value pairs.  If FLAGS
    is 1, STRING is treated as a pattern and matched using strmatch. */
 int
-find_string_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
+Bash::find_string_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
 {
    int i;
   int r;
@@ -74,7 +74,7 @@ find_string_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
    behavior. If FLAGS&1, we just return the token and expect the caller
    to allocate new memory and save it, if necessary. */
 char *
-find_token_in_alist (int token, STRING_INT_ALIST *alist, int flags)
+Bash::find_token_in_alist (int token, STRING_INT_ALIST *alist, int flags)
 {
    int i;
 
@@ -87,7 +87,7 @@ find_token_in_alist (int token, STRING_INT_ALIST *alist, int flags)
 }
 
 int
-find_index_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
+Bash::find_index_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
 {
    int i;
   int r;
@@ -117,7 +117,7 @@ find_index_in_alist (char *string, STRING_INT_ALIST *alist, int flags)
 /* Cons a new string from STRING starting at START and ending at END,
    not including END. */
 char *
-substring (const char *string, size_t start, size_t end)
+Bash::substring (const char *string, size_t start, size_t end)
 {
   size_t len;
   char *result;
@@ -133,7 +133,7 @@ substring (const char *string, size_t start, size_t end)
    replace all occurrences, otherwise replace only the first.
    This returns a new string; the caller should free it. */
 char *
-strsub (const char *string, const char *pat, const char *rep, int global)
+Bash::strsub (const char *string, const char *pat, const char *rep, int global)
 {
   size_t patlen, replen, templen, tempsize, i;
   int repl;
@@ -177,7 +177,7 @@ strsub (const char *string, const char *pat, const char *rep, int global)
    globbing.  Backslash may be used to quote C. If (FLAGS & 2) we allow
    backslash to escape backslash as well. */
 char *
-strcreplace (const char *string, int c, const char *text, int flags)
+Bash::strcreplace (const char *string, int c, const char *text, int flags)
 {
   char *ret, *r, *t;
   const char *p;
@@ -259,7 +259,7 @@ strip_leading (char *string)
    newlines.  If NEWLINES_ONLY is non-zero, only trailing newlines
    are removed.  STRING should be terminated with a zero. */
 void
-strip_trailing (char *string, int len, int newlines_only)
+Bash::strip_trailing (char *string, int len, int newlines_only)
 {
   while (len >= 0)
     {
@@ -279,7 +279,7 @@ strip_trailing (char *string, int len, int newlines_only)
 }
 
 int
-str_firstdiff (const char *s, const char *t)
+Bash::str_firstdiff (const char *s, const char *t)
 {
   int n;
 
@@ -292,7 +292,7 @@ str_firstdiff (const char *s, const char *t)
 
 /* This returns the index in OLD of a common suffix of OLD and NEW */
 int
-str_lastsame (const char *old, const char *newp)
+Bash::str_lastsame (const char *old, const char *newp)
 {
   const char *o, *n;
 
@@ -310,7 +310,7 @@ str_lastsame (const char *old, const char *newp)
 
 /* A wrapper for bcopy that can be prototyped in general.h */
 void
-xbcopy (const void *s, void *d, size_t n)
+Bash::xbcopy (const void *s, void *d, size_t n)
 {
   FASTCOPY (s, d, n);
 }

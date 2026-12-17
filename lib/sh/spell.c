@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -40,8 +40,8 @@
 #include <maxpath.h>
 #include <stdc.h>
 
-static int mindist (const char *, char *, char *);
-static int spdist (char *, char *);
+                                                  
+                                   
 
 /*
  * `spname' and its helpers are inspired by the code in "The UNIX
@@ -59,7 +59,7 @@ static int spdist (char *, char *);
  *	Stores corrected name in `newname'.
  */
 int
-spname(char *oldname, char *newname)
+Bash::spname(char *oldname, char *newname)
 {
   char *op, *np, *p;
   char guess[PATH_MAX + 1], best[PATH_MAX + 1];
@@ -101,8 +101,8 @@ spname(char *oldname, char *newname)
 /*
  *  Search directory for a guess
  */
-static int
-mindist(const char *dir, char *guess, char *best)
+       int
+Bash::mindist(const char *dir, char *guess, char *best)
 {
   DIR *fd;
   struct dirent *dp;
@@ -149,8 +149,8 @@ mindist(const char *dir, char *guess, char *best)
  *      2 if one character is wrong, added or deleted
  *      3 otherwise
  */
-static int
-spdist(char *cur, char *newp)
+       int
+Bash::spdist(char *cur, char *newp)
 {
   while (*cur == *newp)
     {
@@ -182,7 +182,7 @@ spdist(char *cur, char *newp)
 }
 
 char *
-dirspell (char *dirname)
+Bash::dirspell (char *dirname)
 {
   size_t n;
   char *guess;

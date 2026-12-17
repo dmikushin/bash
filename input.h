@@ -23,8 +23,8 @@
 
 #include "stdc.h"
 
-typedef int sh_cget_func_t (void);	/* sh_ivoidfunc_t */
-typedef int sh_cunget_func_t (int);	/* sh_intfunc_t */
+typedef int (Bash::*sh_cget_func_t)(void);	/* sh_ivoidfunc_t */
+typedef int (Bash::*sh_cunget_func_t)(int);	/* sh_intfunc_t */
 
 enum stream_type {st_none, st_stdin, st_stream, st_string, st_bstream};
 
@@ -79,8 +79,8 @@ typedef struct {
   enum stream_type type;
   char *name;
   INPUT_STREAM location;
-  sh_cget_func_t *getter;
-  sh_cunget_func_t *ungetter;
+  sh_cget_func_t getter;
+  sh_cunget_func_t ungetter;
 } BASH_INPUT;
 
 extern BASH_INPUT bash_input;
@@ -88,7 +88,7 @@ extern BASH_INPUT bash_input;
 /* Functions from parse.y whose use directly or indirectly depends on the
    definitions in this file. */
 extern void initialize_bash_input (void);
-extern void init_yy_io (sh_cget_func_t *, sh_cunget_func_t *, enum stream_type, const char *, INPUT_STREAM);
+extern void init_yy_io (sh_cget_func_t , sh_cunget_func_t , enum stream_type, const char *, INPUT_STREAM);
 extern char *yy_input_name (void);
 extern void with_input_from_string (char *, const char *);
 extern void with_input_from_stream (FILE *, const char *);

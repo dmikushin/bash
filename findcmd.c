@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include <stdio.h>
 #include "chartypes.h"
@@ -52,50 +52,50 @@ extern int errno;
 #endif
 
 /* Static functions defined and used in this file. */
-static char *_find_user_command_internal (const char *, int);
-static char *find_user_command_internal (const char *, int);
-static char *find_user_command_in_path (const char *, char *, int, int *);
-static char *find_in_path_element (const char *, char *, int, size_t, struct stat *, int *);
-static char *find_absolute_program (const char *, int);
+                                                             
+                                                            
+                                                                          
+                                                                                            
+                                                       
 
-static char *get_next_path_element (char *, int *);
+                                                   
 
 /* The file name which we would try to execute, except that it isn't
    possible to execute it.  This is the first file that matches the
    name that we are looking for while we are searching $PATH for a
    suitable one to execute.  If we cannot find a suitable executable
    file, then we use this one. */
-static char *file_to_lose_on;
+                             
 
 /* Non-zero if we should stat every command found in the hash table to
    make sure it still exists. */
-int check_hashed_filenames = CHECKHASH_DEFAULT;
+                                               
 
 /* DOT_FOUND_IN_SEARCH becomes non-zero when find_user_command ()
    encounters a `.' as the directory pathname while scanning the
    list of possible pathnames; i.e., if `.' comes before the directory
    containing the file of interest. */
-int dot_found_in_search = 0;
+                            
 
 /* Set up EXECIGNORE; a blacklist of patterns that executable files should not
    match. */
-static struct ignorevar execignore =
-{
-  (char *)"EXECIGNORE",
-  NULL,
-  0,
-  NULL,
-  NULL
-};
+                                    
+ 
+                       
+       
+    
+       
+      
+  
 
 void
-setup_exec_ignore (const char *varname)
+Bash::setup_exec_ignore (const char *varname)
 {
   setup_ignore_patterns (&execignore);
 }
 
-static int
-exec_name_should_ignore (const char *name)
+       int
+Bash::exec_name_should_ignore (const char *name)
 {
   struct ign *p;
 
@@ -110,7 +110,7 @@ exec_name_should_ignore (const char *name)
    The EXECABLE bit is non-zero the file is executable.
    Zero is returned if the file is not found. */
 int
-file_status (const char *name)
+Bash::file_status (const char *name)
 {
   struct stat finfo;
   int r;
@@ -211,7 +211,7 @@ file_status (const char *name)
    executable file is; do not change this unless YOU know
    what an executable file is. */
 int
-executable_file (const char *file)
+Bash::executable_file (const char *file)
 {
   int s;
 
@@ -224,13 +224,13 @@ executable_file (const char *file)
 }
 
 int
-is_directory (const char *file)
+Bash::is_directory (const char *file)
 {
   return (file_status (file) & FS_DIRECTORY);
 }
 
 int
-executable_or_directory (const char *file)
+Bash::executable_or_directory (const char *file)
 {
   int s;
 
@@ -244,7 +244,7 @@ executable_or_directory (const char *file)
    couldn't be found.  If a file is found that isn't executable,
    and that is the only match, then return that. */
 char *
-find_user_command (const char *name)
+Bash::find_user_command (const char *name)
 {
   return (find_user_command_internal (name, FS_EXEC_PREFERRED|FS_NODIRS));
 }
@@ -255,7 +255,7 @@ find_user_command (const char *name)
    returns the first readable file found; designed to be used to look
    for shell scripts or files to source. */
 char *
-find_path_file (const char *name)
+Bash::find_path_file (const char *name)
 {
   return (find_user_command_internal (name, FS_READABLE));
 }
@@ -263,7 +263,7 @@ find_path_file (const char *name)
 /* Get $PATH and normalize it. USE_TEMPENV, if non-zero, says to look in the
    temporary environment first. Normalizing means converting PATH= into ".". */
 char *
-path_value (const char *pathvar, int use_tempenv)
+Bash::path_value (const char *pathvar, int use_tempenv)
 {
   SHELL_VAR *var;
   char *path;
@@ -277,8 +277,8 @@ path_value (const char *pathvar, int use_tempenv)
     return (char *)".";
 }
 
-static char *
-_find_user_command_internal (const char *name, int flags)
+       char *
+Bash::_find_user_command_internal (const char *name, int flags)
 {
   char *path_list, *cmd;
   SHELL_VAR *var;
@@ -295,8 +295,8 @@ _find_user_command_internal (const char *name, int flags)
   return (cmd);
 }
 
-static char *
-find_user_command_internal (const char *name, int flags)
+       char *
+Bash::find_user_command_internal (const char *name, int flags)
 {
 #ifdef __WIN32__
   char *res, *dotexe;
@@ -318,8 +318,8 @@ find_user_command_internal (const char *name, int flags)
    paths.  PATH_INDEX_POINTER is the address of an index into PATH_LIST;
    the index is modified by this function.
    Return the next element of PATH_LIST or NULL if there are no more. */
-static char *
-get_next_path_element (char *path_list, int *path_index_pointer)
+       char *
+Bash::get_next_path_element (char *path_list, int *path_index_pointer)
 {
   char *path;
 
@@ -345,7 +345,7 @@ get_next_path_element (char *path_list, int *path_index_pointer)
    environment and should use the Posix standard path.
    Returns a newly-allocated string. */
 char *
-search_for_command (const char *pathname, int flags)
+Bash::search_for_command (const char *pathname, int flags)
 {
   char *hashed_file, *command, *path_list;
   int temp_path, st;
@@ -434,7 +434,7 @@ search_for_command (const char *pathname, int flags)
 }
 
 char *
-user_command_matches (const char *name, int flags, int state)
+Bash::user_command_matches (const char *name, int flags, int state)
 {
    int i;
   int  path_index;
@@ -515,8 +515,8 @@ user_command_matches (const char *name, int flags, int state)
   return (match);
 }
 
-static char *
-find_absolute_program (const char *name, int flags)
+       char *
+Bash::find_absolute_program (const char *name, int flags)
 {
   int st;
 
@@ -535,8 +535,8 @@ find_absolute_program (const char *name, int flags)
   return (NULL);
 }
 
-static char *
-find_in_path_element (const char *name, char *path, int flags, size_t name_len, struct stat *dotinfop, int *rflagsp)
+       char *
+Bash::find_in_path_element (const char *name, char *path, int flags, size_t name_len, struct stat *dotinfop, int *rflagsp)
 {
   int status;
   char *full_path, *xpath;
@@ -619,8 +619,8 @@ find_in_path_element (const char *name, char *path, int flags, size_t name_len, 
       FS_EXISTS:		The first file found will do.
       FS_NODIRS:		Don't find any directories.
 */
-static char *
-find_user_command_in_path (const char *name, char *path_list, int flags, int *rflagsp)
+       char *
+Bash::find_user_command_in_path (const char *name, char *path_list, int flags, int *rflagsp)
 {
   char *full_path, *path;
   int path_index, rflags;
@@ -698,7 +698,7 @@ find_user_command_in_path (const char *name, char *path_list, int flags, int *rf
 /* External interface to find a command given a $PATH.  Separate from
    find_user_command_in_path to allow future customization. */
 char *
-find_in_path (const char *name, char *path_list, int flags)
+Bash::find_in_path (const char *name, char *path_list, int flags)
 {
   return (find_user_command_in_path (name, path_list, flags, (int *)0));
 }

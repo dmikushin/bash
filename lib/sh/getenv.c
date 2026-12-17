@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (CAN_REDEFINE_GETENV)
 
@@ -44,10 +44,10 @@ extern char **environ;
    This screws our scheme.  However, Bash will run on the NeXT using
    the C library getenv (), since right now the only environment variable
    that we care about is HOME, and that is already defined.  */
-static char *last_tempenv_value = (char *)NULL;
+                                               
 
 char *
-getenv (const char *name)
+Bash::getenv (const char *name)
 {
   SHELL_VAR *var;
 
@@ -90,14 +90,14 @@ getenv (const char *name)
 
 /* Some versions of Unix use _getenv instead. */
 char *
-_getenv (const char *name)
+Bash::_getenv (const char *name)
 {
   return (getenv (name));
 }
 
 /* SUSv3 says argument is a `char *'; BSD implementations disagree */
 int
-putenv (char *str)
+Bash::putenv (char *str)
 {
   SHELL_VAR *var;
   char *name, *value;
@@ -143,7 +143,7 @@ _putenv (char *name)
 #endif
 
 int
-setenv (const char *name, const char *value, int rewrite)
+Bash::setenv (const char *name, const char *value, int rewrite)
 {
   SHELL_VAR *var;
   char *v;
@@ -184,7 +184,7 @@ _setenv (const char *name, const char *value, int rewrite)
    POSIX says int. */
 
 int
-unsetenv (const char *name)
+Bash::unsetenv (const char *name)
 {
   if (name == 0 || *name == '\0' || strchr (name, '=') != 0)
     {

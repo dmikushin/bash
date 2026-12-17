@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if !defined (HAVE_MBSCASECMP) && defined (HANDLE_MULTIBYTE)
 
@@ -31,7 +31,7 @@
 
 /* Compare MBS1 and MBS2 without regard to case.  */
 int
-mbscasecmp (const char *mbs1, const char *mbs2)
+Bash::mbscasecmp (const char *mbs1, const char *mbs2)
 {
   size_t len1, len2;
   int mb_cur_max;

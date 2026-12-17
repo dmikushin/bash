@@ -65,7 +65,7 @@ Read lines from a file into an array variable.
 A synonym for `mapfile'.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "builtins.h"
 #include "../bashtypes.h"
@@ -87,12 +87,12 @@ $END
 #include "bashgetopt.h"
 
 #if !defined (errno)
-extern int errno;
+                 
 #endif
 
 #if defined (ARRAY_VARS)
 
-static int run_callback (const char *, unsigned int, const char *);
+                                                                   
 
 #define DEFAULT_ARRAY_NAME	(char *)"MAPFILE"
 #define DEFAULT_VARIABLE_NAME	"MAPLINE"	/* not used right now */
@@ -104,8 +104,8 @@ static int run_callback (const char *, unsigned int, const char *);
 #define MAPF_CLEARARRAY	0x01
 #define MAPF_CHOP	0x02
 
-static int
-run_callback (const char *callback, unsigned int curindex, const char *curline)
+       int
+Bash::run_callback (const char *callback, unsigned int curindex, const char *curline)
 {
   unsigned int execlen;
   char  *execstr, *qline;
@@ -128,8 +128,8 @@ run_callback (const char *callback, unsigned int curindex, const char *curline)
   return evalstring (execstr, NULL, flags);
 }
 
-static void
-do_chop(char *line, unsigned char delim)
+       void
+Bash::do_chop(char *line, unsigned char delim)
 {
   int length;
 
@@ -138,8 +138,8 @@ do_chop(char *line, unsigned char delim)
     line[length-1] = '\0';
 }
 
-static int
-mapfile (int fd, long line_count_goal, long origin, long nskip, long callback_quantum,
+       int
+Bash::mapfile (int fd, long line_count_goal, long origin, long nskip, long callback_quantum,
 	 char *callback, char *array_name, int delim, int flags)
 {
   char *line;
@@ -223,7 +223,7 @@ mapfile (int fd, long line_count_goal, long origin, long nskip, long callback_qu
 }
 
 int
-mapfile_builtin (WORD_LIST *list)
+Bash::mapfile_builtin (WORD_LIST *list)
 {
   int opt, code, fd, flags, delim;
   intmax_t intval;
@@ -345,7 +345,7 @@ mapfile_builtin (WORD_LIST *list)
 #else
 
 int
-mapfile_builtin (WORD_LIST *list)
+Bash::mapfile_builtin (WORD_LIST *list)
 {
   builtin_error (_("array variable support required"));
   return (EXECUTION_FAILURE);

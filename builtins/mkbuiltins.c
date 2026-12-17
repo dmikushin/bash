@@ -1109,19 +1109,23 @@ char *structfile_header[] = {
   (char *)"",
   (char *)"/* TRANSLATORS: Please do not translate command names in descriptions */",
   (char *)"",
-  (char *)"#include \"../builtins.h\"",
+  (char *)"#include \"bash_class.h\"",
   (char *)NULL
   };
 
 char *structfile_footer[] = {
-  (char *)"  { (char *)0x0, (sh_builtin_func_t *)0x0, 0, (char **)0x0, (char *)0x0, (char *)0x0 }",
+  (char *)"  { (char *)0x0, (sh_builtin_func_t)0x0, 0, (char **)0x0, (char *)0x0, (char *)0x0 }",
   (char *)"};",
   (char *)"",
-  (char *)"struct builtin *shell_builtins = static_shell_builtins;",
-  (char *)"struct builtin *current_builtin;",
   (char *)"",
-  (char *)"int num_shell_builtins =",
-  (char *)"\tsizeof (static_shell_builtins) / sizeof (struct builtin) - 1;",
+  (char *)"void Bash::builtins_table_setup (void)",
+  (char *)"{",
+  (char *)"  num_shell_builtins = sizeof (bash_builtins_template) / sizeof (struct builtin) - 1;",
+  (char *)"  static_shell_builtins = (struct builtin *) xmalloc (sizeof (bash_builtins_template));",
+  (char *)"  memcpy (static_shell_builtins, bash_builtins_template, sizeof (bash_builtins_template));",
+  (char *)"  shell_builtins = static_shell_builtins;",
+  (char *)"  current_builtin = 0;",
+  (char *)"}",
   (char *)NULL
 };
 
@@ -1142,7 +1146,7 @@ write_file_headers (FILE *structfile, FILE *externfile)
 
       fprintf (structfile, "#include \"bashintl.h\"\n");
 
-      fprintf (structfile, "\nstruct builtin static_shell_builtins[] = {\n");
+      fprintf (structfile, "\nstatic const struct builtin bash_builtins_template[] = {\n");
     }
 
   if (externfile)
@@ -1195,8 +1199,7 @@ write_builtins (DEF_FILE *defs, FILE *structfile, FILE *externfile)
 	      if (externfile)
 		{
 		  if (builtin->function)
-		    fprintf (externfile, "extern int %s (WORD_LIST *);\n",
-			     builtin->function);
+		    (void)0;
 
 		  fprintf (externfile, "extern char * const %s_doc[];\n",
 			   document_name (builtin));
@@ -1208,9 +1211,9 @@ write_builtins (DEF_FILE *defs, FILE *structfile, FILE *externfile)
 		  fprintf (structfile, "  { (char *)\"%s\", ", builtin->name);
 
 		  if (builtin->function && inhibit_functions == 0)
-		    fprintf (structfile, "%s, ", builtin->function);
+		    fprintf (structfile, "&Bash::%s, ", builtin->function);
 		  else
-		    fprintf (structfile, "(sh_builtin_func_t *)0x0, ");
+		    fprintf (structfile, "(sh_builtin_func_t)0x0, ");
 
 		  fprintf (structfile, "%s%s%s%s%s%s, %s_doc,\n",
 		    "BUILTIN_ENABLED",

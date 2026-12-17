@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_TIMES)
 
@@ -38,7 +38,7 @@ extern int locale_decpoint (void);
 extern long get_clk_tck (void);
 
 void
-clock_t_to_secs (clock_t t, time_t *sp, long *sfp)
+Bash::clock_t_to_secs (clock_t t, time_t *sp, long *sfp)
 {
   static long clk_tck = -1;
 
@@ -63,7 +63,7 @@ clock_t_to_secs (clock_t t, time_t *sp, long *sfp)
    terms of the value of CLK_TCK, which is what is returned by the
    `times' call. */
 void
-print_clock_t (FILE *fp, clock_t t)
+Bash::print_clock_t (FILE *fp, clock_t t)
 {
   time_t timestamp;
   long minutes;

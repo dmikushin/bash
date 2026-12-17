@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <sys/types.h>
 
@@ -38,14 +38,14 @@ extern int errno;
 #endif
 
 #ifndef ZBUFSIZ
-#  define ZBUFSIZ 4096
+                      
 #endif
 
 #ifndef EOF
 #  define EOF -1
 #endif
 
-extern int executing_builtin, interrupt_state;
+                                             ;
 
 extern void check_signals_and_traps (void);
 extern void check_signals (void);
@@ -53,20 +53,20 @@ extern int signal_is_trapped (int);
 extern int read_builtin_timeout (int);
 
 /* Forward declarations */
-void zreset (void);
+                   
 
-int zungetc (int);
+                  
 
 /* Provide 16 bytes of pushback whether we are using read or zread. Only used
    by the read builtin when reading invalid multibyte characters. */
-#define ZPUSHSIZE 16
+                    
 
-static size_t zpushind, zpopind;
-static unsigned char zpushbuf[ZPUSHSIZE];
-static unsigned char zbufchar;
+                                
+                                         
+                              
 
-static inline int
-zbufpop(unsigned char *cp)
+              int
+Bash::zbufpop(unsigned char *cp)
 {
   if (zpushind == zpopind)
     return (0);
@@ -76,8 +76,8 @@ zbufpop(unsigned char *cp)
   return 1;
 }
 
-static inline int
-zbufpush(int c)
+              int
+Bash::zbufpush(int c)
 {
   if (zpushind == ZPUSHSIZE - 1)
     return 0;
@@ -87,7 +87,7 @@ zbufpush(int c)
 
 /* Add C to the pushback buffer. Can't push back EOF */
 int
-zungetc (int c)
+Bash::zungetc (int c)
 {
   zbufpush (c);
   return c;
@@ -96,7 +96,7 @@ zungetc (int c)
 /* Read LEN bytes from FD into BUF.  Retry the read on EINTR.  Any other
    error causes the loop to break. */
 ssize_t
-zread (int fd, char *buf, size_t len)
+Bash::zread (int fd, char *buf, size_t len)
 {
   ssize_t r;
 
@@ -141,7 +141,7 @@ zread (int fd, char *buf, size_t len)
 #define NUM_INTR 3
 
 ssize_t
-zreadretry (int fd, char *buf, size_t len)
+Bash::zreadretry (int fd, char *buf, size_t len)
 {
   ssize_t r;
   int nintr;
@@ -170,7 +170,7 @@ zreadretry (int fd, char *buf, size_t len)
 
 /* Call read(2) and allow it to be interrupted.  Just a stub for now. */
 ssize_t
-zreadintr (int fd, char *buf, size_t len)
+Bash::zreadintr (int fd, char *buf, size_t len)
 {
   check_signals ();
 
@@ -188,11 +188,11 @@ zreadintr (int fd, char *buf, size_t len)
    in read(2).  This does some local buffering to avoid many one-character
    calls to read(2), like those the `read' builtin performs. */
 
-static char lbuf[ZBUFSIZ];
-static size_t lind, lused;
+                          
+                          
 
 ssize_t
-zreadc (int fd, char *cp)
+Bash::zreadc (int fd, char *cp)
 {
   ssize_t nr;
 
@@ -222,7 +222,7 @@ zreadc (int fd, char *cp)
 /* Don't mix calls to zreadc and zreadcintr in the same function, since they
    use the same local buffer. */
 ssize_t
-zreadcintr (int fd, char *cp)
+Bash::zreadcintr (int fd, char *cp)
 {
   ssize_t nr;
 
@@ -252,7 +252,7 @@ zreadcintr (int fd, char *cp)
 /* Like zreadc, but read a specified number of characters at a time.  Used
    for `read -N'. */
 ssize_t
-zreadn (int fd, char *cp, size_t len)
+Bash::zreadn (int fd, char *cp, size_t len)
 {
   ssize_t nr;
 
@@ -282,7 +282,7 @@ zreadn (int fd, char *cp, size_t len)
 }
 
 void
-zreset (void)
+Bash::zreset (void)
 {
   lind = lused = 0;
   zpushind = zpopind = 0;
@@ -291,7 +291,7 @@ zreset (void)
 /* Sync the seek pointer for FD so that the kernel's idea of the last char
    read is the last char returned by zreadc. */
 void
-zsyncfd (int fd)
+Bash::zsyncfd (int fd)
 {
   off_t off, r;
 

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -30,24 +30,24 @@
 #include "shell.h"
 
 /* A global variable which acts as a sentinel for an `error' list return. */
-GENERIC_LIST global_error_list;
+                               
 
 #ifdef INCLUDE_UNUSED
 /* Call FUNCTION on every member of LIST, a generic list. */
 void
-list_walk (GENERIC_LIST *list, sh_glist_func_t *function)
+list_walk (GENERIC_LIST *list, sh_glist_func_t function)
 {
   for ( ; list; list = list->next)
-    if ((*function) (list) < 0)
+    if ((this->*function) (list) < 0)
       return;
 }
 
 /* Call FUNCTION on every string in WORDS. */
 void
-wlist_walk (WORD_LIST *words, sh_icpfunc_t *function)
+wlist_walk (WORD_LIST *words, sh_icpfunc_t function)
 {
   for ( ; words; words = words->next)
-    if ((*function) (words->word->word) < 0)
+    if ((this->*function) (words->word->word) < 0)
       return;
 }
 #endif /* INCLUDE_UNUSED */
@@ -56,7 +56,7 @@ wlist_walk (WORD_LIST *words, sh_icpfunc_t *function)
    of the chain.  You should always assign the output value of this
    function to something, or you will lose the chain. */
 GENERIC_LIST *
-list_reverse (GENERIC_LIST *list)
+Bash::list_reverse (GENERIC_LIST *list)
 {
    GENERIC_LIST *next, *prev;
 
@@ -72,7 +72,7 @@ list_reverse (GENERIC_LIST *list)
 
 /* Return the number of elements in LIST, a generic list. */
 int
-list_length (GENERIC_LIST *list)
+Bash::list_length (GENERIC_LIST *list)
 {
    int i;
 
@@ -82,7 +82,7 @@ list_length (GENERIC_LIST *list)
 
 /* Append TAIL to HEAD.  Return the header of the list. */
 GENERIC_LIST *
-list_append (GENERIC_LIST *head, GENERIC_LIST *tail)
+Bash::list_append (GENERIC_LIST *head, GENERIC_LIST *tail)
 {
    GENERIC_LIST *t_head;
 
@@ -106,13 +106,13 @@ list_append (GENERIC_LIST *head, GENERIC_LIST *tail)
    dispose_variable (elt);
 */
 GENERIC_LIST *
-list_remove (GENERIC_LIST **list, sh_gcp_func_t *comparer, char *arg)
+list_remove (GENERIC_LIST **list, sh_gcp_func_t comparer, char *arg)
 {
    GENERIC_LIST *prev, *temp;
 
   for (prev = (GENERIC_LIST *)NULL, temp = *list; temp; prev = temp, temp = temp->next)
     {
-      if ((*comparer) (temp, arg))
+      if ((this->*comparer) (temp, arg))
 	{
 	  if (prev)
 	    prev->next = temp->next;

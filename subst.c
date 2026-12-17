@@ -22,7 +22,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include <stdio.h>
@@ -148,64 +148,64 @@ extern int errno;
 /* An expansion function that takes a string and a quoted flag and returns
    a WORD_LIST *.  Used as the type of the third argument to
    expand_string_if_necessary(). */
-typedef WORD_LIST *EXPFUNC (const char *, int);
+                                               
 
 /* Process ID of the last command executed within command substitution. */
-pid_t last_command_subst_pid = NO_PID;
-pid_t current_command_subst_pid = NO_PID;
-int last_command_subst_status = 0;
+                                      
+                                         
+                                  
 
 /* Variables used to keep track of the characters in IFS. */
-SHELL_VAR *ifs_var;
-char *ifs_value;
-unsigned char ifs_cmap[UCHAR_MAX + 1];
-int ifs_is_set, ifs_is_null;
+                   
+                
+                                      
+                            
 
 #if defined (HANDLE_MULTIBYTE)
-unsigned char ifs_firstc[MB_LEN_MAX];
-size_t ifs_firstc_len;
+                                     
+                      
 #else
 unsigned char ifs_firstc;
 #endif
 
 /* If non-zero, command substitution inherits the value of errexit option */
-int inherit_errexit = 0;
+                        
 
 /* Sentinel to tell when we are performing variable assignments preceding a
    command name and putting them into the environment.  Used to make sure
    we use the temporary environment when looking up variable values. */
-int assigning_in_environment;
+                             
 
 /* Used to hold a list of variable assignments preceding a command.  Global
    so the SIGCHLD handler in jobs.c can unwind-protect it when it runs a
    SIGCHLD trap and so it can be saved and restored by the trap handlers. */
-WORD_LIST *subst_assign_varlist = (WORD_LIST *)NULL;
+                                                    
 
 /* Tell the expansion functions to not longjmp back to top_level on fatal
    errors.  Enabled when doing completion and prompt string expansion. */
-int no_longjmp_on_fatal_error = 0;
+                                  
 
 /* Non-zero means to allow unmatched globbed filenames to expand to
    a null file. */
-int allow_null_glob_expansion;
+                              
 
 /* Non-zero means to throw an error when globbing fails to match anything. */
-int fail_glob_expansion;
+                        
 
 /* If non-zero, perform `&' substitution on the replacement string in the
    pattern substitution word expansion. */
-int patsub_replacement = PATSUB_REPLACE_DEFAULT;
+                                                
 
 /* Are we executing a ${ command; } nofork comsub? */
-int executing_funsub = 0;
+                         
 
 /* Extern functions and variables from different files. */
-extern struct fd_bitmap *current_fds_to_close;
-extern int wordexp_only;
-extern int singlequote_translations;
-extern int extended_quote;
+                                             ;
+                       ;
+                                   ;
+                         ;
 
-extern REDIRECT *exec_redirection_undo_list, *redirection_undo_list;
+                                                                   ;
 
 #if !defined (HAVE_WCSDUP) && defined (HANDLE_MULTIBYTE)
 extern wchar_t *wcsdup (const wchar_t *);
@@ -220,169 +220,169 @@ char *glob_argv_flags;
 static int glob_argv_flags_size;
 #endif
 
-static WORD_LIST *cached_quoted_dollar_at = 0;
+                                              
 
 /* Distinguished error values to return from expansion functions */
-static WORD_LIST expand_word_error, expand_word_fatal;
-static WORD_DESC expand_wdesc_error, expand_wdesc_fatal;
-static char expand_param_error, expand_param_fatal, expand_param_unset;
-static char extract_string_error, extract_string_fatal;
+                                                      
+                                                        
+                                                                       
+                                                       
 
 /* Set by expand_word_unsplit and several of the expand_string_XXX functions;
    used to inhibit splitting and re-joining $* on $IFS, primarily when doing
    assignment statements.  The idea is that if we're in a context where this
    is set, we're not going to be performing word splitting, so we use the same
    rules to expand $* as we would if it appeared within double quotes. */
-static int expand_no_split_dollar_star = 0;
+                                           
 
 /* A WORD_LIST of words to be expanded by expand_word_list_internal,
    without any leading variable assignments. */
-static WORD_LIST *garglist = (WORD_LIST *)NULL;
+                                               
 
 static char *quoted_substring (char *, int, int);
 static int quoted_strlen (char *);
 static char *quoted_strchr (char *, int, int);
 
-static char *expand_string_if_necessary (char *, int, EXPFUNC *);
-static inline char *expand_string_to_string_internal (char *, int, EXPFUNC *);
-static WORD_LIST *call_expand_word_internal (WORD_DESC *, int, int, int *, int *);
-static WORD_LIST *expand_string_internal (const char *, int);
-static WORD_LIST *expand_string_leave_quoted (const char *, int);
-static WORD_LIST *expand_string_for_rhs (const char *, int, int, int, int *, int *);
-static WORD_LIST *expand_string_for_pat (const char *, int, int *, int *);
+                                                                 
+                                                                              
+                                                                                  
+                                                             
+                                                                 
+                                                                                    
+                                                                          
 
-static char *quote_escapes_internal (const char *, int);
+                                                        
 
-static char *quote_ifs (const char *);
-static WORD_LIST *list_quote_ifs (WORD_LIST *);
+                                      
+                                               
 
-static WORD_LIST *list_quote_escapes (WORD_LIST *);
+                                                   
 static WORD_LIST *list_dequote_escapes (WORD_LIST *);
 
-static char *make_quoted_char (int);
-static WORD_LIST *quote_list (WORD_LIST *);
+                                    
+                                           
 
 static int unquoted_substring (const char *, const char *);
 static int unquoted_member (int, const char *);
 
 #if defined (ARRAY_VARS)
-static SHELL_VAR *do_compound_assignment (const char *, char *, int);
+                                                                     
 #endif
-static int do_assignment_internal (const WORD_DESC *, int);
+                                                           
 
-static char *string_extract_verbatim (const char *, size_t, size_t *, char *, int);
-static char *string_extract (const char *, size_t *, const char *, int);
-static char *string_extract_double_quoted (const char *, size_t *, int);
-static inline char *string_extract_single_quoted (const char *, size_t *, int);
-static inline size_t skip_single_quoted (const char *, size_t, size_t, int);
-static int skip_double_quoted (const char *, size_t, size_t, int);
-static char *extract_delimited_string (const char *, size_t *, char *, char *, char *, int);
-static char *extract_heredoc_dolbrace_string (const char *, size_t *, int, int);
-static int skip_matched_pair (const char *, int, int, int, int);
+                                                                                   
+                                                                        
+                                                                        
+                                                                               
+                                                                            
+                                                                  
+                                                                                            
+                                                                                
+                                                                
 
-static char *pos_params (const char *, int, int, int, int);
+                                                           
 
 static unsigned char *mb_getcharlens (const char *, int);
 
-static char *remove_upattern (char *, char *, int);
+                                                   
 #if defined (HANDLE_MULTIBYTE) 
-static wchar_t *remove_wpattern (wchar_t *, size_t, wchar_t *, int);
+                                                                    
 #endif
-static char *remove_pattern (char *, char *, int);
+                                                  
 
-static int match_upattern (char *, char *, int, char **, char **);
+                                                                  
 #if defined (HANDLE_MULTIBYTE)
-static int match_wpattern (wchar_t *, char **, size_t, wchar_t *, int, char **, char **);
+                                                                                         
 #endif
-static int match_pattern (char *, char *, int, char **, char **);
-static int getpatspec (int, const char *);
-static char *getpattern (char *, int, int);
+                                                                 
+                                          
+                                           
 static char *variable_remove_pattern (char *, char *, int, int);
-static char *list_remove_pattern (WORD_LIST *, char *, int, int, int);
-static char *parameter_list_remove_pattern (int, char *, int, int);
+                                                                      
+                                                                   
 #ifdef ARRAY_VARS
-static char *array_remove_pattern (SHELL_VAR *, char *, int, int, int);
+                                                                       
 #endif
-static char *parameter_brace_remove_pattern (char *, char *, array_eltstate_t *, char *, int, int, int);
+                                                                                                        
 
-static char *string_var_assignment (SHELL_VAR *, char *);
+                                                         
 #if defined (ARRAY_VARS)
-static char *array_var_assignment (SHELL_VAR *, int, int, int);
+                                                               
 #endif
-static char *pos_params_assignment (WORD_LIST *, int, int);
-static char *string_transform (int, SHELL_VAR *, char *);
-static char *list_transform (int, SHELL_VAR *, WORD_LIST *, int, int);
-static char *parameter_list_transform (int, int, int);
+                                                           
+                                                         
+                                                                      
+                                                      
 #if defined ARRAY_VARS
-static char *array_transform (int, SHELL_VAR *, int, int);
+                                                          
 #endif
-static char *parameter_brace_transform (char *, char *, array_eltstate_t *, char *, int, int, int, int);
-static int valid_parameter_transform (const char *);
+                                                                                                        
+                                                    
 
-static char *process_substitute (char *, int);
+                                              
 
-static char *optimize_cat_file (REDIRECT *, int, int, int *);
-static char *read_comsub (int, int, int, int *);
+                                                             
+                                                
 
 #ifdef ARRAY_VARS
-static arrayind_t array_length_reference (const char *);
+                                                        
 #endif
 
-static int valid_brace_expansion_word (const char *, int);
-static int chk_atstar (const char *, int, int, int *, int *);
-static int chk_arithsub (const char *, int);
+                                                          
+                                                             
+                                            
 
-static WORD_DESC *parameter_brace_expand_word (char *, int, int, int, array_eltstate_t *);
-static char *parameter_brace_find_indir (char *, int, int, int);
-static WORD_DESC *parameter_brace_expand_indir (char *, int, int, int, int *, int *);
-static WORD_DESC *parameter_brace_expand_rhs (char *, char *, int, int, int, int *, int *);
-static void parameter_brace_expand_error (char *, char *, int);
+                                                                                          
+                                                                
+                                                                                     
+                                                                                           
+                                                               
 
-static int valid_length_expression (const char *);
-static intmax_t parameter_brace_expand_length (char *);
+                                                  
+                                                       
 
-static char *skiparith (char *, int);
-static int verify_substring_values (SHELL_VAR *, char *, char *, int, intmax_t *, intmax_t *);
-static int get_var_and_type (char *, char *, array_eltstate_t *, int, int, SHELL_VAR **, char **);
+                                     
+                                                                                              
+                                                                                                  
 static char *mb_subfstring (const char *, int, int);
-static char *parameter_brace_substring (char *, char *, array_eltstate_t *, char *, int, int, int);
+                                                                                                   
 
-static int shouldexp_replacement (const char *);
+                                                
 
-static char *pos_params_pat_subst (char *, char *, char *, int);
+                                                                
 
-static char *expand_string_for_patsub (char *, int);
-static char *parameter_brace_patsub (char *, char *, array_eltstate_t *, char *, int, int, int);
+                                                    
+                                                                                                
 
 static char *pos_params_casemod (char *, char *, int, int);
-static char *parameter_brace_casemod (char *, char *, array_eltstate_t *, int, char *, int, int, int);
+                                                                                                      
 
-static WORD_DESC *parameter_brace_expand (char *, size_t *, int, int, int *, int *);
-static WORD_DESC *param_expand (char *, size_t *, int, int *, int *, int *, int *, int);
+                                                                                    
+                                                                                        
 
-static WORD_LIST *expand_word_internal (WORD_DESC *, int, int, int *, int *);
+                                                                             
 
-static WORD_LIST *word_list_split (WORD_LIST *);
+                                                
 
-static void exp_jump_to_top_level (int);
+                                        
 
-static WORD_LIST *separate_out_assignments (WORD_LIST *);
-static WORD_LIST *glob_expand_word_list (WORD_LIST *, int);
+                                                         
+                                                           
 #ifdef BRACE_EXPANSION
-static WORD_LIST *brace_expand_word_list (WORD_LIST *, int);
+                                                            
 #endif
 #if defined (ARRAY_VARS)
-static int make_internal_declare (const char *, const char *, const char *, const char *);
-static void expand_compound_assignment_word (WORD_LIST *, int);
-static WORD_LIST *expand_declaration_argument (WORD_LIST *, WORD_LIST *);
+                                                                                          
+                                                               
+                                                                         
 #endif
-static WORD_LIST *shell_expand_word_list (WORD_LIST *, int);
-static WORD_LIST *expand_word_list_internal (WORD_LIST *, int);
+                                                            
+                                                               
 
-static inline void posix_variable_assignment_error (int);
-static inline void bash_variable_assignment_error (int);
+                                                         
+                                                        
 
-static int do_assignment_statements (WORD_LIST *, char *, int);
+                                                               
 
 /* **************************************************************** */
 /*								    */
@@ -735,7 +735,7 @@ unquoted_substring (const char *substr, const char *string)
    case nothing happens.  Gets rid of SOURCE by freeing it.
    Returns TARGET in case the location has changed. */
 char *
-sub_append_string (char *source, char *target, size_t *indx, size_t *size)
+Bash::sub_append_string (char *source, char *target, size_t *indx, size_t *size)
 {
   if (source)
     {
@@ -781,8 +781,8 @@ sub_append_number (intmax_t number, char *target, size_t *indx, size_t *size)
    If (flags & SX_NOALLOC) is non-zero, don't return the substring, just
    update SINDEX.  If (flags & SX_REQMATCH) is non-zero, the string must
    contain a closing character from CHARLIST. */
-static char *
-string_extract (const char *string, size_t *sindex, const char *charlist, int flags)
+       char *
+Bash::string_extract (const char *string, size_t *sindex, const char *charlist, int flags)
 {
   int c;
   int found;
@@ -842,8 +842,8 @@ string_extract (const char *string, size_t *sindex, const char *charlist, int fl
    quotes are stripped and the string is terminated by a null byte.
    Backslashes between the embedded double quotes are processed.  If STRIPDQ
    is zero, an unquoted `"' terminates the string. */
-static char *
-string_extract_double_quoted (const char *string, size_t *sindex, int flags)
+       char *
+Bash::string_extract_double_quoted (const char *string, size_t *sindex, int flags)
 {
   size_t i, j, t, si, slen;
   const char *send;
@@ -1004,8 +1004,8 @@ add_one_character:
 }
 
 /* This should really be another option to string_extract_double_quoted. */
-static int
-skip_double_quoted (const char *string, size_t slen, size_t sind, int flags)
+       int
+Bash::skip_double_quoted (const char *string, size_t slen, size_t sind, int flags)
 {
   int c;
   size_t i, si;
@@ -1078,8 +1078,8 @@ skip_double_quoted (const char *string, size_t slen, size_t sind, int flags)
    following the opening single quote; on exit, SINDEX is left pointing after
    the closing single quote. ALLOWESC allows the single quote to be quoted by
    a backslash; it's not used yet. */
-static inline char *
-string_extract_single_quoted (const char *string, size_t *sindex, int allowesc)
+              char *
+Bash::string_extract_single_quoted (const char *string, size_t *sindex, int allowesc)
 {
   size_t i, slen;
   char *t;
@@ -1117,8 +1117,8 @@ string_extract_single_quoted (const char *string, size_t *sindex, int allowesc)
 /* Skip over a single-quoted string.  We overload the SX_COMPLETE flag to mean
    that we are splitting out words for completion and have encountered a $'...'
    string, which allows backslash-escaped single quotes. */
-static inline size_t
-skip_single_quoted (const char *string, size_t slen, size_t sind, int flags)
+              size_t
+Bash::skip_single_quoted (const char *string, size_t slen, size_t sind, int flags)
 {
   size_t si;
   DECLARE_MBSTATE;
@@ -1138,8 +1138,8 @@ skip_single_quoted (const char *string, size_t slen, size_t sind, int flags)
 
 /* Just like string_extract, but doesn't hack backslashes or any of
    that other stuff.  Obeys CTLESC quoting.  Used to do splitting on $IFS. */
-static char *
-string_extract_verbatim (const char *string, size_t slen, size_t *sindex, char *charlist, int flags)
+       char *
+Bash::string_extract_verbatim (const char *string, size_t slen, size_t *sindex, char *charlist, int flags)
 {
   size_t i, c;
 #if defined (HANDLE_MULTIBYTE)
@@ -1253,7 +1253,7 @@ string_extract_verbatim (const char *string, size_t slen, size_t *sindex, char *
    Make (SINDEX) get the position of the matching ")". )
    XFLAGS is additional flags to pass to other extraction functions. */
 char *
-extract_command_subst (const char *string, size_t *sindex, int xflags)
+Bash::extract_command_subst (const char *string, size_t *sindex, int xflags)
 {
   char *ret;
   char *xstr;
@@ -1272,7 +1272,7 @@ extract_command_subst (const char *string, size_t *sindex, int xflags)
 /* Take a ${Ccommand} where C is a character that introduces a function
    substitution and extract the string. */
 char *
-extract_function_subst (const char *string, size_t *sindex, int quoted, int xflags)
+Bash::extract_function_subst (const char *string, size_t *sindex, int quoted, int xflags)
 {
   char *ret;
   char *xstr;
@@ -1292,7 +1292,7 @@ extract_function_subst (const char *string, size_t *sindex, int quoted, int xfla
    Start extracting at (SINDEX) as if we had just seen "$[".
    Make (SINDEX) get the position of the matching "]". */
 char *
-extract_arithmetic_subst (const char *string, size_t *sindex)
+Bash::extract_arithmetic_subst (const char *string, size_t *sindex)
 {
   return (extract_delimited_string (string, sindex, (char *)"$[", (char *)"[", (char *)"]", 0)); /*]*/
 }
@@ -1302,7 +1302,7 @@ extract_arithmetic_subst (const char *string, size_t *sindex)
    Start extracting at (SINDEX) as if we had just seen "<(".
    Make (SINDEX) get the position of the matching ")". */ /*))*/
 char *
-extract_process_subst (const char *string, char *starter, size_t *sindex, int xflags)
+Bash::extract_process_subst (const char *string, char *starter, size_t *sindex, int xflags)
 {
   char *ret;
   char *xstr;
@@ -1327,7 +1327,7 @@ extract_process_subst (const char *string, char *starter, size_t *sindex, int xf
    each caller verifies that the last character in STRING is a right paren,
    we don't even need to call extract_delimited_string. */
 char *
-extract_array_assignment_list (const char *string, size_t *sindex)
+Bash::extract_array_assignment_list (const char *string, size_t *sindex)
 {
   size_t slen;
   char *ret;
@@ -1351,8 +1351,8 @@ extract_array_assignment_list (const char *string, size_t *sindex)
    If OPENER is more than a single character, ALT_OPENER, if non-null,
    contains a character string that can also match CLOSER and thus
    needs to be skipped. */
-static char *
-extract_delimited_string (const char *string, size_t *sindex, char *opener, char *alt_opener, char *closer, int flags)
+       char *
+Bash::extract_delimited_string (const char *string, size_t *sindex, char *opener, char *alt_opener, char *closer, int flags)
 {
   int c, xflags;
   size_t i, si, slen;
@@ -1528,8 +1528,8 @@ extract_delimited_string (const char *string, size_t *sindex, char *opener, char
    some more, but extracting strings and adding them as we go adds complexity.
    This needs to match the logic in parse.y:parse_matched_pair so we get
    consistent behavior between here-documents and double-quoted strings. */
-static char *
-extract_heredoc_dolbrace_string (const char *string, size_t *sindex, int quoted, int flags)
+       char *
+Bash::extract_heredoc_dolbrace_string (const char *string, size_t *sindex, int quoted, int flags)
 {
    int c;
   size_t i, si, slen, tlen, result_index, result_size;
@@ -1804,8 +1804,8 @@ extract_heredoc_dolbrace_string (const char *string, size_t *sindex, int quoted,
   return (result);
 }
 
-#define PARAMEXPNEST_MAX	32	// for now
-static int dbstate[PARAMEXPNEST_MAX];
+                                      
+                                     
 
 /* Extract a parameter expansion expression within ${ and } from STRING.
    Obey the Posix.2 rules for finding the ending `}': count braces while
@@ -1816,7 +1816,7 @@ static int dbstate[PARAMEXPNEST_MAX];
    occurs inside double quotes. */
 /* XXX -- this is very similar to extract_delimited_string -- XXX */
 char *
-extract_dollar_brace_string (const char *string, size_t *sindex, int quoted, int flags)
+Bash::extract_dollar_brace_string (const char *string, size_t *sindex, int quoted, int flags)
 {
    int i, c;
   size_t si, slen;
@@ -2013,7 +2013,7 @@ extract_dollar_brace_string (const char *string, size_t *sindex, int quoted, int
 /* Remove backslashes which are quoting backquotes from STRING.  Modifies
    STRING, and returns a pointer to it. */
 char *
-de_backslash (char *string, int qflags)
+Bash::de_backslash (char *string, int qflags)
 {
    size_t slen;
    size_t i, j, prev_i;
@@ -2076,8 +2076,8 @@ unquote_bang (char *string)
    expansion has been performed and during final assignment parsing (see
    arrayfunc.c:assign_compound_array_list()) or during execution by a builtin
    which has already undergone word expansion. */
-static int
-skip_matched_pair (const char *string, int start, int open, int close, int flags)
+       int
+Bash::skip_matched_pair (const char *string, int start, int open, int close, int flags)
 {
   int pass_next, backq, c, count, oldjmp;
   size_t i, si, slen;
@@ -2177,7 +2177,7 @@ skip_matched_pair (const char *string, int start, int open, int close, int flags
    character past the open bracket; FLAGS & 2 == 0 means that STRING[START]
    points to the open bracket. skip_matched_pair knows how to deal with this. */
 int
-skipsubscript (const char *string, int start, int flags)
+Bash::skipsubscript (const char *string, int start, int flags)
 {
   return (skip_matched_pair (string, start, '[', ']', flags));
 }
@@ -2190,7 +2190,7 @@ skipsubscript (const char *string, int start, int flags)
    a lot of shell syntax.  It's very similar to skip_double_quoted and other
    functions of that ilk. */
 int
-skip_to_delim (const char *string, int start, const char *delims, int flags)
+Bash::skip_to_delim (const char *string, int start, const char *delims, int flags)
 {
   int pass_next, backq, dquote, c, oldjmp;
   int invert, skipquote, skipcmd, noprocsub;
@@ -2380,7 +2380,7 @@ assignment_name (const char *string)
 /* Return a single string of all the words in LIST.  SEP is the separator
    to put between individual elements of LIST in the output string. */
 char *
-string_list_internal (WORD_LIST *list, char *sep)
+Bash::string_list_internal (WORD_LIST *list, char *sep)
 {
    WORD_LIST *t;
   char *result, *r;
@@ -2431,7 +2431,7 @@ string_list_internal (WORD_LIST *list, char *sep)
 /* Return a single string of all the words present in LIST, separating
    each word with a space. */
 char *
-string_list (WORD_LIST *list)
+Bash::string_list (WORD_LIST *list)
 {
   return (string_list_internal (list, (char *)" "));
 }
@@ -2441,7 +2441,7 @@ string_list (WORD_LIST *list)
    the multibyte complications.  If LENP is non-null, it is set to the
    length of the returned string. */
 char *
-ifs_firstchar (int *lenp)
+Bash::ifs_firstchar (int *lenp)
 {
   char *ret;
   int len;
@@ -2479,7 +2479,7 @@ ifs_firstchar (int *lenp)
 /* Posix interpretation 888 changes this when IFS is null by specifying
    that when unquoted, this expands to separate arguments */
 char *
-string_list_dollar_star (WORD_LIST *list, int quoted, int flags)
+Bash::string_list_dollar_star (WORD_LIST *list, int quoted, int flags)
 {
   char *ret;
 #if defined (HANDLE_MULTIBYTE)
@@ -2534,7 +2534,7 @@ string_list_dollar_star (WORD_LIST *list, int quoted, int flags)
    one that we didn't handle before is assignment statement arguments to
    declaration builtins like `declare'. */
 char *
-string_list_dollar_at (WORD_LIST *list, int quoted, int flags)
+Bash::string_list_dollar_at (WORD_LIST *list, int quoted, int flags)
 {
   char *ifs, *ret;
 #if defined (HANDLE_MULTIBYTE)
@@ -2607,7 +2607,7 @@ string_list_dollar_at (WORD_LIST *list, int quoted, int flags)
 /* This needs to fully understand the additional contexts where word
    splitting does not occur (W_ASSIGNRHS, etc.) */
 char *
-string_list_pos_params (int pchar, WORD_LIST *list, int quoted, int pflags)
+Bash::string_list_pos_params (int pchar, WORD_LIST *list, int quoted, int pflags)
 {
   char *ret;
   WORD_LIST *tlist;
@@ -2696,7 +2696,7 @@ string_list_pos_params (int pchar, WORD_LIST *list, int quoted, int pflags)
 							     : ifs_whitespace (c))
 
 WORD_LIST *
-list_string (char *string, char *separators, int quoted)
+Bash::list_string (char *string, char *separators, int quoted)
 {
   WORD_LIST *result;
   WORD_DESC *t;
@@ -2845,7 +2845,7 @@ list_string (char *string, char *separators, int quoted)
 #define islocalsep(c)	(local_cmap[(unsigned char)(c)] != 0)
 
 char *
-get_word_from_string (char **stringp, char *separators, char **endptr)
+Bash::get_word_from_string (char **stringp, char *separators, char **endptr)
 {
    char *s;
   char *current_word;
@@ -2944,7 +2944,7 @@ get_word_from_string (char **stringp, char *separators, char **endptr)
    Only let CTLESC escape a white space character if SAW_ESCAPE is
    non-zero.  */
 char *
-strip_trailing_ifs_whitespace (char *string, char *separators, int saw_escape)
+Bash::strip_trailing_ifs_whitespace (char *string, char *separators, int saw_escape)
 {
   char *s;
 
@@ -3017,8 +3017,8 @@ list_string_with_quotes (char *string)
 /********************************************************/
 
 #if defined (ARRAY_VARS)
-static SHELL_VAR *
-do_compound_assignment (const char *name, char *value, int flags)
+       SHELL_VAR *
+Bash::do_compound_assignment (const char *name, char *value, int flags)
 {
   SHELL_VAR *v;
   int mklocal, mkassoc, mkglobal, chklocal, r;
@@ -3100,8 +3100,8 @@ do_compound_assignment (const char *name, char *value, int flags)
    perform parameter expansion, command substitution, and arithmetic
    expansion on the right-hand side.  Perform tilde expansion in any
    case.  Do not perform word splitting on the result of expansion. */
-static int
-do_assignment_internal (const WORD_DESC *word, int expand)
+       int
+Bash::do_assignment_internal (const WORD_DESC *word, int expand)
 {
   int offset, appendop, assign_list, aflags, retval;
   char *name, *value, *temp;
@@ -3142,7 +3142,7 @@ do_assignment_internal (const WORD_DESC *word, int expand)
       else
 #endif
       if (expand && temp[0])
-	value = expand_string_if_necessary (temp, 0, expand_string_assignment);
+	value = expand_string_if_necessary (temp, 0, &Bash::expand_string_assignment);
       else
 	value = savestring (temp);
     }
@@ -3229,7 +3229,7 @@ do \
 /* Perform the assignment statement in STRING, and expand the
    right side by doing tilde, command and parameter expansion. */
 int
-do_assignment (char *string)
+Bash::do_assignment (char *string)
 {
   WORD_DESC td;
 
@@ -3240,7 +3240,7 @@ do_assignment (char *string)
 }
 
 int
-do_word_assignment (const WORD_DESC *word, int flags)
+Bash::do_word_assignment (const WORD_DESC *word, int flags)
 {
   return do_assignment_internal (word, 1);
 }
@@ -3249,7 +3249,7 @@ do_word_assignment (const WORD_DESC *word, int flags)
    of the `=', and bind it to the left side.  Do not perform any word
    expansions on the right hand side. */
 int
-do_assignment_no_expand (char *string)
+Bash::do_assignment_no_expand (char *string)
 {
   WORD_DESC td;
 
@@ -3267,7 +3267,7 @@ do_assignment_no_expand (char *string)
 
 /* Return the word list that corresponds to `$*'. */
 WORD_LIST *
-list_rest_of_args (void)
+Bash::list_rest_of_args (void)
 {
    WORD_LIST *list, *args;
   int i;
@@ -3284,7 +3284,7 @@ list_rest_of_args (void)
 
 /* Return the value of a positional parameter.  This handles values > 10. */
 char *
-get_dollar_var_value (intmax_t ind)
+Bash::get_dollar_var_value (intmax_t ind)
 {
   char *temp;
   WORD_LIST *p;
@@ -3305,7 +3305,7 @@ get_dollar_var_value (intmax_t ind)
    and the rest_of_args.  If DOLLAR_STAR is 1, then obey the special
    case of "$*" with respect to IFS. */
 char *
-string_rest_of_args (int dollar_star)
+Bash::string_rest_of_args (int dollar_star)
 {
    WORD_LIST *list;
   char *string;
@@ -3321,8 +3321,8 @@ string_rest_of_args (int dollar_star)
    which only makes a difference if QUOTED is non-zero.  If QUOTED includes
    Q_HERE_DOCUMENT or Q_DOUBLE_QUOTES, this returns a quoted list, otherwise
    no quoting chars are added. */
-static char *
-pos_params (const char *string, int start, int end, int quoted, int pflags)
+       char *
+Bash::pos_params (const char *string, int start, int end, int quoted, int pflags)
 {
   WORD_LIST *save, *params, *h, *t;
   char *ret;
@@ -3384,8 +3384,8 @@ pos_params (const char *string, int start, int end, int quoted, int pflags)
 /* If there are any characters in STRING that require full expansion,
    then call FUNC to expand STRING; otherwise just perform quote
    removal if necessary.  This returns a new string. */
-static char *
-expand_string_if_necessary (char *string, int quoted, EXPFUNC *func)
+       char *
+Bash::expand_string_if_necessary (char *string, int quoted, EXPFUNC func)
 {
   WORD_LIST *list;
   size_t slen;
@@ -3407,7 +3407,7 @@ expand_string_if_necessary (char *string, int quoted, EXPFUNC *func)
 
   if (string[i])
     {
-      list = (*func) (string, quoted);
+      list = (this->*func) (string, quoted);
       if (list)
 	{
 	  ret = string_list (list);
@@ -3424,8 +3424,8 @@ expand_string_if_necessary (char *string, int quoted, EXPFUNC *func)
   return ret;
 }
 
-static inline char *
-expand_string_to_string_internal (char *string, int quoted, EXPFUNC *func)
+              char *
+Bash::expand_string_to_string_internal (char *string, int quoted, EXPFUNC func)
 {
   WORD_LIST *list;
   char *ret;
@@ -3433,7 +3433,7 @@ expand_string_to_string_internal (char *string, int quoted, EXPFUNC *func)
   if (string == 0 || *string == '\0')
     return ((char *)NULL);
 
-  list = (*func) (string, quoted);
+  list = (this->*func) (string, quoted);
   if (list)
     {
       ret = string_list (list);
@@ -3446,29 +3446,29 @@ expand_string_to_string_internal (char *string, int quoted, EXPFUNC *func)
 }
 
 char *
-expand_string_to_string (char *string, int quoted)
+Bash::expand_string_to_string (char *string, int quoted)
 {
-  return (expand_string_to_string_internal (string, quoted, expand_string));
+  return (expand_string_to_string_internal (string, quoted, &Bash::expand_string));
 }
 
 char *
-expand_string_unsplit_to_string (char *string, int quoted)
+Bash::expand_string_unsplit_to_string (char *string, int quoted)
 {
-  return (expand_string_to_string_internal (string, quoted, expand_string_unsplit));
+  return (expand_string_to_string_internal (string, quoted, &Bash::expand_string_unsplit));
 }
 
 char *
-expand_assignment_string_to_string (char *string, int quoted)
+Bash::expand_assignment_string_to_string (char *string, int quoted)
 {
-  return (expand_string_to_string_internal (string, quoted, expand_string_assignment));
+  return (expand_string_to_string_internal (string, quoted, &Bash::expand_string_assignment));
 }
 
 /* Kind of like a combination of dequote_string and quote_string_for_globbing;
    try to remove CTLESC quoting characters and convert CTLESC escaping a `&'
    or a backslash into a backslash. The output of this function must eventually
    be processed by strcreplace(). */
-static char *
-quote_string_for_repl (const char *string, int flags)
+       char *
+Bash::quote_string_for_repl (const char *string, int flags)
 {
   size_t slen;
   char *result, *t;
@@ -3526,8 +3526,8 @@ quote_string_for_repl (const char *string, int flags)
    it treats $* as if it were quoted. It dequotes the WORD_LIST, adds
    backslash escapes before CTLESC-quoted backslash and `& if 
    patsub_replacement is enabled. */
-static char *
-expand_string_for_patsub (char *string, int quoted)
+       char *
+Bash::expand_string_for_patsub (char *string, int quoted)
 {
   WORD_LIST *value;
   char *ret, *t;
@@ -3558,7 +3558,7 @@ expand_string_for_patsub (char *string, int quoted)
 }
 
 char *
-expand_arith_string (char *string, int quoted)
+Bash::expand_arith_string (char *string, int quoted)
 {
   WORD_DESC td;
   WORD_LIST *list, *tlist;
@@ -3623,7 +3623,7 @@ expand_arith_string (char *string, int quoted)
 #if defined (COND_COMMAND)
 /* Just remove backslashes in STRING.  Returns a new string. */
 char *
-remove_backslashes (const char *string)
+Bash::remove_backslashes (const char *string)
 {
   char *r, *ret;
   const char *s;
@@ -3654,7 +3654,7 @@ remove_backslashes (const char *string)
    any case, since we don't perform word splitting, we need to do quoted
    null character removal. */
 char *
-cond_expand_word (WORD_DESC *w, int special)
+Bash::cond_expand_word (WORD_DESC *w, int special)
 {
   char *r, *p;
   WORD_LIST *l;
@@ -3710,7 +3710,7 @@ cond_expand_word (WORD_DESC *w, int special)
    FLAGS argument is 1 if this function should treat CTLESC as a quote
    character (e.g., for here-documents) or not (e.g., for shell_expand_line). */
 char *
-expand_string_dollar_quote (const char *string, int flags)
+Bash::expand_string_dollar_quote (const char *string, int flags)
 {
   size_t slen, retind, retsize;
   size_t sindex, news;
@@ -3859,8 +3859,8 @@ expand_string_dollar_quote (const char *string, int flags)
 /* Call expand_word_internal to expand W and handle error returns.
    A convenience function for functions that don't want to handle
    any errors or free any memory before aborting. */
-static WORD_LIST *
-call_expand_word_internal (WORD_DESC *w, int q, int i, int *c, int *e)
+       WORD_LIST *
+Bash::call_expand_word_internal (WORD_DESC *w, int q, int i, int *c, int *e)
 {
   WORD_LIST *result;
 
@@ -3885,8 +3885,8 @@ call_expand_word_internal (WORD_DESC *w, int q, int i, int *c, int *e)
    expansion on STRING, as if it were a word.  Leave the result quoted.
    Since this does not perform word splitting, it leaves quoted nulls
    in the result.  */
-static WORD_LIST *
-expand_string_internal (const char *string, int quoted)
+       WORD_LIST *
+Bash::expand_string_internal (const char *string, int quoted)
 {
   WORD_DESC td;
   WORD_LIST *tresult;
@@ -3909,7 +3909,7 @@ expand_string_internal (const char *string, int quoted)
    remove_quoted_nulls () is in here because word splitting normally
    takes care of quote removal. */
 WORD_LIST *
-expand_string_unsplit (const char *string, int quoted)
+Bash::expand_string_unsplit (const char *string, int quoted)
 {
   WORD_LIST *value;
 
@@ -3934,7 +3934,7 @@ expand_string_unsplit (const char *string, int quoted)
 
 /* Expand the rhs of an assignment statement */
 WORD_LIST *
-expand_string_assignment (const char *string, int quoted)
+Bash::expand_string_assignment (const char *string, int quoted)
 {
   WORD_DESC td;
   WORD_LIST *value;
@@ -3978,7 +3978,7 @@ expand_string_assignment (const char *string, int quoted)
    passed string when an error occurs.  Might want to trap other calls
    to jump_to_top_level here so we don't endlessly loop. */
 WORD_LIST *
-expand_prompt_string (const char *string, int quoted, int wflags)
+Bash::expand_prompt_string (const char *string, int quoted, int wflags)
 {
   WORD_LIST *value;
   WORD_DESC td;
@@ -4016,8 +4016,8 @@ expand_prompt_string (const char *string, int quoted, int wflags)
    and is used to correctly preserve quoted characters when expanding
    things like ${1+"$@"}.  This does parameter expansion, command
    substitution, arithmetic expansion, and word splitting. */
-static WORD_LIST *
-expand_string_leave_quoted (const char *string, int quoted)
+       WORD_LIST *
+Bash::expand_string_leave_quoted (const char *string, int quoted)
 {
   WORD_LIST *tlist;
   WORD_LIST *tresult;
@@ -4038,8 +4038,8 @@ expand_string_leave_quoted (const char *string, int quoted)
 
 /* This does not perform word splitting or dequote the WORD_LIST
    it returns. */
-static WORD_LIST *
-expand_string_for_rhs (const char *string, int quoted, int op, int pflags, int *dollar_at_p, int *expanded_p)
+       WORD_LIST *
+Bash::expand_string_for_rhs (const char *string, int quoted, int op, int pflags, int *dollar_at_p, int *expanded_p)
 {
   WORD_DESC td;
   WORD_LIST *tresult;
@@ -4085,8 +4085,8 @@ expand_string_for_rhs (const char *string, int quoted, int op, int pflags, int *
 
 /* This does not perform word splitting or dequote the WORD_LIST
    it returns and it treats $* as if it were quoted. */
-static WORD_LIST *
-expand_string_for_pat (const char *string, int quoted, int *dollar_at_p, int *expanded_p)
+       WORD_LIST *
+Bash::expand_string_for_pat (const char *string, int quoted, int *dollar_at_p, int *expanded_p)
 {
   WORD_DESC td;
   WORD_LIST *tresult;
@@ -4112,7 +4112,7 @@ expand_string_for_pat (const char *string, int quoted, int *dollar_at_p, int *ex
    does parameter expansion, command substitution, arithmetic expansion,
    and word splitting.  Dequote the resultant WORD_LIST before returning. */
 WORD_LIST *
-expand_string (const char *string, int quoted)
+Bash::expand_string (const char *string, int quoted)
 {
   WORD_LIST *result;
 
@@ -4134,7 +4134,7 @@ expand_string (const char *string, int quoted)
    word splitting, and quote removal. */
 
 WORD_LIST *
-expand_word (WORD_DESC *word, int quoted)
+Bash::expand_word (WORD_DESC *word, int quoted)
 {
   WORD_LIST *result, *tresult;
 
@@ -4148,7 +4148,7 @@ expand_word (WORD_DESC *word, int quoted)
    does parameter expansion, command substitution, arithmetic expansion,
    and quote removal. */
 WORD_LIST *
-expand_word_unsplit (WORD_DESC *word, int quoted)
+Bash::expand_word_unsplit (WORD_DESC *word, int quoted)
 {
   WORD_LIST *result;
 
@@ -4160,7 +4160,7 @@ expand_word_unsplit (WORD_DESC *word, int quoted)
    quote removal on the result.  Virtually identical to expand_word_unsplit;
    could be combined if implementations don't diverge. */
 WORD_LIST *
-expand_word_leave_quoted (WORD_DESC *word, int quoted)
+Bash::expand_word_leave_quoted (WORD_DESC *word, int quoted)
 {
   WORD_LIST *result;
 
@@ -4198,8 +4198,8 @@ expand_word_leave_quoted (WORD_DESC *word, int quoted)
    FLAGS says whether or not we are going to split the result. If we are not,
    and there is a CTLESC or CTLNUL in IFS, we need to quote CTLESC and CTLNUL,
    respectively, to prevent them from being removed as part of dequoting. */
-static char *
-quote_escapes_internal (const char *string, int flags)
+       char *
+Bash::quote_escapes_internal (const char *string, int flags)
 {
   const char *s, *send;
   char *t, *result;
@@ -4231,19 +4231,19 @@ quote_escapes_internal (const char *string, int flags)
 }
 
 char *
-quote_escapes (const char *string)
+Bash::quote_escapes (const char *string)
 {
   return (quote_escapes_internal (string, 0));
 }
 
 char *
-quote_nosplit (const char *string)
+Bash::quote_nosplit (const char *string)
 {
   return (quote_escapes_internal (string, PF_NOSPLIT2));
 }
 
-static WORD_LIST *
-list_quote_escapes (WORD_LIST *list)
+       WORD_LIST *
+Bash::list_quote_escapes (WORD_LIST *list)
 {
   WORD_LIST *w;
   char *t;
@@ -4269,7 +4269,7 @@ list_quote_escapes (WORD_LIST *list)
 
    Also used by parts of the pattern substitution code. */
 char *
-dequote_escapes (const char *string)
+Bash::dequote_escapes (const char *string)
 {
   const char *s, *send;
   char *t, *result;
@@ -4326,8 +4326,8 @@ list_dequote_escapes (WORD_LIST *list)
 /* Return a new string with the quoted representation of character C.
    This turns "" into QUOTED_NULL, so the W_HASQUOTEDNULL flag needs to be
    set in any resultant WORD_DESC where this value is the word. */
-static char *
-make_quoted_char (int c)
+       char *
+Bash::make_quoted_char (int c)
 {
   char *temp;
 
@@ -4350,7 +4350,7 @@ make_quoted_char (int c)
    the W_HASQUOTEDNULL flag needs to be set in any resultant WORD_DESC where
    this value is the word. */
 char *
-quote_string (const char *string)
+Bash::quote_string (const char *string)
 {
    char *t;
   size_t slen;
@@ -4384,7 +4384,7 @@ quote_string (const char *string)
 
 /* De-quote quoted characters in STRING. */
 char *
-dequote_string (const char *string)
+Bash::dequote_string (const char *string)
 {
    char *s, *t;
   size_t slen;
@@ -4424,8 +4424,8 @@ dequote_string (const char *string)
 }
 
 /* Quote the entire WORD_LIST list. */
-static WORD_LIST *
-quote_list (WORD_LIST *list)
+       WORD_LIST *
+Bash::quote_list (WORD_LIST *list)
 {
   WORD_LIST *w;
   char *t;
@@ -4443,7 +4443,7 @@ quote_list (WORD_LIST *list)
 }
 
 WORD_DESC *
-dequote_word (WORD_DESC *word)
+Bash::dequote_word (WORD_DESC *word)
 {
   char *s;
 
@@ -4458,7 +4458,7 @@ dequote_word (WORD_DESC *word)
 
 /* De-quote quoted characters in each word in LIST. */
 WORD_LIST *
-dequote_list (WORD_LIST *list)
+Bash::dequote_list (WORD_LIST *list)
 {
   char *s;
   WORD_LIST *tlist;
@@ -4478,7 +4478,7 @@ dequote_list (WORD_LIST *list)
 /* Remove CTLESC protecting a CTLESC or CTLNUL in place.  Return the passed
    string. */
 char *
-remove_quoted_escapes (char *string)
+Bash::remove_quoted_escapes (char *string)
 {
   char *t;
 
@@ -4493,8 +4493,8 @@ remove_quoted_escapes (char *string)
 }
 
 /* Use CTLESC to quote IFS characters in STRING. Not used yet. */
-static char *
-quote_ifs (const char *string)
+       char *
+Bash::quote_ifs (const char *string)
 {
   const char *s, *send;
   char *t, *result;
@@ -4518,8 +4518,8 @@ quote_ifs (const char *string)
   return (result);
 }
 
-static WORD_LIST *
-list_quote_ifs (WORD_LIST *list)
+       WORD_LIST *
+Bash::list_quote_ifs (WORD_LIST *list)
 {
   WORD_LIST *w;
   char *t;
@@ -4537,8 +4537,8 @@ list_quote_ifs (WORD_LIST *list)
    added to protect them from word splitting, but we need to remove them
    if no word splitting takes place.  This returns newly-allocated memory,
    so callers can use it to replace savestring(). */
-static char *
-remove_quoted_ifs (const char *string)
+       char *
+Bash::remove_quoted_ifs (const char *string)
 {
    size_t slen;
    int i, j;
@@ -4571,7 +4571,7 @@ remove_quoted_ifs (const char *string)
 }
 
 char *
-remove_quoted_nulls (char *string)
+Bash::remove_quoted_nulls (char *string)
 {
    size_t slen;
    int i, j, prev_i;
@@ -4619,7 +4619,7 @@ remove_quoted_nulls (char *string)
 /* Perform quoted null character removal on each element of LIST.
    This modifies LIST. */
 void
-word_list_remove_quoted_nulls (WORD_LIST *list)
+Bash::word_list_remove_quoted_nulls (WORD_LIST *list)
 {
    WORD_LIST *t;
 
@@ -4632,8 +4632,8 @@ word_list_remove_quoted_nulls (WORD_LIST *list)
 
 /* Quote TEMP appropriately using CTLESC. TEMP is a variable value ($x,
    ${x[a]}, etc.). This is used in param_expand and parameter_brace_expand_word */
-static inline char *
-quote_var_value (char *temp, int quoted, int pflags)
+              char *
+Bash::quote_var_value (char *temp, int quoted, int pflags)
 {
   char *ret;
 
@@ -4700,8 +4700,8 @@ mb_getcharlens (const char *string, int len)
 #define RP_SHORT_RIGHT	4
 
 /* Returns its first argument if nothing matched; new memory otherwise */
-static char *
-remove_upattern (char *param, char *pattern, int op)
+       char *
+Bash::remove_upattern (char *param, char *pattern, int op)
 {
   size_t len;
   char *end, *p;
@@ -4771,8 +4771,8 @@ remove_upattern (char *param, char *pattern, int op)
 
 #if defined (HANDLE_MULTIBYTE)
 /* Returns its first argument if nothing matched; new memory otherwise */
-static wchar_t *
-remove_wpattern (wchar_t *wparam, size_t wstrlen, wchar_t *wpattern, int op)
+       wchar_t *
+Bash::remove_wpattern (wchar_t *wparam, size_t wstrlen, wchar_t *wpattern, int op)
 {
   wchar_t wc, *ret;
   int n;
@@ -4836,8 +4836,8 @@ remove_wpattern (wchar_t *wparam, size_t wstrlen, wchar_t *wpattern, int op)
 }
 #endif /* HANDLE_MULTIBYTE */
 
-static char *
-remove_pattern (char *param, char *pattern, int op)
+       char *
+Bash::remove_pattern (char *param, char *pattern, int op)
 {
   char *xret;
 
@@ -4906,8 +4906,8 @@ remove_pattern (char *param, char *pattern, int op)
    ends, respectively.  MTYPE controls what kind of match is attempted.
    MATCH_BEG and MATCH_END anchor the match at the beginning and end
    of the string, respectively.  The longest match is returned. */
-static int
-match_upattern (char *string, char *pat, int mtype, char **sp, char **ep)
+       int
+Bash::match_upattern (char *string, char *pat, int mtype, char **sp, char **ep)
 {
   int c, mlen;
   size_t len;
@@ -5061,8 +5061,8 @@ match_upattern (char *string, char *pat, int mtype, char **sp, char **ep)
 /* Match WPAT anywhere in WSTRING and return the match boundaries.
    This returns 1 in case of a successful match, 0 otherwise.  Wide
    character version. */
-static int
-match_wpattern (wchar_t *wstring, char **indices, size_t wstrlen, wchar_t *wpat,
+       int
+Bash::match_wpattern (wchar_t *wstring, char **indices, size_t wstrlen, wchar_t *wpat,
 		int mtype, char **sp, char **ep)
 {
   wchar_t wc, *wp, *nwpat, *wp1;
@@ -5201,8 +5201,8 @@ match_wpattern (wchar_t *wstring, char **indices, size_t wstrlen, wchar_t *wpat,
 #undef WFOLD
 #endif /* HANDLE_MULTIBYTE */
 
-static int
-match_pattern (char *string, char *pat, int mtype, char **sp, char **ep)
+       int
+Bash::match_pattern (char *string, char *pat, int mtype, char **sp, char **ep)
 {
 #if defined (HANDLE_MULTIBYTE)
   int ret;
@@ -5242,8 +5242,8 @@ match_pattern (char *string, char *pat, int mtype, char **sp, char **ep)
     return (match_upattern (string, pat, mtype, sp, ep));
 }
 
-static int
-getpatspec (int c, const char *value)
+       int
+Bash::getpatspec (int c, const char *value)
 {
   if (c == '#')
     return ((*value == '#') ? RP_LONG_LEFT : RP_SHORT_LEFT);
@@ -5259,8 +5259,8 @@ getpatspec (int c, const char *value)
    This means that quoting characters in the pattern do not make any
    special pattern characters quoted.  For example, the `*' in the
    following retains its special meaning: "${foo#'*'}". */
-static char *
-getpattern (char *value, int quoted, int expandpat)
+       char *
+Bash::getpattern (char *value, int quoted, int expandpat)
 {
   char *pat, *tword;
   WORD_LIST *l;
@@ -5315,8 +5315,8 @@ variable_remove_pattern (char *value, char *pattern, int patspec, int quoted)
 }
 #endif
 
-static char *
-list_remove_pattern (WORD_LIST *list, char *pattern, int patspec, int itype, int quoted)
+       char *
+Bash::list_remove_pattern (WORD_LIST *list, char *pattern, int patspec, int itype, int quoted)
 {
   WORD_LIST *newp, *l;
   WORD_DESC *w;
@@ -5337,8 +5337,8 @@ list_remove_pattern (WORD_LIST *list, char *pattern, int patspec, int itype, int
   return (tword);
 }
 
-static char *
-parameter_list_remove_pattern (int itype, char *pattern, int patspec, int quoted)
+       char *
+Bash::parameter_list_remove_pattern (int itype, char *pattern, int patspec, int quoted)
 {
   char *ret;
   WORD_LIST *list;
@@ -5353,8 +5353,8 @@ parameter_list_remove_pattern (int itype, char *pattern, int patspec, int quoted
 
 #if defined (ARRAY_VARS)
 /* STARSUB is so we can figure out how it's indexed */
-static char *
-array_remove_pattern (SHELL_VAR *var, char *pattern, int patspec, int starsub, int quoted)
+       char *
+Bash::array_remove_pattern (SHELL_VAR *var, char *pattern, int patspec, int starsub, int quoted)
 {
   ARRAY *a;
   HASH_TABLE *h;
@@ -5380,8 +5380,8 @@ array_remove_pattern (SHELL_VAR *var, char *pattern, int patspec, int starsub, i
 }
 #endif /* ARRAY_VARS */
 
-static char *
-parameter_brace_remove_pattern (char *varname, char *value,
+       char *
+Bash::parameter_brace_remove_pattern (char *varname, char *value,
 				array_eltstate_t *estatep, char *patstr,
 				int rtype, int quoted, int flags)
 {
@@ -5471,7 +5471,7 @@ parameter_brace_remove_pattern (char *varname, char *value,
 /*								 */
 /*****************************************************************/
 
-static void reap_some_procsubs (int);
+                                     
 
 #if !defined (HAVE_DEV_FD)
 /* Named pipes must be removed explicitly with `unlink'.  This keeps a list
@@ -5715,12 +5715,12 @@ make_named_pipe (void)
 /* dev_fd_list[I] value of -1 means the process has been reaped and file
    descriptor I needs to be closed. Value of 0 means the slot is unused. */
 
-static pid_t *dev_fd_list = (pid_t *)NULL;
-static int nfds;
-static int totfds;	/* The highest possible number of open files. */
+                                          
+                
+                  	/* The highest possible number of open files. */
 
-static void
-clear_fifo (int i)
+       void
+Bash::clear_fifo (int i)
 {
   if (dev_fd_list[i])
     {
@@ -5730,7 +5730,7 @@ clear_fifo (int i)
 }
 
 void
-clear_fifo_list (void)
+Bash::clear_fifo_list (void)
 {
    int i;
 
@@ -5744,7 +5744,7 @@ clear_fifo_list (void)
 }
 
 void *
-copy_fifo_list (int *sizep)
+Bash::copy_fifo_list (int *sizep)
 {
   void *ret;
 
@@ -5761,8 +5761,8 @@ copy_fifo_list (int *sizep)
   return (memcpy (ret, dev_fd_list, totfds * sizeof (pid_t)));
 }
 
-static void
-add_fifo_list (int fd)
+       void
+Bash::add_fifo_list (int fd)
 {
   if (dev_fd_list == 0 || fd >= totfds)
     {
@@ -5785,19 +5785,19 @@ add_fifo_list (int fd)
 }
 
 int
-fifos_pending (void)
+Bash::fifos_pending (void)
 {
   return 0;	/* used for cleanup; not needed with /dev/fd */
 }
 
 int
-num_fifos (void)
+Bash::num_fifos (void)
 {
   return nfds;
 }
 
 void
-unlink_fifo (int fd)
+Bash::unlink_fifo (int fd)
 {
   if (dev_fd_list[fd])
     {
@@ -5808,7 +5808,7 @@ unlink_fifo (int fd)
 }
 
 void
-unlink_fifo_list (void)
+Bash::unlink_fifo_list (void)
 {
    int i;
 
@@ -5822,7 +5822,7 @@ unlink_fifo_list (void)
 }
 
 void
-unlink_all_fifos (void)
+Bash::unlink_all_fifos (void)
 {
   unlink_fifo_list ();
 }
@@ -5833,7 +5833,7 @@ unlink_all_fifos (void)
    LSIZE is the number of elements in LIST, in case it's larger than
    totfds (size of dev_fd_list). */
 void
-close_new_fifos (void *list, int lsize)
+Bash::close_new_fifos (void *list, int lsize)
 {
   int i;
   pid_t *plist;
@@ -5853,7 +5853,7 @@ close_new_fifos (void *list, int lsize)
 }
 
 int
-find_procsub_child (pid_t pid)
+Bash::find_procsub_child (pid_t pid)
 {
   int i;
 
@@ -5868,7 +5868,7 @@ find_procsub_child (pid_t pid)
 }
 
 void
-set_procsub_status (int ind, pid_t pid, int status)
+Bash::set_procsub_status (int ind, pid_t pid, int status)
 {
   if (ind >= 0 && ind < totfds)
     dev_fd_list[ind] = (pid_t)-1;		/* sentinel */
@@ -5876,8 +5876,8 @@ set_procsub_status (int ind, pid_t pid, int status)
 
 /* If we've marked the process for this procsub as dead, close the
    associated file descriptor. */
-static void
-reap_some_procsubs (int max)
+       void
+Bash::reap_some_procsubs (int max)
 {
   int i;
 
@@ -5887,7 +5887,7 @@ reap_some_procsubs (int max)
 }
 
 void
-delete_procsubs (void)
+Bash::delete_procsubs (void)
 {
   reap_some_procsubs (totfds);
 }
@@ -5909,8 +5909,8 @@ print_dev_fd_list (void)
 }
 #endif /* NOTDEF */
 
-static char *
-make_dev_fd_filename (int fd)
+       char *
+Bash::make_dev_fd_filename (int fd)
 {
   char *ret, intbuf[INT_STRLEN_BOUND (int) + 1], *p;
 
@@ -5938,8 +5938,8 @@ make_dev_fd_filename (int fd)
    writing or use the write end of the pipe in the child, and dup that
    file descriptor to fd 1 in the child.  The parent does the opposite. */
 
-static char *
-process_substitute (char *string, int open_for_read_in_child)
+       char *
+Bash::process_substitute (char *string, int open_for_read_in_child)
 {
   char *pathname;
   int fd, result, rc, function_value;
@@ -6199,8 +6199,8 @@ process_substitute (char *string, int open_for_read_in_child)
 
 #define COMSUB_PIPEBUF	4096
 
-static inline int
-comsub_shouldquote (int c, int quoted, int flags, int skip_ctlesc, int skip_ctlnul)
+              int
+Bash::comsub_shouldquote (int c, int quoted, int flags, int skip_ctlesc, int skip_ctlnul)
 {
   /* This is essentially quote_string inline */
   if (quoted & (Q_HERE_DOCUMENT|Q_DOUBLE_QUOTES))
@@ -6222,8 +6222,8 @@ comsub_shouldquote (int c, int quoted, int flags, int skip_ctlesc, int skip_ctln
     return 0;
 }
 
-static char *
-optimize_cat_file (REDIRECT *r, int quoted, int flags, int *flagp)
+       char *
+Bash::optimize_cat_file (REDIRECT *r, int quoted, int flags, int *flagp)
 {
   char *ret;
   int fd;
@@ -6238,8 +6238,8 @@ optimize_cat_file (REDIRECT *r, int quoted, int flags, int *flagp)
   return ret;
 }
 
-static char *
-read_comsub (int fd, int quoted, int flags, int *rflag)
+       char *
+Bash::read_comsub (int fd, int quoted, int flags, int *rflag)
 {
   char *istring, buf[COMSUB_PIPEBUF], *bufp;
   int c, tflag, skip_ctlesc, skip_ctlnul;
@@ -6369,8 +6369,8 @@ read_comsub (int fd, int quoted, int flags, int *rflag)
   return istring;
 }
 
-static void
-uw_pop_var_context (void *ignore)
+       void
+Bash::uw_pop_var_context (void *ignore)
 {
   variable_context--;
   pop_var_context ();
@@ -6379,16 +6379,16 @@ uw_pop_var_context (void *ignore)
 }
 
 #if defined (ARRAY_VARS)
-static void
-uw_restore_pipestatus_array (void *a)
+       void
+Bash::uw_restore_pipestatus_array (void *a)
 {
   restore_pipestatus_array ((ARRAY *)a);
 }
 #endif
 
 /* If S == -1, it's a special value saying to close stdin */
-static void
-restore_stdout (int fd)
+       void
+Bash::restore_stdout (int fd)
 {
   if (fd == -1)
     close (1);
@@ -6399,14 +6399,14 @@ restore_stdout (int fd)
     }
 }
 
-static void
-uw_restore_stdout (void *fd)
+       void
+Bash::uw_restore_stdout (void *fd)
 {
   restore_stdout ((intptr_t) fd);
 }
 
-static void
-uw_anonclose (void *fdesc)
+       void
+Bash::uw_anonclose (void *fdesc)
 {
   STRING_INT_ALIST *af;
 
@@ -6415,14 +6415,14 @@ uw_anonclose (void *fdesc)
   free (af->word);
 }
 
-static void
-uw_unbind_variable (void *name)
+       void
+Bash::uw_unbind_variable (void *name)
 {
   unbind_variable_noref ((const char *)name);
 }
 
-static void
-uw_unbind_localvar (void *name)
+       void
+Bash::uw_unbind_localvar (void *name)
 {
   SHELL_VAR *v;
 
@@ -6431,14 +6431,14 @@ uw_unbind_localvar (void *name)
     makunbound ((const char *)name, shell_variables);
 }
 
-static void
-uw_restore_pipeline (void *discard)
+       void
+Bash::uw_restore_pipeline (void *discard)
 {
   restore_pipeline ((intptr_t) discard);
 }
 
-static void
-uw_restore_errexit (void *eflag)
+       void
+Bash::uw_restore_errexit (void *eflag)
 {
   change_flag ('e', (intptr_t) eflag ? FLAG_ON : FLAG_OFF);
   set_shellopts ();
@@ -6449,8 +6449,8 @@ uw_restore_errexit (void *eflag)
    is non-null. This is equivalent to what read_comsub does to the output it
    reads. The return value will be post-processed to turn "" into CTLNUL if
    necessary. */
-static char *
-comsub_quote_string (char *string, int quoted, int flags)
+       char *
+Bash::comsub_quote_string (char *string, int quoted, int flags)
 {
   int skip_ctlesc, skip_ctlnul;
   size_t ind, slen;
@@ -6479,10 +6479,10 @@ comsub_quote_string (char *string, int quoted, int flags)
   return ret;
 }
 	
-static SHELL_VAR lambdafunc = { (char *)".bash.lambda", 0, 0, 0, 0, 0, 0 };
+                                                                           
 
 WORD_DESC *
-function_substitute (char *string, int quoted, int flags)
+Bash::function_substitute (char *string, int quoted, int flags)
 {
   volatile int function_code;
   int valsub, stdout_valid, saveout, old_frozen;
@@ -6535,7 +6535,7 @@ function_substitute (char *string, int quoted, int flags)
     {
       anonf.word = afn;
       anonf.token = afd;
-      add_unwind_protect (uw_anonclose, (void *)&anonf);
+      add_unwind_protect (&Bash::uw_anonclose, (void *)&anonf);
     }
   unwind_protect_int (executing_funsub);
   unwind_protect_int (expand_aliases);
@@ -6546,20 +6546,20 @@ function_substitute (char *string, int quoted, int flags)
   unwind_protect_pointer (current_builtin);
   unwind_protect_pointer (currently_executing_command);
   unwind_protect_int (eof_encountered);
-  add_unwind_protect (uw_pop_var_context, 0);
-  add_unwind_protect (uw_maybe_restore_getopt_state, gs);
+  add_unwind_protect (&Bash::uw_pop_var_context, 0);
+  add_unwind_protect (&Bash::uw_maybe_restore_getopt_state, gs);
 
   if (parsing_command)
     {
       save_parser_state (&ps);
-      add_unwind_protect (uw_restore_parser_state, &ps);
+      add_unwind_protect (&Bash::uw_restore_parser_state, &ps);
     }
       
 #if defined (ARRAY_VARS)
   if (parsing_command == 0)
     {
       psa = save_pipestatus_array ();
-      add_unwind_protect (uw_restore_pipestatus_array, psa);
+      add_unwind_protect (&Bash::uw_restore_pipestatus_array, psa);
     }
 #endif
 
@@ -6583,7 +6583,7 @@ function_substitute (char *string, int quoted, int flags)
     {
       unwind_protect_int (builtin_ignoring_errexit);
       builtin_ignoring_errexit = 0;
-      add_unwind_protect (uw_restore_errexit, (void *) (intptr_t) errexit_flag);
+      add_unwind_protect (&Bash::uw_restore_errexit, (void *) (intptr_t) errexit_flag);
       change_flag ('e', FLAG_OFF);
     }
   set_shellopts ();
@@ -6595,7 +6595,7 @@ function_substitute (char *string, int quoted, int flags)
 
       stdout_valid = sh_validfd (1);
       saveout = stdout_valid ? move_to_high_fd (1, 1, -1) : -1;
-      add_unwind_protect (uw_restore_stdout, (void *) (intptr_t) saveout);
+      add_unwind_protect (&Bash::uw_restore_stdout, (void *) (intptr_t) saveout);
 
       /* Redirect stdout to the anonymous file */
       if (dup2 (afd, 1) < 0)
@@ -6614,12 +6614,12 @@ function_substitute (char *string, int quoted, int flags)
       v = make_local_variable ("REPLY", 0);		/* should be new instance */
       /* We don't check $REPLY for readonly yet, but we could */
       if (v)
-	add_unwind_protect (uw_unbind_localvar, (void *)"REPLY");
+	add_unwind_protect (&Bash::uw_unbind_localvar, (void *)"REPLY");
     }
 
 #if 1	/* TAG:bash-5.3 myoga.murase@gmail.com 04/30/2024 */
   old_frozen = freeze_jobs_list (-1);
-  add_unwind_protect (uw_lastpipe_cleanup, (void *) (intptr_t) old_frozen);
+  add_unwind_protect (&Bash::uw_lastpipe_cleanup, (void *) (intptr_t) old_frozen);
 #endif
 
   unwind_protect_var (pipeline_pgrp);
@@ -6629,7 +6629,7 @@ function_substitute (char *string, int quoted, int flags)
   if ((subshell_environment & (SUBSHELL_FORK|SUBSHELL_PIPE)) == 0)
     pipeline_pgrp = shell_pgrp;
   save_pipeline (1);
-  add_unwind_protect (uw_restore_pipeline, (void *) (intptr_t) 1);
+  add_unwind_protect (&Bash::uw_restore_pipeline, (void *) (intptr_t) 1);
   stop_making_children ();
 
   remove_quoted_escapes (string);
@@ -6698,7 +6698,7 @@ function_substitute (char *string, int quoted, int flags)
 /* Perform command substitution on STRING.  This returns a WORD_DESC * with the
    contained string possibly quoted. */
 WORD_DESC *
-command_substitute (char *string, int quoted, int flags)
+Bash::command_substitute (char *string, int quoted, int flags)
 {
   pid_t pid, old_pid, old_pipeline_pgrp, old_async_pid;
   char *istring, *s;
@@ -6980,7 +6980,7 @@ command_substitute (char *string, int quoted, int flags)
 
       begin_unwind_frame ((char *)"read-comsub");
       dummyfd = fildes[0];
-      add_unwind_protect (uw_close, (void *) (intptr_t) dummyfd);
+      add_unwind_protect (&Bash::uw_close, (void *) (intptr_t) dummyfd);
 
       /* Block SIGINT while we're reading from the pipe. If the child
 	 process gets a SIGINT, it will either handle it or die, and the
@@ -7027,8 +7027,8 @@ command_substitute (char *string, int quoted, int flags)
 
 #if defined (ARRAY_VARS)
 
-static arrayind_t
-array_length_reference (const char *s)
+       arrayind_t
+Bash::array_length_reference (const char *s)
 {
   int len;
   arrayind_t ind;
@@ -7122,8 +7122,8 @@ array_length_reference (const char *s)
 }
 #endif /* ARRAY_VARS */
 
-static int
-valid_brace_expansion_word (const char *name, int var_is_special)
+       int
+Bash::valid_brace_expansion_word (const char *name, int var_is_special)
 {
   if (DIGIT (*name) && all_digits (name))
     return 1;
@@ -7139,8 +7139,8 @@ valid_brace_expansion_word (const char *name, int var_is_special)
     return 0;
 }
 
-static int
-chk_atstar (const char *name, int quoted, int pflags, int *quoted_dollar_atp, int *contains_dollar_at)
+       int
+Bash::chk_atstar (const char *name, int quoted, int pflags, int *quoted_dollar_atp, int *contains_dollar_at)
 {
   char *temp1;
 
@@ -7202,8 +7202,8 @@ chk_atstar (const char *name, int quoted, int pflags, int *quoted_dollar_atp, in
    VAR_IS_SPECIAL is non-zero if NAME is one of the special variables in
    the shell, e.g., "@", "$", "*", etc.  QUOTED, if non-zero, means that
    NAME was found inside of a double-quoted expression. */
-static WORD_DESC *
-parameter_brace_expand_word (char *name, int var_is_special, int quoted, int pflags, array_eltstate_t *estatep)
+       WORD_DESC *
+Bash::parameter_brace_expand_word (char *name, int var_is_special, int quoted, int pflags, array_eltstate_t *estatep)
 {
   WORD_DESC *ret;
   char *temp, *tt;
@@ -7378,8 +7378,8 @@ expand_arrayref:
   return ret;
 }
 
-static char *
-parameter_brace_find_indir (char *name, int var_is_special, int quoted, int find_nameref)
+       char *
+Bash::parameter_brace_find_indir (char *name, int var_is_special, int quoted, int find_nameref)
 {
   char *temp, *t;
   WORD_DESC *w;
@@ -7422,8 +7422,8 @@ parameter_brace_find_indir (char *name, int var_is_special, int quoted, int find
   
 /* Expand an indirect reference to a variable: ${!NAME} expands to the
    value of the variable whose name is the value of NAME. */
-static WORD_DESC *
-parameter_brace_expand_indir (char *name, int var_is_special, int quoted, int pflags, int *quoted_dollar_atp, int *contains_dollar_at)
+       WORD_DESC *
+Bash::parameter_brace_expand_indir (char *name, int var_is_special, int quoted, int pflags, int *quoted_dollar_atp, int *contains_dollar_at)
 {
   char *t;
   WORD_DESC *w;
@@ -7505,8 +7505,8 @@ parameter_brace_expand_indir (char *name, int var_is_special, int quoted, int pf
    depending on the value of C, the separating character.  C can be one of
    "-", "+", or "=".  QUOTED is true if the entire brace expression occurs
    between double quotes. */
-static WORD_DESC *
-parameter_brace_expand_rhs (char *name, char *value,
+       WORD_DESC *
+Bash::parameter_brace_expand_rhs (char *name, char *value,
 			    int op, int quoted, int pflags,
 			    int *qdollaratp, int *hasdollarat)
 {
@@ -7755,8 +7755,8 @@ parameter_brace_expand_rhs (char *name, char *value,
    that NAME is null or not set.  If VALUE is non-null it is expanded and
    used as the error message to print, otherwise a standard message is
    printed. */
-static void
-parameter_brace_expand_error (char *name, char *value, int check_null)
+       void
+Bash::parameter_brace_expand_error (char *name, char *value, int check_null)
 {
   WORD_LIST *l;
   char *temp;
@@ -7783,8 +7783,8 @@ parameter_brace_expand_error (char *name, char *value, int check_null)
 
 /* Return 1 if NAME is something for which parameter_brace_expand_length is
    OK to do. */
-static int
-valid_length_expression (const char *name)
+       int
+Bash::valid_length_expression (const char *name)
 {
   return (name[1] == '\0' ||					/* ${#} */
 	  ((sh_syntaxtab[(unsigned char) name[1]] & CSPECVAR) && name[2] == '\0') ||  /* special param */
@@ -7797,8 +7797,8 @@ valid_length_expression (const char *name)
 
 /* Handle the parameter brace expansion that requires us to return the
    length of a parameter. */
-static intmax_t
-parameter_brace_expand_length (char *name)
+       intmax_t
+Bash::parameter_brace_expand_length (char *name)
 {
   char *t, *newname;
   intmax_t number, arg_index;
@@ -7915,8 +7915,8 @@ parameter_brace_expand_length (char *name)
    The SD_ARITHEXP flag to skip_to_delim takes care of doing this.
 */
 
-static char *
-skiparith (char *substr, int delim)
+       char *
+Bash::skiparith (char *substr, int delim)
 {
   int i;
   char delims[2];
@@ -7934,8 +7934,8 @@ skiparith (char *substr, int delim)
    VALUE is really a pointer to an array variable that should be used.
    Return value is 1 if both values were OK, 0 if there was a problem
    with an invalid expression, or -1 if the values were out of range. */
-static int
-verify_substring_values (SHELL_VAR *v, char *value, char *substr, int vtype,
+       int
+Bash::verify_substring_values (SHELL_VAR *v, char *value, char *substr, int vtype,
 			 intmax_t *e1p, intmax_t *e2p)
 {
   char *t, *temp1, *temp2;
@@ -8068,8 +8068,8 @@ verify_substring_values (SHELL_VAR *v, char *value, char *substr, int vtype,
    If this returns VT_VARIABLE, the caller assumes that CTLESC and CTLNUL
    characters in the value are quoted with CTLESC and takes appropriate
    steps.  For convenience, *VALP is set to the dequoted VALUE. */
-static int
-get_var_and_type (char *varname, char *value, array_eltstate_t *estatep, int quoted, int flags,
+       int
+Bash::get_var_and_type (char *varname, char *value, array_eltstate_t *estatep, int quoted, int flags,
 		  SHELL_VAR **varp, char **valp)
 {
   int vtype, want_indir;
@@ -8184,8 +8184,8 @@ get_var_and_type (char *varname, char *value, array_eltstate_t *estatep, int quo
 /*						           */
 /***********************************************************/
 
-static char *
-string_var_assignment (SHELL_VAR *v, char *s)
+       char *
+Bash::string_var_assignment (SHELL_VAR *v, char *s)
 {
   char flags[MAX_ATTRIBUTES], *ret, *val;
   int i;
@@ -8219,8 +8219,8 @@ string_var_assignment (SHELL_VAR *v, char *s)
 }
 
 #if defined (ARRAY_VARS)
-static char *
-array_var_assignment (SHELL_VAR *v, int itype, int quoted, int atype)
+       char *
+Bash::array_var_assignment (SHELL_VAR *v, int itype, int quoted, int atype)
 {
   char *ret, *val, flags[MAX_ATTRIBUTES];
   int i;
@@ -8265,8 +8265,8 @@ array_var_assignment (SHELL_VAR *v, int itype, int quoted, int atype)
 }
 #endif
 
-static char *
-pos_params_assignment (WORD_LIST *list, int itype, int quoted)
+       char *
+Bash::pos_params_assignment (WORD_LIST *list, int itype, int quoted)
 {
   char *temp, *ret;
 
@@ -8279,8 +8279,8 @@ pos_params_assignment (WORD_LIST *list, int itype, int quoted)
   return ret;
 }
 
-static char *
-string_transform (int xc, SHELL_VAR *v, char *s)
+       char *
+Bash::string_transform (int xc, SHELL_VAR *v, char *s)
 {
   char *ret, flags[MAX_ATTRIBUTES];
   int i;
@@ -8327,8 +8327,8 @@ string_transform (int xc, SHELL_VAR *v, char *s)
   return ret;
 }
 
-static char *
-list_transform (int xc, SHELL_VAR *v, WORD_LIST *list, int itype, int quoted)
+       char *
+Bash::list_transform (int xc, SHELL_VAR *v, WORD_LIST *list, int itype, int quoted)
 {
   WORD_LIST *newp, *l;
   WORD_DESC *w;
@@ -8356,8 +8356,8 @@ list_transform (int xc, SHELL_VAR *v, WORD_LIST *list, int itype, int quoted)
   return (tword);
 }
 
-static char *
-parameter_list_transform (int xc, int itype, int quoted)
+       char *
+Bash::parameter_list_transform (int xc, int itype, int quoted)
 {
   char *ret;
   WORD_LIST *list;
@@ -8375,8 +8375,8 @@ parameter_list_transform (int xc, int itype, int quoted)
 
 #if defined (ARRAY_VARS)
 /* STARSUB so we can figure out how it's indexed */
-static char *
-array_transform (int xc, SHELL_VAR *var, int starsub, int quoted)
+       char *
+Bash::array_transform (int xc, SHELL_VAR *var, int starsub, int quoted)
 {
   ARRAY *a;
   HASH_TABLE *h;
@@ -8434,8 +8434,8 @@ array_transform (int xc, SHELL_VAR *var, int starsub, int quoted)
 }
 #endif /* ARRAY_VARS */
 
-static inline int
-valid_parameter_transform (const char *xform)
+              int
+Bash::valid_parameter_transform (const char *xform)
 {
   if (xform[1])
     return 0;
@@ -8458,8 +8458,8 @@ valid_parameter_transform (const char *xform)
     }
 }
       
-static char *
-parameter_brace_transform (char *varname, char *value, array_eltstate_t *estatep,
+       char *
+Bash::parameter_brace_transform (char *varname, char *value, array_eltstate_t *estatep,
 			   char *xform, int rtype, int quoted, int pflags, int flags)
 {
   int vtype, xc, starsub;
@@ -8557,8 +8557,8 @@ parameter_brace_transform (char *varname, char *value, array_eltstate_t *estatep
    E, rather being strict indices into STRING, indicate character (possibly
    multibyte character) positions that require calculation.
    Used by the ${param:offset[:length]} expansion. */
-static char *
-mb_substring (const char *string, int s, int e)
+       char *
+Bash::mb_substring (const char *string, int s, int e)
 {
   char *tt;
   int start, stop, i;
@@ -8585,8 +8585,8 @@ mb_substring (const char *string, int s, int e)
    is `@', use the positional parameters; otherwise, use the value of
    VARNAME.  If VARNAME is an array variable, use the array elements. */
 
-static char *
-parameter_brace_substring (char *varname, char *value, array_eltstate_t *estatep,
+       char *
+Bash::parameter_brace_substring (char *varname, char *value, array_eltstate_t *estatep,
 			   char *substr, int quoted, int pflags, int flags)
 {
   intmax_t e1, e2;
@@ -8687,8 +8687,8 @@ parameter_brace_substring (char *varname, char *value, array_eltstate_t *estatep
 /*								*/
 /****************************************************************/
 
-static int
-shouldexp_replacement (const char *s)
+       int
+Bash::shouldexp_replacement (const char *s)
 {
   size_t sindex, slen;
   int c;
@@ -8720,7 +8720,7 @@ shouldexp_replacement (const char *s)
 }
 
 char *
-pat_subst (char *string, char *pat, char *rep, int mflags)
+Bash::pat_subst (char *string, char *pat, char *rep, int mflags)
 {
   char *ret, *s, *e, *str, *rstr, *mstr, *send;
   int rptr, mtype, rxpand, mlen;
@@ -8857,8 +8857,8 @@ pat_subst (char *string, char *pat, char *rep, int mflags)
 }
 
 /* Do pattern match and replacement on the positional parameters. */
-static char *
-pos_params_pat_subst (char *string, char *pat, char *rep, int mflags)
+       char *
+Bash::pos_params_pat_subst (char *string, char *pat, char *rep, int mflags)
 {
   WORD_LIST *save, *params;
   WORD_DESC *w;
@@ -8897,8 +8897,8 @@ pos_params_pat_subst (char *string, char *pat, char *rep, int mflags)
    VARNAME.  PATSUB is an expression supplying the pattern to match
    and the string to substitute.  QUOTED is a flags word containing
    the type of quoting currently in effect. */
-static char *
-parameter_brace_patsub (char *varname, char *value, array_eltstate_t *estatep,
+       char *
+Bash::parameter_brace_patsub (char *varname, char *value, array_eltstate_t *estatep,
 			char *patsub, int quoted, int pflags, int flags)
 {
   int vtype, mflags, starsub, delim;
@@ -8967,14 +8967,14 @@ parameter_brace_patsub (char *varname, char *value, array_eltstate_t *estatep,
 	 extraction functions treated quotes in the replacement string as
 	 special.  THIS IS NOT BACKWARDS COMPATIBLE WITH BASH-4.2. */
       if (shell_compatibility_level > 42 && patsub_replacement == 0)
-	rep = expand_string_if_necessary (rep, quoted & ~(Q_DOUBLE_QUOTES|Q_HERE_DOCUMENT), expand_string_unsplit);
+	rep = expand_string_if_necessary (rep, quoted & ~(Q_DOUBLE_QUOTES|Q_HERE_DOCUMENT), &Bash::expand_string_unsplit);
       else if (shell_compatibility_level > 42 && patsub_replacement)
 	rep = expand_string_for_patsub (rep, quoted & ~(Q_DOUBLE_QUOTES|Q_HERE_DOCUMENT));
       /* This is the bash-4.2 code. */      
       else if ((mflags & MATCH_QUOTED) == 0)
-	rep = expand_string_if_necessary (rep, quoted, expand_string_unsplit);
+	rep = expand_string_if_necessary (rep, quoted, &Bash::expand_string_unsplit);
       else
-	rep = expand_string_to_string_internal (rep, quoted, expand_string_unsplit);
+	rep = expand_string_to_string_internal (rep, quoted, &Bash::expand_string_unsplit);
 
       /* Check whether or not to replace `&' in the replacement string after
 	 expanding it, since we want to treat backslashes quoting the `&'
@@ -9095,8 +9095,8 @@ parameter_brace_patsub (char *varname, char *value, array_eltstate_t *estatep,
 
 /* Do case modification on the positional parameters. */
 
-static char *
-pos_params_modcase (char *string, char *pat, int modop, int mflags)
+       char *
+Bash::pos_params_modcase (char *string, char *pat, int modop, int mflags)
 {
   WORD_LIST *save, *params;
   WORD_DESC *w;
@@ -9135,8 +9135,8 @@ pos_params_modcase (char *string, char *pat, int modop, int mflags)
    VARNAME.  MODSPEC is an expression supplying the type of modification
    to perform.  QUOTED is a flags word containing the type of quoting
    currently in effect. */
-static char *
-parameter_brace_casemod (char *varname, char *value, array_eltstate_t *estatep,
+       char *
+Bash::parameter_brace_casemod (char *varname, char *value, array_eltstate_t *estatep,
 			 int modspec, char *patspec, int quoted, int pflags, int flags)
 {
   int vtype, starsub, modop, mflags, x;
@@ -9262,8 +9262,8 @@ parameter_brace_casemod (char *varname, char *value, array_eltstate_t *estatep,
    ( before a matching ), so any cases where there are more right parens
    means that this must not be an arithmetic expression, though the parser
    will not accept it without a balanced total number of parens. */
-static int
-chk_arithsub (const char *s, int len)
+       int
+Bash::chk_arithsub (const char *s, int len)
 {
   int i, count;
   DECLARE_MBSTATE;
@@ -9312,8 +9312,8 @@ chk_arithsub (const char *s, int len)
 /****************************************************************/
 
 /* ${[#][!]name[[:][^[^]][,[,]]#[#]%[%]-=?+[word][:e1[:e2]]]} */
-static WORD_DESC *
-parameter_brace_expand (char *string, size_t *indexp, int quoted, int pflags, int *quoted_dollar_atp, int *contains_dollar_at)
+       WORD_DESC *
+Bash::parameter_brace_expand (char *string, size_t *indexp, int quoted, int pflags, int *quoted_dollar_atp, int *contains_dollar_at)
 {
   int check_nullness, var_is_set, var_is_null, var_is_special;
   int want_substring, want_indir, want_patsub, want_casemod, want_attributes;
@@ -9999,8 +9999,8 @@ bad_substitution:
 /* Expand a single ${xxx} expansion.  The braces are optional.  When
    the braces are used, parameter_brace_expand() does the work,
    possibly calling param_expand recursively. */
-static WORD_DESC *
-param_expand (char *string, size_t *sindex, int quoted,
+       WORD_DESC *
+Bash::param_expand (char *string, size_t *sindex, int quoted,
 	      int *expanded_something, int *contains_dollar_at, int *quoted_dollar_at_p,
 	      int *had_quoted_null_p, int pflags)
 {
@@ -10595,11 +10595,11 @@ return0:
 
 #if defined (ARRAY_VARS)
 /* Characters that need to be backslash-quoted after expanding array subscripts */
-static char abstab[256] = { '\1' };
+                                   
 
 /* Run an array subscript through the appropriate word expansions. */
 char *
-expand_subscript_string (const char *string, int quoted)
+Bash::expand_subscript_string (const char *string, int quoted)
 {
   WORD_DESC td;
   WORD_LIST *tlist;
@@ -10642,8 +10642,8 @@ expand_subscript_string (const char *string, int quoted)
 /* Expand the subscript in STRING, which is an array reference. To ensure we
    only expand it once, we quote the characters that would start another
    expansion and the bracket characters that are special to array subscripts. */
-static char *
-expand_array_subscript (const char *string, size_t *sindex, int quoted, int flags)
+       char *
+Bash::expand_array_subscript (const char *string, size_t *sindex, int quoted, int flags)
 {
   char *ret, *exp, *t;
   size_t si, slen;
@@ -10704,8 +10704,8 @@ expand_array_subscript (const char *string, size_t *sindex, int quoted, int flag
 #endif
 
 /* Handle a variable assignment error in default mode. */
-static inline void
-bash_variable_assignment_error (int force_exit)
+              void
+Bash::bash_variable_assignment_error (int force_exit)
 {
   if (interactive_shell == 0 && force_exit)
     exp_jump_to_top_level (FORCE_EOF);
@@ -10716,8 +10716,8 @@ bash_variable_assignment_error (int force_exit)
 }
 
 /* Handle a variable assignment error in posix mode. */
-static inline void
-posix_variable_assignment_error (int force_exit)
+              void
+Bash::posix_variable_assignment_error (int force_exit)
 {
 #if defined (STRICT_POSIX)
   if (posixly_correct && interactive_shell == 0)
@@ -10732,7 +10732,7 @@ posix_variable_assignment_error (int force_exit)
 }
 
 void
-invalidate_cached_quoted_dollar_at (void)
+Bash::invalidate_cached_quoted_dollar_at (void)
 {
   dispose_words (cached_quoted_dollar_at);
   cached_quoted_dollar_at = 0;
@@ -10764,8 +10764,8 @@ invalidate_cached_quoted_dollar_at (void)
 #define PARTIALLY_QUOTED 1
 #define WHOLLY_QUOTED    2
 
-static WORD_LIST *
-expand_word_internal (WORD_DESC *word, int quoted, int isexp, int *contains_dollar_at, int *expanded_something)
+       WORD_LIST *
+Bash::expand_word_internal (WORD_DESC *word, int quoted, int isexp, int *contains_dollar_at, int *expanded_something)
 {
   WORD_LIST *list;
   WORD_DESC *tword;
@@ -11731,7 +11731,7 @@ set_word_flags:
 /* Perform quote removal on STRING.  If QUOTED > 0, assume we are obeying the
    backslash quoting rules for within double quotes or a here document. */
 char *
-string_quote_removal (const char *string, int quoted)
+Bash::string_quote_removal (const char *string, int quoted)
 {
   size_t slen, sindex, tindex;
   char *r, *result_string, *temp;
@@ -11848,7 +11848,7 @@ word_list_quote_removal (WORD_LIST *list, int quoted)
  *******************************************/
 
 void
-setifs (SHELL_VAR *v)
+Bash::setifs (SHELL_VAR *v)
 {
   char *t;
   unsigned char uc;
@@ -11900,7 +11900,7 @@ setifs (SHELL_VAR *v)
 }
 
 char *
-getifs (void)
+Bash::getifs (void)
 {
   return ifs_value ? savestring (ifs_value) : ifs_value;
 }
@@ -11909,7 +11909,7 @@ getifs (void)
    is not quoted.  list_string () performs quote removal for us, even if we
    don't do any splitting. */
 WORD_LIST *
-word_split (WORD_DESC *w, char *ifs_chars)
+Bash::word_split (WORD_DESC *w, char *ifs_chars)
 {
   WORD_LIST *result;
 
@@ -11928,8 +11928,8 @@ word_split (WORD_DESC *w, char *ifs_chars)
 
 /* Perform word splitting on LIST and return the RESULT.  It is possible
    to return (WORD_LIST *)NULL. */
-static WORD_LIST *
-word_list_split (WORD_LIST *list)
+       WORD_LIST *
+Bash::word_list_split (WORD_LIST *list)
 {
   WORD_LIST *result, *t, *tresult, *e;
   WORD_DESC *w;
@@ -11975,8 +11975,8 @@ word_list_split (WORD_LIST *list)
  **************************************************/
 
 /* Do any word-expansion-specific cleanup and jump to top_level */
-static void
-exp_jump_to_top_level (int v)
+       void
+Bash::exp_jump_to_top_level (int v)
 {
   set_pipestatus_from_exit (last_command_exit_value);
 
@@ -12002,8 +12002,8 @@ exp_jump_to_top_level (int v)
    been executed, remove all assignment statements from TLIST.  Initial
    variable assignments and other environment assignments are placed
    on SUBST_ASSIGN_VARLIST. */
-static WORD_LIST *
-separate_out_assignments (WORD_LIST *tlist)
+       WORD_LIST *
+Bash::separate_out_assignments (WORD_LIST *tlist)
 {
    WORD_LIST *vp, *lp;
 
@@ -12114,7 +12114,7 @@ separate_out_assignments (WORD_LIST *tlist)
    variable assignments. */
 
 WORD_LIST *
-expand_words (WORD_LIST *list)
+Bash::expand_words (WORD_LIST *list)
 {
   return (expand_word_list_internal (list, WEXP_ALL));
 }
@@ -12122,19 +12122,19 @@ expand_words (WORD_LIST *list)
 /* Same as expand_words (), but doesn't hack variable or environment
    variables. */
 WORD_LIST *
-expand_words_no_vars (WORD_LIST *list)
+Bash::expand_words_no_vars (WORD_LIST *list)
 {
   return (expand_word_list_internal (list, WEXP_NOVARS));
 }
 
 WORD_LIST *
-expand_words_shellexp (WORD_LIST *list)
+Bash::expand_words_shellexp (WORD_LIST *list)
 {
   return (expand_word_list_internal (list, WEXP_SHELLEXP));
 }
 
-static WORD_LIST *
-glob_expand_word_list (WORD_LIST *tlist, int eflags)
+       WORD_LIST *
+Bash::glob_expand_word_list (WORD_LIST *tlist, int eflags)
 {
   char **glob_array, *temp_string;
    int glob_index;
@@ -12239,8 +12239,8 @@ glob_expand_word_list (WORD_LIST *tlist, int eflags)
 }
 
 #if defined (BRACE_EXPANSION)
-static WORD_LIST *
-brace_expand_word_list (WORD_LIST *tlist, int eflags)
+       WORD_LIST *
+Bash::brace_expand_word_list (WORD_LIST *tlist, int eflags)
 {
    char **expansions;
   char *temp_string;
@@ -12323,8 +12323,8 @@ brace_expand_word_list (WORD_LIST *tlist, int eflags)
    'declare -A w', where W is the variable name portion of WORD. OPTION is
    the list of options to supply to `declare'. CMD is the declaration command
    we are expanding right now; it's unused currently. */
-static int
-make_internal_declare (const char *word, const char *opts_on, const char *opts_off, const char *cmd)
+       int
+Bash::make_internal_declare (const char *word, const char *opts_on, const char *opts_off, const char *cmd)
 {
   int t, r;
   WORD_LIST *wl;
@@ -12368,8 +12368,8 @@ make_internal_declare (const char *word, const char *opts_on, const char *opts_o
    or words of the form [IND]=VALUE, which end up as explained below, as
    ['expanded-ind']='expanded-value'. */
 
-static WORD_LIST *
-expand_oneword (char *value, int atype)
+       WORD_LIST *
+Bash::expand_oneword (char *value, int atype)
 {
   WORD_LIST *l, *nl;
   char *t;
@@ -12421,8 +12421,8 @@ expand_oneword (char *value, int atype)
    ['expanded-key']='expanded-value'. Associative arrays have special
    handling, see expand_oneword() above. The return value is
    NAME[+]=( expanded-and-quoted-VALUE ). */
-static void
-expand_compound_assignment_word (WORD_LIST *tlist, int atype)
+       void
+Bash::expand_compound_assignment_word (WORD_LIST *tlist, int atype)
 {
   WORD_LIST *l;
   size_t wlen, oind;
@@ -12480,8 +12480,8 @@ expand_compound_assignment_word (WORD_LIST *tlist, int atype)
    expansion semantics as a standalone assignment statement (no word splitting,
    etc.) even though the word is single-quoted so all that needs to happen is
    quote removal. */
-static WORD_LIST *
-expand_declaration_argument (WORD_LIST *tlist, WORD_LIST *wcmd)
+       WORD_LIST *
+Bash::expand_declaration_argument (WORD_LIST *tlist, WORD_LIST *wcmd)
 {
   char opts_on[16], opts_off[16], omap[128];
   int t, i_on, i_off, oind, skip, inheriting;
@@ -12593,8 +12593,8 @@ expand_declaration_argument (WORD_LIST *tlist, WORD_LIST *wcmd)
 }
 #endif /* ARRAY_VARS */
 
-static WORD_LIST *
-shell_expand_word_list (WORD_LIST *tlist, int eflags)
+       WORD_LIST *
+Bash::shell_expand_word_list (WORD_LIST *tlist, int eflags)
 {
   WORD_LIST *expanded, *orig_list, *new_list, *next, *temp_list, *wcmd;
   int expanded_something, has_dollar_at;
@@ -12674,18 +12674,18 @@ shell_expand_word_list (WORD_LIST *tlist, int eflags)
 /* Perform assignment statements optionally preceding a command name COMMAND.
    If COMMAND == NULL, is_nullcmd usually == 1. Follow the POSIX rules for
    variable assignment errors. */
-static int
-do_assignment_statements (WORD_LIST *varlist, char *command, int is_nullcmd)
+       int
+Bash::do_assignment_statements (WORD_LIST *varlist, char *command, int is_nullcmd)
 {
   WORD_LIST *temp_list;
   char *savecmd;
-  sh_wassign_func_t *assign_func;
+  sh_wassign_func_t assign_func;
   int is_special_builtin, is_builtin_or_func, tint;
 
   /* If the remainder of the words expand to nothing, Posix.2 requires
      that the variable and environment assignments affect the shell's
      environment (do_word_assignment). */
-  assign_func = is_nullcmd ? do_word_assignment : assign_in_env;
+  assign_func = is_nullcmd ? &Bash::do_word_assignment : &Bash::assign_in_env;
   tempenv_assign_error = 0;
 
   is_builtin_or_func = command && (find_shell_builtin (command) || find_function (command));
@@ -12700,7 +12700,7 @@ do_assignment_statements (WORD_LIST *varlist, char *command, int is_nullcmd)
     {
       this_command_name = (char *)NULL;
       assigning_in_environment = is_nullcmd == 0;
-      tint = (*assign_func) (temp_list->word, is_builtin_or_func);
+      tint = (this->*assign_func) (temp_list->word, is_builtin_or_func);
       assigning_in_environment = 0;
       this_command_name = savecmd;
 
@@ -12750,8 +12750,8 @@ do_assignment_statements (WORD_LIST *varlist, char *command, int is_nullcmd)
    Words with the W_NOGLOB bit set do not undergo pathname expansion; words
    with W_NOBRACE set do not undergo brace expansion (see
    brace_expand_word_list above). */
-static WORD_LIST *
-expand_word_list_internal (WORD_LIST *list, int eflags)
+       WORD_LIST *
+Bash::expand_word_list_internal (WORD_LIST *list, int eflags)
 {
   WORD_LIST *new_list;
 

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
    
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
@@ -26,7 +26,7 @@
 #include <bashansi.h>
 
 ssize_t
-strscpy (char *d, const char *s, size_t len)
+Bash::strscpy (char *d, const char *s, size_t len)
 {
   size_t i;
 

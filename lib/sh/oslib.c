@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <bashtypes.h>
 #if defined (HAVE_SYS_PARAM_H)
@@ -234,7 +234,7 @@ mkfifo (char *path, mode_t mode)
 #define MIN_MAXGROUPS 32	/* work around macOS issue */
 
 int
-getmaxgroups (void)
+Bash::getmaxgroups (void)
 {
   static int maxgroups = -1;
 
@@ -267,7 +267,7 @@ getmaxgroups (void)
 }
 
 long
-getmaxchild (void)
+Bash::getmaxchild (void)
 {
   static long maxchild = -1L;
 

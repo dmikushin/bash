@@ -19,7 +19,7 @@
 */
 
 #if defined (HAVE_CONFIG_H)
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #include <stdio.h>
@@ -52,14 +52,14 @@ extern int errno;
 #define F_OK 0
 #endif /* R_OK */
 
-static int path_is_devfd (const char *);
-static int sh_stataccess (const char *, int);
+                                        
+                                             
 #if HAVE_DECL_SETREGID
-static int sh_euidaccess (const char *, int);
+                                             
 #endif
 
-static int
-path_is_devfd (const char *path)
+       int
+Bash::path_is_devfd (const char *path)
 {
   if (path[0] == '/' && path[1] == 'd' && strncmp (path, "/dev/fd/", 8) == 0)
     return 1;
@@ -77,7 +77,7 @@ path_is_devfd (const char *path)
 /* A wrapper for stat () which disallows pathnames that are empty strings
    and handles /dev/fd emulation on systems that don't have it. */
 int
-sh_stat (const char *path, struct stat *finfo)
+Bash::sh_stat (const char *path, struct stat *finfo)
 {
   static char *pbuf = 0;
 
@@ -132,8 +132,8 @@ sh_stat (const char *path, struct stat *finfo)
 /* Do the same thing access(2) does, but use the effective uid and gid,
    and don't make the mistake of telling root that any file is
    executable.  This version uses stat(2). */
-static int
-sh_stataccess (const char *path, int mode)
+       int
+Bash::sh_stataccess (const char *path, int mode)
 {
   struct stat st;
 
@@ -167,8 +167,8 @@ sh_stataccess (const char *path, int mode)
 #if HAVE_DECL_SETREGID
 /* Version to call when uid != euid or gid != egid.  We temporarily swap
    the effective and real uid and gid as appropriate. */
-static int
-sh_euidaccess (const char *path, int mode)
+       int
+Bash::sh_euidaccess (const char *path, int mode)
 {
   int r, e;
 
@@ -191,7 +191,7 @@ sh_euidaccess (const char *path, int mode)
 #endif
 
 int
-sh_eaccess (const char *path, int mode)
+Bash::sh_eaccess (const char *path, int mode)
 {
   int ret;
 

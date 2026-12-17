@@ -1,3 +1,4 @@
+class Bash;
 /* tilde.h: Externally available variables and function in libtilde.a. */
 
 /* Copyright (C) 1992-2009,2021 Free Software Foundation, Inc.
@@ -27,19 +28,19 @@
 extern "C" {
 #endif
 
-typedef char *tilde_hook_func_t (char *);
+typedef char * (Bash::*tilde_hook_func_t)(char *);
 
 /* If non-null, this contains the address of a function that the application
    wants called before trying the standard tilde expansions.  The function
    is called with the text sans tilde, and returns a malloc()'ed string
    which is the expansion, or a NULL pointer if the expansion fails. */
-extern tilde_hook_func_t *tilde_expansion_preexpansion_hook;
+extern tilde_hook_func_t tilde_expansion_preexpansion_hook;
 
 /* If non-null, this contains the address of a function to call if the
    standard meaning for expanding a tilde fails.  The function is called
    with the text (sans tilde, as in "foo"), and returns a malloc()'ed string
    which is the expansion, or a NULL pointer if there is no expansion. */
-extern tilde_hook_func_t *tilde_expansion_failure_hook;
+extern tilde_hook_func_t tilde_expansion_failure_hook;
 
 /* When non-null, this is a NULL terminated array of strings which
    are duplicates for a tilde prefix.  Bash uses this to expand

@@ -55,7 +55,7 @@ Returns success unless an invalid option is given or a write or assignment
 error occurs.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "../bashtypes.h"
 
@@ -91,7 +91,7 @@ $END
 #include "common.h"
 
 #if !defined (errno)
-extern int errno;
+                 
 #endif
 
 /* We free the buffer used by mklong() if it's `too big'. */
@@ -181,80 +181,80 @@ extern int errno;
 #  define TIMELEN_MAX 128
 #endif
 
-extern time_t shell_start_time;
+                               
 
 #if !HAVE_ASPRINTF
-extern int asprintf (char **, const char *, ...) __attribute__((__format__ (printf, 2, 3)));
+                                                                                            
 #endif
 
 #if !HAVE_VSNPRINTF
-extern int vsnprintf (char *, size_t, const char *, va_list) __attribute__((__format__ (printf, 3, 0)));
+                                                                                                        
 #endif
 
-static inline void printf_erange (char *);
-static inline void report_erange (char *, char *);
-static int printstr (char *, char *, size_t, int, int);
-static int tescape (char *, char *, int *, int *);
-static char *bexpand (char *, size_t, int *, size_t *);
-static char *vbadd (char *, int);
-static int vbprintf (const char *, ...) __attribute__((__format__ (printf, 1, 2)));
-static char *mklong (char *, char *, size_t);
-static int getchr (void);
-static char *getstr (void);
-static int  getint (int);
-static intmax_t getintmax (void);
-static uintmax_t getuintmax (void);
+                                          
+                                                  
+                                                       
+                                                  
+                                                       
+                                 
+                                                                                   
+                                             
+                         
+                           
+                         
+                                 
+                                   
 
-#if defined (HAVE_LONG_DOUBLE) && HAVE_DECL_STRTOLD && !defined(STRTOLD_BROKEN)
-typedef long double floatmax_t;
-#  define USE_LONG_DOUBLE 1
-#  define FLOATMAX_CONV	(char *)"L"
-#  define FLOATMAX_CONVLEN 1
-#  define strtofltmax	strtold
-#else
-typedef double floatmax_t;
-#  define USE_LONG_DOUBLE 0
-#  define FLOATMAX_CONV	""
-#  define FLOATMAX_CONVLEN 0
-#  define strtofltmax	strtod
-#endif
-static double getdouble (void);
-static floatmax_t getfloatmax (void);
+                                                                               
+                               
+                           
+                                   
+                            
+                             
+     
+                          
+                           
+                          
+                            
+                            
+      
+                               
+                                     
 
-static intmax_t asciicode (void);
+                                 
 
 #if defined (HANDLE_MULTIBYTE)
-static wchar_t *getwidestr (size_t *);
-static wint_t getwidechar (void);
-static char *convwidestr (wchar_t *, int);
-static char *convwidechar (wint_t, int);
-static int printwidestr (char *, wchar_t *, size_t, int, int);
+                                      
+                                 
+                                          
+                                        
+                                                              
 #endif
 
-static WORD_LIST *garglist, *orig_arglist;
-static int retval;
-static int conversion_error;
+                                          
+                  
+                            
 
 /* printf -v var support */
-static int vflag = 0;
-static int bindflags = 0;
-static char *vbuf, *vname;
-static size_t vbsize;
-static size_t vblen;
+                     
+                         
+                          
+                     
+                    
 
 /* printf format numbered argument support */
-static char **narg_argv;
-static int narg_argc;
-static int narg_maxind;
-static int narg_curind;
+                        
+                     
+                       
+                       
 
-static intmax_t tw;
+                   
 
-static char *conv_buf;
-static size_t conv_bufsize;
+                      
+                           
 
-static inline int
-decodeint (char **str, int diagnose, int overflow_return)
+              int
+Bash::decodeint (char **str, int diagnose, int overflow_return)
 {
   int pr, v;
   char *ps;
@@ -277,7 +277,7 @@ decodeint (char **str, int diagnose, int overflow_return)
 }
 
 int
-printf_builtin (WORD_LIST *list)
+Bash::printf_builtin (WORD_LIST *list)
 {
   int ch, fieldwidth, precision;
   int have_fieldwidth, have_precision, use_Lmod, altform, longform;
@@ -353,7 +353,7 @@ printf_builtin (WORD_LIST *list)
   tw = 0;
   retval = EXECUTION_SUCCESS;
 
-  garglist = orig_arglist = list->next;
+  pf_garglist = orig_arglist = list->next;
 
   mb_cur_max = MB_CUR_MAX;
 
@@ -620,7 +620,7 @@ printf_builtin (WORD_LIST *list)
 		  }
 		/* argument is seconds since the epoch with special -1 and -2 */
 		/* default argument is equivalent to -1; special case */
-		arg = garglist ? getintmax () : -1;
+		arg = pf_garglist ? getintmax () : -1;
 		if (arg == -1)
 		  secs = NOW;		/* roughly date +%s */
 		else if (arg == -2)
@@ -822,7 +822,7 @@ printf_builtin (WORD_LIST *list)
 	  PRETURN (EXECUTION_FAILURE);
 	}
     }
-  while (garglist && garglist != list->next);
+  while (pf_garglist && pf_garglist != list->next);
 
   if (conversion_error)
     retval = EXECUTION_FAILURE;
@@ -830,15 +830,15 @@ printf_builtin (WORD_LIST *list)
   PRETURN (retval);
 }
 
-static inline void
-printf_erange (char *s)
+              void
+Bash::printf_erange (char *s)
 {
   builtin_error ("%s: %s", s, strerror(ERANGE));
   conversion_error = 1;
 }
 
-static inline void
-report_erange (char *s, char *e)
+              void
+Bash::report_erange (char *s, char *e)
 {
   unsigned char sc;
 
@@ -857,8 +857,8 @@ report_erange (char *s, char *e)
 
    Returns -1 on detectable write error, 0 otherwise. */
 
-static int
-printstr (char *fmt, char *string, size_t len, int fieldwidth, int precision)
+       int
+Bash::printstr (char *fmt, char *string, size_t len, int fieldwidth, int precision)
 {
 #if 0
   char *s;
@@ -956,8 +956,8 @@ printstr (char *fmt, char *string, size_t len, int fieldwidth, int precision)
 
 #if defined (HANDLE_MULTIBYTE)
 /* A wide-character version of printstr */
-static int
-printwidestr (char *fmt, wchar_t *wstring, size_t len, int fieldwidth, int precision)
+       int
+Bash::printwidestr (char *fmt, wchar_t *wstring, size_t len, int fieldwidth, int precision)
 {
   char *s;
   char *string;
@@ -1062,8 +1062,8 @@ printwidestr (char *fmt, wchar_t *wstring, size_t len, int fieldwidth, int preci
    to short-circuit the rest of the processing.  If SAWC is null, we don't
    do the \c short-circuiting, and \c is treated as an unrecognized escape
    sequence; we also bypass the other processing specific to %b arguments.  */
-static int
-tescape (char *estart, char *cp, int *lenp, int *sawc)
+       int
+Bash::tescape (char *estart, char *cp, int *lenp, int *sawc)
 {
   char *p;
   int temp, c, evalue;
@@ -1172,8 +1172,8 @@ tescape (char *estart, char *cp, int *lenp, int *sawc)
   return (p - estart);
 }
 
-static char *
-bexpand (char *string, size_t len, int *sawc, size_t *lenp)
+       char *
+Bash::bexpand (char *string, size_t len, int *sawc, size_t *lenp)
 {
   int temp, c;
   char *ret, *r, *s, *send;
@@ -1248,8 +1248,8 @@ bexpand (char *string, size_t len, int *sawc, size_t *lenp)
   return ret;
 }
 
-static char *
-vbadd (char *buf, int blen)
+       char *
+Bash::vbadd (char *buf, int blen)
 {
   size_t nlen;
 
@@ -1277,8 +1277,8 @@ vbadd (char *buf, int blen)
   return vbuf;
 }
 
-static int
-vbprintf (const char *format, ...)
+       int
+Bash::vbprintf (const char *format, ...)
 {
   va_list args;
   size_t nlen;
@@ -1313,8 +1313,8 @@ vbprintf (const char *format, ...)
   return (blen);
 }
 
-static char *
-mklong (char *str, char *modifiers, size_t mlen)
+       char *
+Bash::mklong (char *str, char *modifiers, size_t mlen)
 {
   size_t len, slen;
 
@@ -1335,20 +1335,20 @@ mklong (char *str, char *modifiers, size_t mlen)
   return (conv_buf);
 }
 
-static inline char *
-getarg (void)
+              char *
+Bash::getarg (void)
 {
-  return (garglist ? garglist->word->word : 0);
+  return (pf_garglist ? pf_garglist->word->word : 0);
 }
 
-static inline void
-advancearg (void)
+              void
+Bash::advancearg (void)
 {
-  garglist = garglist->next;
+  pf_garglist = pf_garglist->next;
 }
 
-static int
-getchr (void)
+       int
+Bash::getchr (void)
 {
   int ret;
   char *arg;
@@ -1364,8 +1364,8 @@ getchr (void)
   return ret;
 }
 
-static char *
-getstr (void)
+       char *
+Bash::getstr (void)
 {
   char *ret;
 
@@ -1383,8 +1383,8 @@ getstr (void)
    value accumulated at the time the error was detected to standard
    output.'' */
 
-static inline void
-chk_converror (char *s, char *ep)
+              void
+Bash::chk_converror (char *s, char *ep)
 {
   if (*ep || ep == s)
     {
@@ -1397,8 +1397,8 @@ chk_converror (char *s, char *ep)
 
 /* Don't call getintmax here because it may consume an argument on error, and
    we call this to get field width/precision arguments. */
-static int
-getint (int overflow_retval)
+       int
+Bash::getint (int overflow_retval)
 {
   intmax_t ret;
   char *ep, *arg;
@@ -1423,8 +1423,8 @@ getint (int overflow_retval)
   return (overflow ? overflow_retval : (int)ret);
 }
 
-static intmax_t
-getintmax (void)
+       intmax_t
+Bash::getintmax (void)
 {
   intmax_t ret;
   char *ep, *arg;
@@ -1446,8 +1446,8 @@ getintmax (void)
   return (ret);
 }
 
-static uintmax_t
-getuintmax (void)
+       uintmax_t
+Bash::getuintmax (void)
 {
   uintmax_t ret;
   char *ep, *arg;
@@ -1469,8 +1469,8 @@ getuintmax (void)
   return (ret);
 }
 
-static double
-getdouble (void)
+       double
+Bash::getdouble (void)
 {
   double ret;
   char *ep, *arg;
@@ -1492,8 +1492,8 @@ getdouble (void)
   return (ret);
 }
 
-static floatmax_t
-getfloatmax (void)
+       floatmax_t
+Bash::getfloatmax (void)
 {
   floatmax_t ret;
   char *ep, *arg;
@@ -1515,9 +1515,9 @@ getfloatmax (void)
   return (ret);
 }
 
-/* NO check is needed for garglist here. */
-static intmax_t
-asciicode (void)
+/* NO check is needed for pf_garglist here. */
+       intmax_t
+Bash::asciicode (void)
 {
   intmax_t ch;
   char *arg;
@@ -1543,8 +1543,8 @@ asciicode (void)
 }
 
 #if defined (HANDLE_MULTIBYTE)
-static wchar_t *
-getwidestr (size_t *lenp)
+       wchar_t *
+Bash::getwidestr (size_t *lenp)
 {
   wchar_t *ws;
   const char *mbs;
@@ -1581,8 +1581,8 @@ getwidestr (size_t *lenp)
   return (ws);
 }
 
-static wint_t
-getwidechar (void)
+       wint_t
+Bash::getwidechar (void)
 {
   wchar_t wc;
   size_t slen, mblength;
@@ -1606,8 +1606,8 @@ getwidechar (void)
    precision in terms of characters (otherwise the precision is useless),
    compute the size of the output buffer, call wcsrtombs to convert back
    to multibyte characters, and return the result. */
-static char *
-convwidestr (wchar_t *ws, int prec)
+       char *
+Bash::convwidestr (wchar_t *ws, int prec)
 {
   const wchar_t *ts;
   wchar_t wc;
@@ -1649,8 +1649,8 @@ convwidestr (wchar_t *ws, int prec)
   return ret;
 }
 
-static char *
-convwidechar (wint_t wi, int prec)
+       char *
+Bash::convwidechar (wint_t wi, int prec)
 {
   wchar_t wc;
   char *ret;

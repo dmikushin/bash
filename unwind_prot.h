@@ -1,3 +1,4 @@
+class Bash;
 /* unwind_prot.h - Macros and functions for hacking unwind protection. */
 
 /* Copyright (C) 1993-2023 Free Software Foundation, Inc.
@@ -27,7 +28,7 @@
    cleanup function needs to take an int argument, it's passed through
    a cast to intptr_t, an integer type that's safe to convert to and
    from a pointer. */
-typedef void sh_uwfunc_t (void *);
+typedef void (Bash::*sh_uwfunc_t)(void *);
 
 extern void uwp_init (void);
 
@@ -35,7 +36,7 @@ extern void uwp_init (void);
 extern void begin_unwind_frame (char *);
 extern void discard_unwind_frame (char *);
 extern void run_unwind_frame (char *);
-extern void add_unwind_protect (sh_uwfunc_t *, void *);
+extern void add_unwind_protect (sh_uwfunc_t , void *);
 extern void remove_unwind_protect (void);
 extern void run_unwind_protects (void);
 extern void clear_unwind_protect_list (int);

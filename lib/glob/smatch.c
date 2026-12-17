@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <stdio.h>	/* for debugging */
 				
@@ -63,15 +63,15 @@ extern int fnmatch (const char *, const char *, int);
 #  define GLOBASCII_DEFAULT 0
 #endif
 
-int glob_asciirange = GLOBASCII_DEFAULT;
-int glob_recursion_depth;
+                                        
+                         
 
 #if FNMATCH_EQUIV_FALLBACK
 /* Construct a string w1 = "c1" and a pattern w2 = "[[=c2=]]" and pass them
    to fnmatch to see if wide characters c1 and c2 collate as members of the
    same equivalence class. We can't really do this portably any other way */
-static int
-_fnmatch_fallback (int s, int p)
+       int
+Bash::_fnmatch_fallback (int s, int p)
 {
   char s1[2];			/* string */
   char s2[8];			/* constructed pattern */
@@ -102,8 +102,8 @@ _fnmatch_fallback (int s, int p)
 /* Helper functions for collating symbol equivalence. */
 
 /* Return 0 if C1 == C2 or collates equally if FORCECOLL is non-zero. */
-static int
-charcmp (int c1, int c2, int forcecoll)
+       int
+Bash::charcmp (int c1, int c2, int forcecoll)
 {
   static char s1[2] = { ' ', '\0' };
   static char s2[2] = { ' ', '\0' };
@@ -124,8 +124,8 @@ charcmp (int c1, int c2, int forcecoll)
   return (strcoll (s1, s2));
 }
 
-static int
-rangecmp (int c1, int c2, int forcecoll)
+       int
+Bash::rangecmp (int c1, int c2, int forcecoll)
 {
   int r;
 
@@ -142,8 +142,8 @@ rangecmp (int c1, int c2, int forcecoll)
 
 #if defined (HAVE_STRCOLL)
 /* Returns 1 if chars C and EQUIV collate equally in the current locale. */
-static int
-collseqcmp (int c, int equiv)
+       int
+Bash::collseqcmp (int c, int equiv)
 {
   /* Make sure characters >= 0x80 are compared as bytes in a UTF-8 locale. */
   if (locale_utf8locale && (UTF8_SINGLEBYTE (c) == 0 || UTF8_SINGLEBYTE (equiv) == 0))
@@ -168,8 +168,8 @@ collseqcmp (int c, int equiv)
 #define POSIXCOLL	posix_collsyms
 #include "collsyms.h"
 
-static int
-collsym (CHAR *s, int len)
+       int
+Bash::collsym (CHAR *s, int len)
 {
    struct _collsym *csp;
   char *x;
@@ -190,12 +190,12 @@ collsym (CHAR *s, int len)
 #  define isascii(c)	((unsigned int)(c) <= 0177)
 #endif
 
-enum char_class
-  {
-    CC_NO_CLASS = 0,
-    CC_ASCII, CC_ALNUM, CC_ALPHA, CC_BLANK, CC_CNTRL, CC_DIGIT, CC_GRAPH,
-    CC_LOWER, CC_PRINT, CC_PUNCT, CC_SPACE, CC_UPPER, CC_WORD, CC_XDIGIT
-  };
+               
+   
+                    
+                                                                         
+                                                                        
+    
 
 static char const *const cclass_name[] =
   {
@@ -206,8 +206,8 @@ static char const *const cclass_name[] =
 
 #define N_CHAR_CLASS (sizeof(cclass_name) / sizeof (cclass_name[0]))
 
-static enum char_class
-is_valid_cclass (const char *name)
+       enum char_class
+Bash::is_valid_cclass (const char *name)
 {
   enum char_class ret;
   int i;
@@ -226,8 +226,8 @@ is_valid_cclass (const char *name)
   return ret;
 }
 
-static int
-cclass_test (int c, enum char_class char_class)
+       int
+Bash::cclass_test (int c, enum char_class char_class)
 {
   int result;
 
@@ -283,8 +283,8 @@ cclass_test (int c, enum char_class char_class)
   return result;  
 }
 	
-static int
-is_cclass (int c, const char *name)
+       int
+Bash::is_cclass (int c, const char *name)
 {
   enum char_class char_class;
   int result;
@@ -341,7 +341,7 @@ is_cclass (int c, const char *name)
 /* sm_loop.c defines glob_patscan over UNSIGNED_CHAR * (the byte type it is
    instantiated with); the rest of the shell declares it over char *. The
    definition exists only with EXTENDED_GLOB (minimal configuration). */
-char *glob_patscan (char *a, char *b, int c, int d)
+char *Bash::glob_patscan (char *a, char *b, int c, int d)
 {
   return (char *)glob_patscan ((unsigned char *)a, (unsigned char *)b, c, d);
 }
@@ -368,8 +368,8 @@ extern char *mbsmbchar (const char *);
    to fnmatch to see if wide characters c1 and c2 collate as members of the
    same equivalence class. We can't really do this portably any other way
    c1 == string char, c2 == patchar */   
-static int
-_fnmatch_fallback_wc (wchar_t c1, wchar_t c2)
+       int
+Bash::_fnmatch_fallback_wc (wchar_t c1, wchar_t c2)
 {
   char w1[MB_LEN_MAX+1];		/* string */
   char w2[MB_LEN_MAX+8];		/* constructed pattern */
@@ -394,8 +394,8 @@ _fnmatch_fallback_wc (wchar_t c1, wchar_t c2)
 }
 #endif
 
-static int
-charcmp_wc (wint_t c1, wint_t c2, int forcecoll)
+       int
+Bash::charcmp_wc (wint_t c1, wint_t c2, int forcecoll)
 {
   static wchar_t s1[2] = { L' ', L'\0' };
   static wchar_t s2[2] = { L' ', L'\0' };
@@ -412,8 +412,8 @@ charcmp_wc (wint_t c1, wint_t c2, int forcecoll)
   return (wcscoll (s1, s2));
 }
 
-static int
-rangecmp_wc (wint_t c1, wint_t c2, int forcecoll)
+       int
+Bash::rangecmp_wc (wint_t c1, wint_t c2, int forcecoll)
 {
   int r;
 
@@ -427,8 +427,8 @@ rangecmp_wc (wint_t c1, wint_t c2, int forcecoll)
 }
 
 /* Returns 1 if wide chars C and EQUIV collate equally in the current locale. */
-static int
-collseqcmp_wc (wint_t c, wint_t equiv)
+       int
+Bash::collseqcmp_wc (wint_t c, wint_t equiv)
 {
   wchar_t s, p;
 
@@ -454,8 +454,8 @@ collseqcmp_wc (wint_t c, wint_t equiv)
 #  define POSIXCOLL	posix_collwcsyms
 #  include "collsyms.h"
 
-static wint_t
-collwcsym (wchar_t *s, int len)
+       wint_t
+Bash::collwcsym (wchar_t *s, int len)
 {
    struct _collwcsym *csp;
 
@@ -469,8 +469,8 @@ collwcsym (wchar_t *s, int len)
   return INVALID;
 }
 
-static int
-is_wcclass (wint_t wc, wchar_t *name)
+       int
+Bash::is_wcclass (wint_t wc, wchar_t *name)
 {
   char *mbs;
   mbstate_t state;
@@ -521,8 +521,8 @@ is_wcclass (wint_t wc, wchar_t *name)
    code, since wide character support allows locale-defined char classes.
    This only uses single-byte code, but is only needed to support multibyte
    locales. */
-static int
-posix_cclass_only (char *pattern)
+       int
+Bash::posix_cclass_only (char *pattern)
 {
   char *p, *p1;
   char cc[16];		/* sufficient for all valid posix char class names */
@@ -595,7 +595,7 @@ posix_cclass_only (char *pattern)
 #endif /* HAVE_MULTIBYTE */
 
 int
-xstrmatch (char *pattern, char *string, int flags)
+Bash::xstrmatch (char *pattern, char *string, int flags)
 {
 #if HANDLE_MULTIBYTE
   int ret;

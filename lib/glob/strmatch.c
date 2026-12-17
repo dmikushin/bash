@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "stdc.h"
 #include "strmatch.h"
@@ -30,7 +30,7 @@ extern int internal_wstrmatch (wchar_t *, wchar_t *, int);
 #endif
 
 int
-strmatch (char *pattern, char *string, int flags)
+Bash::strmatch (char *pattern, char *string, int flags)
 {
   if (string == 0 || pattern == 0)
     return FNM_NOMATCH;
@@ -40,7 +40,7 @@ strmatch (char *pattern, char *string, int flags)
 
 #if defined (HANDLE_MULTIBYTE)
 int
-wcsmatch (wchar_t *wpattern, wchar_t *wstring, int flags)
+Bash::wcsmatch (wchar_t *wpattern, wchar_t *wstring, int flags)
 {
   if (wstring == 0 || wpattern == 0)
     return (FNM_NOMATCH);

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <sys/types.h>
 
@@ -45,7 +45,7 @@ extern ssize_t zread (int, char *, size_t);
 /* Dump contents of file descriptor FD to *OSTR.  FN is the filename for
    error messages (not used right now). */
 ssize_t
-zmapfd (int fd, char **ostr, const char *fn)
+Bash::zmapfd (int fd, char **ostr, const char *fn)
 {
   ssize_t nr;
   char lbuf[ZBUFSIZ];

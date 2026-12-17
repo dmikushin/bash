@@ -39,7 +39,7 @@ Returns 0 unless the shell is not executing a shell function or EXPR
 is invalid.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 #include <stdio.h>
 #include "chartypes.h"
 #include "bashtypes.h"
@@ -65,11 +65,11 @@ $END
 #endif
 
 #if !defined (errno)
-extern int errno;
+                 
 #endif /* !errno */
 
 int
-caller_builtin (WORD_LIST *list)
+Bash::caller_builtin (WORD_LIST *list)
 {
 #if !defined (ARRAY_VARS)
   printf ("1 NULL\n");
@@ -150,7 +150,7 @@ N_("Returns the context of the current subroutine call.\n\
 
 struct builtin caller_struct = {
 	"caller",
-	caller_builtin,
+	&Bash::caller_builtin,
 	BUILTIN_ENABLED,
 	caller_doc,
 	"caller [EXPR]",

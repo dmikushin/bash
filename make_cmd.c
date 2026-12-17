@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include <stdio.h>
 #include "bashtypes.h"
@@ -44,30 +44,30 @@
 
 #include "shmbutil.h"
 
-int here_doc_first_line = 0;
+                            
 
 /* Object caching */
-sh_obj_cache_t wdcache = {0, 0, 0};
-sh_obj_cache_t wlcache = {0, 0, 0};
+                                   
+                                   
 
 #define WDCACHESIZE	128
 #define WLCACHESIZE	128
 
-static COMMAND *make_for_or_select (enum command_type, WORD_DESC *, WORD_LIST *, COMMAND *, int);
+                                                                                                 
 #if defined (ARITH_FOR_COMMAND)
-static WORD_LIST *make_arith_for_expr (char *);
+                                               
 #endif
-static COMMAND *make_until_or_while (enum command_type, COMMAND *, COMMAND *);
+                                                                              
 
 void
-cmd_init (void)
+Bash::cmd_init (void)
 {
   ocache_create (wdcache, WORD_DESC, WDCACHESIZE);
   ocache_create (wlcache, WORD_LIST, WLCACHESIZE);
 }
 
 WORD_DESC *
-alloc_word_desc (void)
+Bash::alloc_word_desc (void)
 {
   WORD_DESC *temp;
 
@@ -78,7 +78,7 @@ alloc_word_desc (void)
 }
 
 WORD_DESC *
-make_bare_word (const char *string)
+Bash::make_bare_word (const char *string)
 {
   WORD_DESC *temp;
 
@@ -96,7 +96,7 @@ make_bare_word (const char *string)
 }
 
 WORD_DESC *
-make_word_flags (WORD_DESC *w, const char *string)
+Bash::make_word_flags (WORD_DESC *w, const char *string)
 {
    int i;
   size_t slen;
@@ -127,7 +127,7 @@ make_word_flags (WORD_DESC *w, const char *string)
 }
 
 WORD_DESC *
-make_word (const char *string)
+Bash::make_word (const char *string)
 {
   WORD_DESC *temp;
 
@@ -136,7 +136,7 @@ make_word (const char *string)
 }
 
 WORD_DESC *
-make_word_from_token (int token)
+Bash::make_word_from_token (int token)
 {
   char tokenizer[2];
 
@@ -147,7 +147,7 @@ make_word_from_token (int token)
 }
 
 WORD_LIST *
-make_word_list (WORD_DESC *word, WORD_LIST *wlink)
+Bash::make_word_list (WORD_DESC *word, WORD_LIST *wlink)
 {
   WORD_LIST *temp;
 
@@ -159,7 +159,7 @@ make_word_list (WORD_DESC *word, WORD_LIST *wlink)
 }
 
 COMMAND *
-make_command (enum command_type type, SIMPLE_COM *pointer)
+Bash::make_command (enum command_type type, SIMPLE_COM *pointer)
 {
   COMMAND *temp;
 
@@ -172,7 +172,7 @@ make_command (enum command_type type, SIMPLE_COM *pointer)
 }
 
 COMMAND *
-command_connect (COMMAND *com1, COMMAND *com2, int connector)
+Bash::command_connect (COMMAND *com1, COMMAND *com2, int connector)
 {
   CONNECTION *temp;
 
@@ -183,8 +183,8 @@ command_connect (COMMAND *com1, COMMAND *com2, int connector)
   return (make_command (cm_connection, (SIMPLE_COM *)temp));
 }
 
-static COMMAND *
-make_for_or_select (enum command_type type, WORD_DESC *name, WORD_LIST *map_list, COMMAND *action, int lineno)
+       COMMAND *
+Bash::make_for_or_select (enum command_type type, WORD_DESC *name, WORD_LIST *map_list, COMMAND *action, int lineno)
 {
   FOR_COM *temp;
 
@@ -198,13 +198,13 @@ make_for_or_select (enum command_type type, WORD_DESC *name, WORD_LIST *map_list
 }
 
 COMMAND *
-make_for_command (WORD_DESC *name, WORD_LIST *map_list, COMMAND *action, int lineno)
+Bash::make_for_command (WORD_DESC *name, WORD_LIST *map_list, COMMAND *action, int lineno)
 {
   return (make_for_or_select (cm_for, name, map_list, action, lineno));
 }
 
 COMMAND *
-make_select_command (WORD_DESC *name, WORD_LIST *map_list, COMMAND *action, int lineno)
+Bash::make_select_command (WORD_DESC *name, WORD_LIST *map_list, COMMAND *action, int lineno)
 {
 #if defined (SELECT_COMMAND)
   return (make_for_or_select (cm_select, name, map_list, action, lineno));
@@ -215,8 +215,8 @@ make_select_command (WORD_DESC *name, WORD_LIST *map_list, COMMAND *action, int 
 }
 
 #if defined (ARITH_FOR_COMMAND)
-static WORD_LIST *
-make_arith_for_expr (char *s)
+       WORD_LIST *
+Bash::make_arith_for_expr (char *s)
 {
   WORD_LIST *result;
   WORD_DESC *wd;
@@ -235,7 +235,7 @@ make_arith_for_expr (char *s)
    because no other function in this file requires that the caller free
    any arguments. */
 COMMAND *
-make_arith_for_command (WORD_LIST *exprs, COMMAND *action, int lineno)
+Bash::make_arith_for_command (WORD_LIST *exprs, COMMAND *action, int lineno)
 {
 #if defined (ARITH_FOR_COMMAND)
   ARITH_FOR_COM *temp;
@@ -310,7 +310,7 @@ make_arith_for_command (WORD_LIST *exprs, COMMAND *action, int lineno)
 }
 
 COMMAND *
-make_group_command (COMMAND *command)
+Bash::make_group_command (COMMAND *command)
 {
   GROUP_COM *temp;
 
@@ -320,7 +320,7 @@ make_group_command (COMMAND *command)
 }
 
 COMMAND *
-make_case_command (WORD_DESC *word, PATTERN_LIST *clauses, int lineno)
+Bash::make_case_command (WORD_DESC *word, PATTERN_LIST *clauses, int lineno)
 {
   CASE_COM *temp;
 
@@ -333,7 +333,7 @@ make_case_command (WORD_DESC *word, PATTERN_LIST *clauses, int lineno)
 }
 
 PATTERN_LIST *
-make_pattern_list (WORD_LIST *patterns, COMMAND *action)
+Bash::make_pattern_list (WORD_LIST *patterns, COMMAND *action)
 {
   PATTERN_LIST *temp;
 
@@ -346,7 +346,7 @@ make_pattern_list (WORD_LIST *patterns, COMMAND *action)
 }
 
 COMMAND *
-make_if_command (COMMAND *test, COMMAND *true_case, COMMAND *false_case)
+Bash::make_if_command (COMMAND *test, COMMAND *true_case, COMMAND *false_case)
 {
   IF_COM *temp;
 
@@ -358,8 +358,8 @@ make_if_command (COMMAND *test, COMMAND *true_case, COMMAND *false_case)
   return (make_command (cm_if, (SIMPLE_COM *)temp));
 }
 
-static COMMAND *
-make_until_or_while (enum command_type which, COMMAND *test, COMMAND *action)
+       COMMAND *
+Bash::make_until_or_while (enum command_type which, COMMAND *test, COMMAND *action)
 {
   WHILE_COM *temp;
 
@@ -371,19 +371,19 @@ make_until_or_while (enum command_type which, COMMAND *test, COMMAND *action)
 }
 
 COMMAND *
-make_while_command (COMMAND *test, COMMAND *action)
+Bash::make_while_command (COMMAND *test, COMMAND *action)
 {
   return (make_until_or_while (cm_while, test, action));
 }
 
 COMMAND *
-make_until_command (COMMAND *test, COMMAND *action)
+Bash::make_until_command (COMMAND *test, COMMAND *action)
 {
   return (make_until_or_while (cm_until, test, action));
 }
 
 COMMAND *
-make_arith_command (WORD_LIST *exp)
+Bash::make_arith_command (WORD_LIST *exp)
 {
 #if defined (DPAREN_ARITHMETIC)
   COMMAND *command;
@@ -409,7 +409,7 @@ make_arith_command (WORD_LIST *exp)
 
 #if defined (COND_COMMAND)
 struct cond_com *
-make_cond_node (int type, WORD_DESC *op, struct cond_com *left, struct cond_com *right)
+Bash::make_cond_node (int type, WORD_DESC *op, struct cond_com *left, struct cond_com *right)
 {
   COND_COM *temp;
 
@@ -426,7 +426,7 @@ make_cond_node (int type, WORD_DESC *op, struct cond_com *left, struct cond_com 
 #endif
 
 COMMAND *
-make_cond_command (COND_COM *cond_node)
+Bash::make_cond_command (COND_COM *cond_node)
 {
 #if defined (COND_COMMAND)
   COMMAND *command;
@@ -447,7 +447,7 @@ make_cond_command (COND_COM *cond_node)
 }
 
 COMMAND *
-make_bare_simple_command (int line)
+Bash::make_bare_simple_command (int line)
 {
   COMMAND *command;
   SIMPLE_COM *temp;
@@ -470,7 +470,7 @@ make_bare_simple_command (int line)
 /* Return a command which is the connection of the word or redirection
    in ELEMENT, and the command * or NULL in COMMAND. */
 COMMAND *
-make_simple_command (ELEMENT element, COMMAND *command, int line)
+Bash::make_simple_command (ELEMENT element, COMMAND *command, int line)
 {
   /* If we are starting from scratch, then make the initial command
      structure.  Also note that we have to fill in all the slots, since
@@ -507,7 +507,7 @@ make_simple_command (ELEMENT element, COMMAND *command, int line)
    the redirectee.word with the new input text.  If <<- is on,
    then remove leading TABS from each line. */
 void
-make_here_document (REDIRECT *temp, int lineno)
+Bash::make_here_document (REDIRECT *temp, int lineno)
 {
   int kill_leading;
   size_t redir_len;
@@ -640,7 +640,7 @@ document_done:
    INSTRUCTION is the instruction type, SOURCE is a file descriptor,
    and DEST is a file descriptor or a WORD_DESC *. */
 REDIRECT *
-make_redirection (REDIRECTEE source, enum r_instruction instruction, REDIRECTEE dest_and_filename, int flags)
+Bash::make_redirection (REDIRECTEE source, enum r_instruction instruction, REDIRECTEE dest_and_filename, int flags)
 {
   REDIRECT *temp;
   WORD_DESC *w;
@@ -725,7 +725,7 @@ make_redirection (REDIRECTEE source, enum r_instruction instruction, REDIRECTEE 
 }
 
 COMMAND *
-make_function_def (WORD_DESC *name, COMMAND *command, int lineno, int lstart)
+Bash::make_function_def (WORD_DESC *name, COMMAND *command, int lineno, int lstart)
 {
   FUNCTION_DEF *temp;
 #if defined (ARRAY_VARS)
@@ -772,7 +772,7 @@ make_function_def (WORD_DESC *name, COMMAND *command, int lineno, int lstart)
 }
 
 COMMAND *
-make_subshell_command (COMMAND *command)
+Bash::make_subshell_command (COMMAND *command)
 {
   SUBSHELL_COM *temp;
 
@@ -784,7 +784,7 @@ make_subshell_command (COMMAND *command)
 }
 
 COMMAND *
-make_coproc_command (char *name, COMMAND *command)
+Bash::make_coproc_command (char *name, COMMAND *command)
 {
   COPROC_COM *temp;
 
@@ -799,7 +799,7 @@ make_coproc_command (char *name, COMMAND *command)
    has just been parsed.  It seems simpler to do this here the one
    time then by any other method that I can think of. */
 COMMAND *
-clean_simple_command (COMMAND *command)
+Bash::clean_simple_command (COMMAND *command)
 {
   if (command->type != cm_simple)
     command_error ("clean_simple_command", CMDERR_BADTYPE, command->type, 0);
@@ -825,7 +825,7 @@ clean_simple_command (COMMAND *command)
    in the list.  This is done only for lists connected by `;'; it makes
    `;' bind `tighter' than `&'. */
 COMMAND *
-connect_async_list (COMMAND *command, COMMAND *command2, int connector)
+Bash::connect_async_list (COMMAND *command, COMMAND *command2, int connector)
 {
   COMMAND *t, *t1, *t2;
 

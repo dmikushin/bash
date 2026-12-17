@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 
@@ -48,36 +48,36 @@ extern const char *locale_charset (void);
 #endif
 
 
-extern int dump_translatable_strings, dump_po_strings;
+                                                     ;
 
-int locale_utf8locale;
-int locale_mb_cur_max;	/* value of MB_CUR_MAX for current locale (LC_CTYPE) */
-int locale_shiftstates = 0;
+                      
+                      	/* value of MB_CUR_MAX for current locale (LC_CTYPE) */
+                           
 
-int singlequote_translations = 0;	/* single-quote output of $"..." */
+                                 	/* single-quote output of $"..." */
 
 /* The current locale when the program begins */
-static char *default_locale;
+                            
 
 /* tracks the value of LC_ALL; used to override values for other locale
    categories */
-static char *lc_all;
+                    
 
 /* tracks the value of LC_ALL; used to provide defaults for locale
    categories */
-static char *lang;
+                  
 
 /* Called to reset all of the locale variables to their appropriate values
    if (and only if) LC_ALL has not been assigned a value. */
-static int reset_locale_vars (void);
+                                    
 
-static void locale_setblanks (void);
-static int locale_isutf8 (char *);
+                                    
+                                  
 
 /* Set the value of default_locale and make the current locale the
    system default locale.  This should be called very early in main(). */
 void
-set_default_locale (void)
+Bash::set_default_locale (void)
 {
 #if defined (HAVE_SETLOCALE)
   default_locale = setlocale (LC_ALL, "");
@@ -100,7 +100,7 @@ set_default_locale (void)
    LC_TIME if they are not specified in the environment, but LC_ALL is.  This
    should be called from main() after parsing the environment. */
 void
-set_default_locale_vars (void)
+Bash::set_default_locale_vars (void)
 {
   char *val;
 
@@ -156,7 +156,7 @@ set_default_locale_vars (void)
 /* Set one of the locale categories (specified by VAR) to VALUE.  Returns 1
   if successful, 0 otherwise. */
 int
-set_locale_var (const char *var, const char *value)
+Bash::set_locale_var (const char *var, const char *value)
 {
   int r;
   char *x;
@@ -267,7 +267,7 @@ set_locale_var (const char *var, const char *value)
    reset_locale_vars() to reset any default values if LC_ALL is unset or
    null. */
 int
-set_lang (const char *var, const char *value)
+Bash::set_lang (const char *var, const char *value)
 {
   FREE (lang);
   if (value)
@@ -284,7 +284,7 @@ set_lang (const char *var, const char *value)
 /* Set default values for LANG and LC_ALL.  Default values for all other
    locale-related variables depend on these. */
 void
-set_default_lang (void)
+Bash::set_default_lang (void)
 {
   char *v;
 
@@ -299,7 +299,7 @@ set_default_lang (void)
    The precedence is as POSIX.2 specifies:  LC_ALL has precedence over
    the specific locale variables, and LANG, if set, is used as the default. */
 char *
-get_locale_var (const char *var)
+Bash::get_locale_var (const char *var)
 {
   char *locale;
 
@@ -321,8 +321,8 @@ get_locale_var (const char *var)
 /* Called to reset all of the locale variables to their appropriate values
    if (and only if) LC_ALL has not been assigned a value.  DO NOT CALL THIS
    IF LC_ALL HAS BEEN ASSIGNED A VALUE. */
-static int
-reset_locale_vars (void)
+       int
+Bash::reset_locale_vars (void)
 {
   char *t, *x;
   int retval;
@@ -378,8 +378,8 @@ reset_locale_vars (void)
 #if defined (TRANSLATABLE_STRINGS)
 /* $"..." strings are not translated (there is no Native Language Support):
    return a copy of STRING, LEN bytes long, and its length in LENP. */
-static char *
-localetrans (const char *string, int len, size_t *lenp)
+       char *
+Bash::localetrans (const char *string, int len, size_t *lenp)
 {
   char *t;
 
@@ -401,7 +401,7 @@ localetrans (const char *string, int len, size_t *lenp)
 /* Change a bash string into a string suitable for inclusion in a `po' file.
    This backslash-escapes `"' and `\' and changes newlines into \\\n"\n". */
 char *
-mk_msgstr (char *string, int *foundnlp)
+Bash::mk_msgstr (char *string, int *foundnlp)
 {
    int c, len;
   char *result, *r, *s;
@@ -448,7 +448,7 @@ mk_msgstr (char *string, int *foundnlp)
    by the caller.  The length of the translated string is returned in LENP,
    if non-null. */
 char *
-locale_expand (const char *string, int start, int end, int lineno, size_t *lenp)
+Bash::locale_expand (const char *string, int start, int end, int lineno, size_t *lenp)
 {
   int tlen, foundnl;
   char *temp, *t, *t2;
@@ -510,8 +510,8 @@ locale_expand (const char *string, int start, int end, int lineno, size_t *lenp)
 
 /* Set every character in the <blank> character class to be a shell break
    character for the lexical analyzer when the locale changes. */
-static void
-locale_setblanks (void)
+       void
+Bash::locale_setblanks (void)
 {
   int x;
 
@@ -532,8 +532,8 @@ locale_setblanks (void)
 /* Parse a locale specification
      language[_territory][.codeset][@modifier][+special][,[sponsor][_revision]]
    and return TRUE if the codeset is UTF-8 or utf8 */
-static int
-locale_isutf8 (char *lspec)
+       int
+Bash::locale_isutf8 (char *lspec)
 {
 #if HAVE_LOCALE_CHARSET
   const char *cp;
@@ -570,7 +570,7 @@ locale_isutf8 (char *lspec)
 
 #if defined (HAVE_LOCALECONV)
 int
-locale_decpoint (void)
+Bash::locale_decpoint (void)
 {
   struct lconv *lv;
 
@@ -585,3 +585,5 @@ locale_decpoint (void)
   return '.';
 }
 #endif
+
+int locale_utf8locale;

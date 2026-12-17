@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <bashtypes.h>
 #if defined (HAVE_SYS_PARAM_H)
@@ -70,8 +70,8 @@ _is_cygdrive (char *path)
 #endif /* __CYGWIN__ */	
 
 /* Return 1 if PATH corresponds to a directory.  A function for debugging. */
-static int
-_path_isdir (char *path)
+       int
+Bash::_path_isdir (char *path)
 {
   int l;
   struct stat sb;
@@ -99,7 +99,7 @@ _path_isdir (char *path)
 #define DOUBLE_SLASH(p)	((p[0] == '/') && (p[1] == '/') && p[2] != '/')
 
 char *
-sh_canonpath (char *path, int flags)
+Bash::sh_canonpath (char *path, int flags)
 {
   char stub_char;
   char *result, *p, *q, *base, *dotdot;

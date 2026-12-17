@@ -25,7 +25,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if defined (ARRAY_VARS)
 
@@ -44,12 +44,12 @@
 #include "assoc.h"
 #include "builtins/common.h"
 
-static WORD_LIST *assoc_to_word_list_internal (HASH_TABLE *, int);
+                                                                  
 
 /* assoc_create == hash_create */
 
 void
-assoc_dispose (HASH_TABLE *hash)
+Bash::assoc_dispose (HASH_TABLE *hash)
 {
   if (hash)
     {
@@ -59,13 +59,13 @@ assoc_dispose (HASH_TABLE *hash)
 }
 
 void
-assoc_flush (HASH_TABLE *hash)
+Bash::assoc_flush (HASH_TABLE *hash)
 {
   hash_flush (hash, 0);
 }
 
 int
-assoc_insert (HASH_TABLE *hash, char *key, char *value)
+Bash::assoc_insert (HASH_TABLE *hash, char *key, char *value)
 {
   BUCKET_CONTENTS *b;
 
@@ -84,7 +84,7 @@ assoc_insert (HASH_TABLE *hash, char *key, char *value)
 
 /* Like assoc_insert, but returns b->data instead of freeing it */
 PTR_T
-assoc_replace (HASH_TABLE *hash, char *key, char *value)
+Bash::assoc_replace (HASH_TABLE *hash, char *key, char *value)
 {
   BUCKET_CONTENTS *b;
   PTR_T t;
@@ -103,7 +103,7 @@ assoc_replace (HASH_TABLE *hash, char *key, char *value)
 }
 
 void
-assoc_remove (HASH_TABLE *hash, const char *string)
+Bash::assoc_remove (HASH_TABLE *hash, const char *string)
 {
   BUCKET_CONTENTS *b;
 
@@ -117,7 +117,7 @@ assoc_remove (HASH_TABLE *hash, const char *string)
 }
 
 char *
-assoc_reference (HASH_TABLE *hash, const char *string)
+Bash::assoc_reference (HASH_TABLE *hash, const char *string)
 {
   BUCKET_CONTENTS *b;
 
@@ -131,7 +131,7 @@ assoc_reference (HASH_TABLE *hash, const char *string)
 /* Quote the data associated with each element of the hash table ASSOC,
    using quote_string */
 HASH_TABLE *
-assoc_quote (HASH_TABLE *h)
+Bash::assoc_quote (HASH_TABLE *h)
 {
   int i;
   BUCKET_CONTENTS *tlist;
@@ -154,7 +154,7 @@ assoc_quote (HASH_TABLE *h)
 /* Quote escape characters in the data associated with each element
    of the hash table ASSOC, using quote_escapes */
 HASH_TABLE *
-assoc_quote_escapes (HASH_TABLE *h)
+Bash::assoc_quote_escapes (HASH_TABLE *h)
 {
   int i;
   BUCKET_CONTENTS *tlist;
@@ -175,7 +175,7 @@ assoc_quote_escapes (HASH_TABLE *h)
 }
 
 HASH_TABLE *
-assoc_dequote (HASH_TABLE *h)
+Bash::assoc_dequote (HASH_TABLE *h)
 {
   int i;
   BUCKET_CONTENTS *tlist;
@@ -196,7 +196,7 @@ assoc_dequote (HASH_TABLE *h)
 }
 
 HASH_TABLE *
-assoc_dequote_escapes (HASH_TABLE *h)
+Bash::assoc_dequote_escapes (HASH_TABLE *h)
 {
   int i;
   BUCKET_CONTENTS *tlist;
@@ -217,7 +217,7 @@ assoc_dequote_escapes (HASH_TABLE *h)
 }
 
 HASH_TABLE *
-assoc_remove_quoted_nulls (HASH_TABLE *h)
+Bash::assoc_remove_quoted_nulls (HASH_TABLE *h)
 {
   int i;
   BUCKET_CONTENTS *tlist;
@@ -241,7 +241,7 @@ assoc_remove_quoted_nulls (HASH_TABLE *h)
  * the STARTth element and spanning NELEM members.  Null elements are counted.
  */
 char *
-assoc_subrange (HASH_TABLE *hash, arrayind_t start, arrayind_t nelem, int starsub, int quoted, int pflags)
+Bash::assoc_subrange (HASH_TABLE *hash, arrayind_t start, arrayind_t nelem, int starsub, int quoted, int pflags)
 {
   WORD_LIST *l, *save, *h, *t;
   int i, j;
@@ -281,7 +281,7 @@ assoc_subrange (HASH_TABLE *hash, arrayind_t start, arrayind_t nelem, int starsu
 /* Substitute REP for each match of PAT in each element of hash table H,
    qualified by FLAGS to say what kind of quoting to do. */
 char *
-assoc_patsub (HASH_TABLE *h, char *pat, char *rep, int mflags)
+Bash::assoc_patsub (HASH_TABLE *h, char *pat, char *rep, int mflags)
 {
   char	*t;
   int pchar, qflags, pflags;
@@ -312,7 +312,7 @@ assoc_patsub (HASH_TABLE *h, char *pat, char *rep, int mflags)
 }
 
 char *
-assoc_modcase (HASH_TABLE *h, char *pat, int modop, int mflags)
+Bash::assoc_modcase (HASH_TABLE *h, char *pat, int modop, int mflags)
 {
   char	*t;
   int pchar, qflags, pflags;
@@ -343,7 +343,7 @@ assoc_modcase (HASH_TABLE *h, char *pat, int modop, int mflags)
 }
 
 char *
-assoc_to_kvpair (HASH_TABLE *hash, int quoted)
+Bash::assoc_to_kvpair (HASH_TABLE *hash, int quoted)
 {
   char *ret;
   char *istr, *vstr;
@@ -411,7 +411,7 @@ assoc_to_kvpair (HASH_TABLE *hash, int quoted)
 }
 
 char *
-assoc_to_assign (HASH_TABLE *hash, int quoted)
+Bash::assoc_to_assign (HASH_TABLE *hash, int quoted)
 {
   char *ret;
   char *istr, *vstr;
@@ -477,8 +477,8 @@ assoc_to_assign (HASH_TABLE *hash, int quoted)
   return ret;
 }
 
-static WORD_LIST *
-assoc_to_word_list_internal (HASH_TABLE *h, int t)
+       WORD_LIST *
+Bash::assoc_to_word_list_internal (HASH_TABLE *h, int t)
 {
   WORD_LIST *list;
   int i;
@@ -499,19 +499,19 @@ assoc_to_word_list_internal (HASH_TABLE *h, int t)
 }
 
 WORD_LIST *
-assoc_to_word_list (HASH_TABLE *h)
+Bash::assoc_to_word_list (HASH_TABLE *h)
 {
   return (assoc_to_word_list_internal (h, 0));
 }
 
 WORD_LIST *
-assoc_keys_to_word_list (HASH_TABLE *h)
+Bash::assoc_keys_to_word_list (HASH_TABLE *h)
 {
   return (assoc_to_word_list_internal (h, 1));
 }
 
 WORD_LIST *
-assoc_to_kvpair_list (HASH_TABLE *h)
+Bash::assoc_to_kvpair_list (HASH_TABLE *h)
 {
   WORD_LIST *list;
   int i;
@@ -534,7 +534,7 @@ assoc_to_kvpair_list (HASH_TABLE *h)
 }
 
 char *
-assoc_to_string (HASH_TABLE *h, char *sep, int quoted)
+Bash::assoc_to_string (HASH_TABLE *h, char *sep, int quoted)
 {
   BUCKET_CONTENTS *tlist;
   int i;

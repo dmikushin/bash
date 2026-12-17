@@ -20,8 +20,8 @@ static int INTERNAL_GLOB_PATTERN_P (const GCHAR *);
 
 /* Return nonzero if PATTERN has any special globbing chars in it.
    Compiled twice, once each for single-byte and multibyte characters. */
-static int
-INTERNAL_GLOB_PATTERN_P (const GCHAR *pattern)
+       int
+Bash::INTERNAL_GLOB_PATTERN_P (const GCHAR *pattern)
 {
    const GCHAR *p;
    GCHAR c;

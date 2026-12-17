@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #define LONG	intmax_t
 #define UNSIGNED_LONG	uintmax_t

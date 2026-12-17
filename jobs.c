@@ -21,7 +21,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include "trap.h"
@@ -100,7 +100,7 @@ extern int killpg (pid_t, int);
 #endif
 
 /* XXX for now */
-#define PIDSTAT_TABLE_SZ 4096
+                             
 #define BGPIDS_TABLE_SZ 512
 
 /* Flag values for second argument to delete_job */
@@ -140,7 +140,7 @@ extern int killpg (pid_t, int);
 /* If the system needs it, REINSTALL_SIGCHLD_HANDLER will reinstall the
    handler for SIGCHLD. */
 #if defined (MUST_REINSTALL_SIGHANDLERS)
-#  define REINSTALL_SIGCHLD_HANDLER signal (SIGCHLD, sigchld_handler)
+#  define REINSTALL_SIGCHLD_HANDLER signal (SIGCHLD, bash_tramp_sigchld)
 #else
 #  define REINSTALL_SIGCHLD_HANDLER
 #endif /* !MUST_REINSTALL_SIGHANDLERS */
@@ -157,25 +157,25 @@ extern int killpg (pid_t, int);
 /* The number of additional slots to allocate when we run out. */
 #define JOB_SLOTS 8
 
-typedef int sh_job_map_func_t (JOB *, int, int, int);
+                                                     
 
 /* Variables used here but defined in other files. */
-extern WORD_LIST *subst_assign_varlist;
+                                      ;
 
-extern SigHandler **original_signals;
+                                    ;
 
 extern void set_original_signal (int, SigHandler *);
 
-static struct jobstats zerojs = { -1L, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NO_JOB, NO_JOB, 0, 0 };
-struct jobstats js = { -1L, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NO_JOB, NO_JOB, 0, 0 };
+                                                                                            
+                                                                                 
 
-ps_index_t pidstat_table[PIDSTAT_TABLE_SZ];
-struct bgpids bgpids = { 0, 0, 0, 0 };
+                                           
+                                      
 
-struct procchain procsubs = { 0, 0, 0 };
+                                        
 
 /* The array of known jobs. */
-JOB **jobs = (JOB **)NULL;
+                          
 
 #if 0
 /* The number of slots currently allocated to JOBS. */
@@ -183,111 +183,111 @@ int job_slots = 0;
 #endif
 
 /* The shell's process group. */
-pid_t shell_pgrp = NO_PID;
+                          
 
 /* The process group of the pipeline currently being made. */
-pid_t pipeline_pgrp = (pid_t)0;
+                               
 
 
 /* Last child made by the shell.  */
-volatile pid_t last_made_pid = NO_PID;
+                                      
 
 /* Pid of the last asynchronous child. */
-volatile pid_t last_asynchronous_pid = NO_PID;
+                                              
 
 /* The pipeline currently being built. */
-PROCESS *the_pipeline = (PROCESS *)NULL;
+                                        
 
 /* We are forking this pipeline (process) to perform a command substitution. */
-PROCESS *comsub_pipeline = (PROCESS *)NULL;
+                                           
 
 /* Call this when you start making children. */
-int already_making_children = 0;
+                                
 
-PROCESS *last_procsub_child = (PROCESS *)NULL;
-pid_t last_procsub_pid = NO_PID;
+                                              
+                                
 
 /* Set to non-zero if you want to force job notifications even in contexts
    where the shell would defer them. */
-int want_job_notifications = 0;
+                               
 
 /* Functions local to this file. */
 
 
-static sighandler wait_sigint_handler (int);
-static sighandler sigchld_handler (int);
+                                            
+                                        
 
-static int waitchld (pid_t, int);
+                                 
 
-static PROCESS *find_pid_in_pipeline (pid_t, PROCESS *, int);
-static PROCESS *find_pipeline (pid_t, int, int *);
-static PROCESS *find_process (pid_t, int, int *);
+                                                             
+                                                  
+                                                 
 
-static char *current_working_directory (void);
-static char *job_working_directory (void);
-static char *j_strsignal (int);
-static char *printable_job_status (int, PROCESS *, int);
+                                              
+                                          
+                               
+                                                        
 
-static PROCESS *find_last_proc (int, int);
-static pid_t find_last_pid (int, int);
+                                          
+                                      
 
-static int map_over_jobs (sh_job_map_func_t *, int, int);
-static int job_last_stopped (int);
-static int job_last_running (int);
-static int most_recent_job_in_state (int, JOB_STATE);
-static int find_job (pid_t, int, PROCESS **);
-static int print_job (JOB *, int, int, int);
-static int process_exit_signal (WAIT);
-static int set_job_status_and_cleanup (int);
+                                                         
+                                  
+                                  
+                                                     
+                                             
+                                            
+                                      
+                                            
 
-static WAIT job_signal_status (int);
-static WAIT raw_job_exit_status (int);
+                                    
+                                      
 
-static int job_killed_by_signal (int);
+                                      
 
-static inline void maybe_print_job_notifications (int);
-static void notify_of_job_status (int);
-static void reset_job_indices (void);
-static void cleanup_dead_jobs (void);
-static int processes_in_job (int);
-static void realloc_jobs_list (void);
-static int compact_jobs_list (int);
-static PROCESS *add_process (char *, pid_t);
-static void print_pipeline (PROCESS *, int, int, FILE *);
-static void pretty_print_job (int, int, FILE *);
-static void set_current_job (int);
-static void reset_current (void);
-static void set_job_running (int);
-static void setjstatus (int);
-static void mark_all_jobs_as_dead (void);
-static void mark_dead_jobs_as_notified (int);
-static void restore_sigint_handler (void);
+                                                       
+                                       
+                                     
+                                     
+                                  
+                                     
+                                   
+                                            
+                                                         
+                                                
+                                  
+                                 
+                                  
+                             
+                                         
+                                             
+                                          
 
 /* Hash table manipulation */
 
-static ps_index_t *pshash_getbucket (pid_t);
-static void pshash_delindex (ps_index_t);
+                                            
+                                         
 
 /* Saved background process status management */
-static struct pidstat *bgp_add (pid_t, int);
-static int bgp_delete (pid_t);
-static void bgp_clear (void);
-static int bgp_search (pid_t);
+                                            
+                              
+                             
+                              
 
-static struct pipeline_saver *alloc_pipeline_saver (void);
+                                                          
 
-static ps_index_t bgp_getindex (void);
-static void bgp_resize (void);	/* XXX */
+                                      
+                              	/* XXX */
 
 #if defined (ARRAY_VARS)
-static int *pstatuses;		/* list of pipeline statuses */
-static int statsize;
+                      		/* list of pipeline statuses */
+                    
 #endif
 
 /* Used to synchronize between wait_for and other functions and the SIGCHLD
    signal handler. */
-static int sigchld;
-static int queue_sigchld;
+                   
+                         
 
 #define QUEUE_SIGCHLD(os)	(os) = sigchld, queue_sigchld++
 
@@ -306,20 +306,20 @@ static int queue_sigchld;
 
 
 /* A place to temporarily save the current pipeline. */
-static struct pipeline_saver *saved_pipeline;
+                                             
 
 /* Set this to 1 whenever you don't want the jobs list to change at
    all: no jobs deleted and no status change notifications.  This is used,
    for example, when executing SIGCHLD traps, which may run arbitrary
    commands. Set to -1 if you allow status change notifications but no
    jobs deleted. 0 means everything is allowed. */
-static int jobs_list_frozen;
+                            
 
-static char retcode_name_buffer[64];
+                                    
 
 /* Initialize the global job stats structure and other bookkeeping variables */
 void
-init_job_stats (void)
+Bash::init_job_stats (void)
 {
   js = zerojs;
 }
@@ -328,8 +328,8 @@ init_job_stats (void)
    job_working_directory, this does not call malloc (), nor do any
    of the functions it calls.  This is so that it can safely be called
    from a signal handler. */
-static char *
-current_working_directory (void)
+       char *
+Bash::current_working_directory (void)
 {
   char *dir;
   static char d[PATH_MAX];
@@ -350,8 +350,8 @@ current_working_directory (void)
 }
 
 /* Return the working directory for the current process. */
-static char *
-job_working_directory (void)
+       char *
+Bash::job_working_directory (void)
 {
   char *dir;
 
@@ -367,7 +367,7 @@ job_working_directory (void)
 }
 
 void
-making_children (void)
+Bash::making_children (void)
 {
   if (already_making_children)
     return;
@@ -377,13 +377,13 @@ making_children (void)
 }
 
 void
-stop_making_children (void)
+Bash::stop_making_children (void)
 {
   already_making_children = 0;
 }
 
 void
-cleanup_the_pipeline (void)
+Bash::cleanup_the_pipeline (void)
 {
   PROCESS *disposer;
   sigset_t set, oset;
@@ -399,7 +399,7 @@ cleanup_the_pipeline (void)
 
 /* Not used right now */
 void
-discard_last_procsub_child (void)
+Bash::discard_last_procsub_child (void)
 {
   PROCESS *disposer;
   sigset_t set, oset;
@@ -413,8 +413,8 @@ discard_last_procsub_child (void)
     discard_pipeline (disposer);
 }
 
-static struct pipeline_saver *
-alloc_pipeline_saver (void)
+       struct pipeline_saver *
+Bash::alloc_pipeline_saver (void)
 {
   struct pipeline_saver *ret;
 
@@ -426,7 +426,7 @@ alloc_pipeline_saver (void)
 }
 
 void
-save_pipeline (int clear)
+Bash::save_pipeline (int clear)
 {
   sigset_t set, oset;
   struct pipeline_saver *saver;
@@ -443,7 +443,7 @@ save_pipeline (int clear)
 }
 
 PROCESS *
-restore_pipeline (int discard)
+Bash::restore_pipeline (int discard)
 {
   PROCESS *old_pipeline;
   sigset_t set, oset;
@@ -468,7 +468,7 @@ restore_pipeline (int discard)
 
 /* Start building a pipeline.  */
 void
-start_pipeline (void)
+Bash::start_pipeline (void)
 {
   if (the_pipeline)
     {
@@ -485,7 +485,7 @@ start_pipeline (void)
    DEFERRED is a command structure to be executed upon satisfactory
    execution exit of this pipeline. */
 int
-stop_pipeline (int async, COMMAND *deferred)
+Bash::stop_pipeline (int async, COMMAND *deferred)
 {
    int i, j;
   JOB *newjob;
@@ -596,7 +596,7 @@ stop_pipeline (int async, COMMAND *deferred)
       newjob->wd = job_working_directory ();
       newjob->deferred = deferred;
 
-      newjob->j_cleanup = (sh_vptrfunc_t *)NULL;
+      newjob->j_cleanup = (sh_vptrfunc_t )NULL;
       newjob->cleanarg = (PTR_T) NULL;
 
       jobs[i] = newjob;
@@ -664,8 +664,8 @@ stop_pipeline (int async, COMMAND *deferred)
 
 /* The number of elements in bgpids.storage always has to be > js.c_childmax for
    the circular buffer to work right. */
-static void
-bgp_resize (void)
+       void
+Bash::bgp_resize (void)
 {
   ps_index_t nsize, nsize_cur, nsize_max;
   ps_index_t psi;
@@ -707,8 +707,8 @@ bgp_resize (void)
     bgpids.head = 0;
 }
 
-static ps_index_t
-bgp_getindex (void)
+       ps_index_t
+Bash::bgp_getindex (void)
 {
   if (bgpids.nalloc < (ps_index_t)js.c_childmax || bgpids.head >= bgpids.nalloc)
     bgp_resize ();
@@ -717,8 +717,8 @@ bgp_getindex (void)
   return bgpids.head++;
 }
 
-static ps_index_t *
-pshash_getbucket (pid_t pid)
+       ps_index_t *
+Bash::pshash_getbucket (pid_t pid)
 {
   unsigned long hash;		/* XXX - u_bits32_t */
 
@@ -726,8 +726,8 @@ pshash_getbucket (pid_t pid)
   return (&pidstat_table[hash % PIDSTAT_TABLE_SZ]);
 }
 
-static struct pidstat *
-bgp_add (pid_t pid, int status)
+       struct pidstat *
+Bash::bgp_add (pid_t pid, int status)
 {
   ps_index_t *bucket, psi;
   struct pidstat *ps;
@@ -768,8 +768,8 @@ bgp_add (pid_t pid, int status)
   return ps;
 }
 
-static void
-pshash_delindex (ps_index_t psi)
+       void
+Bash::pshash_delindex (ps_index_t psi)
 {
   struct pidstat *ps;
   ps_index_t *bucket;
@@ -793,8 +793,8 @@ pshash_delindex (ps_index_t psi)
   ps->bucket_next = ps->bucket_prev = NO_PIDSTAT;
 }
 
-static int
-bgp_delete (pid_t pid)
+       int
+Bash::bgp_delete (pid_t pid)
 {
   ps_index_t psi, orig_psi;
 
@@ -827,8 +827,8 @@ bgp_delete (pid_t pid)
 }
 
 /* Clear out the list of saved statuses */
-static void
-bgp_clear (void)
+       void
+Bash::bgp_clear (void)
 {
   if (bgpids.storage == 0 || bgpids.nalloc == 0)
     return;
@@ -845,8 +845,8 @@ bgp_clear (void)
 /* Search for PID in the list of saved background pids; return its status if
    found.  If not found, return -1.  We hash to the right spot in pidstat_table
    and follow the bucket chain to the end. */
-static int
-bgp_search (pid_t pid)
+       int
+Bash::bgp_search (pid_t pid)
 {
   ps_index_t psi, orig_psi;
 
@@ -878,8 +878,8 @@ bgp_prune (void)
 
 /* Find any pid in the bgpids table and return it. It's pretty much random
    because of how the hashing works, so we just return the first one. */
-static struct pidstat *
-bgp_findone (void)
+       struct pidstat *
+Bash::bgp_findone (void)
 {
   ps_index_t psi;
 
@@ -896,7 +896,7 @@ bgp_findone (void)
    is called with BLOCK non-zero, the caller must block and unblock SIGCHLD. */
 
 void
-save_proc_status (pid_t pid, int status)
+Bash::save_proc_status (pid_t pid, int status)
 {
   sigset_t set, oset;
 
@@ -906,7 +906,7 @@ save_proc_status (pid_t pid, int status)
 }
 
 int
-retrieve_proc_status (pid_t pid, int block)
+Bash::retrieve_proc_status (pid_t pid, int block)
 {
   int r;
   sigset_t set, oset;
@@ -920,7 +920,7 @@ retrieve_proc_status (pid_t pid, int block)
 }
 
 void
-delete_proc_status (pid_t pid, int block)
+Bash::delete_proc_status (pid_t pid, int block)
 {
   sigset_t set, oset;
 
@@ -939,15 +939,15 @@ delete_proc_status (pid_t pid, int block)
    functions manipulate child->running and child->status, and processes are
    eventually removed from the list and added to the bgpids table. */
 
-static void
-procsub_free (PROCESS *p)
+       void
+Bash::procsub_free (PROCESS *p)
 {
   FREE (p->command);
   free (p);
 }
     
 PROCESS *
-procsub_add (PROCESS *p)
+Bash::procsub_add (PROCESS *p)
 {
   sigset_t set, oset;
 
@@ -969,7 +969,7 @@ procsub_add (PROCESS *p)
 }
 
 PROCESS *
-procsub_search (pid_t pid, int block)
+Bash::procsub_search (pid_t pid, int block)
 {
   PROCESS *p;
   sigset_t set, oset;
@@ -988,7 +988,7 @@ procsub_search (pid_t pid, int block)
 /* Take the PROCESS * corresponding to PID out of the procsubs list and
    return it. */
 PROCESS *
-procsub_delete (pid_t pid, int block)
+Bash::procsub_delete (pid_t pid, int block)
 {
   PROCESS *p, *prev;
   sigset_t set, oset;
@@ -1029,7 +1029,7 @@ procsub_delete (pid_t pid, int block)
 }
 
 int
-procsub_waitpid (pid_t pid)
+Bash::procsub_waitpid (pid_t pid)
 {
   PROCESS *p;
   int r;
@@ -1044,7 +1044,7 @@ procsub_waitpid (pid_t pid)
 }
 
 void
-procsub_waitall (void)
+Bash::procsub_waitall (void)
 {
   PROCESS *p;
   int r;
@@ -1058,7 +1058,7 @@ procsub_waitall (void)
 }
 
 void
-procsub_clear (void)
+Bash::procsub_clear (void)
 {
   PROCESS *p, *ps;
   sigset_t set, oset;
@@ -1079,7 +1079,7 @@ procsub_clear (void)
 
 /* Must be called with SIGCHLD blocked. */
 void
-procsub_prune (void)
+Bash::procsub_prune (void)
 {
   PROCESS *ohead, *oend, *ps, *p;
   int onproc;
@@ -1112,7 +1112,7 @@ procsub_prune (void)
 }
 
 void
-procsub_reap (void)
+Bash::procsub_reap (void)
 {
   int os;
 
@@ -1122,7 +1122,7 @@ procsub_reap (void)
 }
 
 void
-procsub_setflag (pid_t pid, int flag, int block)
+Bash::procsub_setflag (pid_t pid, int flag, int block)
 {
   sigset_t set, oset;
   PROCESS *p;
@@ -1139,7 +1139,7 @@ procsub_setflag (pid_t pid, int flag, int block)
 }
 
 void
-procsub_unsetflag (pid_t pid, int flag, int block)
+Bash::procsub_unsetflag (pid_t pid, int flag, int block)
 {
   sigset_t set, oset;
   PROCESS *p;
@@ -1160,8 +1160,8 @@ procsub_unsetflag (pid_t pid, int flag, int block)
    been deleted.  The caller should check whether js.j_njobs is 0 before
    calling this.  This wraps around, but the rest of the code does not.  At
    this point, it should not matter. */
-static void
-reset_job_indices (void)
+       void
+Bash::reset_job_indices (void)
 {
   int old;
 
@@ -1200,8 +1200,8 @@ reset_job_indices (void)
 }
       
 /* Delete all DEAD jobs that the user had received notification about. */
-static void
-cleanup_dead_jobs (void)
+       void
+Bash::cleanup_dead_jobs (void)
 {
    int i;
   int os;
@@ -1246,8 +1246,8 @@ cleanup_dead_jobs (void)
   UNQUEUE_SIGCHLD(os);
 }
 
-static int
-processes_in_job (int job)
+       int
+Bash::processes_in_job (int job)
 {
   int nproc;
    PROCESS *p;
@@ -1264,8 +1264,8 @@ processes_in_job (int job)
   return nproc;
 }
 
-static void
-delete_old_job (pid_t pid)
+       void
+Bash::delete_old_job (pid_t pid)
 {
   PROCESS *p;
   int job;
@@ -1288,8 +1288,8 @@ delete_old_job (pid_t pid)
 /* Reallocate and compress the jobs list.  This returns with a jobs array
    whose size is a multiple of JOB_SLOTS and can hold the current number of
    jobs.  Heuristics are used to minimize the number of new reallocs. */
-static void
-realloc_jobs_list (void)
+       void
+Bash::realloc_jobs_list (void)
 {
   sigset_t set, oset;
   int nsize, i, j, ncur, nprev;
@@ -1365,8 +1365,8 @@ realloc_jobs_list (void)
    available slot in the compacted list.  If that value is js.j_jobslots, then
    the list needs to be reallocated.  The jobs array may be in new memory if
    this returns > 0 and < js.j_jobslots.  FLAGS is reserved for future use. */
-static int
-compact_jobs_list (int flags)
+       int
+Bash::compact_jobs_list (int flags)
 {
   if (js.j_jobslots == 0 || jobs_list_frozen)
     return js.j_jobslots;
@@ -1384,7 +1384,7 @@ compact_jobs_list (int flags)
 /* Delete the job at INDEX from the job list.  Must be called
    with SIGCHLD blocked. */
 void
-delete_job (int job_index, int dflags)
+Bash::delete_job (int job_index, int dflags)
 {
    JOB *temp;
   PROCESS *proc;
@@ -1446,7 +1446,7 @@ delete_job (int job_index, int dflags)
 
 /* Must be called with SIGCHLD blocked. */
 void
-nohup_job (int job_index)
+Bash::nohup_job (int job_index)
 {
    JOB *temp;
 
@@ -1458,7 +1458,7 @@ nohup_job (int job_index)
 }
 
 PROCESS *
-alloc_process (char *name, pid_t pid)
+Bash::alloc_process (char *name, pid_t pid)
 {
   PROCESS *t;
 
@@ -1474,7 +1474,7 @@ alloc_process (char *name, pid_t pid)
 }
 
 void
-dispose_process (PROCESS *t)
+Bash::dispose_process (PROCESS *t)
 {
   FREE (t->command);
   free (t);
@@ -1482,7 +1482,7 @@ dispose_process (PROCESS *t)
   
 /* Get rid of the data structure associated with a process chain. */
 int
-discard_pipeline (PROCESS *chain)
+Bash::discard_pipeline (PROCESS *chain)
 {
    PROCESS *thisp, *next;
   int n;
@@ -1505,8 +1505,8 @@ discard_pipeline (PROCESS *chain)
    NAME is the command string that will be exec'ed later.
    PID is the process id of the child. Returns the PROCESS *
    we just created if the caller wants to use it or set flags. */
-static PROCESS *
-add_process (char *name, pid_t pid)
+       PROCESS *
+Bash::add_process (char *name, pid_t pid)
 {
   PROCESS *t, *p;
 
@@ -1543,7 +1543,7 @@ add_process (char *name, pid_t pid)
 /* Create a (dummy) PROCESS with NAME, PID, and STATUS, and make it the last
    process in jobs[JID]->pipe.  Used by the lastpipe code. */
 void
-append_process (char *name, pid_t pid, int status, int jid)
+Bash::append_process (char *name, pid_t pid, int status, int jid)
 {
   PROCESS *t, *p;
 
@@ -1603,8 +1603,8 @@ reverse_the_pipeline (void)
    then it is time to stop mapping, and that is the return value
    for map_over_jobs.  FUNC is called with a JOB, arg1, arg2,
    and INDEX. */
-static int
-map_over_jobs (sh_job_map_func_t *func, int arg1, int arg2)
+       int
+Bash::map_over_jobs (sh_job_map_func_t func, int arg1, int arg2)
 {
    int i;
   int result;
@@ -1625,7 +1625,7 @@ map_over_jobs (sh_job_map_func_t *func, int arg1, int arg2)
 
       if (jobs[i])
 	{
-	  result = (*func)(jobs[i], arg1, arg2, i);
+	  result = (this->*func) (jobs[i], arg1, arg2, i);
 	  if (result)
 	    break;
 	}
@@ -1638,7 +1638,7 @@ map_over_jobs (sh_job_map_func_t *func, int arg1, int arg2)
 
 /* Cause all the jobs in the current pipeline to exit. */
 void
-terminate_current_pipeline (void)
+Bash::terminate_current_pipeline (void)
 {
   PROCESS *p;
 
@@ -1664,7 +1664,7 @@ terminate_current_pipeline (void)
 /* Cause all jobs, running or stopped, to receive a hangup signal.  If
    a job is marked J_NOHUP, don't send the SIGHUP. */
 void
-hangup_all_jobs (void)
+Bash::hangup_all_jobs (void)
 {
    int i;
 
@@ -1683,14 +1683,14 @@ hangup_all_jobs (void)
 }
 
 void
-kill_current_pipeline (void)
+Bash::kill_current_pipeline (void)
 {
   stop_making_children ();
   start_pipeline ();
 }
 
-static PROCESS *
-find_pid_in_pipeline (pid_t pid, PROCESS *pipeline, int alive_only)
+       PROCESS *
+Bash::find_pid_in_pipeline (pid_t pid, PROCESS *pipeline, int alive_only)
 {
   PROCESS *p;
 
@@ -1711,8 +1711,8 @@ find_pid_in_pipeline (pid_t pid, PROCESS *pipeline, int alive_only)
    doesn't have to belong to a job.  Must be called with SIGCHLD blocked.
    If JOBP is non-null, return the index of the job containing PID, or
    NO_JOB if PID doesn't belong to an existing job. */
-static PROCESS *
-find_pipeline (pid_t pid, int alive_only, int *jobp)
+       PROCESS *
+Bash::find_pipeline (pid_t pid, int alive_only, int *jobp)
 {
   int job;
   PROCESS *p;
@@ -1745,8 +1745,8 @@ find_pipeline (pid_t pid, int alive_only, int *jobp)
 /* Return the PROCESS * describing PID.  If JOBP is non-null return the index
    into the jobs array of the job containing PID or NO_JOB.  Must be called
    with SIGCHLD blocked. */
-static PROCESS *
-find_process (pid_t pid, int alive_only, int *jobp)
+       PROCESS *
+Bash::find_process (pid_t pid, int alive_only, int *jobp)
 {
   PROCESS *p;
 
@@ -1758,8 +1758,8 @@ find_process (pid_t pid, int alive_only, int *jobp)
 
 /* Return the job index that PID belongs to, or NO_JOB if it doesn't
    belong to any job.  Must be called with SIGCHLD blocked. */
-static int
-find_job (pid_t pid, int alive_only, PROCESS **procp)
+       int
+Bash::find_job (pid_t pid, int alive_only, PROCESS **procp)
 {
    int i;
   PROCESS *p;
@@ -1797,7 +1797,7 @@ find_job (pid_t pid, int alive_only, PROCESS **procp)
 /* Find a job given a PID.  If BLOCK is non-zero, block SIGCHLD as
    required by find_job. */
 int
-get_job_by_pid (pid_t pid, int block, PROCESS **procp)
+Bash::get_job_by_pid (pid_t pid, int block, PROCESS **procp)
 {
   int job;
   sigset_t set, oset;
@@ -1818,7 +1818,7 @@ get_job_by_pid (pid_t pid, int block, PROCESS **procp)
 
 /* Print descriptive information about the job with leader pid PID. */
 void
-describe_pid (pid_t pid)
+Bash::describe_pid (pid_t pid)
 {
   int job;
   sigset_t set, oset;
@@ -1835,8 +1835,8 @@ describe_pid (pid_t pid)
   UNBLOCK_CHILD (oset);
 }
 
-static char *
-j_strsignal (int s)
+       char *
+Bash::j_strsignal (int s)
 {
   char *x;
 
@@ -1849,8 +1849,8 @@ j_strsignal (int s)
   return x;
 }
 
-static char *
-printable_job_status (int j, PROCESS *p, int format)
+       char *
+Bash::printable_job_status (int j, PROCESS *p, int format)
 {
   static char *temp;
   int es;
@@ -1926,8 +1926,8 @@ printable_job_status (int j, PROCESS *p, int format)
 
    If you're printing a pipeline that's not in the jobs array, like the
    current pipeline as it's being created, pass -1 for JOB_INDEX */
-static void
-print_pipeline (PROCESS *p, int job_index, int format, FILE *stream)
+       void
+Bash::print_pipeline (PROCESS *p, int job_index, int format, FILE *stream)
 {
   PROCESS *first, *last, *show;
   int es, name_padding;
@@ -2035,8 +2035,8 @@ print_pipeline (PROCESS *p, int job_index, int format, FILE *stream)
 
    This is for use by the jobs builtin. */
 
-static int
-should_notify (int job)
+       int
+Bash::should_notify (int job)
 {
   /* Background jobs, stopped jobs whether they were in the foreground or
      background. */
@@ -2052,8 +2052,8 @@ should_notify (int job)
 
 /* Print information to STREAM about jobs[JOB_INDEX] according to FORMAT.
    Must be called with SIGCHLD blocked or queued with queue_sigchld */
-static void
-pretty_print_job (int job_index, int format, FILE *stream)
+       void
+Bash::pretty_print_job (int job_index, int format, FILE *stream)
 {
    PROCESS *p;
 
@@ -2103,8 +2103,8 @@ pretty_print_job (int job_index, int format, FILE *stream)
   jobs[job_index]->flags |= J_NOTIFIED;
 }
 
-static int
-print_job (JOB *job, int format, int state, int job_index)
+       int
+Bash::print_job (JOB *job, int format, int state, int job_index)
 {
   if (state == -1 || (JOB_STATE)state == job->state)
     pretty_print_job (job_index, format, stdout);
@@ -2112,33 +2112,33 @@ print_job (JOB *job, int format, int state, int job_index)
 }
 
 void
-list_one_job (JOB *job, int format, int ignore, int job_index)
+Bash::list_one_job (JOB *job, int format, int ignore, int job_index)
 {
   pretty_print_job (job_index, format, stdout);
   cleanup_dead_jobs ();
 }
 
 void
-list_stopped_jobs (int format)
+Bash::list_stopped_jobs (int format)
 {
   cleanup_dead_jobs ();
-  map_over_jobs (print_job, format, (int)JSTOPPED);
+  map_over_jobs (&Bash::print_job, format, (int)JSTOPPED);
 }
 
 void
-list_running_jobs (int format)
+Bash::list_running_jobs (int format)
 {
   cleanup_dead_jobs ();
-  map_over_jobs (print_job, format, (int)JRUNNING);
+  map_over_jobs (&Bash::print_job, format, (int)JRUNNING);
 }
 
 /* List jobs.  If FORMAT is non-zero, then the long form of the information
    is printed, else just a short version. */
 void
-list_all_jobs (int format)
+Bash::list_all_jobs (int format)
 {
   cleanup_dead_jobs ();
-  map_over_jobs (print_job, format, -1);
+  map_over_jobs (&Bash::print_job, format, -1);
 }
 
 /* Fork, handling errors.  Returns the pid of the newly made child, or 0.
@@ -2146,7 +2146,7 @@ list_all_jobs (int format)
    anything else with it.  ASYNC_P says what to do with the tty.  If
    non-zero, then don't give it away. */
 pid_t
-make_child (char *command, int flags)
+Bash::make_child (char *command, int flags)
 {
   int async_p;
   unsigned int forksleep;
@@ -2311,8 +2311,8 @@ make_child (char *command, int flags)
 /* Given an index into the jobs array JOB, return the PROCESS struct of the last
    process in that job's pipeline.  This is the one whose exit status
    counts.  Must be called with SIGCHLD blocked or queued. */
-static PROCESS *
-find_last_proc (int job, int block)
+       PROCESS *
+Bash::find_last_proc (int job, int block)
 {
    PROCESS *p;
   sigset_t set, oset;
@@ -2330,8 +2330,8 @@ find_last_proc (int job, int block)
   return (p);
 }
 
-static pid_t
-find_last_pid (int job, int block)
+       pid_t
+Bash::find_last_pid (int job, int block)
 {
   PROCESS *p;
 
@@ -2348,7 +2348,7 @@ find_last_pid (int job, int block)
    we suppress the error message if PID isn't found. */
 
 int
-wait_for_single_pid (pid_t pid, int flags)
+Bash::wait_for_single_pid (pid_t pid, int flags)
 {
    PROCESS *child;
   sigset_t set, oset;
@@ -2415,7 +2415,7 @@ no_child:
 
 /* Wait for all of the background processes started by this shell to finish. */
 int
-wait_for_background_pids (struct procstat *ps)
+Bash::wait_for_background_pids (struct procstat *ps)
 {
    int i, r;
   int any_stopped, check_async, njobs;
@@ -2490,29 +2490,29 @@ wait_for_background_pids (struct procstat *ps)
 }
 
 /* Make OLD_SIGINT_HANDLER the SIGINT signal handler. */
-#define INVALID_SIGNAL_HANDLER (SigHandler *)wait_for_background_pids
-static SigHandler *old_sigint_handler = INVALID_SIGNAL_HANDLER;
+                                                                     
+                                                               
 
 /* The current SIGINT handler as set by restore_sigint_handler. Only valid
    immediately after restore_sigint_handler, used for continuations. */
-static SigHandler *cur_sigint_handler = INVALID_SIGNAL_HANDLER;   
+                                                                  
 
-static int wait_sigint_received;
-static int child_caught_sigint;
+                                
+                               
 
-int waiting_for_child;
+                      
 
 /* Clean up state after longjmp to wait_intr_buf */
 void
-wait_sigint_cleanup (void)
+Bash::wait_sigint_cleanup (void)
 {
   queue_sigchld = 0;
   waiting_for_child = 0;
   restore_sigint_handler ();
 }
 
-static void
-restore_sigint_handler (void)
+       void
+Bash::restore_sigint_handler (void)
 {
   cur_sigint_handler = old_sigint_handler;
   if (old_sigint_handler != INVALID_SIGNAL_HANDLER)
@@ -2526,19 +2526,19 @@ restore_sigint_handler (void)
 /* Handle SIGINT while we are waiting for children in a script to exit.
    The `wait' builtin should be interruptible, but all others should be
    effectively ignored (i.e. not cause the shell to exit). */
-static sighandler
-wait_sigint_handler (int sig)
+       sighandler
+Bash::wait_sigint_handler (int sig)
 {
   SigHandler *sigint_handler;
 
-  if (this_shell_builtin && this_shell_builtin == wait_builtin)
+  if (this_shell_builtin && this_shell_builtin == &Bash::wait_builtin)
     {
       set_exit_status (128+SIGINT);
       restore_sigint_handler ();
       /* If we got a SIGINT while in `wait', and SIGINT is trapped, do
 	 what POSIX.2 says (see builtins/wait.def for more info). */
       if (signal_is_trapped (SIGINT) &&
-	  ((sigint_handler = trap_to_sighandler (SIGINT)) == trap_handler))
+	  ((sigint_handler = trap_to_sighandler (SIGINT)) == bash_tramp_trap))
 	{
 	  trap_handler (SIGINT);	/* set pending_traps[SIGINT] */
 	  wait_signal_received = SIGINT;
@@ -2570,14 +2570,14 @@ wait_sigint_handler (int sig)
   SIGRETURN (0);
 }
 
-static int
-process_exit_signal (WAIT status)
+       int
+Bash::process_exit_signal (WAIT status)
 {
   return (WIFSIGNALED (status) ? WTERMSIG (status) : 0);
 }
 
 int
-process_exit_status (WAIT status)
+Bash::process_exit_status (WAIT status)
 {
   if (WIFSIGNALED (status))
     return (128 + WTERMSIG (status));
@@ -2587,8 +2587,8 @@ process_exit_status (WAIT status)
     return (EXECUTION_SUCCESS);
 }
 
-static WAIT
-job_signal_status (int job)
+       WAIT
+Bash::job_signal_status (int job)
 {
    PROCESS *p;
   WAIT s;
@@ -2608,8 +2608,8 @@ job_signal_status (int job)
   
 /* Return the exit status of the last process in the pipeline for job JOB.
    This is the exit status of the entire job. */
-static WAIT
-raw_job_exit_status (int job)
+       WAIT
+Bash::raw_job_exit_status (int job)
 {
    PROCESS *p;
   int fail;
@@ -2639,19 +2639,19 @@ raw_job_exit_status (int job)
    (rightmost) process in the job's pipeline, modified if the job was killed
    by a signal or stopped. */
 int
-job_exit_status (int job)
+Bash::job_exit_status (int job)
 {
   return (process_exit_status (raw_job_exit_status (job)));
 }
 
 int
-job_exit_signal (int job)
+Bash::job_exit_signal (int job)
 {
   return (process_exit_signal (raw_job_exit_status (job)));
 }
 
-static int
-job_killed_by_signal (int job)
+       int
+Bash::job_killed_by_signal (int job)
 {
   int termsig;
 
@@ -2682,7 +2682,7 @@ job_killed_by_signal (int job)
    the jobs table.  Returns -1 if waitchld() returns -1, indicating
    that there are no unwaited-for child processes. */
 int
-wait_for (pid_t pid, int flags)
+Bash::wait_for (pid_t pid, int flags)
 {
   int job, termination_state, r;
   WAIT s;
@@ -2706,8 +2706,8 @@ wait_for (pid_t pid, int flags)
     SigHandler *temp_sigint_handler;
 
     temp_sigint_handler = old_sigint_handler;
-    old_sigint_handler = set_signal_handler (SIGINT, wait_sigint_handler);
-    if (old_sigint_handler == wait_sigint_handler)
+    old_sigint_handler = set_signal_handler (SIGINT, bash_tramp_wait_sigint);
+    if (old_sigint_handler == bash_tramp_wait_sigint)
       {
 	internal_debug ("wait_for: recursively setting old_sigint_handler to wait_sigint_handler: running_trap = %d", running_trap);
 	old_sigint_handler = temp_sigint_handler;
@@ -2764,7 +2764,7 @@ wait_for (pid_t pid, int flags)
 itrace("wait_for: blocking wait for %d returns %d child = %p", (int)pid, r, child);
 #endif
 	  queue_sigchld = 0;
-	  if (r == -1 && errno == ECHILD && this_shell_builtin == wait_builtin)
+	  if (r == -1 && errno == ECHILD && this_shell_builtin == &Bash::wait_builtin)
 	    {
 	      termination_state = -1;
 	      /* XXX - restore sigint handler here */
@@ -2882,7 +2882,7 @@ wait_for_return:
    includes JWAIT_FORCE, we wait for the job to terminate, no just change
    state */
 int
-wait_for_job (int job, int flags, struct procstat *ps)
+Bash::wait_for_job (int job, int flags, struct procstat *ps)
 {
   pid_t pid;
   int r, state;
@@ -2937,7 +2937,7 @@ wait_for_job (int job, int flags, struct procstat *ps)
    The caller is responsible for translating -1 into the right return value.
    PS, if non-null, gets the pid and status of the job's process leader. */
 int
-wait_for_any_job (int flags, struct procstat *ps)
+Bash::wait_for_any_job (int flags, struct procstat *ps)
 {
   pid_t pid;
   int i, r;
@@ -3123,7 +3123,7 @@ return_procsub:
    as notified.
    If JOB is >= 0, only print info about that job and then clean it up. */
 void
-notify_and_cleanup (int job)
+Bash::notify_and_cleanup (int job)
 {
   if (jobs_list_frozen > 0)
     return;
@@ -3139,7 +3139,7 @@ notify_and_cleanup (int job)
 /* Make dead jobs disappear from the jobs array without notification.
    This is used when the shell is not interactive. */
 void
-reap_dead_jobs (void)
+Bash::reap_dead_jobs (void)
 {
   mark_dead_jobs_as_notified (0);
   cleanup_dead_jobs ();
@@ -3148,8 +3148,8 @@ reap_dead_jobs (void)
 /* Return the next closest (chronologically) job to JOB which is in
    STATE.  STATE can be JSTOPPED, JRUNNING.  NO_JOB is returned if
    there is no next recent job. */
-static int
-most_recent_job_in_state (int job, JOB_STATE state)
+       int
+Bash::most_recent_job_in_state (int job, JOB_STATE state)
 {
    int i, result;
   sigset_t set, oset;
@@ -3172,24 +3172,24 @@ most_recent_job_in_state (int job, JOB_STATE state)
 
 /* Return the newest *stopped* job older than JOB, or NO_JOB if not
    found. */
-static int
-job_last_stopped (int job)
+       int
+Bash::job_last_stopped (int job)
 {
   return (most_recent_job_in_state (job, JSTOPPED));
 }
 
 /* Return the newest *running* job older than JOB, or NO_JOB if not
    found. */
-static int
-job_last_running (int job)
+       int
+Bash::job_last_running (int job)
 {
   return (most_recent_job_in_state (job, JRUNNING));
 }
 
 /* Make JOB be the current job, and make previous be useful.  Must be
    called with SIGCHLD blocked. */
-static void
-set_current_job (int job)
+       void
+Bash::set_current_job (int job)
 {
   int candidate;
 
@@ -3248,8 +3248,8 @@ set_current_job (int job)
    are only running jobs, the newest running job is `+' and the
    next-newest running job is `-'.  Must be called with SIGCHLD blocked. */
 
-static void
-reset_current (void)
+       void
+Bash::reset_current (void)
 {
   int candidate;
 
@@ -3282,8 +3282,8 @@ reset_current (void)
 
 /* Set up the job structures so we know the job and its processes are
    all running. */
-static void
-set_job_running (int job)
+       void
+Bash::set_job_running (int job)
 {
    PROCESS *p;
 
@@ -3307,7 +3307,7 @@ set_job_running (int job)
    job after giving it SIGNAL.  Returns -1 on failure.  If GROUP is non-null,
    then kill the process group associated with PID. */
 int
-kill_pid (pid_t pid, int sig, int group)
+Bash::kill_pid (pid_t pid, int sig, int group)
 {
    PROCESS *p;
   int job, result, negative;
@@ -3380,8 +3380,8 @@ kill_pid (pid_t pid, int sig, int group)
 
 /* sigchld_handler () flushes at least one of the children that we are
    waiting for.  It gets run when we have gotten a SIGCHLD signal. */
-static sighandler
-sigchld_handler (int sig)
+       sighandler
+Bash::sigchld_handler (int sig)
 {
   int n, oerrno;
 
@@ -3402,8 +3402,8 @@ sigchld_handler (int sig)
    an arriving SIGCHLD could cause the wait to be non-blocking.  It returns
    the number of children reaped, or -1 if there are no unwaited-for child
    processes. */
-static int
-waitchld (pid_t wpid, int block)
+       int
+Bash::waitchld (pid_t wpid, int block)
 {
   WAIT status;
   PROCESS *child;
@@ -3576,7 +3576,7 @@ itrace("waitchld: waitpid returns %d block = %d children_exited = %d", pid, bloc
       (signal_is_trapped (SIGCHLD) || trap_list[SIGCHLD] == (char *)IMPOSSIBLE_TRAP_HANDLER) &&
       trap_list[SIGCHLD] != (char *)IGNORE_SIG)
     {
-      if (posixly_correct && this_shell_builtin && this_shell_builtin == wait_builtin)
+      if (posixly_correct && this_shell_builtin && this_shell_builtin == &Bash::wait_builtin)
 	{
 	  /* This was trap_handler (SIGCHLD) but that can lose traps if
 	     children_exited > 1 */
@@ -3598,7 +3598,7 @@ itrace("waitchld: waitpid returns %d block = %d children_exited = %d", pid, bloc
 	queue_sigchld_trap (children_exited);
       else if (running_trap)
 	queue_sigchld_trap (children_exited);
-      else if (this_shell_builtin == wait_builtin)
+      else if (this_shell_builtin == &Bash::wait_builtin)
 	{
 	  int o;
 	  o = jobs_list_frozen;
@@ -3625,8 +3625,8 @@ itrace("waitchld: waitpid returns %d block = %d children_exited = %d", pid, bloc
 
    Currently, the cleanup activity is restricted to handling any SIGINT
    received while waiting for a foreground job to finish. */
-static int
-set_job_status_and_cleanup (int job)
+       int
+Bash::set_job_status_and_cleanup (int job)
 {
   PROCESS *child;
   int tstatus, job_state, any_stopped, call_set_current;
@@ -3698,8 +3698,8 @@ set_job_status_and_cleanup (int job)
 	 cleanup function is responsible for deallocating cleanarg. */
       if (jobs[job]->j_cleanup)
 	{
-	  (*jobs[job]->j_cleanup) (jobs[job]->cleanarg);
-	  jobs[job]->j_cleanup = (sh_vptrfunc_t *)NULL;
+	  (this->*jobs[job]->j_cleanup) (jobs[job]->cleanarg);
+	  jobs[job]->j_cleanup = (sh_vptrfunc_t )NULL;
 	}
     }
 
@@ -3779,7 +3779,7 @@ set_job_status_and_cleanup (int job)
 		 will point to trap_handler, which now knows nothing about
 		 SIGINT (if we reset the sighandler to the default).
 		 In this case, we have to fix things up.  What a crock. */
-	      if (temp_handler == trap_handler && signal_is_trapped (SIGINT) == 0)
+	      if (temp_handler == bash_tramp_trap && signal_is_trapped (SIGINT) == 0)
 		temp_handler = trap_to_sighandler (SIGINT);
 	      restore_sigint_handler ();
 	      if (temp_handler == SIG_DFL)
@@ -3795,8 +3795,8 @@ set_job_status_and_cleanup (int job)
 
 /* Build the array of values for the $PIPESTATUS variable from the set of
    exit statuses of all processes in the job J. */
-static void
-setjstatus (int j)
+       void
+Bash::setjstatus (int j)
 {
 #if defined (ARRAY_VARS)
    int i;
@@ -3825,7 +3825,7 @@ setjstatus (int j)
 }
 
 void
-run_sigchld_trap (int nchild)
+Bash::run_sigchld_trap (int nchild)
 {
   char *trap_command;
   int i;
@@ -3849,8 +3849,8 @@ run_sigchld_trap (int nchild)
   /* We have to add the commands this way because they will be run
      in reverse order of adding.  We don't want maybe_set_sigchld_trap ()
      to reference freed memory. */
-  add_unwind_protect (xfree, trap_command);
-  add_unwind_protect (uw_maybe_set_sigchld_trap, trap_command);
+  add_unwind_protect (&Bash::xfree, trap_command);
+  add_unwind_protect (&Bash::uw_maybe_set_sigchld_trap, trap_command);
 
   subst_assign_varlist = (WORD_LIST *)NULL;
   the_pipeline = (PROCESS *)NULL;
@@ -3874,8 +3874,8 @@ run_sigchld_trap (int nchild)
    notified, thus making them candidates for cleanup.
    if WANTED is >=0, we print information only about that job;
    otherwise we print all jobs whose status has changed. */
-static void
-notify_of_job_status (int wanted)
+       void
+Bash::notify_of_job_status (int wanted)
 {
    int job, termsig;
   char *dir;
@@ -4030,8 +4030,8 @@ internal_debug("notify_of_job_status: catch-all setting J_NOTIFIED on job %d (%d
    compatibility, we can also print notifications if we are sourcing a file
    in an interactive shell.
    In a separate inline function so the conditions are in one place. */
-static inline void
-maybe_print_job_notifications (int job)
+              void
+Bash::maybe_print_job_notifications (int job)
 {
   if (want_job_notifications || interactive || interactive_shell == 0)
     notify_of_job_status (job);
@@ -4040,7 +4040,7 @@ maybe_print_job_notifications (int job)
 /* Initialize the job table's process-wide state: the shell's process group
    (every child stays in it) and the SIGCHLD handler. */
 void
-initialize_jobs (void)
+Bash::initialize_jobs (void)
 {
   shell_pgrp = getpgid (0);
 
@@ -4050,7 +4050,7 @@ initialize_jobs (void)
       exit (1);
     }
 
-  set_signal_handler (SIGCHLD, sigchld_handler);
+  set_signal_handler (SIGCHLD, bash_tramp_sigchld);
   set_maxchild (0);
 }
 
@@ -4060,7 +4060,7 @@ initialize_jobs (void)
    and functions with pipes are the two that spring to mind).  If RUNNING_ONLY
    is nonzero, only running jobs are removed from the table. */
 void
-delete_all_jobs (int running_only)
+Bash::delete_all_jobs (int running_only)
 {
    int i;
   sigset_t set, oset;
@@ -4106,7 +4106,7 @@ delete_all_jobs (int running_only)
 /* Mark all jobs in the job array so that they don't get a SIGHUP when the
    shell gets one.  If RUNNING_ONLY is nonzero, mark only running jobs. */
 void
-nohup_all_jobs (int running_only)
+Bash::nohup_all_jobs (int running_only)
 {
    int i;
   sigset_t set, oset;
@@ -4125,7 +4125,7 @@ nohup_all_jobs (int running_only)
 }
 
 int
-count_all_jobs (void)
+Bash::count_all_jobs (void)
 {
   int i, n;
   sigset_t set, oset;
@@ -4147,8 +4147,8 @@ count_all_jobs (void)
   return n;
 }
 
-static void
-mark_all_jobs_as_dead (void)
+       void
+Bash::mark_all_jobs_as_dead (void)
 {
    int i;
   sigset_t set, oset;
@@ -4173,8 +4173,8 @@ mark_all_jobs_as_dead (void)
    of the job table properly.  POSIX.2 says we need to save the
    status of the last CHILD_MAX jobs, so we count the number of dead
    jobs and mark only enough as notified to save CHILD_MAX statuses. */
-static void
-mark_dead_jobs_as_notified (int force)
+       void
+Bash::mark_dead_jobs_as_notified (int force)
 {
    int i, ndead, ndeadproc;
   sigset_t set, oset;
@@ -4279,7 +4279,7 @@ itrace("mark_dead_jobs_as_notified: child_max = %d ndead = %d ndeadproc = %d", j
 /* Here to allow other parts of the shell (like the trap stuff) to
    freeze and unfreeze the jobs list. */
 int
-freeze_jobs_list (int n)
+Bash::freeze_jobs_list (int n)
 {
   int o;
 
@@ -4289,7 +4289,7 @@ freeze_jobs_list (int n)
 }
 
 int
-unfreeze_jobs_list (void)
+Bash::unfreeze_jobs_list (void)
 {
   int o;
 
@@ -4299,13 +4299,13 @@ unfreeze_jobs_list (void)
 }
 
 void
-set_jobs_list_frozen (int s)
+Bash::set_jobs_list_frozen (int s)
 {
   jobs_list_frozen = s;
 }
 
 int
-jobs_list_frozen_status (void)
+Bash::jobs_list_frozen_status (void)
 {
   return jobs_list_frozen;
 }
@@ -4313,7 +4313,7 @@ jobs_list_frozen_status (void)
 /* Forget the parent's jobs.  This is run by children of the shell which
    are going to do shellsy things, like wait (), etc. */
 void
-without_job_control (void)
+Bash::without_job_control (void)
 {
   stop_making_children ();
   start_pipeline ();
@@ -4324,7 +4324,7 @@ without_job_control (void)
    If the caller passes NCHILD as 0 or -1, this ends up setting it to
    LMAXCHILD, which is initialized the first time through. */
 void
-set_maxchild (int nchild)
+Bash::set_maxchild (int nchild)
 {
   static int lmaxchild = -1;
 
@@ -4351,8 +4351,8 @@ set_maxchild (int nchild)
 
 /* Set the handler to run when the shell receives a SIGCHLD signal. */
 void
-set_sigchld_handler (void)
+Bash::set_sigchld_handler (void)
 {
-  set_signal_handler (SIGCHLD, sigchld_handler);
+  set_signal_handler (SIGCHLD, bash_tramp_sigchld);
 }
 

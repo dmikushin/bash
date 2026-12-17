@@ -20,7 +20,7 @@
 */
 
 #if defined (HAVE_CONFIG_H)
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #if defined (HAVE_UNISTD_H)
@@ -77,47 +77,47 @@ extern char *sh_get_env_value (const char *);
 /* The default value of tilde_additional_prefixes.  This is set to
    whitespace preceding a tilde so that simple programs which do not
    perform any word separation get desired behaviour. */
-static const char *default_prefixes[] =
-  { " ~", "\t~", (const char *)NULL };
+                                       
+                                      
 
 /* The default value of tilde_additional_suffixes.  This is set to
    whitespace or newline so that simple programs which do not
    perform any word separation get desired behaviour. */
-static const char *default_suffixes[] =
-  { " ", "\n", (const char *)NULL };
+                                       
+                                    
 
 /* If non-null, this contains the address of a function that the application
    wants called before trying the standard tilde expansions.  The function
    is called with the text sans tilde, and returns a malloc()'ed string
    which is the expansion, or a NULL pointer if the expansion fails. */
-tilde_hook_func_t *tilde_expansion_preexpansion_hook = (tilde_hook_func_t *)NULL;
+                                                                                 
 
 /* If non-null, this contains the address of a function to call if the
    standard meaning for expanding a tilde fails.  The function is called
    with the text (sans tilde, as in "foo"), and returns a malloc()'ed string
    which is the expansion, or a NULL pointer if there is no expansion. */
-tilde_hook_func_t *tilde_expansion_failure_hook = (tilde_hook_func_t *)NULL;
+                                                                            
 
 /* When non-null, this is a NULL terminated array of strings which
    are duplicates for a tilde prefix.  Bash uses this to expand
    `=~' and `:~'. */
-char **tilde_additional_prefixes = (char **)default_prefixes;
+                                                             
 
 /* When non-null, this is a NULL terminated array of strings which match
    the end of a username, instead of just "/".  Bash sets this to
    `:' and `=~'. */
-char **tilde_additional_suffixes = (char **)default_suffixes;
+                                                             
 
-static int tilde_find_prefix (const char *, int *);
-static int tilde_find_suffix (const char *);
-static char *isolate_tilde_prefix (const char *, int *);
-static char *glue_prefix_and_suffix (char *, const char *, int);
+                                                   
+                                            
+                                                        
+                                                                
 
 /* Find the start of a tilde expansion in STRING, and return the index of
    the tilde which starts the expansion.  Place the length of the text
    which identified this tilde starter in LEN, excluding the tilde itself. */
-static int
-tilde_find_prefix (const char *string, int *len)
+       int
+Bash::tilde_find_prefix (const char *string, int *len)
 {
    int i, j, string_len;
    char **prefixes;
@@ -149,8 +149,8 @@ tilde_find_prefix (const char *string, int *len)
 
 /* Find the end of a tilde expansion in STRING, and return the index of
    the character which ends the tilde definition.  */
-static int
-tilde_find_suffix (const char *string)
+       int
+Bash::tilde_find_suffix (const char *string)
 {
   int i, j;
   size_t string_len;
@@ -179,7 +179,7 @@ tilde_find_suffix (const char *string)
 
 /* Return a new string which is the result of tilde expanding STRING. */
 char *
-tilde_expand (const char *string)
+Bash::tilde_expand (const char *string)
 {
   char *result;
   size_t result_size, result_index;
@@ -255,8 +255,8 @@ tilde_expand (const char *string)
 /* Take FNAME and return the tilde prefix we want expanded.  If LENP is
    non-null, the index of the end of the prefix into FNAME is returned in
    the location it points to. */
-static char *
-isolate_tilde_prefix (const char *fname, int *lenp)
+       char *
+Bash::isolate_tilde_prefix (const char *fname, int *lenp)
 {
   char *ret;
   int i;
@@ -307,8 +307,8 @@ tilde_find_word (const char *fname, int flags, int *lenp)
 
 /* Return a string that is PREFIX concatenated with SUFFIX starting at
    SUFFIND. */
-static char *
-glue_prefix_and_suffix (char *prefix, const char *suffix, int suffind)
+       char *
+Bash::glue_prefix_and_suffix (char *prefix, const char *suffix, int suffind)
 {
   char *ret;
   size_t plen, slen;
@@ -326,7 +326,7 @@ glue_prefix_and_suffix (char *prefix, const char *suffix, int suffind)
    tilde.  If there is no expansion, call tilde_expansion_failure_hook.
    This always returns a newly-allocated string, never static storage. */
 char *
-tilde_expand_word (const char *filename)
+Bash::tilde_expand_word (const char *filename)
 {
   char *dirname, *expansion, *username;
   int user_len;
@@ -362,7 +362,7 @@ tilde_expand_word (const char *filename)
 
   if (tilde_expansion_preexpansion_hook)
     {
-      expansion = (*tilde_expansion_preexpansion_hook) (username);
+      expansion = (this->*tilde_expansion_preexpansion_hook) (username);
       if (expansion)
 	{
 	  dirname = glue_prefix_and_suffix (expansion, filename, user_len);
@@ -386,7 +386,7 @@ tilde_expand_word (const char *filename)
 	 and we couldn't find a standard expansion, then let them try. */
       if (tilde_expansion_failure_hook)
 	{
-	  expansion = (*tilde_expansion_failure_hook) (username);
+	  expansion = (this->*tilde_expansion_failure_hook) (username);
 	  if (expansion)
 	    {
 	      dirname = glue_prefix_and_suffix (expansion, filename, user_len);

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -92,7 +92,7 @@ static const char bstab[256] =
 /* Return a new string which is the single-quoted version of STRING.
    Used by alias and trap, among others. */
 char *
-sh_single_quote (const char *string)
+Bash::sh_single_quote (const char *string)
 {
   int c;
   char *result, *r;
@@ -131,7 +131,7 @@ sh_single_quote (const char *string)
 
 /* Quote STRING using double quotes.  Return a new string. */
 char *
-sh_double_quote (const char *string)
+Bash::sh_double_quote (const char *string)
 {
   unsigned char c;
   int mb_cur_max;
@@ -178,7 +178,7 @@ sh_double_quote (const char *string)
 /* Turn S into a simple double-quoted string.  If FLAGS is non-zero, quote
    double quote characters in S with backslashes. */
 char *
-sh_mkdoublequoted (const char *s, size_t slen, int flags)
+Bash::sh_mkdoublequoted (const char *s, size_t slen, int flags)
 {
   char *r, *ret;
   const char *send;
@@ -217,7 +217,7 @@ sh_mkdoublequoted (const char *s, size_t slen, int flags)
    double quotes.  Return a new string.  XXX - should this handle CTLESC
    and CTLNUL? */
 char *
-sh_un_double_quote (char *string)
+Bash::sh_un_double_quote (char *string)
 {
   int c, pass_next;
   char *result, *r, *s;
@@ -255,7 +255,7 @@ sh_un_double_quote (char *string)
    other shell blank characters. */
    
 char *
-sh_backslash_quote (char *string, const char *table, int flags)
+Bash::sh_backslash_quote (char *string, const char *table, int flags)
 {
   int c, mb_cur_max;
   size_t slen;
@@ -309,7 +309,7 @@ sh_backslash_quote (char *string, const char *table, int flags)
 /* Quote characters that get special treatment when in double quotes in STRING
    using backslashes. FLAGS is reserved for future use. Return a new string. */
 char *
-sh_backslash_quote_for_double_quotes (char *string, int flags)
+Bash::sh_backslash_quote_for_double_quotes (char *string, int flags)
 {
   unsigned char c;
   char *result, *r, *s, *send;
@@ -350,7 +350,7 @@ sh_backslash_quote_for_double_quotes (char *string, int flags)
 #endif /* TRANSLATABLE_STRINGS */
 
 char *
-sh_quote_reusable (char *s, int flags)
+Bash::sh_quote_reusable (char *s, int flags)
 {
   char *ret;
 
@@ -373,7 +373,7 @@ sh_quote_reusable (char *s, int flags)
 }
 
 int
-sh_contains_shell_metas (const char *string)
+Bash::sh_contains_shell_metas (const char *string)
 {
   const char *s;
 
@@ -407,7 +407,7 @@ sh_contains_shell_metas (const char *string)
 }
 
 int
-sh_contains_quotes (const char *string)
+Bash::sh_contains_quotes (const char *string)
 {
   const char *s;
 

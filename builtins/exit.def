@@ -29,7 +29,7 @@ Exits the shell with a status of N.  If N is omitted, the exit status
 is that of the last command executed.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "../bashtypes.h"
 #include <stdio.h>
@@ -48,11 +48,11 @@ $END
 #include "common.h"
 #include "builtext.h"	/* for jobs_builtin */
 
-static int exit_or_logout (WORD_LIST *);
-static int sourced_logout;
+                                        
+                          
 
 int
-exit_builtin (WORD_LIST *list)
+Bash::exit_builtin (WORD_LIST *list)
 {
   CHECK_HELPOPT (list);
 
@@ -76,7 +76,7 @@ $END
 
 /* How to logout. */
 int
-logout_builtin (WORD_LIST *list)
+Bash::logout_builtin (WORD_LIST *list)
 {
   CHECK_HELPOPT (list);
 
@@ -89,17 +89,17 @@ logout_builtin (WORD_LIST *list)
     return (exit_or_logout (list));
 }
 
-static int
-exit_or_logout (WORD_LIST *list)
+       int
+Bash::exit_or_logout (WORD_LIST *list)
 {
   int exit_value;
 
   int exit_immediate_okay, stopmsg;
 
   exit_immediate_okay = (interactive  == 0 ||
-			 last_shell_builtin == exit_builtin ||
-			 last_shell_builtin == logout_builtin ||
-			 last_shell_builtin == jobs_builtin);
+			 last_shell_builtin == &Bash::exit_builtin ||
+			 last_shell_builtin == &Bash::logout_builtin ||
+			 last_shell_builtin == &Bash::jobs_builtin);
 
   /* Check for stopped jobs if the user wants to. */
   if (exit_immediate_okay == 0)
@@ -125,7 +125,7 @@ exit_or_logout (WORD_LIST *list)
 	     going through the command parser.  Set both last and this
 	     so that either `exit', `logout', or ^D will work to exit
 	     immediately if nothing intervenes. */
-	  this_shell_builtin = last_shell_builtin = exit_builtin;
+	  this_shell_builtin = last_shell_builtin = &Bash::exit_builtin;
 	  return (EXECUTION_FAILURE);
 	}
     }
@@ -152,7 +152,7 @@ exit_or_logout (WORD_LIST *list)
 }
 
 void
-bash_logout (void)
+Bash::bash_logout (void)
 {
   /* Run our `~/.bash_logout' file if it exists, and this is a login shell. */
   if (login_shell && sourced_logout++ == 0 && subshell_environment == 0)

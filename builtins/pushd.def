@@ -113,7 +113,7 @@ Exit Status:
 Returns success unless an invalid option is supplied or an error occurs.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (PUSHD_AND_POPD)
 #ifdef LOADABLE_BUILTIN
@@ -145,24 +145,24 @@ $END
 #include "builtext.h"
 
 #if !defined (errno)
-extern int errno;
+                 
 #endif /* !errno */
 
 /* The list of remembered directories. */
-static char **pushd_directory_list = (char **)NULL;
+                                                   
 
 /* Number of existing slots in this list. */
-static size_t directory_list_size;
+                                  
 
 /* Offset to the end of the list. */
-static int directory_list_offset;
+                                 
 
-static void pushd_error (int, char *);
-static void clear_directory_stack (void);
-static int cd_to_string (char *);
-static int change_to_temp (char *);
-static void add_dirstack_element (char *);
-static int get_dirstack_index (intmax_t, int, int *);
+                                      
+                                         
+                                 
+                                   
+                                          
+                                                     
 
 #define NOCD		0x01
 #define ROTATE		0x02
@@ -170,7 +170,7 @@ static int get_dirstack_index (intmax_t, int, int *);
 #define CLEARSTAK	0x08
 
 int
-pushd_builtin (WORD_LIST *list)
+Bash::pushd_builtin (WORD_LIST *list)
 {
   WORD_LIST *orig_list;
   char *temp, *current_directory, *top;
@@ -315,7 +315,7 @@ pushd_builtin (WORD_LIST *list)
    If LIST is non-null it should consist of a word +N or -N, which says
    what element to delete from the stack.  The default is the top one. */
 int
-popd_builtin (WORD_LIST *list)
+Bash::popd_builtin (WORD_LIST *list)
 {
   int i;
   intmax_t which;
@@ -428,7 +428,7 @@ popd_builtin (WORD_LIST *list)
 
 /* Print the current list of directories on the directory stack. */
 int
-dirs_builtin (WORD_LIST *list)
+Bash::dirs_builtin (WORD_LIST *list)
 {
   int flags, desired_index, index_flag, vflag;
   intmax_t i;
@@ -536,8 +536,8 @@ dirs_builtin (WORD_LIST *list)
   return (sh_chkwrite (EXECUTION_SUCCESS));
 }
 
-static void
-pushd_error (int offset, char *arg)
+       void
+Bash::pushd_error (int offset, char *arg)
 {
   if (offset == 0)
     builtin_error (_("directory stack empty"));
@@ -545,8 +545,8 @@ pushd_error (int offset, char *arg)
     sh_erange (arg, _("directory stack index"));
 }
 
-static void
-clear_directory_stack (void)
+       void
+Bash::clear_directory_stack (void)
 {
   int i;
 
@@ -558,8 +558,8 @@ clear_directory_stack (void)
 /* Switch to the directory in NAME.  This uses the cd_builtin to do the work,
    so if the result is EXECUTION_FAILURE then an error message has already
    been printed. */
-static int
-cd_to_string (char *name)
+       int
+Bash::cd_to_string (char *name)
 {
   WORD_LIST *tlist;
   WORD_LIST *dir;
@@ -572,8 +572,8 @@ cd_to_string (char *name)
   return (result);
 }
 
-static int
-change_to_temp (char *temp)
+       int
+Bash::change_to_temp (char *temp)
 {
   int tt;
 
@@ -585,16 +585,16 @@ change_to_temp (char *temp)
   return (tt);
 }
 
-static void
-add_dirstack_element (char *dir)
+       void
+Bash::add_dirstack_element (char *dir)
 {
   if (directory_list_offset == directory_list_size)
     pushd_directory_list = strvec_resize (pushd_directory_list, directory_list_size += 10);
   pushd_directory_list[directory_list_offset++] = dir;
 }
 
-static int
-get_dirstack_index (intmax_t ind, int sign, int *indexp)
+       int
+Bash::get_dirstack_index (intmax_t ind, int sign, int *indexp)
 {
   if (indexp)
     *indexp = sign > 0 ? 1 : 2;
@@ -617,7 +617,7 @@ get_dirstack_index (intmax_t ind, int sign, int *indexp)
 
 /* Used by the tilde expansion code. */
 char *
-get_dirstack_from_string (char *string)
+Bash::get_dirstack_from_string (char *string)
 {
   int ind, sign, index_flag;
   intmax_t i;
@@ -654,7 +654,7 @@ get_dirstack_element (intmax_t ind, int sign)
 #endif
 
 void
-set_dirstack_element (intmax_t ind, int  sign, char *value)
+Bash::set_dirstack_element (intmax_t ind, int  sign, char *value)
 {
   int i;
 
@@ -666,7 +666,7 @@ set_dirstack_element (intmax_t ind, int  sign, char *value)
 }
 
 WORD_LIST *
-get_directory_stack (int flags)
+Bash::get_directory_stack (int flags)
 {
   int i;
   WORD_LIST *ret;
@@ -774,7 +774,7 @@ N_("Removes entries from the directory stack.  With no arguments, removes\n\
 
 struct builtin pushd_struct = {
 	"pushd",
-	pushd_builtin,
+	&Bash::pushd_builtin,
 	BUILTIN_ENABLED,
 	pushd_doc,
 	"pushd [+N | -N] [-n] [dir]",
@@ -783,7 +783,7 @@ struct builtin pushd_struct = {
 
 struct builtin popd_struct = {
 	"popd",
-	popd_builtin,
+	&Bash::popd_builtin,
 	BUILTIN_ENABLED,
 	popd_doc,
 	"popd [+N | -N] [-n]",
@@ -792,7 +792,7 @@ struct builtin popd_struct = {
 
 struct builtin dirs_struct = {
 	"dirs",
-	dirs_builtin,
+	&Bash::dirs_builtin,
 	BUILTIN_ENABLED,
 	dirs_doc,
 	"dirs [-clpv] [+N] [-N]",

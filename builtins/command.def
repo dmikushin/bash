@@ -40,7 +40,7 @@ Exit Status:
 Returns exit status of COMMAND, or failure if COMMAND is not found.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -59,13 +59,13 @@ $END
 #include "common.h"
 
 #if defined (_CS_PATH) && defined (HAVE_CONFSTR) && !HAVE_DECL_CONFSTR
-extern size_t confstr (int, char *, size_t);
+                                            
 #endif
 
 /* Run the commands mentioned in LIST without paying attention to shell
    functions. */
 int
-command_builtin (WORD_LIST *list)
+Bash::command_builtin (WORD_LIST *list)
 {
   int result, verbose, use_standard_path, opt;
   COMMAND *command;
@@ -137,7 +137,7 @@ command_builtin (WORD_LIST *list)
   command->flags |= COMMAND_BUILTIN_FLAGS;
   command->value.Simple->flags |= COMMAND_BUILTIN_FLAGS;
 
-  add_unwind_protect (uw_dispose_command, command);
+  add_unwind_protect (&Bash::uw_dispose_command, command);
   result = execute_command (command);
   dispose_command (command);
 

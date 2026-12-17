@@ -24,7 +24,7 @@
 #endif
 
 #if defined (HAVE_CONFIG_H)
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #include <sys/types.h>
@@ -61,7 +61,7 @@ extern int errno;
 /* Return >= 1 if select/FIONREAD indicates data available for reading on
    file descriptor FD; 0 if no data available.  Return -1 on error. */
 int
-input_avail (int fd)
+Bash::input_avail (int fd)
 {
   int result, chars_avail;
 #if defined(HAVE_SELECT)
@@ -99,7 +99,7 @@ input_avail (int fd)
 /* Wait until NCHARS are available for reading on file descriptor FD.
    This can wait indefinitely. Return -1 on error. */
 int
-nchars_avail (int fd, int nchars)
+Bash::nchars_avail (int fd, int nchars)
 {
   int result, chars_avail;
 #if defined (HAVE_PSELECT) || defined (HAVE_SELECT)

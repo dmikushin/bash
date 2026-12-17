@@ -1,3 +1,4 @@
+class Bash;
 /* array.h -- definitions for the interface exported by array.c that allows
    the rest of the shell to manipulate array variables. */
 
@@ -50,7 +51,7 @@ typedef struct array_element {
 
 #define ARRAY_DEFAULT_SIZE	1024
 
-typedef int sh_ae_map_func_t (ARRAY_ELEMENT *, void *);
+typedef int (Bash::*sh_ae_map_func_t)(ARRAY_ELEMENT *, void *);
 
 /* Basic operations on entire arrays */
 #ifdef ALT_ARRAY_IMPLEMENTATION
@@ -69,7 +70,7 @@ extern ARRAY	*array_slice (ARRAY *, ARRAY_ELEMENT *, ARRAY_ELEMENT *);
 extern ARRAY	*array_slice (ARRAY *, arrayind_t, arrayind_t);
 #endif
 
-extern void	array_walk (ARRAY   *, sh_ae_map_func_t *, void *);
+extern void	array_walk (ARRAY   *, sh_ae_map_func_t , void *);
 
 #ifndef ALT_ARRAY_IMPLEMENTATION
 extern ARRAY_ELEMENT *array_shift (ARRAY *, int, int);

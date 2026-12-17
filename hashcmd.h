@@ -1,3 +1,4 @@
+#pragma once
 /* hashcmd.h - Common defines for hashing filenames. */
 
 /* Copyright (C) 1993-2022 Free Software Foundation, Inc.

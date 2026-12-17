@@ -43,7 +43,10 @@ Exit Status:
 Returns success unless PATTERN is not found or an invalid option is given.
 $END
 
-#include <config.h>
+#include "bash_class.h"
+
+extern const char * const bash_copyright;
+extern const char * const bash_license;
 
 #if defined (HELP_BUILTIN)
 #include <stdio.h>
@@ -73,23 +76,23 @@ $END
 #include <glob/glob.h>
 
 #ifndef errno
-extern int errno;
+                 
 #endif
 
-extern const char * const bash_copyright;
-extern const char * const bash_license;
+                                         
+                                       
 
-static void show_builtin_command_help (void);
-static int open_helpfile (const char *);
-static void show_desc (char *, int);
-static void show_manpage (char *, int);
-static void show_longdoc (int);
+                                             
+                                        
+                                    
+                                       
+                               
 
 /* Print out a list of the known functions in the shell, and what they do.
    If LIST is supplied, print out the list which matches for each pattern
    specified. */
 int
-help_builtin (WORD_LIST *list)
+Bash::help_builtin (WORD_LIST *list)
 {
   int i;
   char *pattern, *name;
@@ -190,7 +193,7 @@ help_builtin (WORD_LIST *list)
 }
 
 void
-builtin_help (void)
+Bash::builtin_help (void)
 {
   int ind;
 
@@ -203,8 +206,8 @@ builtin_help (void)
   show_longdoc (ind);  
 }
 
-static int
-open_helpfile (const char *name)
+       int
+Bash::open_helpfile (const char *name)
 {
   int fd;
 
@@ -220,8 +223,8 @@ open_helpfile (const char *name)
 /* By convention, enforced by mkbuiltins.c, if separate help files are being
    used, the long_doc array contains one string -- the full pathname of the
    help file for this builtin.  */
-static void
-show_longdoc (int i)
+       void
+Bash::show_longdoc (int i)
 {
   int j;
   char * const *doc;
@@ -242,8 +245,8 @@ show_longdoc (int i)
       printf ("%*s%s\n", BASE_INDENT, " ", _(doc[j]));
 }
 
-static void
-show_desc (char *name, int i)
+       void
+Bash::show_desc (char *name, int i)
 {
   int j;
   ssize_t r;
@@ -283,8 +286,8 @@ show_desc (char *name, int i)
 }
 
 /* Print builtin help in pseudo-manpage format. */
-static void
-show_manpage (char *name, int i)
+       void
+Bash::show_manpage (char *name, int i)
 {
   int j;
   ssize_t r;
@@ -366,8 +369,8 @@ show_manpage (char *name, int i)
     free (line);
 }
 
-static void
-dispcolumn (int i, char *buf, size_t bufsize, int width, int height)
+       void
+Bash::dispcolumn (int i, char *buf, size_t bufsize, int width, int height)
 {
   int j;
   size_t dispcols;
@@ -404,8 +407,8 @@ dispcolumn (int i, char *buf, size_t bufsize, int width, int height)
 }
 
 #if defined (HANDLE_MULTIBYTE)
-static void
-wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
+       void
+Bash::wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
 {
   int j;
   int dispcols, dispchars;
@@ -505,8 +508,8 @@ wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
 }
 #endif /* HANDLE_MULTIBYTE */
 
-static void
-show_builtin_command_help (void)
+       void
+Bash::show_builtin_command_help (void)
 {
   int i;
   int height, width;

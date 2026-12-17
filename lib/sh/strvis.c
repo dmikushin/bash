@@ -19,7 +19,7 @@
 */
 
 /* This is a stripped-down version suitable for the shell's use. */
-#include <config.h>
+#include "bash_class.h"
 
 #include <unistd.h>
 
@@ -53,7 +53,7 @@
 #endif
 
 int
-sh_charvis (const char *s, size_t *sindp, size_t slen, char *ret, size_t *rindp)
+Bash::sh_charvis (const char *s, size_t *sindp, size_t slen, char *ret, size_t *rindp)
 {
   unsigned char c;
   size_t si, ri;
@@ -112,7 +112,7 @@ sh_charvis (const char *s, size_t *sindp, size_t slen, char *ret, size_t *rindp)
 /* Return a new string with `unsafe' non-graphical characters in S rendered
    in a visible way. */
 char *
-sh_strvis (const char *string)
+Bash::sh_strvis (const char *string)
 {
   size_t slen, sind;
   char *ret;

@@ -41,7 +41,7 @@ Exit Status:
 Returns success unless COMMAND is not found or a redirection error occurs.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "../bashtypes.h"
 #include "posixstat.h"
@@ -69,18 +69,18 @@ $END
 
 /* Not all systems declare ERRNO in errno.h... and some systems #define it! */
 #if !defined (errno)
-extern int errno;
+                 
 #endif /* !errno */
 
-extern REDIRECT *redirection_undo_list;
-extern char *exec_argv0;
+                                       
+                        
 
-int no_exit_on_failed_exec;
+                           
 
 /* If the user wants this to look like a login shell, then
    prepend a `-' onto NAME and return the new name. */
-static char *
-mkdashname (char *name)
+       char *
+Bash::mkdashname (char *name)
 {
   char *ret;
 
@@ -91,7 +91,7 @@ mkdashname (char *name)
 }
 
 int
-exec_builtin (WORD_LIST *list)
+Bash::exec_builtin (WORD_LIST *list)
 {
   int exit_value;
   int cleanenv, login, opt;

@@ -14,7 +14,7 @@
    along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
 
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HANDLE_MULTIBYTE)
 #include <stdlib.h>
@@ -45,7 +45,7 @@ extern const unsigned int is_basic_table [UCHAR_MAX / 32 + 1] =
 	
 #endif /* IS_BASIC_ASCII */
 
-extern int locale_utf8locale;
+                            ;
 
 extern char *utf8_mbsmbchar (const char *);
 extern int utf8_mblen (const char *, size_t);
@@ -53,7 +53,7 @@ extern int utf8_mblen (const char *, size_t);
 /* Count the number of characters in S, counting multi-byte characters as a
    single character. */
 size_t
-mbstrlen (const char *s)
+Bash::mbstrlen (const char *s)
 {
   size_t clen, nc;
   mbstate_t mbs = { 0 }, mbsbak = { 0 };
@@ -82,7 +82,7 @@ mbstrlen (const char *s)
 /* XXX - if we know that the locale is UTF-8, we can just check whether or
    not any byte has the eighth bit turned on */
 char *
-mbsmbchar (const char *s)
+Bash::mbsmbchar (const char *s)
 {
   char *t;
   size_t clen;
@@ -115,7 +115,7 @@ mbsmbchar (const char *s)
 }
 
 int
-sh_mbsnlen(const char *src, size_t srclen, int maxlen)
+Bash::sh_mbsnlen(const char *src, size_t srclen, int maxlen)
 {
   int count;
   int sind;

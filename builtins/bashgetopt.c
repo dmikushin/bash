@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
@@ -36,19 +36,19 @@
 #define ISOPT(s)	(((*(s) == '-') || (plus && *(s) == '+')) && (s)[1])
 #define NOTOPT(s)	(((*(s) != '-') && (!plus || *(s) != '+')) || (s)[1] == '\0')
 			
-static int	sp;
+              
 
-char    *list_optarg;
-int	list_optflags;
-int	list_optopt;
-int	list_opttype;
+                     
+                  
+                
+                 
 
-static WORD_LIST *lhead = (WORD_LIST *)NULL;
-WORD_LIST	*lcurrent = (WORD_LIST *)NULL;
-WORD_LIST	*loptend;	/* Points to the first non-option argument in the list */
+                                            
+                                        
+                   	/* Points to the first non-option argument in the list */
 
 int
-internal_getopt(WORD_LIST *list, char *opts)
+Bash::internal_getopt(WORD_LIST *list, char *opts)
 {
 	 int c;
 	 char *cp;
@@ -185,7 +185,7 @@ internal_getopt(WORD_LIST *list, char *opts)
  */
 
 void
-reset_internal_getopt (void)
+Bash::reset_internal_getopt (void)
 {
 	lhead = lcurrent = loptend = (WORD_LIST *)NULL;
 	sp = 1;

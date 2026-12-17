@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if !defined (__GNUC__) && !defined (HAVE_ALLOCA_H) && defined (_AIX)
   #pragma alloca
@@ -83,42 +83,42 @@ extern int errno;
 #  endif
 #endif
 
-#define SHELL_FD_BASE	10
+                        
 
-int expanding_redir;
-int varassign_redir_autoclose = 0;
+                    
+                                  
 
-extern REDIRECT *redirection_undo_list;
-extern REDIRECT *exec_redirection_undo_list;
+                                      ;
+                                           ;
 
 /* Static functions defined and used in this file. */
-static void add_exec_redirect (REDIRECT *);
-static int add_undo_redirect (int, enum r_instruction, int);
-static int add_undo_close_redirect (int);
-static int add_undo_fd_redirect (int, int);
-static int expandable_redirection_filename (REDIRECT *);
-static int stdin_redirection (enum r_instruction, int);
-static int undoablefd (int);
-static int do_redirection_internal (REDIRECT *, int, char **);
+                                           
+                                                            
+                                         
+                                           
+                                                        
+                                                       
+                            
+                                                              
 
-static char *heredoc_expand (WORD_DESC *, enum r_instruction, size_t *);
-static int heredoc_write (int, const char *, size_t);
-static int here_document_to_fd (WORD_DESC *, enum r_instruction);
+                                                                        
+                                                     
+                                                                 
 
-static int redir_special_open (int, char *, int, int, enum r_instruction);
-static int noclobber_open (const char *, int, int, enum r_instruction);
-static int redir_open (char *, int, int, enum r_instruction);
+                                                                          
+                                                                       
+                                                             
 
-static int redir_varassign (REDIRECT *, int);
-static int redir_varvalue (REDIRECT *);
+                                             
+                                       
 
 /* Spare redirector used when translating [N]>&WORD[-] or [N]<&WORD[-] to
    a new redirection and when creating the redirection undo list. */
-static REDIRECTEE rd;
+                     
 
 /* Set to errno when a here document cannot be created for some reason.
    Used to print a reasonable error message. */
-static int heredoc_errno;
+                         
 
 #define REDIRECTION_ERROR(r, e, fd) \
 do { \
@@ -132,7 +132,7 @@ do { \
 } while (0)
 
 void
-redirection_error (REDIRECT *temp, int error, char *fn)
+Bash::redirection_error (REDIRECT *temp, int error, char *fn)
 {
   char *filename, *allocname;
   int oflags;
@@ -234,7 +234,7 @@ redirection_error (REDIRECT *temp, int error, char *fn)
    is non-zero, file descriptors opened in do_redirection () have their
    close-on-exec flag set. */
 int
-do_redirections (REDIRECT *list, int flags)
+Bash::do_redirections (REDIRECT *list, int flags)
 {
   int error;
   REDIRECT *temp;
@@ -268,8 +268,8 @@ do_redirections (REDIRECT *list, int flags)
 
 /* Return non-zero if the redirection pointed to by REDIRECT has a
    redirectee.filename that can be expanded. */
-static int
-expandable_redirection_filename (REDIRECT *redirect)
+       int
+Bash::expandable_redirection_filename (REDIRECT *redirect)
 {
   switch (redirect->instruction)
     {
@@ -295,7 +295,7 @@ expandable_redirection_filename (REDIRECT *redirect)
 /* Expand the word in WORD returning a string.  If WORD expands to
    multiple words (or no words), then return NULL. */
 char *
-redirection_expand (WORD_DESC *word)
+Bash::redirection_expand (WORD_DESC *word)
 {
   char *result;
   WORD_LIST *tlist1, *tlist2;
@@ -344,8 +344,8 @@ redirection_expand (WORD_DESC *word)
    the returned document should be written directly to whatever file
    descriptor is specified. In particular, it adds a newline to the end of
    a here-string to preserve previous semantics. */
-static char *
-heredoc_expand (WORD_DESC *redirectee, enum r_instruction ri, size_t *lenp)
+       char *
+Bash::heredoc_expand (WORD_DESC *redirectee, enum r_instruction ri, size_t *lenp)
 {
   char *document;
   size_t dlen;
@@ -398,8 +398,8 @@ heredoc_expand (WORD_DESC *redirectee, enum r_instruction ri, size_t *lenp)
 
 /* Write HEREDOC (of length HDLEN) to FD, returning 0 on success and ERRNO on
    error. Don't handle interrupts. */
-static int
-heredoc_write (int fd, const char *heredoc, size_t herelen)
+       int
+Bash::heredoc_write (int fd, const char *heredoc, size_t herelen)
 {
   ssize_t nw;
   int e;
@@ -419,8 +419,8 @@ heredoc_write (int fd, const char *heredoc, size_t herelen)
 /* Create a temporary file or pipe holding the text of the here document
    pointed to by REDIRECTEE, and return a file descriptor open for reading
    to it. Return -1 on any error, and make sure errno is set appropriately. */
-static int
-here_document_to_fd (WORD_DESC *redirectee, enum r_instruction ri)
+       int
+Bash::here_document_to_fd (WORD_DESC *redirectee, enum r_instruction ri)
 {
   char *filename;
   int r, fd, fd2, herepipe[2];
@@ -593,29 +593,29 @@ use_tempfile:
 #define RF_DEVSTDERR	2
 #define RF_DEVSTDIN	3
 #define RF_DEVSTDOUT	4
-#define RF_DEVTCP	5
-#define RF_DEVUDP	6
+                   
+                   
 
 /* A list of pattern/value pairs for filenames that the redirection
    code handles specially. */
-static STRING_INT_ALIST _redir_special_filenames[] = {
-#if !defined (HAVE_DEV_FD)
-  { "/dev/fd/[0-9]*", RF_DEVFD },
-#endif
-#if !defined (HAVE_DEV_STDIN)
-  { "/dev/stderr", RF_DEVSTDERR },
-  { "/dev/stdin", RF_DEVSTDIN },
-  { "/dev/stdout", RF_DEVSTDOUT },
-#endif
-#if defined (NETWORK_REDIRECTIONS)
-  { (char *)"/dev/tcp/*/*", RF_DEVTCP },
-  { (char *)"/dev/udp/*/*", RF_DEVUDP },
-#endif
-  { (char *)NULL, -1 }
-};
+                                                      
+                          
+                                 
+      
+                             
+                                  
+                                
+                                  
+      
+                                  
+                                        
+                                        
+      
+                      
+  
 
-static int
-redir_special_open (int spec, char *filename, int flags, int mode, enum r_instruction ri)
+       int
+Bash::redir_special_open (int spec, char *filename, int flags, int mode, enum r_instruction ri)
 {
   int fd;
 #if !defined (HAVE_DEV_FD)
@@ -672,8 +672,8 @@ redir_special_open (int spec, char *filename, int flags, int mode, enum r_instru
 /* Open FILENAME with FLAGS in noclobber mode, hopefully avoiding most
    race conditions and avoiding the problem where the file is replaced
    between the stat(2) and open(2). */
-static int
-noclobber_open (const char *filename, int flags, int mode, enum r_instruction ri)
+       int
+Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruction ri)
 {
   int r, fd;
   struct stat finfo, finfo2;
@@ -721,8 +721,8 @@ noclobber_open (const char *filename, int flags, int mode, enum r_instruction ri
   return (NOCLOBBER_REDIRECT);
 }
 
-static int
-redir_open (char *filename, int flags, int mode, enum r_instruction ri)
+       int
+Bash::redir_open (char *filename, int flags, int mode, enum r_instruction ri)
 {
   int fd, r, e;
 
@@ -767,8 +767,8 @@ redir_open (char *filename, int flags, int mode, enum r_instruction ri)
   return fd;
 }
 
-static int
-undoablefd (int fd)
+       int
+Bash::undoablefd (int fd)
 {
   int clexec;
 
@@ -786,8 +786,8 @@ undoablefd (int fd)
    non-zero, then we set all file descriptors > 2 that we open to be
    close-on-exec. FNP, if non-null is a pointer to a location where the
    expanded filename is stored. The caller will free it. */
-static int
-do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
+       int
+Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 {
   WORD_DESC *redirectee;
   int redir_fd, fd, redirector, r, oflags, rflags, fdactive;
@@ -1292,8 +1292,8 @@ do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
    to fd 10 if we have a redirection like 0<&10).  If the value of fdbase
    puts the process over its fd limit, causing fcntl to fail, we try
    again with SHELL_FD_BASE.  Return 0 on success, -1 on error. */
-static int
-add_undo_redirect (int fd, enum r_instruction ri, int fdbase)
+       int
+Bash::add_undo_redirect (int fd, enum r_instruction ri, int fdbase)
 {
   int new_fd, clexec_flag, savefd_flag;
   REDIRECT *new_redirect, *closer, *dummy_redirect;
@@ -1379,8 +1379,8 @@ add_undo_redirect (int fd, enum r_instruction ri, int fdbase)
 
 /* Set up to close FD when we are finished with the current command
    and its redirections.  Return 0 on success, -1 on error. */
-static int
-add_undo_close_redirect (int fd)
+       int
+Bash::add_undo_close_redirect (int fd)
 {
   REDIRECT *closer;
   REDIRECTEE sd;
@@ -1395,8 +1395,8 @@ add_undo_close_redirect (int fd)
   return 0;
 }
 
-static int
-add_undo_fd_redirect (int sfd, int rfd)
+       int
+Bash::add_undo_fd_redirect (int sfd, int rfd)
 {
   REDIRECTEE rd, sd;
   REDIRECT *nr;
@@ -1411,8 +1411,8 @@ add_undo_fd_redirect (int sfd, int rfd)
   return 0;
 }
 
-static void
-add_exec_redirect (REDIRECT *dummy_redirect)
+       void
+Bash::add_exec_redirect (REDIRECT *dummy_redirect)
 {
   dummy_redirect->next = exec_redirection_undo_list;
   exec_redirection_undo_list = dummy_redirect;
@@ -1420,8 +1420,8 @@ add_exec_redirect (REDIRECT *dummy_redirect)
 
 /* Return 1 if the redirection specified by RI and REDIRECTOR alters the
    standard input. */
-static int
-stdin_redirection (enum r_instruction ri, int redirector)
+       int
+Bash::stdin_redirection (enum r_instruction ri, int redirector)
 {
   switch (ri)
     {
@@ -1455,7 +1455,7 @@ stdin_redirection (enum r_instruction ri, int redirector)
 /* Return non-zero if any of the redirections in REDIRS alter the standard
    input. */
 int
-stdin_redirects (REDIRECT *redirs)
+Bash::stdin_redirects (REDIRECT *redirs)
 {
   REDIRECT *rp;
   int n;
@@ -1466,8 +1466,8 @@ stdin_redirects (REDIRECT *redirs)
   return n;
 }
 /* bind_var_to_int handles array references */
-static int
-redir_varassign (REDIRECT *redir, int fd)
+       int
+Bash::redir_varassign (REDIRECT *redir, int fd)
 {
   WORD_DESC *w;
   SHELL_VAR *v;
@@ -1482,8 +1482,8 @@ redir_varassign (REDIRECT *redir, int fd)
 }
 
 /* Handles {array[ind]} for redirection words */
-static int
-redir_varvalue (REDIRECT *redir)
+       int
+Bash::redir_varvalue (REDIRECT *redir)
 {
   SHELL_VAR *v;
   char *val, *w;

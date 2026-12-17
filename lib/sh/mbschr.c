@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #ifdef HAVE_STDLIB_H
 #  include <stdlib.h>
@@ -27,8 +27,8 @@
 #include "bashansi.h"
 #include "shmbutil.h"
 
-extern int locale_mb_cur_max;
-extern int locale_utf8locale;
+                            ;
+                            ;
 
 #undef mbschr
 
@@ -39,7 +39,7 @@ extern char *utf8_mbschr (const char *, int);	/* XXX */
    legacy strchr() might return the wrong value. */
 
 char *
-mbschr (const char *s, int c)
+Bash::mbschr (const char *s, int c)
 {
 #if HANDLE_MULTIBYTE
   char *pos;

@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include <stdio.h>
 
@@ -49,50 +49,50 @@
 extern int printf (const char *, ...);	/* Yuck.  Double yuck. */
 #endif
 
-static int indentation;
-static int indentation_amount = 4;
+                       
+                                  
 
-typedef void PFUNC (const char *, ...);
+                                       
 
-static void cprintf (const char *, ...)  __attribute__((__format__ (printf, 1, 2)));
-static void xprintf (const char *, ...)  __attribute__((__format__ (printf, 1, 2)));
+                                                                                    
+                                                                                    
 
-static void uw_reset_locals (void *);
+                                     
 
-static void newline (char *);
-static void indent (int);
-static void semicolon (void);
-static void the_printed_command_resize (size_t);
+                             
+                         
+                             
+                                                
 
-static void make_command_string_internal (COMMAND *);
-static void _print_word_list (WORD_LIST *, char *, PFUNC *);
-static void command_print_word_list (WORD_LIST *, char *);
-static void print_case_clauses (PATTERN_LIST *);
-static void print_redirection_list (REDIRECT *);
-static void print_redirection (REDIRECT *);
-static void print_heredoc_header (REDIRECT *);
-static void print_heredoc_body (REDIRECT *);
-static void print_heredocs (REDIRECT *);
-static void print_heredoc_bodies (REDIRECT *);
-static void print_deferred_heredocs (const char *);
+                                                     
+                                                            
+                                                          
+                                                
+                                                
+                                           
+                                              
+                                            
+                                        
+                                              
+                                                   
 
-static void print_for_command (FOR_COM *);
+                                          
 #if defined (ARITH_FOR_COMMAND)
-static void print_arith_for_command (ARITH_FOR_COM *);
+                                                      
 #endif
 #if defined (SELECT_COMMAND)
-static void print_select_command (SELECT_COM *);
+                                                
 #endif
-static void print_group_command (GROUP_COM *);
-static void print_case_command (CASE_COM *);
-static void print_while_command (WHILE_COM *);
-static void print_until_command (WHILE_COM *);
-static void print_until_or_while (WHILE_COM *, char *);
-static void print_if_command (IF_COM *);
+                                              
+                                            
+                                              
+                                              
+                                                       
+                                        
 #if defined (COND_COMMAND)
-static void print_cond_node (COND_COM *);
+                                         
 #endif
-static void print_function_def (FUNCTION_DEF *);
+                                                
 
 #ifdef DEBUG
 void debug_print_word_list (char *, WORD_LIST *, char *);
@@ -102,12 +102,12 @@ void debug_print_cond_command (COND_COM *);
 #define PRINTED_COMMAND_INITIAL_SIZE 64
 #define PRINTED_COMMAND_GROW_SIZE 128
 
-char *the_printed_command = (char *)NULL;
-size_t the_printed_command_size = 0;
-int command_string_index = 0;
+                                         
+                                    
+                             
 
-int xtrace_fd = -1;
-FILE *xtrace_fp = 0;
+                   
+                    
 
 #define CHECK_XTRACE_FP	xtrace_fp = (xtrace_fp ? xtrace_fp : stderr)
 
@@ -121,24 +121,24 @@ FILE *xtrace_fp = 0;
   } while (0)
 
 /* Non-zero means the stuff being printed is inside of a function def. */
-static int inside_function_def;
-static int skip_this_indent;
-static int was_heredoc;
-static int printing_connection;
-static int printing_comsub;
-static REDIRECT *deferred_heredocs;
+                               
+                            
+                       
+                               
+                           
+                                   
 
 /* The depth of the group commands that we are currently printing.  This
    includes the group command that is a function body. */
-static int group_command_nesting;
+                                 
 
 /* A buffer to indicate the indirection level (PS4) when set -x is enabled. */
-static char *indirection_string = 0;
-static size_t indirection_stringsiz = 0;
+                                    
+                                        
 
 /* Print COMMAND (a command tree) on standard output. */
 void
-print_command (COMMAND *command)
+Bash::print_command (COMMAND *command)
 {
   command_string_index = 0;
   printf ("%s", make_command_string (command));
@@ -149,7 +149,7 @@ print_command (COMMAND *command)
    not consed, so you have to do that yourself if you want it to
    remain around. */
 char *
-make_command_string (COMMAND *command)
+Bash::make_command_string (COMMAND *command)
 {
   command_string_index = was_heredoc = 0;
   deferred_heredocs = 0;
@@ -161,7 +161,7 @@ make_command_string (COMMAND *command)
    back into an external representation without turning newlines into `;'.
    Placeholder for other changes, if any are necessary. */
 char *
-print_comsub (COMMAND *command)
+Bash::print_comsub (COMMAND *command)
 {
   char *ret;
 
@@ -172,8 +172,8 @@ print_comsub (COMMAND *command)
 }
 
 /* The internal function.  This is the real workhorse. */
-static void
-make_command_string_internal (COMMAND *command)
+       void
+Bash::make_command_string_internal (COMMAND *command)
 {
   char s[3];
 
@@ -376,23 +376,23 @@ make_command_string_internal (COMMAND *command)
     }
 }
 
-static void
-_print_word_list (WORD_LIST *list, char *separator, PFUNC *pfunc)
+       void
+Bash::_print_word_list (WORD_LIST *list, char *separator, PFUNC pfunc)
 {
   WORD_LIST *w;
 
   for (w = list; w; w = w->next)
-    (*pfunc) ("%s%s", w->word->word, w->next ? separator : "");
+    (this->*pfunc) ("%s%s", w->word->word, w->next ? separator : "");
 }
 
 void
-print_word_list (WORD_LIST *list, char *separator)
+Bash::print_word_list (WORD_LIST *list, char *separator)
 {
-  _print_word_list (list, separator, xprintf);
+  _print_word_list (list, separator, &Bash::xprintf);
 }
 
 void
-xtrace_set (int fd, FILE *fp)
+Bash::xtrace_set (int fd, FILE *fp)
 {
   if (fd >= 0 && sh_validfd (fd) == 0)
     {
@@ -412,13 +412,13 @@ xtrace_set (int fd, FILE *fp)
 }
 
 void
-xtrace_init (void)
+Bash::xtrace_init (void)
 {
   xtrace_set (-1, stderr);
 }
 
 void
-xtrace_reset (void)
+Bash::xtrace_reset (void)
 {
   if (xtrace_fd >= 0 && xtrace_fp)
     {
@@ -433,7 +433,7 @@ xtrace_reset (void)
 }
 
 void
-xtrace_fdchk (int fd)
+Bash::xtrace_fdchk (int fd)
 {
   if (fd == xtrace_fd)
     xtrace_reset ();
@@ -442,7 +442,7 @@ xtrace_fdchk (int fd)
 /* Return a string denoting what our indirection level is. */
 
 char *
-indirection_level_string (void)
+Bash::indirection_level_string (void)
 {
    int i, j;
   char *ps4;
@@ -511,7 +511,7 @@ indirection_level_string (void)
 }
 
 void
-xtrace_print_assignment (char *name, char *value, int assign_list, int xflags)
+Bash::xtrace_print_assignment (char *name, char *value, int assign_list, int xflags)
 {
   char *nval;
 
@@ -546,7 +546,7 @@ xtrace_print_assignment (char *name, char *value, int assign_list, int xflags)
    quoting the words because they haven't been expanded yet.  XTFLAGS&1 means to
    print $PS4; XTFLAGS&2 means to suppress quoting the words in LIST. */
 void
-xtrace_print_word_list (WORD_LIST *list, int xtflags)
+Bash::xtrace_print_word_list (WORD_LIST *list, int xtflags)
 {
   WORD_LIST *w;
   char *t, *x;
@@ -582,8 +582,8 @@ xtrace_print_word_list (WORD_LIST *list, int xtflags)
   fflush (xtrace_fp);
 }
 
-static void
-command_print_word_list (WORD_LIST *list, char *separator)
+       void
+Bash::command_print_word_list (WORD_LIST *list, char *separator)
 {
   WORD_LIST *nlist;
 
@@ -591,22 +591,22 @@ command_print_word_list (WORD_LIST *list, char *separator)
   if (pretty_print_mode)
     {
       nlist = list ? dequote_list (list) : list;
-      _print_word_list (nlist, separator, cprintf);
+      _print_word_list (nlist, separator, &Bash::cprintf);
       /* we're just pretty-printing, so this can be destructive */
     }
   else
-    _print_word_list (list, separator, cprintf);
+    _print_word_list (list, separator, &Bash::cprintf);
 }
 
 void
-print_for_command_head (FOR_COM *for_command)
+Bash::print_for_command_head (FOR_COM *for_command)
 {
   cprintf ("for %s in ", for_command->name->word);
   command_print_word_list (for_command->map_list, (char *)" ");
 }
 
 void
-xtrace_print_for_command_head (FOR_COM *for_command)
+Bash::xtrace_print_for_command_head (FOR_COM *for_command)
 {
   CHECK_XTRACE_FP;
   fprintf (xtrace_fp, "%s", indirection_level_string ());
@@ -614,8 +614,8 @@ xtrace_print_for_command_head (FOR_COM *for_command)
   xtrace_print_word_list (for_command->map_list, 2);
 }
 
-static void
-print_for_command (FOR_COM *for_command)
+       void
+Bash::print_for_command (FOR_COM *for_command)
 {
   print_for_command_head (for_command);
   cprintf (";");
@@ -631,8 +631,8 @@ print_for_command (FOR_COM *for_command)
 }
 
 #if defined (ARITH_FOR_COMMAND)
-static void
-print_arith_for_command (ARITH_FOR_COM *arith_for_command)
+       void
+Bash::print_arith_for_command (ARITH_FOR_COM *arith_for_command)
 {
   cprintf ("for ((");
   command_print_word_list (arith_for_command->init, (char *)" ");
@@ -653,7 +653,7 @@ print_arith_for_command (ARITH_FOR_COM *arith_for_command)
 
 #if defined (SELECT_COMMAND)
 void
-print_select_command_head (SELECT_COM *select_command)
+Bash::print_select_command_head (SELECT_COM *select_command)
 {
   WORD_DESC *w;
 
@@ -665,7 +665,7 @@ print_select_command_head (SELECT_COM *select_command)
 }
 
 void
-xtrace_print_select_command_head (SELECT_COM *select_command)
+Bash::xtrace_print_select_command_head (SELECT_COM *select_command)
 {
   CHECK_XTRACE_FP;
   fprintf (xtrace_fp, "%s", indirection_level_string ());
@@ -673,8 +673,8 @@ xtrace_print_select_command_head (SELECT_COM *select_command)
   xtrace_print_word_list (select_command->map_list, 2);
 }
 
-static void
-print_select_command (SELECT_COM *select_command)
+       void
+Bash::print_select_command (SELECT_COM *select_command)
 {
   print_select_command_head (select_command);
 
@@ -689,8 +689,8 @@ print_select_command (SELECT_COM *select_command)
 }
 #endif /* SELECT_COMMAND */
 
-static void
-print_group_command (GROUP_COM *group_command)
+       void
+Bash::print_group_command (GROUP_COM *group_command)
 {
   group_command_nesting++;
   cprintf ("{ ");
@@ -728,7 +728,7 @@ print_group_command (GROUP_COM *group_command)
 }
 
 void
-print_case_command_head (CASE_COM *case_command)
+Bash::print_case_command_head (CASE_COM *case_command)
 {
   WORD_DESC *w;
 
@@ -739,15 +739,15 @@ print_case_command_head (CASE_COM *case_command)
 }
 
 void
-xtrace_print_case_command_head (CASE_COM *case_command)
+Bash::xtrace_print_case_command_head (CASE_COM *case_command)
 {
   CHECK_XTRACE_FP;
   fprintf (xtrace_fp, "%s", indirection_level_string ());
   fprintf (xtrace_fp, "case %s in\n", case_command->word->word);
 }
 
-static void
-print_case_command (CASE_COM *case_command)
+       void
+Bash::print_case_command (CASE_COM *case_command)
 {
   print_case_command_head (case_command);
 
@@ -756,8 +756,8 @@ print_case_command (CASE_COM *case_command)
   newline ((char *)"esac");
 }
 
-static void
-print_case_clauses (PATTERN_LIST *clauses)
+       void
+Bash::print_case_clauses (PATTERN_LIST *clauses)
 {
   int first = 1;
 
@@ -796,20 +796,20 @@ print_case_clauses (PATTERN_LIST *clauses)
   indentation -= indentation_amount;
 }
 
-static void
-print_while_command (WHILE_COM *while_command)
+       void
+Bash::print_while_command (WHILE_COM *while_command)
 {
   print_until_or_while (while_command, (char *)"while");
 }
 
-static void
-print_until_command (WHILE_COM *while_command)
+       void
+Bash::print_until_command (WHILE_COM *while_command)
 {
   print_until_or_while (while_command, (char *)"until");
 }
 
-static void
-print_until_or_while (WHILE_COM *while_command, char *which)
+       void
+Bash::print_until_or_while (WHILE_COM *while_command, char *which)
 {
   cprintf ("%s ", which);
   skip_this_indent++;
@@ -832,8 +832,8 @@ print_until_or_while (WHILE_COM *while_command, char *which)
   newline ((char *)"done");
 }
 
-static void
-print_if_command (IF_COM *if_command)
+       void
+Bash::print_if_command (IF_COM *if_command)
 {
   cprintf ("if ");
   skip_this_indent++;
@@ -868,7 +868,7 @@ print_if_command (IF_COM *if_command)
 
 #if defined (DPAREN_ARITHMETIC) || defined (ARITH_FOR_COMMAND)
 void
-print_arith_command (WORD_LIST *arith_cmd_list)
+Bash::print_arith_command (WORD_LIST *arith_cmd_list)
 {
   cprintf ("((");
   command_print_word_list (arith_cmd_list, (char *)" ");
@@ -877,8 +877,8 @@ print_arith_command (WORD_LIST *arith_cmd_list)
 #endif
 
 #if defined (COND_COMMAND)
-static void
-print_cond_node (COND_COM *cond)
+       void
+Bash::print_cond_node (COND_COM *cond)
 {
   if (cond->flags & CMD_INVERT_RETURN)
     cprintf ("! ");
@@ -922,7 +922,7 @@ print_cond_node (COND_COM *cond)
 }
 
 void
-print_cond_command (COND_COM *cond)
+Bash::print_cond_command (COND_COM *cond)
 {
   cprintf ("[[ ");
   print_cond_node (cond);
@@ -953,7 +953,7 @@ debug_print_cond_command (COND_COM *cond)
 #endif
 
 void
-xtrace_print_cond_term (int type, int invert, WORD_DESC *op, char *arg1, char *arg2)
+Bash::xtrace_print_cond_term (int type, int invert, WORD_DESC *op, char *arg1, char *arg2)
 {
   CHECK_XTRACE_FP;
   command_string_index = 0;
@@ -983,7 +983,7 @@ xtrace_print_cond_term (int type, int invert, WORD_DESC *op, char *arg1, char *a
 #if defined (DPAREN_ARITHMETIC) || defined (ARITH_FOR_COMMAND)
 /* A function to print the words of an arithmetic command when set -x is on. */
 void
-xtrace_print_arith_cmd (WORD_LIST *list)
+Bash::xtrace_print_arith_cmd (WORD_LIST *list)
 {
   WORD_LIST *w;
 
@@ -999,7 +999,7 @@ xtrace_print_arith_cmd (WORD_LIST *list)
 #endif
 
 void
-print_simple_command (SIMPLE_COM *simple_command)
+Bash::print_simple_command (SIMPLE_COM *simple_command)
 {
   if (simple_command->words)
     command_print_word_list (simple_command->words, (char *)" ");
@@ -1014,8 +1014,8 @@ print_simple_command (SIMPLE_COM *simple_command)
     }
 }
 
-static void
-print_heredocs (REDIRECT *heredocs)
+       void
+Bash::print_heredocs (REDIRECT *heredocs)
 {
   REDIRECT *hdtail;
 
@@ -1028,8 +1028,8 @@ print_heredocs (REDIRECT *heredocs)
   was_heredoc = 1;
 }
 
-static void
-print_heredoc_bodies (REDIRECT *heredocs)
+       void
+Bash::print_heredoc_bodies (REDIRECT *heredocs)
 {
   REDIRECT *hdtail;
 
@@ -1049,8 +1049,8 @@ print_heredoc_bodies (REDIRECT *heredocs)
    and print the connector and the bodies here. We don't print the connector
    if it's a `;', but we use it to note not to print an extra space after the
    last heredoc body and newline. */
-static void
-print_deferred_heredocs (const char *cstring)
+       void
+Bash::print_deferred_heredocs (const char *cstring)
 {
   /* We now print the heredoc headers in print_redirection_list */
   if (cstring && cstring[0] && (cstring[0] != ';' || cstring[1]))
@@ -1066,8 +1066,8 @@ print_deferred_heredocs (const char *cstring)
   deferred_heredocs = (REDIRECT *)NULL;
 }
       
-static void
-print_redirection_list (REDIRECT *redirects)
+       void
+Bash::print_redirection_list (REDIRECT *redirects)
 {
   REDIRECT *heredocs, *hdtail, *newredir;
 
@@ -1114,8 +1114,8 @@ print_redirection_list (REDIRECT *redirects)
     }
 }
 
-static void
-print_heredoc_header (REDIRECT *redirect)
+       void
+Bash::print_heredoc_header (REDIRECT *redirect)
 {
   int kill_leading;
   char *x;
@@ -1139,15 +1139,15 @@ print_heredoc_header (REDIRECT *redirect)
     cprintf ("<<%s%s", kill_leading ? "-" : "", redirect->here_doc_eof);
 }
 
-static void
-print_heredoc_body (REDIRECT *redirect)
+       void
+Bash::print_heredoc_body (REDIRECT *redirect)
 {
   /* Here doc body */
   cprintf ("%s%s", redirect->redirectee.filename->word, redirect->here_doc_eof);
 }
 
-static void
-print_redirection (REDIRECT *redirect)
+       void
+Bash::print_redirection (REDIRECT *redirect)
 {
   int redirector, redir_fd;
   WORD_DESC *redirectee, *redir_word;
@@ -1309,8 +1309,8 @@ print_redirection (REDIRECT *redirect)
     }
 }
 
-static void
-uw_reset_locals (void *ignore)
+       void
+Bash::uw_reset_locals (void *ignore)
 {
   inside_function_def = 0;
   indentation = 0;
@@ -1319,8 +1319,8 @@ uw_reset_locals (void *ignore)
   printing_comsub = 0;
 }
 
-static void
-print_function_def (FUNCTION_DEF *func)
+       void
+Bash::print_function_def (FUNCTION_DEF *func)
 {
   COMMAND *cmdcopy;
   REDIRECT *func_redirects;
@@ -1351,7 +1351,7 @@ print_function_def (FUNCTION_DEF *func)
     cprintf ("%s () \n", w->word);
 
   begin_unwind_frame ((char *)"function-def");
-  add_unwind_protect (uw_reset_locals, 0);
+  add_unwind_protect (&Bash::uw_reset_locals, 0);
 
   indent (indentation);
   cprintf ("{ \n");	/* } */
@@ -1397,7 +1397,7 @@ print_function_def (FUNCTION_DEF *func)
    flags&FUNC_EXTERNAL means convert from internal to external form
   */
 char *
-named_function_string (char *name, COMMAND *command, int flags)
+Bash::named_function_string (char *name, COMMAND *command, int flags)
 {
   char *result;
   int old_indent, old_amount;
@@ -1491,8 +1491,8 @@ named_function_string (char *name, COMMAND *command, int flags)
   return (result);
 }
 
-static void
-newline (char *string)
+       void
+Bash::newline (char *string)
 {
   cprintf ("\n");
   indent (indentation);
@@ -1500,11 +1500,11 @@ newline (char *string)
     cprintf ("%s", string);
 }
 
-static char *indentation_string;
-static size_t indentation_size;
+                                
+                               
 
-static void
-indent (int amount)
+       void
+Bash::indent (int amount)
 {
    int i;
 
@@ -1516,8 +1516,8 @@ indent (int amount)
   cprintf ("%s", indentation_string);
 }
 
-static void
-semicolon (void)
+       void
+Bash::semicolon (void)
 {
   if ((command_string_index > 0 &&
 	the_printed_command[command_string_index - 1] == '\n') ||
@@ -1529,8 +1529,8 @@ semicolon (void)
 }
 
 /* How to make the string. */
-static void
-cprintf (const char *control, ...)
+       void
+Bash::cprintf (const char *control, ...)
 {
   const char *s;
   char char_arg[2], *argp, intbuf[INT_STRLEN_BOUND (unsigned int) + 1];
@@ -1614,8 +1614,8 @@ cprintf (const char *control, ...)
 
 /* Ensure that there is enough space to stuff LENGTH characters into
    THE_PRINTED_COMMAND. */
-static void
-the_printed_command_resize (size_t length)
+       void
+Bash::the_printed_command_resize (size_t length)
 {
   if (the_printed_command == 0)
     {
@@ -1636,8 +1636,8 @@ the_printed_command_resize (size_t length)
     }
 }
 
-static void
-xprintf (const char *format, ...)
+       void
+Bash::xprintf (const char *format, ...)
 {
   va_list args;
 

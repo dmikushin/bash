@@ -63,7 +63,7 @@ Exit Status:
 Returns success unless a SIGSPEC is invalid or an invalid option is given.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -82,8 +82,8 @@ $END
 #include "common.h"
 #include "bashgetopt.h"
 
-static void showtrap (int, int);
-static int display_traps (WORD_LIST *, int);
+                                
+                                            
 
 /* The trap command:
 
@@ -110,7 +110,7 @@ static int display_traps (WORD_LIST *, int);
 #define DISP_ACTIONONLY	4
 
 int
-trap_builtin (WORD_LIST *list)
+Bash::trap_builtin (WORD_LIST *list)
 {
   int list_signal_names, result, opt, dflags;
 
@@ -242,12 +242,12 @@ trap_builtin (WORD_LIST *list)
 			   use `trap' to restore the default disposition or
 			   set a trap command. */
 			if (interactive)
-			  set_signal_handler (SIGINT, sigint_sighandler);
+			  set_signal_handler (SIGINT, bash_tramp_sigint);
 			/* special cases for interactive == 0 */
 			else if (interactive_shell && (sourcelevel||running_trap||parse_and_execute_level))
-			  set_signal_handler (SIGINT, sigint_sighandler);
+			  set_signal_handler (SIGINT, bash_tramp_sigint);
 			else
-			  set_signal_handler (SIGINT, termsig_sighandler);
+			  set_signal_handler (SIGINT, bash_tramp_termsig);
 			break;
 
 		      case SIGQUIT:
@@ -255,7 +255,7 @@ trap_builtin (WORD_LIST *list)
 			   that is running asynchronously and has ignored
 			   SIGQUIT to reset it to the default. POSIX interp 751. */
 			if (posixly_correct && signal_is_async_ignored (SIGQUIT))
-			  set_signal_handler (SIGQUIT, termsig_sighandler);
+			  set_signal_handler (SIGQUIT, bash_tramp_termsig);
 			else
 			  set_signal_handler (SIGQUIT, SIG_IGN);
 			break;
@@ -278,8 +278,8 @@ trap_builtin (WORD_LIST *list)
   return (result);
 }
 
-static void
-showtrap (int i, int show_default)
+       void
+Bash::showtrap (int i, int show_default)
 {
   char *t, *p, *sn;
   int free_t;
@@ -324,8 +324,8 @@ showtrap (int i, int show_default)
 #define DISP_ACTIONONLY 4
 
 
-static int
-display_traps (WORD_LIST *list, int flags)
+       int
+Bash::display_traps (WORD_LIST *list, int flags)
 {
   int result, i, show_all;
 

@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if defined (ALIAS)
 
@@ -45,23 +45,23 @@
 
 #define ALIAS_HASH_BUCKETS	64	/* must be power of two */
 
-typedef int sh_alias_map_func_t (alias_t *);
+                                            
 
-static void free_alias_data (PTR_T);
-static alias_t **map_over_aliases (sh_alias_map_func_t *);
-static void sort_aliases (alias_t **);
-static int qsort_alias_compare (alias_t **, alias_t **);
+                                    
+                                                          
+                                      
+                                                        
 
 
 /* Non-zero means expand all words on the line.  Otherwise, expand
    after first expansion if the expansion ends in a space. */
-int alias_expand_all = 0;
+                         
 
 /* The list of aliases that we have. */
-HASH_TABLE *aliases = (HASH_TABLE *)NULL;
+                                         
 
 void
-initialize_aliases (void)
+Bash::initialize_aliases (void)
 {
   if (aliases == 0)
     aliases = hash_create (ALIAS_HASH_BUCKETS);
@@ -70,7 +70,7 @@ initialize_aliases (void)
 /* Scan the list of aliases looking for one with NAME.  Return NULL
    if the alias doesn't exist, else a pointer to the alias_t. */
 alias_t *
-find_alias (const char *name)
+Bash::find_alias (const char *name)
 {
   BUCKET_CONTENTS *al;
 
@@ -83,7 +83,7 @@ find_alias (const char *name)
 
 /* Return the value of the alias for NAME, or NULL if there is none. */
 char *
-get_alias_value (const char *name)
+Bash::get_alias_value (const char *name)
 {
   alias_t *alias;
 
@@ -97,7 +97,7 @@ get_alias_value (const char *name)
 /* Make a new alias from NAME and VALUE.  If NAME can be found,
    then replace its value. */
 void
-add_alias (const char *name, const char *value)
+Bash::add_alias (const char *name, const char *value)
 {
   BUCKET_CONTENTS *elt;
   alias_t *temp;
@@ -143,8 +143,8 @@ add_alias (const char *name, const char *value)
 }
 
 /* Delete a single alias structure. */
-static void
-free_alias_data (PTR_T data)
+       void
+Bash::free_alias_data (PTR_T data)
 {
    alias_t *a;
 
@@ -162,7 +162,7 @@ free_alias_data (PTR_T data)
    the number of aliases left in the table, or -1 if the alias didn't
    exist. */
 int
-remove_alias (const char *name)
+Bash::remove_alias (const char *name)
 {
   BUCKET_CONTENTS *elt;
 
@@ -182,20 +182,20 @@ remove_alias (const char *name)
 
 /* Delete all aliases. */
 void
-delete_all_aliases (void)
+Bash::delete_all_aliases (void)
 {
   if (aliases == 0)
     return;
 
-  hash_flush (aliases, free_alias_data);
+  hash_flush (aliases, &Bash::free_alias_data);
   hash_dispose (aliases);
   aliases = (HASH_TABLE *)NULL;
 }
 
 /* Return an array of aliases that satisfy the conditions tested by FUNCTION.
    If FUNCTION is NULL, return all aliases. */
-static alias_t **
-map_over_aliases (sh_alias_map_func_t *function)
+       alias_t **
+Bash::map_over_aliases (sh_alias_map_func_t function)
 {
    int i;
   BUCKET_CONTENTS *tlist;
@@ -213,7 +213,7 @@ map_over_aliases (sh_alias_map_func_t *function)
 	{
 	  alias = (alias_t *)tlist->data;
 
-	  if (!function || (*function) (alias))
+	  if (!function || (this->*function) (alias))
 	    {
 	      list[list_index++] = alias;
 	      list[list_index] = (alias_t *)NULL;
@@ -223,7 +223,7 @@ map_over_aliases (sh_alias_map_func_t *function)
   return (list);
 }
 
-static int
+       int
 qsort_alias_compare (alias_t **as1, alias_t **as2)
 {
   int result;
@@ -234,29 +234,29 @@ qsort_alias_compare (alias_t **as1, alias_t **as2)
   return (result);
 }
 
-static void
-sort_aliases (alias_t **array)
+       void
+Bash::sort_aliases (alias_t **array)
 {
   qsort (array, strvec_len ((char **)array), sizeof (alias_t *), (QSFUNC *)qsort_alias_compare);
 }
 
 /* Return a sorted list of all defined aliases */
 alias_t **
-all_aliases (void)
+Bash::all_aliases (void)
 {
   alias_t **list;
 
   if (aliases == 0 || HASH_ENTRIES (aliases) == 0)
     return ((alias_t **)NULL);
 
-  list = map_over_aliases ((sh_alias_map_func_t *)NULL);
+  list = map_over_aliases ((sh_alias_map_func_t )NULL);
   if (list)
     sort_aliases (list);
   return (list);
 }
 
 char *
-alias_expand_word (const char *s)
+Bash::alias_expand_word (const char *s)
 {
   alias_t *r;
 

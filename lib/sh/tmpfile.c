@@ -20,7 +20,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <bashtypes.h>
 #include <posixstat.h>
@@ -56,20 +56,20 @@ extern int errno;
 #define random() rand()
 #endif
 
-extern pid_t dollar_dollar_pid;
+                              ;
 
-static int tmpunlink (const char *);
+                                    
 
-static char *get_sys_tmpdir (void);
-static char *get_tmpdir (int);
+                                   
+                              
 
-static char *sys_tmpdir = (char *)NULL;
-static int ntmpfiles;
-static int tmpnamelen = -1;
-static unsigned long filenum = 1L;
+                                       
+                     
+                           
+                                  
 
-static char *
-get_sys_tmpdir (void)
+       char *
+Bash::get_sys_tmpdir (void)
 {
   if (sys_tmpdir)
     return sys_tmpdir;
@@ -97,8 +97,8 @@ get_sys_tmpdir (void)
   return sys_tmpdir;
 }
 
-static char *
-get_tmpdir (int flags)
+       char *
+Bash::get_tmpdir (int flags)
 {
   char *tdir;
 
@@ -119,8 +119,8 @@ get_tmpdir (int flags)
   return tdir;
 }
 
-static void
-sh_seedrand (void)
+       void
+Bash::sh_seedrand (void)
 {
 #if HAVE_RANDOM
   int d;
@@ -136,8 +136,8 @@ sh_seedrand (void)
 #endif
 }
 
-static int
-tmpunlink (const char *fn)
+       int
+Bash::tmpunlink (const char *fn)
 {
   int r;
 
@@ -146,7 +146,7 @@ tmpunlink (const char *fn)
 }
 
 char *
-sh_mktmpname (const char *nameroot, int flags)
+Bash::sh_mktmpname (const char *nameroot, int flags)
 {
   char *filename, *tdir;
   const char *lroot;
@@ -208,7 +208,7 @@ sh_mktmpname (const char *nameroot, int flags)
 }
 
 int
-sh_mktmpfd (const char *nameroot, int flags, char **namep)
+Bash::sh_mktmpfd (const char *nameroot, int flags, char **namep)
 {
   char *filename, *tdir;
   const char *lroot;
@@ -291,7 +291,7 @@ sh_mktmpfd (const char *nameroot, int flags, char **namep)
 }
 
 FILE *
-sh_mktmpfp (const char *nameroot, int flags, char **namep)
+Bash::sh_mktmpfp (const char *nameroot, int flags, char **namep)
 {
   int fd;
   FILE *fp;
@@ -306,7 +306,7 @@ sh_mktmpfp (const char *nameroot, int flags, char **namep)
 }
 
 char *
-sh_mktmpdir (const char *nameroot, int flags)
+Bash::sh_mktmpdir (const char *nameroot, int flags)
 {
   char *filename;
   int fd;

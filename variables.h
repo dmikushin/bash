@@ -1,3 +1,4 @@
+class Bash;
 /* variables.h -- data structures for shell variables. */
 
 /* Copyright (C) 1987-2025 Free Software Foundation, Inc.
@@ -62,8 +63,8 @@ typedef struct var_context {
 
 /* What a shell variable looks like. */
 
-typedef struct variable *sh_var_value_func_t (struct variable *);
-typedef struct variable *sh_var_assign_func_t (struct variable *, char *, arrayind_t, char *);
+typedef struct variable * (Bash::*sh_var_value_func_t)(struct variable *);
+typedef struct variable * (Bash::*sh_var_assign_func_t)(struct variable *, char *, arrayind_t, char *);
 
 /* For the future */
 union _value {
@@ -84,10 +85,10 @@ typedef struct variable {
   char *name;			/* Symbol that the user types. */
   char *value;			/* Value that is returned. */
   char *exportstr;		/* String for the environment. */
-  sh_var_value_func_t *dynamic_value;	/* Function called to return a `dynamic'
+  sh_var_value_func_t dynamic_value;	/* Function called to return a `dynamic'
 				   value for a variable, like $SECONDS
 				   or $RANDOM. */
-  sh_var_assign_func_t *assign_func; /* Function called when this `special
+  sh_var_assign_func_t assign_func; /* Function called when this `special
 				   variable' is assigned a value in
 				   bind_variable. */
   int attributes;		/* export, readonly, array, invisible... */
@@ -244,7 +245,7 @@ extern SHELL_VAR nameref_invalid_value;
   ((readonly_p (v) && (f&ASS_FORCE) == 0) || noassign_p (v))
 	
 /* Stuff for hacking variables. */
-typedef int sh_var_map_func_t (SHELL_VAR *);
+typedef int (Bash::*sh_var_map_func_t)(SHELL_VAR *);
 
 /* Where we keep the variables and functions */
 extern VAR_CONTEXT *global_variables;
@@ -307,8 +308,8 @@ extern SHELL_VAR *bind_function (const char *, COMMAND *);
 
 extern void bind_function_def (const char *, FUNCTION_DEF *, int);
 
-extern SHELL_VAR **map_over (sh_var_map_func_t *, VAR_CONTEXT *);
-SHELL_VAR **map_over_funcs (sh_var_map_func_t *);
+extern SHELL_VAR **map_over (sh_var_map_func_t , VAR_CONTEXT *);
+SHELL_VAR **map_over_funcs (sh_var_map_func_t );
      
 extern SHELL_VAR **all_shell_variables (void);
 extern SHELL_VAR **all_shell_functions (void);

@@ -1,3 +1,4 @@
+class Bash;
 /* builtins.h -- What a builtin looks like, and where to find them. */
 
 /* Copyright (C) 1987-2021 Free Software Foundation, Inc.
@@ -50,7 +51,7 @@
 /* The thing that we build the array of builtins out of. */
 struct builtin {
   char *name;			/* The name that the user types. */
-  sh_builtin_func_t *function;	/* The address of the invoked function. */
+  sh_builtin_func_t function;	/* The address of the invoked function. */
   int flags;			/* One of the #defines above. */
   char * const *long_doc;	/* NULL terminated array of strings. */
   const char *short_doc;	/* Short version of documentation. */

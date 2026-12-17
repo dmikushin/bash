@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
@@ -48,7 +48,7 @@
    quote CTLESC and CTLNUL with CTLESC.  If (FLAGS&4) is non-zero, we want
    to remove the backslash before any unrecognized escape sequence. */
 char *
-ansicstr (const char *string, size_t len, int flags, int *sawc, size_t *rlen)
+Bash::ansicstr (const char *string, size_t len, int flags, int *sawc, size_t *rlen)
 {
   int c, temp;
   char *ret, *r;
@@ -227,7 +227,7 @@ ansicstr (const char *string, size_t len, int flags, int *sawc, size_t *rlen)
 /* Take a string STR, possibly containing non-printing characters, and turn it
    into a $'...' ANSI-C style quoted string.  Returns a new string. */
 char *
-ansic_quote (const char *str, int flags, int *rlen)
+Bash::ansic_quote (const char *str, int flags, int *rlen)
 {
   char *r, *ret;
   const char  *s;
@@ -309,7 +309,7 @@ quote_end:
 
 #if defined (HANDLE_MULTIBYTE)
 int
-ansic_wshouldquote (const char *string)
+Bash::ansic_wshouldquote (const char *string)
 {
   const wchar_t *wcs;
   wchar_t wcc;
@@ -338,7 +338,7 @@ ansic_wshouldquote (const char *string)
 
 /* return 1 if we need to quote with $'...' because of non-printing chars. */
 int
-ansic_shouldquote (const char *string)
+Bash::ansic_shouldquote (const char *string)
 {
   const char *s;
   unsigned char c;
@@ -363,7 +363,7 @@ ansic_shouldquote (const char *string)
 /* $'...' ANSI-C expand the portion of STRING between START and END and
    return the result.  The result cannot be longer than the input string. */
 char *
-ansiexpand (const char *string, int start, int end, size_t *lenp)
+Bash::ansiexpand (const char *string, int start, int end, size_t *lenp)
 {
   char *temp, *t;
   int len;

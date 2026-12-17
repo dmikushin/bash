@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include "posixtime.h"
@@ -53,10 +53,10 @@ extern int errno;
 
 extern unsigned int falarm (unsigned int, unsigned int);
 
-static void shtimer_zero (sh_timer *);
+                                      
 
-static void
-shtimer_zero (sh_timer *t)
+       void
+Bash::shtimer_zero (sh_timer *t)
 {
   t->tmout.tv_sec = 0;
   t->tmout.tv_usec = 0;
@@ -73,7 +73,7 @@ shtimer_zero (sh_timer *t)
 }
 
 sh_timer *
-shtimer_alloc (void)
+Bash::shtimer_alloc (void)
 {
   sh_timer *t;
 
@@ -83,7 +83,7 @@ shtimer_alloc (void)
 }
 
 void
-shtimer_flush (sh_timer *t)
+Bash::shtimer_flush (sh_timer *t)
 {
   /* The caller can manage t->data arbitrarily as long as it frees and sets
      t->data to 0 before calling this function. Otherwise, we do what we can
@@ -93,14 +93,14 @@ shtimer_flush (sh_timer *t)
 }
 
 void
-shtimer_dispose (sh_timer *t)
+Bash::shtimer_dispose (sh_timer *t)
 {
   free (t);
 }
 
 /* We keep the timer as an offset into the future from the time it's set. */
 void
-shtimer_set (sh_timer *t, time_t sec, long usec)
+Bash::shtimer_set (sh_timer *t, time_t sec, long usec)
 {
   struct timeval now;
 
@@ -127,7 +127,7 @@ shtimer_set (sh_timer *t, time_t sec, long usec)
 }
 
 void
-shtimer_unset (sh_timer *t)
+Bash::shtimer_unset (sh_timer *t)
 {
   t->tmout.tv_sec = 0;
   t->tmout.tv_usec = 0;
@@ -147,20 +147,20 @@ shtimer_unset (sh_timer *t)
 }
 
 void
-shtimer_cleanup (sh_timer *t)
+Bash::shtimer_cleanup (sh_timer *t)
 {
   shtimer_unset (t);
 }
 
 void
-shtimer_clear (sh_timer *t)
+Bash::shtimer_clear (sh_timer *t)
 {
   shtimer_unset (t);
   shtimer_dispose (t);
 }
 
 int
-shtimer_chktimeout (sh_timer *t)
+Bash::shtimer_chktimeout (sh_timer *t)
 {
   struct timeval now;
   int r;
@@ -183,7 +183,7 @@ shtimer_chktimeout (sh_timer *t)
 
 #if defined (HAVE_SELECT) || defined (HAVE_PSELECT)
 int
-shtimer_select (sh_timer *t)
+Bash::shtimer_select (sh_timer *t)
 {
   int r, nfd;
   sigset_t blocked_sigs, prevmask;
@@ -260,7 +260,7 @@ shtimer_select (sh_timer *t)
 #endif /* !HAVE_TIMEVAL || !HAVE_SELECT */
 
 int
-shtimer_alrm (sh_timer *t)
+Bash::shtimer_alrm (sh_timer *t)
 {
   return 0;
 }

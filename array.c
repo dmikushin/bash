@@ -27,7 +27,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if defined (ARRAY_VARS)
 
@@ -61,9 +61,9 @@
 		ae->next = newp; \
 	} while (0)
 
-static char *array_to_string_internal (ARRAY_ELEMENT *, ARRAY_ELEMENT *, char *, int);
+                                                                                      
 
-static char *spacesep = (char *)" ";
+                                    
 
 #define IS_LASTREF(a)	(a->lastref)
 
@@ -78,7 +78,7 @@ static char *spacesep = (char *)" ";
 #define UNSET_LASTREF(a)	a->lastref = 0;
 
 ARRAY *
-array_create(void)
+Bash::array_create(void)
 {
 	ARRAY	*r;
 	ARRAY_ELEMENT	*head;
@@ -94,7 +94,7 @@ array_create(void)
 }
 
 void
-array_flush (ARRAY *a)
+Bash::array_flush (ARRAY *a)
 {
 	 ARRAY_ELEMENT *r, *r1;
 
@@ -112,7 +112,7 @@ array_flush (ARRAY *a)
 }
 
 void
-array_dispose(ARRAY *a)
+Bash::array_dispose(ARRAY *a)
 {
 	if (a == 0)
 		return;
@@ -122,7 +122,7 @@ array_dispose(ARRAY *a)
 }
 
 ARRAY *
-array_copy(ARRAY *a)
+Bash::array_copy(ARRAY *a)
 {
 	ARRAY	*a1;
 	ARRAY_ELEMENT	*ae, *newp;
@@ -146,7 +146,7 @@ array_copy(ARRAY *a)
  * S to E, inclusive.
  */
 ARRAY *
-array_slice(ARRAY *array, ARRAY_ELEMENT *s, ARRAY_ELEMENT *e)
+Bash::array_slice(ARRAY *array, ARRAY_ELEMENT *s, ARRAY_ELEMENT *e)
 {
 	ARRAY	*a;
 	ARRAY_ELEMENT *p, *n;
@@ -170,14 +170,14 @@ array_slice(ARRAY *array, ARRAY_ELEMENT *s, ARRAY_ELEMENT *e)
  * element as the argument.
  */
 void
-array_walk(ARRAY *a, sh_ae_map_func_t *func, void *udata)
+Bash::array_walk(ARRAY *a, sh_ae_map_func_t func, void *udata)
 {
 	 ARRAY_ELEMENT *ae;
 
 	if (a == 0 || array_empty(a))
 		return;
 	for (ae = element_forw(a->head); ae != a->head; ae = element_forw(ae))
-		if ((*func)(ae, udata) < 0)
+		if ((this->*func) (ae, udata) < 0)
 			return;
 }
 
@@ -190,7 +190,7 @@ array_walk(ARRAY *a, sh_ae_map_func_t *func, void *udata)
  * and returns NULL.
  */
 ARRAY_ELEMENT *
-array_shift(ARRAY *a, int n, int flags)
+Bash::array_shift(ARRAY *a, int n, int flags)
 {
 	 ARRAY_ELEMENT *ae, *ret;
 	 int i;
@@ -248,7 +248,7 @@ array_shift(ARRAY *a, int n, int flags)
  * shift.
  */
 int
-array_rshift (ARRAY *a, int n, char *s)
+Bash::array_rshift (ARRAY *a, int n, char *s)
 {
 	 ARRAY_ELEMENT	*ae, *newp;
 
@@ -281,19 +281,19 @@ array_rshift (ARRAY *a, int n, char *s)
 }
 
 ARRAY_ELEMENT *
-array_unshift_element(ARRAY *a)
+Bash::array_unshift_element(ARRAY *a)
 {
 	return (array_shift (a, 1, 0));
 }
 
 int
-array_shift_element(ARRAY *a, char *v)
+Bash::array_shift_element(ARRAY *a, char *v)
 {
 	return (array_rshift (a, 1, v));
 }
 
 ARRAY *
-array_quote(ARRAY *array)
+Bash::array_quote(ARRAY *array)
 {
 	ARRAY_ELEMENT	*a;
 	char	*t;
@@ -309,7 +309,7 @@ array_quote(ARRAY *array)
 }
 
 ARRAY *
-array_quote_escapes(ARRAY *array)
+Bash::array_quote_escapes(ARRAY *array)
 {
 	ARRAY_ELEMENT	*a;
 	char	*t;
@@ -325,7 +325,7 @@ array_quote_escapes(ARRAY *array)
 }
 
 ARRAY *
-array_dequote(ARRAY *array)
+Bash::array_dequote(ARRAY *array)
 {
 	ARRAY_ELEMENT	*a;
 	char	*t;
@@ -341,7 +341,7 @@ array_dequote(ARRAY *array)
 }
 
 ARRAY *
-array_dequote_escapes(ARRAY *array)
+Bash::array_dequote_escapes(ARRAY *array)
 {
 	ARRAY_ELEMENT	*a;
 	char	*t;
@@ -357,7 +357,7 @@ array_dequote_escapes(ARRAY *array)
 }
 
 ARRAY *
-array_remove_quoted_nulls(ARRAY *array)
+Bash::array_remove_quoted_nulls(ARRAY *array)
 {
 	ARRAY_ELEMENT	*a;
 
@@ -374,7 +374,7 @@ array_remove_quoted_nulls(ARRAY *array)
  * Since arrays are sparse, unset array elements are not counted.
  */
 char *
-array_subrange (ARRAY *a, arrayind_t start, arrayind_t nelem, int starsub, int quoted, int pflags)
+Bash::array_subrange (ARRAY *a, arrayind_t start, arrayind_t nelem, int starsub, int quoted, int pflags)
 {
 	ARRAY		*a2;
 	ARRAY_ELEMENT	*h, *p;
@@ -416,7 +416,7 @@ array_subrange (ARRAY *a, arrayind_t start, arrayind_t nelem, int starsub, int q
 }
 
 char *
-array_patsub (ARRAY *a, char *pat, char *rep, int mflags)
+Bash::array_patsub (ARRAY *a, char *pat, char *rep, int mflags)
 {
 	char	*t;
 	int	pchar, qflags, pflags;
@@ -446,7 +446,7 @@ array_patsub (ARRAY *a, char *pat, char *rep, int mflags)
 }
 
 char *
-array_modcase (ARRAY *a, char *pat, int modop, int mflags)
+Bash::array_modcase (ARRAY *a, char *pat, int modop, int mflags)
 {
 	char	*t;
 	int	pchar, qflags, pflags;
@@ -480,7 +480,7 @@ array_modcase (ARRAY *a, char *pat, int modop, int mflags)
  * VALUE.
  */
 ARRAY_ELEMENT *
-array_create_element(arrayind_t indx, char *value)
+Bash::array_create_element(arrayind_t indx, char *value)
 {
 	ARRAY_ELEMENT *r;
 
@@ -501,7 +501,7 @@ array_copy_element(ARRAY_ELEMENT *ae)
 #endif
 
 void
-array_dispose_element(ARRAY_ELEMENT *ae)
+Bash::array_dispose_element(ARRAY_ELEMENT *ae)
 {
 	if (ae) {
 		FREE(ae->value);
@@ -513,7 +513,7 @@ array_dispose_element(ARRAY_ELEMENT *ae)
  * Add a new element with index I and value V to array A (a[i] = v).
  */
 int
-array_insert(ARRAY *a, arrayind_t i, char *v)
+Bash::array_insert(ARRAY *a, arrayind_t i, char *v)
 {
 	 ARRAY_ELEMENT *newp, *ae, *start;
 	arrayind_t startind;
@@ -599,7 +599,7 @@ array_insert(ARRAY *a, arrayind_t i, char *v)
  * caller can dispose of it.
  */
 ARRAY_ELEMENT *
-array_remove(ARRAY *a, arrayind_t i)
+Bash::array_remove(ARRAY *a, arrayind_t i)
 {
 	 ARRAY_ELEMENT *ae, *start;
 	arrayind_t startind;
@@ -654,7 +654,7 @@ array_remove(ARRAY *a, arrayind_t i)
  * Return the value of a[i].
  */
 char *
-array_reference(ARRAY *a, arrayind_t i)
+Bash::array_reference(ARRAY *a, arrayind_t i)
 {
 	 ARRAY_ELEMENT *ae, *start;
 	arrayind_t startind;
@@ -706,7 +706,7 @@ array_reference(ARRAY *a, arrayind_t i)
    by the rest of the code. */
 
 WORD_LIST *
-array_to_word_list(ARRAY *a)
+Bash::array_to_word_list(ARRAY *a)
 {
 	WORD_LIST	*list;
 	ARRAY_ELEMENT	*ae;
@@ -720,7 +720,7 @@ array_to_word_list(ARRAY *a)
 }
 
 ARRAY *
-array_from_word_list (WORD_LIST *list)
+Bash::array_from_word_list (WORD_LIST *list)
 {
 	ARRAY	*a;
 
@@ -731,7 +731,7 @@ array_from_word_list (WORD_LIST *list)
 }
 
 WORD_LIST *
-array_keys_to_word_list(ARRAY *a)
+Bash::array_keys_to_word_list(ARRAY *a)
 {
 	WORD_LIST	*list;
 	ARRAY_ELEMENT	*ae;
@@ -749,7 +749,7 @@ array_keys_to_word_list(ARRAY *a)
 }
 
 WORD_LIST *
-array_to_kvpair_list(ARRAY *a)
+Bash::array_to_kvpair_list(ARRAY *a)
 {
 	WORD_LIST	*list;
 	ARRAY_ELEMENT	*ae;
@@ -769,7 +769,7 @@ array_to_kvpair_list(ARRAY *a)
 }
 
 ARRAY *
-array_assign_list (ARRAY *array, WORD_LIST *list)
+Bash::array_assign_list (ARRAY *array, WORD_LIST *list)
 {
 	 WORD_LIST *l;
 	 arrayind_t i;
@@ -780,7 +780,7 @@ array_assign_list (ARRAY *array, WORD_LIST *list)
 }
 
 char **
-array_to_argv (ARRAY *a, int *countp)
+Bash::array_to_argv (ARRAY *a, int *countp)
 {
 	char		**ret, *t;
 	int		i;
@@ -805,7 +805,7 @@ array_to_argv (ARRAY *a, int *countp)
 }
 
 ARRAY *
-array_from_argv(ARRAY *a, char **vec, int count)
+Bash::array_from_argv(ARRAY *a, char **vec, int count)
 {
   arrayind_t	i;
   ARRAY_ELEMENT	*ae;
@@ -854,8 +854,8 @@ array_from_argv(ARRAY *a, char **vec, int count)
  * Return a string that is the concatenation of the elements in A from START
  * to END, separated by SEP.
  */
-static char *
-array_to_string_internal (ARRAY_ELEMENT *start, ARRAY_ELEMENT *end, char *sep, int quoted)
+       char *
+Bash::array_to_string_internal (ARRAY_ELEMENT *start, ARRAY_ELEMENT *end, char *sep, int quoted)
 {
 	char	*result, *t;
 	ARRAY_ELEMENT *ae;
@@ -893,7 +893,7 @@ array_to_string_internal (ARRAY_ELEMENT *start, ARRAY_ELEMENT *end, char *sep, i
 }
 
 char *
-array_to_kvpair (ARRAY *a, int quoted)
+Bash::array_to_kvpair (ARRAY *a, int quoted)
 {
 	char	*result, *valstr, *is;
 	char	indstr[INT_STRLEN_BOUND(intmax_t) + 1];
@@ -945,7 +945,7 @@ array_to_kvpair (ARRAY *a, int quoted)
 }
 
 char *
-array_to_assign (ARRAY *a, int quoted)
+Bash::array_to_assign (ARRAY *a, int quoted)
 {
 	char	*result, *valstr, *is;
 	char	indstr[INT_STRLEN_BOUND(intmax_t) + 1];
@@ -997,7 +997,7 @@ array_to_assign (ARRAY *a, int quoted)
 }
 
 char *
-array_to_string (ARRAY *a, char *sep, int quoted)
+Bash::array_to_string (ARRAY *a, char *sep, int quoted)
 {
 	if (a == 0)
 		return((char *)NULL);

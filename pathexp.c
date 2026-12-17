@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include <stdio.h>
@@ -42,28 +42,28 @@
 
 #include <glob/strmatch.h>
 
-static int glob_name_is_acceptable (const char *);
-static void ignore_globbed_names (char **, sh_ignore_func_t *);
-static char *split_ignorespec (char *, int *);
-static void sh_sortglob (char **);
+                                                  
+                                                               
+                                              
+                                  
 	       
 #include <glob/glob.h>
 
 /* Control whether * matches .files in globbing. */
-int glob_dot_filenames;
+                       
 
 /* Control whether the extended globbing features are enabled. */
-int extended_glob = EXTGLOB_DEFAULT;
+                                    
 
 /* Control enabling special handling of `**' */
-int glob_star = 0;
+                  
 
 /* Return nonzero if STRING has any unquoted special globbing chars in it.
    This is supposed to be called when pathname expansion is performed, so
    it implements the rules in Posix 2.13.3, specifically that an unquoted
    slash cannot appear in a bracket expression. */
 int
-unquoted_glob_pattern_p (char *string)
+Bash::unquoted_glob_pattern_p (char *string)
 {
    int c;
   char *send;
@@ -135,8 +135,8 @@ unquoted_glob_pattern_p (char *string)
 
 /* Return 1 if C is a character that is `special' in a POSIX ERE and needs to
    be quoted to match itself. */
-static inline int
-ere_char (int c)
+              int
+Bash::ere_char (int c)
 {
   switch (c)
     {
@@ -161,7 +161,7 @@ ere_char (int c)
 
 /* This is only used to determine whether to backslash-quote a character. */
 int
-glob_char_p (const char *s)
+Bash::glob_char_p (const char *s)
 {
   switch (*s)
     {
@@ -189,8 +189,8 @@ glob_char_p (const char *s)
   return 0;
 }
 
-static inline int
-glob_quote_char (const char *s)
+              int
+Bash::glob_quote_char (const char *s)
 {
   return (glob_char_p (s) || (*s == '%') || (*s == '#'));
 }
@@ -209,7 +209,7 @@ glob_quote_char (const char *s)
    performed.  QGLOB_REGEXP means we're quoting for a Posix ERE (for
    [[ string =~ pat ]]) and that requires some special handling. */
 char *
-quote_string_for_globbing (const char *pathname, int qflags)
+Bash::quote_string_for_globbing (const char *pathname, int qflags)
 {
   char *temp;
    int i, j;
@@ -412,7 +412,7 @@ endpat:
 }
 
 char *
-quote_globbing_chars (const char *string)
+Bash::quote_globbing_chars (const char *string)
 {
   size_t slen;
   char *temp, *t;
@@ -439,7 +439,7 @@ quote_globbing_chars (const char *string)
 /* Call the glob library to do globbing on PATHNAME, honoring all the shell
    variables that control globbing. */
 char **
-shell_glob_filename (const char *pathname, int qflags)
+Bash::shell_glob_filename (const char *pathname, int qflags)
 {
   char *temp, **results;
   int gflags, quoted_pattern;
@@ -470,20 +470,20 @@ shell_glob_filename (const char *pathname, int qflags)
 
 /* Stuff for GLOBIGNORE. */
 
-static struct ignorevar globignore =
-{
-  (char *)"GLOBIGNORE",
-  (struct ign *)0,
-  0,
-  (char *)0,
-  (sh_iv_item_func_t *)0,
-};
+                                    
+ 
+                       
+                  
+    
+            
+                         
+  
 
 /* Set up to ignore some glob matches because the value of GLOBIGNORE
    has changed.  If GLOBIGNORE is being unset, we also need to disable
    the globbing of filenames beginning with a `.'. */
 void
-setup_glob_ignore (const char *name)
+Bash::setup_glob_ignore (const char *name)
 {
   char *v;
 
@@ -497,14 +497,14 @@ setup_glob_ignore (const char *name)
 }
 
 int
-should_ignore_glob_matches (void)
+Bash::should_ignore_glob_matches (void)
 {
   return globignore.num_ignores;
 }
 
 /* Return 0 if NAME matches a pattern in the globignore.ignores list. */
-static int
-glob_name_is_acceptable (const char *name)
+       int
+Bash::glob_name_is_acceptable (const char *name)
 {
   struct ign *p;
   char *n;
@@ -536,8 +536,8 @@ glob_name_is_acceptable (const char *name)
    ignore function which called _ignore_names; zero if the name should
    be removed from NAMES. */
 
-static void
-ignore_globbed_names (char **names, sh_ignore_func_t *name_func)
+       void
+Bash::ignore_globbed_names (char **names, sh_ignore_func_t name_func)
 {
   char **newnames;
   size_t n, i;
@@ -548,7 +548,7 @@ ignore_globbed_names (char **names, sh_ignore_func_t *name_func)
 
   for (n = i = 0; names[i]; i++)
     {
-      if ((*name_func) (names[i]))
+      if ((this->*name_func) (names[i]))
 	newnames[n++] = names[i];
       else
 	free (names[i]);
@@ -572,16 +572,16 @@ ignore_globbed_names (char **names, sh_ignore_func_t *name_func)
 }
 
 void
-ignore_glob_matches (char **names)
+Bash::ignore_glob_matches (char **names)
 {
   if (globignore.num_ignores == 0)
     return;
 
-  ignore_globbed_names (names, glob_name_is_acceptable);
+  ignore_globbed_names (names, &Bash::glob_name_is_acceptable);
 }
 
-static char *
-split_ignorespec (char *s, int *ip)
+       char *
+Bash::split_ignorespec (char *s, int *ip)
 {
   char *t;
   int n, i;
@@ -603,7 +603,7 @@ split_ignorespec (char *s, int *ip)
 }
   
 void
-setup_ignore_patterns (struct ignorevar *ivp)
+Bash::setup_ignore_patterns (struct ignorevar *ivp)
 {
   int numitems, maxitems, ptr;
   char *colon_bit, *this_ignoreval;
@@ -651,7 +651,7 @@ setup_ignore_patterns (struct ignorevar *ivp)
       ivp->ignores[numitems].len = strlen (colon_bit);
       ivp->ignores[numitems].flags = 0;
       if (ivp->item_func)
-	(*ivp->item_func) (&ivp->ignores[numitems]);
+	(this->*ivp->item_func) (&ivp->ignores[numitems]);
       numitems++;
     }
   ivp->ignores[numitems].val = (char *)NULL;
@@ -661,39 +661,39 @@ setup_ignore_patterns (struct ignorevar *ivp)
 /* Functions to handle sorting glob results in different ways depending on
    the value of the GLOBSORT variable. */
 
-static int glob_sorttype = SORT_NONE;
+                                     
 
-static STRING_INT_ALIST sorttypes[] = {
-  { (char *)"name",	SORT_NAME },
-  { (char *)"size",	SORT_SIZE },
-  { (char *)"mtime",	SORT_MTIME },
-  { (char *)"atime",	SORT_ATIME },
-  { (char *)"ctime",	SORT_CTIME },
-  { (char *)"blocks",	SORT_BLOCKS },
-  { (char *)"numeric",	SORT_NUMERIC },
-  { (char *)"nosort",	SORT_NOSORT },
-  { (char *)NULL,	-1 }
-};
+                                       
+                                
+                                
+                                  
+                                  
+                                  
+                                    
+                                      
+                                    
+                      
+  
 
 /* A subset of the fields in the posix stat struct -- the ones we need --
    normalized to using struct timespec. */
-struct globstat {
-  off_t size;
-  struct timespec mtime;
-  struct timespec atime;
-  struct timespec ctime;
-  int blocks;
-};
+                 
+             
+                        
+                        
+                        
+             
   
-struct globsort_t {
-  char *name;
-  struct globstat st;
-};
+  
+                   
+             
+                     
+  
 
-static struct globstat glob_nullstat = { -1, { -1, -1 }, { -1, -1 }, { -1, -1 }, -1 };
+                                                                                      
 
-static inline int
-glob_findtype (char *t)
+              int
+Bash::glob_findtype (char *t)
 {
   int type;
 
@@ -702,7 +702,7 @@ glob_findtype (char *t)
 }
 
 void
-setup_globsort (const char *varname)
+Bash::setup_globsort (const char *varname)
 {
   char *val;
   int r, t;
@@ -736,8 +736,8 @@ setup_globsort (const char *varname)
   glob_sorttype = (t == SORT_NONE) ? t : t | r;
 }
 
-static int
-globsort_namecmp (char **s1, char **s2)
+       int
+Bash::globsort_namecmp (char **s1, char **s2)
 {
   return ((glob_sorttype < SORT_REVERSE) ? strvec_posixcmp (s1, s2) : strvec_posixcmp (s2, s1));
 }
@@ -745,10 +745,10 @@ globsort_namecmp (char **s1, char **s2)
 /* Generic transitive comparison of two numeric values for qsort */
 /* #define GENCMP(a,b) ((a) < (b) ? -1 : ((a) > (b) ? 1 : 0)) */
 /* A clever idea from gnulib */
-#define GENCMP(a,b) (((a) > (b)) - ((a) < (b)))
+                                               
 
-static int
-globsort_sizecmp (struct globsort_t *g1, struct globsort_t *g2)
+       int
+Bash::globsort_sizecmp (struct globsort_t *g1, struct globsort_t *g2)
 {
   int x;
 
@@ -756,8 +756,8 @@ globsort_sizecmp (struct globsort_t *g1, struct globsort_t *g2)
   return (x == 0) ? (globsort_namecmp (&g1->name, &g2->name)) : x;
 }
 
-static int
-globsort_timecmp (struct globsort_t *g1, struct globsort_t *g2)
+       int
+Bash::globsort_timecmp (struct globsort_t *g1, struct globsort_t *g2)
 {
   int t, x;
   struct timespec t1, t2;
@@ -783,8 +783,8 @@ globsort_timecmp (struct globsort_t *g1, struct globsort_t *g2)
   return (x == 0) ? (globsort_namecmp (&g1->name, &g2->name)) : x;
 }
 
-static int
-globsort_blockscmp (struct globsort_t *g1, struct globsort_t *g2)
+       int
+Bash::globsort_blockscmp (struct globsort_t *g1, struct globsort_t *g2)
 {
   int x;
 
@@ -792,8 +792,8 @@ globsort_blockscmp (struct globsort_t *g1, struct globsort_t *g2)
   return (x == 0) ? (globsort_namecmp (&g1->name, &g2->name)) : x;
 }
 
-static inline int
-gs_checknum (char *string, intmax_t *val)
+              int
+Bash::gs_checknum (char *string, intmax_t *val)
 {
   int v;
   intmax_t i;
@@ -804,8 +804,8 @@ gs_checknum (char *string, intmax_t *val)
   return v;
 }
 
-static int
-globsort_numericcmp (struct globsort_t *g1, struct globsort_t *g2)
+       int
+Bash::globsort_numericcmp (struct globsort_t *g1, struct globsort_t *g2)
 {
   intmax_t i1, i2;
   int v1, v2, x;
@@ -827,8 +827,8 @@ globsort_numericcmp (struct globsort_t *g1, struct globsort_t *g2)
 
 #undef GENCMP
 
-static struct globsort_t *
-globsort_buildarray (char **array, size_t len)
+       struct globsort_t *
+Bash::globsort_buildarray (char **array, size_t len)
 {
   struct globsort_t *ret;
   int i;
@@ -854,16 +854,26 @@ globsort_buildarray (char **array, size_t len)
   return ret;
 }  
           
-static inline void
-globsort_sortbyname (char **results)
+static Bash *g_pathexp_sort_owner;
+static int qsort_globsort_namecmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_namecmp ((char **)(void *)a, (char **)(void *)b); }
+static int qsort_globsort_sizecmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_sizecmp ((struct globsort_t *)a, (struct globsort_t *)b); }
+static int qsort_globsort_timecmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_timecmp ((struct globsort_t *)a, (struct globsort_t *)b); }
+static int qsort_globsort_blockscmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_blockscmp ((struct globsort_t *)a, (struct globsort_t *)b); }
+static int qsort_globsort_numericcmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_numericcmp ((struct globsort_t *)a, (struct globsort_t *)b); }
+
+
+              void
+Bash::globsort_sortbyname (char **results)
 {
-  qsort (results, strvec_len (results), sizeof (char *), (QSFUNC *)globsort_namecmp);
+  g_pathexp_sort_owner = this;
+  qsort (results, strvec_len (results), sizeof (char *), qsort_globsort_namecmp);
 }
 
-static void
-globsort_sortarray (struct globsort_t *garray, size_t len)
+       void
+Bash::globsort_sortarray (struct globsort_t *garray, size_t len)
 {
   int t;
+  g_pathexp_sort_owner = this;
   QSFUNC *sortfunc;
 
   t = (glob_sorttype < SORT_REVERSE) ? glob_sorttype : glob_sorttype - SORT_REVERSE;
@@ -871,18 +881,18 @@ globsort_sortarray (struct globsort_t *garray, size_t len)
   switch (t)
     {
     case SORT_SIZE:
-      sortfunc = (QSFUNC *)globsort_sizecmp;
+      sortfunc = qsort_globsort_sizecmp;
       break;
     case SORT_ATIME:
     case SORT_MTIME:
     case SORT_CTIME:
-      sortfunc = (QSFUNC *)globsort_timecmp;
+      sortfunc = qsort_globsort_timecmp;
       break;
     case SORT_BLOCKS:
-      sortfunc = (QSFUNC *)globsort_blockscmp;
+      sortfunc = qsort_globsort_blockscmp;
       break;
     case SORT_NUMERIC:
-      sortfunc = (QSFUNC *)globsort_numericcmp;
+      sortfunc = qsort_globsort_numericcmp;
       break;
     default:
       internal_error (_("invalid glob sort type"));
@@ -892,8 +902,8 @@ globsort_sortarray (struct globsort_t *garray, size_t len)
   qsort (garray, len, sizeof (struct globsort_t), sortfunc);
 }
 
-static void
-sh_sortglob (char **results)
+       void
+Bash::sh_sortglob (char **results)
 {
   size_t rlen;
   struct globsort_t *garray;

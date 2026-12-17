@@ -26,7 +26,7 @@
 /*		      Unwind Protection Scheme for Bash		    */
 /*								    */
 /* **************************************************************** */
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include "bashansi.h"
@@ -45,45 +45,45 @@
 #include "ocache.h"
 
 /* Structure describing a saved variable and the value to restore it to.  */
-typedef struct {
-  char *variable;
-  int size;
-  char desired_setting[1]; /* actual size is `size' */
-} SAVED_VAR;
+                
+                 
+           
+                                                      
+            
 
 /* If HEAD.CLEANUP is null, then ARG.V contains a tag to throw back to.
    If HEAD.CLEANUP is restore_variable, then SV.V contains the saved
    variable.  Otherwise, call HEAD.CLEANUP (ARG.V) to clean up.  */
-typedef union uwp {
-  struct uwp_head {
-    union uwp *next;
-    sh_uwfunc_t *cleanup;
-  } head;
-  struct {
-    struct uwp_head uwp_head;
-    void *v;
-  } arg;
-  struct {
-    struct uwp_head uwp_head;
-    SAVED_VAR v;
-  } sv;
-} UNWIND_ELT;
+                   
+                   
+                    
+                         
+         
+          
+                             
+            
+        
+          
+                             
+                
+       
+             
 
-static void unwind_frame_discard_internal (char *);
-static void unwind_frame_run_internal (char *);
-static void add_unwind_protect_internal (sh_uwfunc_t *, void *);
-static void remove_unwind_protect_internal (void);
-static void run_unwind_protects_internal (void);
-static void clear_unwind_protects_internal (int);
-static inline void restore_variable (void *);
-static void unwind_protect_mem_internal (void *, int);
+                                                   
+                                               
+                                                                
+                                                  
+                                                
+                                                 
+                                             
+                                                      
 
-static UNWIND_ELT *unwind_protect_list = (UNWIND_ELT *)NULL;
+                                                            
 
 /* Allocating from a cache of unwind-protect elements */
 #define UWCACHESIZE	128
 
-sh_obj_cache_t uwcache = {0, 0, 0};
+                                   
 
 #if 0
 #define uwpalloc(elt)	(elt) = (UNWIND_ELT *)xmalloc (sizeof (UNWIND_ELT))
@@ -94,21 +94,21 @@ sh_obj_cache_t uwcache = {0, 0, 0};
 #endif
 
 void
-uwp_init (void)
+Bash::uwp_init (void)
 {
   ocache_create (uwcache, UNWIND_ELT, UWCACHESIZE);
 }
 
 /* Start the beginning of a region. */
 void
-begin_unwind_frame (char *tag)
+Bash::begin_unwind_frame (char *tag)
 {
   add_unwind_protect (NULL, tag);
 }
 
 /* Discard the unwind protects back to TAG. */
 void
-discard_unwind_frame (char *tag)
+Bash::discard_unwind_frame (char *tag)
 {
   if (unwind_protect_list)
     unwind_frame_discard_internal (tag);
@@ -116,7 +116,7 @@ discard_unwind_frame (char *tag)
 
 /* Run the unwind protects back to TAG. */
 void
-run_unwind_frame (char *tag)
+Bash::run_unwind_frame (char *tag)
 {
   if (unwind_protect_list)
     unwind_frame_run_internal (tag);
@@ -124,14 +124,14 @@ run_unwind_frame (char *tag)
 
 /* Add the function CLEANUP with ARG to the list of unwindable things. */
 void
-add_unwind_protect (sh_uwfunc_t *cleanup, void *arg)
+Bash::add_unwind_protect (sh_uwfunc_t cleanup, void *arg)
 {
   add_unwind_protect_internal (cleanup, arg);
 }
 
 /* Remove the top unwind protect from the list. */
 void
-remove_unwind_protect (void)
+Bash::remove_unwind_protect (void)
 {
   if (unwind_protect_list)
     remove_unwind_protect_internal ();
@@ -139,7 +139,7 @@ remove_unwind_protect (void)
 
 /* Run the list of cleanup functions in unwind_protect_list. */
 void
-run_unwind_protects (void)
+Bash::run_unwind_protects (void)
 {
   if (unwind_protect_list)
     run_unwind_protects_internal ();
@@ -147,20 +147,20 @@ run_unwind_protects (void)
 
 /* Erase the unwind-protect list.  If flags is 1, free the elements. */
 void
-clear_unwind_protect_list (int flags)
+Bash::clear_unwind_protect_list (int flags)
 {
   if (unwind_protect_list)
     clear_unwind_protects_internal (flags);
 }
 
 int
-have_unwind_protects (void)
+Bash::have_unwind_protects (void)
 {
   return (unwind_protect_list != 0);
 }
 
 int
-unwind_protect_tag_on_stack (const char *tag)
+Bash::unwind_protect_tag_on_stack (const char *tag)
 {
   UNWIND_ELT *elt;
 
@@ -180,8 +180,8 @@ unwind_protect_tag_on_stack (const char *tag)
 /*								    */
 /* **************************************************************** */
 
-static void
-add_unwind_protect_internal (sh_uwfunc_t *cleanup, void *arg)
+       void
+Bash::add_unwind_protect_internal (sh_uwfunc_t cleanup, void *arg)
 {
   UNWIND_ELT *elt;
 
@@ -192,8 +192,8 @@ add_unwind_protect_internal (sh_uwfunc_t *cleanup, void *arg)
   unwind_protect_list = elt;
 }
 
-static void
-remove_unwind_protect_internal (void)
+       void
+Bash::remove_unwind_protect_internal (void)
 {
   UNWIND_ELT *elt;
 
@@ -205,14 +205,14 @@ remove_unwind_protect_internal (void)
     }
 }
 
-static void
-run_unwind_protects_internal (void)
+       void
+Bash::run_unwind_protects_internal (void)
 {
   unwind_frame_run_internal (NULL);
 }
 
-static void
-clear_unwind_protects_internal (int flag)
+       void
+Bash::clear_unwind_protects_internal (int flag)
 {
   if (flag)
     {
@@ -222,8 +222,8 @@ clear_unwind_protects_internal (int flag)
   unwind_protect_list = (UNWIND_ELT *)NULL;
 }
 
-static void
-unwind_frame_discard_internal (char *tag)
+       void
+Bash::unwind_frame_discard_internal (char *tag)
 {
   UNWIND_ELT *elt;
   int found;
@@ -249,16 +249,16 @@ unwind_frame_discard_internal (char *tag)
 /* Restore the value of a variable, based on the contents of SV.
    sv->desired_setting is a block of memory SIZE bytes long holding the
    value itself.  This block of memory is copied back into the variable. */
-static inline void
-restore_variable (void *arg)
+              void
+Bash::restore_variable (void *arg)
 {
   SAVED_VAR *sv;
   sv = (SAVED_VAR *)arg;
   FASTCOPY (sv->desired_setting, sv->variable, sv->size);
 }
 
-static void
-unwind_frame_run_internal (char *tag)
+       void
+Bash::unwind_frame_run_internal (char *tag)
 {
   UNWIND_ELT *elt;
   int found;
@@ -280,10 +280,10 @@ unwind_frame_run_internal (char *tag)
 	}
       else
 	{
-	  if (elt->head.cleanup == restore_variable)
+	  if (elt->head.cleanup == &Bash::restore_variable)
 	    restore_variable (&elt->sv.v);
 	  else
-	    (*(elt->head.cleanup)) (elt->arg.v);
+	    (this->*(elt->head.cleanup)) (elt->arg.v);
 	}
 
       uwpfree (elt);
@@ -292,8 +292,8 @@ unwind_frame_run_internal (char *tag)
     internal_warning ("unwind_frame_run: %s: %s", tag, _("frame not found"));
 }
 
-static void
-unwind_protect_mem_internal (void *var, int size)
+       void
+Bash::unwind_protect_mem_internal (void *var, int size)
 {
   size_t allocated;
   UNWIND_ELT *elt;
@@ -303,7 +303,7 @@ unwind_protect_mem_internal (void *var, int size)
     allocated = sizeof (UNWIND_ELT);
   elt = (UNWIND_ELT *)xmalloc (allocated);
   elt->head.next = unwind_protect_list;
-  elt->head.cleanup = restore_variable;
+  elt->head.cleanup = &Bash::restore_variable;
   elt->sv.v.variable = (char *)var;
   elt->sv.v.size = size;
   FASTCOPY (var, elt->sv.v.desired_setting, size);
@@ -314,7 +314,7 @@ unwind_protect_mem_internal (void *var, int size)
    are run.  VAR is a pointer to the variable.  SIZE is the size in
    bytes of VAR.  */
 void
-unwind_protect_mem (char *var, int size)
+Bash::unwind_protect_mem (char *var, int size)
 {
   unwind_protect_mem_internal (var, size);
 }

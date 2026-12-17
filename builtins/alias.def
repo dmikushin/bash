@@ -40,7 +40,7 @@ alias returns true unless a NAME is supplied for which no alias has been
 defined.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (ALIAS)
 
@@ -63,11 +63,11 @@ $END
 /* Flags for print_alias */
 #define AL_REUSABLE	0x01
 
-static int print_alias (alias_t *, int);
+                                        
 
 /* Hack the alias command in a Korn shell way. */
 int
-alias_builtin (WORD_LIST *list)
+Bash::alias_builtin (WORD_LIST *list)
 {
   int any_failed, offset, pflag, dflags;
   alias_t **alias_list, *t;
@@ -170,7 +170,7 @@ $END
 #if defined (ALIAS)
 /* Remove aliases named in LIST from the aliases database. */
 int
-unalias_builtin (WORD_LIST *list)
+Bash::unalias_builtin (WORD_LIST *list)
 {
   alias_t *alias;
   int opt, aflag;
@@ -221,8 +221,8 @@ unalias_builtin (WORD_LIST *list)
 }
 
 /* Output ALIAS in such a way as to allow it to be read back in. */
-static int
-print_alias (alias_t *alias, int flags)
+       int
+Bash::print_alias (alias_t *alias, int flags)
 {
   char *value;
 

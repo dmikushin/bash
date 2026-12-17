@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include <bashtypes.h>
 #if defined (HAVE_SYS_PARAM_H)
@@ -44,7 +44,7 @@
 #endif /* !HAVE_SYSCONF && !_SC_CLK_TCK */
 
 long
-get_clk_tck (void)
+Bash::get_clk_tck (void)
 {
   static long retval = 0;
 

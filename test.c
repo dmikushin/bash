@@ -25,7 +25,7 @@
 /* #define PATTERN_MATCHING */
 
 #if defined (HAVE_CONFIG_H)
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #include <stdio.h>
@@ -105,42 +105,42 @@ extern int errno;
 
 #define TEST_ERREXIT_STATUS	2
 
-static procenv_t test_exit_buf;
-static int test_error_return;
+                               
+                             
 #define test_exit(val) \
 	do { test_error_return = val; sh_longjmp (test_exit_buf, 1); } while (0)
 
 extern int sh_stat (const char *, struct stat *);
 
-static int pos;		/* The offset of the current argument in ARGV. */
-static int argc;	/* The number of arguments present in ARGV. */
-static char **argv;	/* The argument list. */
-static int noeval;
+               		/* The offset of the current argument in ARGV. */
+                	/* The number of arguments present in ARGV. */
+                   	/* The argument list. */
+                  
 
-static void test_syntax_error (char *, char *) __attribute__((__noreturn__));
-static void beyond (void) __attribute__((__noreturn__));
-static void integer_expected_error (char *) __attribute__((__noreturn__));
+                                                                             
+                                                        
+                                                                          
 
-static int unary_test (char *, char *, int);
-static int binary_test (char *, char *, char *, int);
+                                            
+                                                     
 
-static int unary_operator (void);
-static int binary_operator (void);
-static int two_arguments (void);
-static int three_arguments (void);
-static int posixtest (int);
+                                 
+                                  
+                                
+                                  
+                           
 
-static int expr (void);
-static int term (void);
-static int and (void);
-static int or (void);
+                       
+                       
+                      
+                     
 
-static int filecomp (const char *, const char *, int);
-static int arithcomp (char *, char *, int, int);
-static int patcomp (char *, char *, int);
+                                                      
+                                                
+                                         
 
-static void
-test_syntax_error (char *format, char *arg)
+       void
+Bash::test_syntax_error (char *format, char *arg)
 {
   builtin_error (format, arg);
   test_exit (TEST_ERREXIT_STATUS);
@@ -150,16 +150,16 @@ test_syntax_error (char *format, char *arg)
  * beyond - call when we're beyond the end of the argument list (an
  *	error condition)
  */
-static void
-beyond (void)
+       void
+Bash::beyond (void)
 {
   test_syntax_error (_("argument expected"), (char *)NULL);
 }
 
 /* Syntax error for when an integer argument was expected, but
    something else was found. */
-static void
-integer_expected_error (char *pch)
+       void
+Bash::integer_expected_error (char *pch)
 {
   test_syntax_error (_("%s: integer expected"), pch);
 }
@@ -174,8 +174,8 @@ integer_expected_error (char *pch)
  * expr:
  *	or
  */
-static int
-expr (void)
+       int
+Bash::expr (void)
 {
   if (pos >= argc)
     beyond ();
@@ -188,8 +188,8 @@ expr (void)
  *	and
  *	and '-o' or
  */
-static int
-or (void)
+       int
+Bash::or (void)
 {
   int value, v2;
 
@@ -209,8 +209,8 @@ or (void)
  *	term
  *	term '-a' and
  */
-static int
-and (void)
+       int
+Bash::and (void)
 {
   int value, v2;
 
@@ -243,8 +243,8 @@ and (void)
  * int ::=
  *	positive and negative integers
  */
-static int
-term (void)
+       int
+Bash::term (void)
 {
   int value;
 
@@ -314,8 +314,8 @@ term (void)
   return (value);
 }
 
-static int
-stat_mtime (const char *fn, struct stat *st, struct timespec *ts)
+       int
+Bash::stat_mtime (const char *fn, struct stat *st, struct timespec *ts)
 {
   int r;
 
@@ -326,8 +326,8 @@ stat_mtime (const char *fn, struct stat *st, struct timespec *ts)
   return 0;
 }
 
-static int
-filecomp (const char *s, const char *t, int op)
+       int
+Bash::filecomp (const char *s, const char *t, int op)
 {
   struct stat st1, st2;
   struct timespec ts1, ts2;
@@ -353,8 +353,8 @@ filecomp (const char *s, const char *t, int op)
   return (FALSE);
 }
 
-static int
-arithcomp (char *s, char *t, int op, int flags)
+       int
+Bash::arithcomp (char *s, char *t, int op, int flags)
 {
   intmax_t l, r;
   int expok;
@@ -392,8 +392,8 @@ arithcomp (char *s, char *t, int op, int flags)
   return (FALSE);
 }
 
-static int
-patcomp (char *string, char *pat, int op)
+       int
+Bash::patcomp (char *string, char *pat, int op)
 {
   int m;
 
@@ -401,8 +401,8 @@ patcomp (char *string, char *pat, int op)
   return ((op == EQ) ? (m == 0) : (m != 0));
 }
 
-static int
-binary_test (char *op, char *arg1, char *arg2, int flags)
+       int
+Bash::binary_test (char *op, char *arg1, char *arg2, int flags)
 {
   int patmatch;
 
@@ -457,8 +457,8 @@ binary_test (char *op, char *arg1, char *arg2, int flags)
   return (FALSE);	/* should never get here */
 }
 
-static int
-binary_operator (void)
+       int
+Bash::binary_operator (void)
 {
   int value;
   char *w;
@@ -495,8 +495,8 @@ binary_operator (void)
   return value;
 }
 
-static int
-unary_operator (void)
+       int
+Bash::unary_operator (void)
 {
   char *op;
   intmax_t r;
@@ -534,8 +534,8 @@ unary_operator (void)
   return (unary_test (op, argv[pos - 1], 0));
 }
 
-static int
-unary_test (char *op, char *arg, int flags)
+       int
+Bash::unary_test (char *op, char *arg, int flags)
 {
   intmax_t r;
   struct stat stat_buf;
@@ -704,7 +704,7 @@ unary_test (char *op, char *arg, int flags)
 
 /* Return TRUE if OP is one of the test command's binary operators. */
 int
-test_binop (char *op)
+Bash::test_binop (char *op)
 {
   if (op[0] == '=' && op[1] == '\0')
     return (1);		/* '=' */
@@ -757,7 +757,7 @@ test_binop (char *op)
 
 /* Return non-zero if OP is one of the test command's unary operators. */
 int
-test_unop (char *op)
+Bash::test_unop (char *op)
 {
   if (op[0] != '-' || (op[1] && op[2] != 0))
     return (0);
@@ -776,8 +776,8 @@ test_unop (char *op)
   return (0);
 }
 
-static int
-two_arguments (void)
+       int
+Bash::two_arguments (void)
 {
   if (argv[pos][0] == '!' && argv[pos][1] == '\0')
     {
@@ -801,8 +801,8 @@ two_arguments (void)
    POSIX requires that `-t' be given an argument. */
 #define ONE_ARG_TEST(s)		((s)[0] != '\0')
 
-static int
-three_arguments (void)
+       int
+Bash::three_arguments (void)
 {
   int value;
 
@@ -834,8 +834,8 @@ three_arguments (void)
 }
 
 /* This is an implementation of a Posix.2 proposal by David Korn. */
-static int
-posixtest (int nargs)
+       int
+Bash::posixtest (int nargs)
 {
   int value;
 
@@ -882,7 +882,7 @@ posixtest (int nargs)
 
 #if defined (COND_COMMAND)
 int
-cond_test (char *op, char *arg1, char *arg2, int flags)
+Bash::cond_test (char *op, char *arg1, char *arg2, int flags)
 {
   int code, ret;
 
@@ -904,7 +904,7 @@ cond_test (char *op, char *arg1, char *arg2, int flags)
  *	test expr
  */
 int
-test_command (int margc, char **margv)
+Bash::test_command (int margc, char **margv)
 {
   int value;
   int code;
@@ -935,7 +935,7 @@ test_command (int margc, char **margv)
   if (pos >= argc)
     test_exit (SHELL_BOOLEAN (FALSE));
 
-  noeval = 0;
+  test_noeval = 0;
   value = posixtest (argc - 1);
 
   if (pos != argc)

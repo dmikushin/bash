@@ -21,7 +21,7 @@
 */
 
 #ifdef HAVE_CONFIG_H
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #ifdef HAVE_UNISTD_H
@@ -30,11 +30,11 @@
 
 #include <shtty.h>
 
-static TTYSTRUCT ttin, ttout;
-static int ttsaved = 0;
+                             
+                       
 
 int
-ttgetattr(int fd, TTYSTRUCT *ttp)
+Bash::ttgetattr(int fd, TTYSTRUCT *ttp)
 {
 #ifdef TERMIOS_TTY_DRIVER
   return tcgetattr(fd, ttp);
@@ -48,7 +48,7 @@ ttgetattr(int fd, TTYSTRUCT *ttp)
 }
 
 int
-ttsetattr(int fd, TTYSTRUCT *ttp)
+Bash::ttsetattr(int fd, TTYSTRUCT *ttp)
 {
 #ifdef TERMIOS_TTY_DRIVER
   return tcsetattr(fd, TCSADRAIN, ttp);
@@ -62,7 +62,7 @@ ttsetattr(int fd, TTYSTRUCT *ttp)
 }
 
 void
-ttsave(void)
+Bash::ttsave(void)
 {
   if (ttsaved)
    return;
@@ -72,7 +72,7 @@ ttsave(void)
 }
 
 void
-ttrestore(void)
+Bash::ttrestore(void)
 {
   if (ttsaved == 0)
     return;
@@ -83,7 +83,7 @@ ttrestore(void)
 
 /* Retrieve the internally-saved attributes associated with tty fd FD. */
 TTYSTRUCT *
-ttattr (int fd)
+Bash::ttattr (int fd)
 {
   if (ttsaved == 0)
     return ((TTYSTRUCT *)0);
@@ -100,7 +100,7 @@ ttattr (int fd)
  * ttsetattr, the terminal will be in one-char-at-a-time mode.
  */
 int
-tt_setonechar(TTYSTRUCT *ttp)
+Bash::tt_setonechar(TTYSTRUCT *ttp)
 {
 #if defined (TERMIOS_TTY_DRIVER) || defined (TERMIO_TTY_DRIVER)
 
@@ -145,7 +145,7 @@ tt_setonechar(TTYSTRUCT *ttp)
 
 /* Set the tty associated with FD and TTP into one-character-at-a-time mode */
 int
-ttfd_onechar (int fd, TTYSTRUCT *ttp)
+Bash::ttfd_onechar (int fd, TTYSTRUCT *ttp)
 {
   if (tt_setonechar(ttp) < 0)
     return -1;
@@ -154,7 +154,7 @@ ttfd_onechar (int fd, TTYSTRUCT *ttp)
 
 /* Set the terminal into one-character-at-a-time mode */
 int
-ttonechar (void)
+Bash::ttonechar (void)
 {
   TTYSTRUCT tt;
 
@@ -169,7 +169,7 @@ ttonechar (void)
  * ttsetattr, the terminal will be in no-echo mode.
  */
 int
-tt_setnoecho(TTYSTRUCT *ttp)
+Bash::tt_setnoecho(TTYSTRUCT *ttp)
 {
 #if defined (TERMIOS_TTY_DRIVER) || defined (TERMIO_TTY_DRIVER)
   ttp->c_lflag &= ~(ECHO|ECHOK|ECHONL);
@@ -182,7 +182,7 @@ tt_setnoecho(TTYSTRUCT *ttp)
 
 /* Set the tty associated with FD and TTP into no-echo mode */
 int
-ttfd_noecho (int fd, TTYSTRUCT *ttp)
+Bash::ttfd_noecho (int fd, TTYSTRUCT *ttp)
 {
   if (tt_setnoecho (ttp) < 0)
     return -1;
@@ -191,7 +191,7 @@ ttfd_noecho (int fd, TTYSTRUCT *ttp)
 
 /* Set the terminal into no-echo mode */
 int
-ttnoecho (void)
+Bash::ttnoecho (void)
 {
   TTYSTRUCT tt;
 
@@ -206,7 +206,7 @@ ttnoecho (void)
  * ttsetattr, the terminal will be in eight-bit mode (pass8).
  */
 int
-tt_seteightbit (TTYSTRUCT *ttp)
+Bash::tt_seteightbit (TTYSTRUCT *ttp)
 {
 #if defined (TERMIOS_TTY_DRIVER) || defined (TERMIO_TTY_DRIVER)
   ttp->c_iflag &= ~ISTRIP;
@@ -221,7 +221,7 @@ tt_seteightbit (TTYSTRUCT *ttp)
 
 /* Set the tty associated with FD and TTP into eight-bit mode */
 int
-ttfd_eightbit (int fd, TTYSTRUCT *ttp)
+Bash::ttfd_eightbit (int fd, TTYSTRUCT *ttp)
 {
   if (tt_seteightbit (ttp) < 0)
     return -1;
@@ -230,7 +230,7 @@ ttfd_eightbit (int fd, TTYSTRUCT *ttp)
 
 /* Set the terminal into eight-bit mode */
 int
-tteightbit (void)
+Bash::tteightbit (void)
 {
   TTYSTRUCT tt;
 
@@ -245,7 +245,7 @@ tteightbit (void)
  * ttsetattr, the terminal will be in non-canonical input mode.
  */
 int
-tt_setnocanon (TTYSTRUCT *ttp)
+Bash::tt_setnocanon (TTYSTRUCT *ttp)
 {
 #if defined (TERMIOS_TTY_DRIVER) || defined (TERMIO_TTY_DRIVER)
   ttp->c_lflag &= ~ICANON;
@@ -256,7 +256,7 @@ tt_setnocanon (TTYSTRUCT *ttp)
 
 /* Set the tty associated with FD and TTP into non-canonical mode */
 int
-ttfd_nocanon (int fd, TTYSTRUCT *ttp)
+Bash::ttfd_nocanon (int fd, TTYSTRUCT *ttp)
 {
   if (tt_setnocanon (ttp) < 0)
     return -1;
@@ -265,7 +265,7 @@ ttfd_nocanon (int fd, TTYSTRUCT *ttp)
 
 /* Set the terminal into non-canonical mode */
 int
-ttnocanon (void)
+Bash::ttnocanon (void)
 {
   TTYSTRUCT tt;
 
@@ -280,7 +280,7 @@ ttnocanon (void)
  * ttsetattr, the terminal will be in cbreak, no-echo mode.
  */
 int
-tt_setcbreak(TTYSTRUCT *ttp)
+Bash::tt_setcbreak(TTYSTRUCT *ttp)
 {
   if (tt_setonechar (ttp) < 0)
     return -1;
@@ -290,7 +290,7 @@ tt_setcbreak(TTYSTRUCT *ttp)
 /* Set the tty associated with FD and TTP into cbreak (no-echo,
    one-character-at-a-time) mode */
 int
-ttfd_cbreak (int fd, TTYSTRUCT *ttp)
+Bash::ttfd_cbreak (int fd, TTYSTRUCT *ttp)
 {
   if (tt_setcbreak (ttp) < 0)
     return -1;
@@ -299,7 +299,7 @@ ttfd_cbreak (int fd, TTYSTRUCT *ttp)
 
 /* Set the terminal into cbreak (no-echo, one-character-at-a-time) mode */
 int
-ttcbreak (void)
+Bash::ttcbreak (void)
 {
   TTYSTRUCT tt;
 

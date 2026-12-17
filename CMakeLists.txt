@@ -199,7 +199,17 @@ set(BASH_SOURCES
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
   "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c)
 bash_cxx(${BASH_SOURCES})
+# bash_class.h (included by every bash source) includes builtins/builtext.h,
+# which mkbuiltins generates; make the generation an explicit ordering point so
+# builds without a race (embedded add_subdirectory in particular) see it.
+foreach(_t bash bash-glob bash-sh bash-tilde bash-buildversion bash-builtins)
+  if(TARGET ${_t})
+    add_dependencies(${_t} bash-builtin-headers)
+  endif()
+endforeach()
+
 add_executable(bash ${BASH_SOURCES})
+add_dependencies(bash bash-builtin-headers)
 add_dependencies(bash bash-generated-headers)
 target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
 target_include_directories(bash PRIVATE

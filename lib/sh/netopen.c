@@ -23,7 +23,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_NETWORK)
 
@@ -71,10 +71,10 @@ static int _getaddr (const char *, struct in_addr *);
 static int _getserv (const char *, int, unsigned short *);
 static int _netopen4 (const char *, const char *, int);
 #else /* HAVE_GETADDRINFO */
-static int _netopen6 (const char *, const char *, int);
+                                                       
 #endif
 
-static int _netopen (const char *, const char *, int);
+                                                      
 
 #ifndef HAVE_GETADDRINFO
 /* Stuff the internet address corresponding to HOST into AP, in network
@@ -201,8 +201,8 @@ _netopen4(const char *host, const char *serv, int typ)
  * which provides support for IPv6.  Returns the connected socket or -1
  * on error.
  */
-static int
-_netopen6 (const char *host, const char *serv, int typ)
+       int
+Bash::_netopen6 (const char *host, const char *serv, int typ)
 {
   int s, e;
   struct addrinfo hints, *res, *res0;
@@ -264,8 +264,8 @@ _netopen6 (const char *host, const char *serv, int typ)
  * if available, falling back to the traditional BSD mechanisms otherwise.
  * Returns the connected socket or -1 on error.
  */
-static int 
-_netopen(const char *host, const char *serv, int typ)
+       int 
+Bash::_netopen(const char *host, const char *serv, int typ)
 {
 #ifdef HAVE_GETADDRINFO
   return (_netopen6 (host, serv, typ));
@@ -279,7 +279,7 @@ _netopen(const char *host, const char *serv, int typ)
  * host `host' on port `port' and return the connected socket.
  */
 int
-netopen (char *path)
+Bash::netopen (char *path)
 {
   char *np, *s, *t;
   int fd;

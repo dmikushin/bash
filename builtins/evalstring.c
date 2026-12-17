@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -58,41 +58,41 @@ extern int errno;
 
 #define IS_BUILTIN(s)	(builtin_address_internal(s, 0) != (struct builtin *)NULL)
 
-int parse_and_execute_level = 0;
+                                
 
-static int cat_file (REDIRECT *);
+                                 
 
 #define PE_TAG (char *)"parse_and_execute top"
 #define PS_TAG (char *)"parse_string top"
 
 
-static void
-uw_restore_lastcom (void *x)
+       void
+Bash::uw_restore_lastcom (void *x)
 {
   FREE (the_printed_command_except_trap);
   the_printed_command_except_trap = (char *)x;
 }
 
-static void
-uw_set_current_prompt_level (void *x)
+       void
+Bash::uw_set_current_prompt_level (void *x)
 {
   set_current_prompt_level ((intptr_t) x);
 }
 
-static void
-uw_pop_stream (void *x)
+       void
+Bash::uw_pop_stream (void *x)
 {
   pop_stream ();
 }
 
-static void
-uw_parser_restore_alias (void *x)
+       void
+Bash::uw_parser_restore_alias (void *x)
 {
   parser_restore_alias ();
 }
 
 int
-should_optimize_fork (COMMAND *command, int subshell)
+Bash::should_optimize_fork (COMMAND *command, int subshell)
 {
   return (running_trap == 0 &&
       command->type == cm_simple &&
@@ -111,7 +111,7 @@ should_optimize_fork (COMMAND *command, int subshell)
 /* ssh_reading_startup_files will never be non-zero unless someone goes
    and uncomments SSH_SOURCE_BASHRC in config-top.h */
 int
-should_suppress_fork (COMMAND *command)
+Bash::should_suppress_fork (COMMAND *command)
 {
   int subshell;
 
@@ -124,7 +124,7 @@ should_suppress_fork (COMMAND *command)
 }
 
 int
-can_optimize_connection (COMMAND *command)
+Bash::can_optimize_connection (COMMAND *command)
 {
   return ((bash_input.type != st_string || *bash_input.location.string == '\0') &&
 	  parser_expanding_alias () == 0 &&
@@ -133,7 +133,7 @@ can_optimize_connection (COMMAND *command)
 }
 
 void
-optimize_connection_fork (COMMAND *command)
+Bash::optimize_connection_fork (COMMAND *command)
 {
   if (command->type == cm_connection &&
       (command->value.Connection->connector == AND_AND || command->value.Connection->connector == OR_OR || command->value.Connection->connector == ';') &&
@@ -147,7 +147,7 @@ optimize_connection_fork (COMMAND *command)
 }
 
 void
-optimize_subshell_command (COMMAND *command)
+Bash::optimize_subshell_command (COMMAND *command)
 {
   if (should_optimize_fork (command, 0))
     {
@@ -165,7 +165,7 @@ optimize_subshell_command (COMMAND *command)
 }
 
 void
-optimize_shell_function (COMMAND *command)
+Bash::optimize_shell_function (COMMAND *command)
 {
   COMMAND *fc;
 
@@ -184,7 +184,7 @@ optimize_shell_function (COMMAND *command)
 }
 
 int
-can_optimize_cat_file (COMMAND *command)
+Bash::can_optimize_cat_file (COMMAND *command)
 {
   return (command->type == cm_simple && !command->redirects &&
 	    (command->flags & CMD_TIME_PIPELINE) == 0 &&
@@ -197,7 +197,7 @@ can_optimize_cat_file (COMMAND *command)
 
 /* How to force parse_and_execute () to clean up after itself. */
 void
-parse_and_execute_cleanup (int old_running_trap)
+Bash::parse_and_execute_cleanup (int old_running_trap)
 {
   if (running_trap > 0)
     {
@@ -216,8 +216,8 @@ parse_and_execute_cleanup (int old_running_trap)
     parse_and_execute_level = 0;			/* XXX */
 }
 
-static void
-parse_prologue (char *string, int flags, char *tag)
+       void
+Bash::parse_prologue (char *string, int flags, char *tag)
 {
   char *orig_string, *lastcom;
   int x;
@@ -243,21 +243,21 @@ parse_prologue (char *string, int flags, char *tag)
   if (interactive_shell)
     {
       x = get_current_prompt_level ();
-      add_unwind_protect (uw_set_current_prompt_level, (void *) (intptr_t) x);
+      add_unwind_protect (&Bash::uw_set_current_prompt_level, (void *) (intptr_t) x);
     }
 
   if (the_printed_command_except_trap)
     {
       lastcom = savestring (the_printed_command_except_trap);
-      add_unwind_protect (uw_restore_lastcom, lastcom);
+      add_unwind_protect (&Bash::uw_restore_lastcom, lastcom);
     }
 
-  add_unwind_protect (uw_pop_stream, (char *)NULL);
+  add_unwind_protect (&Bash::uw_pop_stream, (char *)NULL);
   if (parser_expanding_alias ())
-    add_unwind_protect (uw_parser_restore_alias, (char *)NULL);
+    add_unwind_protect (&Bash::uw_parser_restore_alias, (char *)NULL);
 
   if (orig_string && ((flags & SEVAL_NOFREE) == 0))
-    add_unwind_protect (xfree, orig_string);
+    add_unwind_protect (&Bash::xfree, orig_string);
   end_unwind_frame ();
 
   if (flags & (SEVAL_NONINT|SEVAL_INTERACT))
@@ -281,7 +281,7 @@ parse_prologue (char *string, int flags, char *tag)
 */
 
 int
-parse_and_execute (char *string, const char *from_file, int flags)
+Bash::parse_and_execute (char *string, const char *from_file, int flags)
 {
   int code, lreset, ignore_return;
   volatile int should_jump_to_top_level, last_result;
@@ -293,7 +293,7 @@ parse_and_execute (char *string, const char *from_file, int flags)
   parse_and_execute_level++;
 
   lreset = flags & SEVAL_RESETLINE;
-  ignore_return = (this_shell_builtin == eval_builtin || this_shell_builtin == source_builtin) &&
+  ignore_return = (this_shell_builtin == &Bash::eval_builtin || this_shell_builtin == &Bash::source_builtin) &&
 		  builtin_ignoring_errexit;
 
 #if defined (HAVE_POSIX_SIGNALS)
@@ -457,8 +457,8 @@ parse_and_execute (char *string, const char *from_file, int flags)
 
 	      bitmap = new_fd_bitmap (FD_BITMAP_SIZE);
 	      begin_unwind_frame ((char *)"pe_dispose");
-	      add_unwind_protect (uw_dispose_fd_bitmap, bitmap);
-	      add_unwind_protect (uw_dispose_command, command);	/* XXX */
+	      add_unwind_protect (&Bash::uw_dispose_fd_bitmap, bitmap);
+	      add_unwind_protect (&Bash::uw_dispose_command, command);	/* XXX */
 
 	      global_command = (COMMAND *)NULL;
 
@@ -555,7 +555,7 @@ INTERNAL_DEBUG(("parse_and_execute: calling cat_file, parse_and_execute_level = 
 	  last_result = EX_BADUSAGE;	/* was EXECUTION_FAILURE */
 
 	  if (interactive_shell == 0 && this_shell_builtin &&
-	      (this_shell_builtin == source_builtin || this_shell_builtin == eval_builtin) &&
+	      (this_shell_builtin == &Bash::source_builtin || this_shell_builtin == &Bash::eval_builtin) &&
 	      last_command_exit_value == EX_BADSYNTAX && posixly_correct && executing_command_builtin == 0)
 	    {
 	      should_jump_to_top_level = 1;
@@ -596,7 +596,7 @@ INTERNAL_DEBUG(("parse_and_execute: calling cat_file, parse_and_execute_level = 
    command substitutions during parsing to obey Posix rules about finding
    the end of the command and balancing parens. */
 int
-parse_string (char *string, const char *from_file, int flags, COMMAND **cmdp, char **endp)
+Bash::parse_string (char *string, const char *from_file, int flags, COMMAND **cmdp, char **endp)
 {
   int code, nc;
   volatile int should_jump_to_top_level;
@@ -725,7 +725,7 @@ out:
 }
 
 int
-open_redir_file (REDIRECT *r, char **fnp)
+Bash::open_redir_file (REDIRECT *r, char **fnp)
 {
   char *fn;
   int fd;
@@ -767,8 +767,8 @@ open_redir_file (REDIRECT *r, char **fnp)
 /* Handle a $( < file ) command substitution.  This expands the filename,
    returning errors as appropriate, then just cats the file to the standard
    output. */
-static int
-cat_file (REDIRECT *r)
+       int
+Bash::cat_file (REDIRECT *r)
 {
   char *fn;
   int fd, rval;
@@ -786,7 +786,7 @@ cat_file (REDIRECT *r)
 }
 
 int
-evalstring (char *string, const char *from_file, int flags)
+Bash::evalstring (char *string, const char *from_file, int flags)
 {
   volatile int r, rflag, rcatch;
   volatile int was_trap;

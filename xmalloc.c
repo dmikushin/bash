@@ -19,7 +19,7 @@
 */
 
 #if defined (HAVE_CONFIG_H)
-#include <config.h>
+#include "bash_class.h"
 #endif
 
 #include "bashtypes.h"
@@ -46,8 +46,8 @@
 /*								    */
 /* **************************************************************** */
 
-static void
-allocerr (const char *func, size_t bytes)
+       void
+Bash::allocerr (const char *func, size_t bytes)
 {
       fatal_error (_("%s: cannot allocate %lu bytes"), func, (unsigned long)bytes);
 }
@@ -56,7 +56,7 @@ allocerr (const char *func, size_t bytes)
    to hold BYTES number of bytes.  If the memory cannot be allocated,
    print an error message and abort. */
 PTR_T
-xmalloc (size_t bytes)
+Bash::xmalloc (size_t bytes)
 {
   PTR_T temp;
 
@@ -74,7 +74,7 @@ xmalloc (size_t bytes)
 }
 
 PTR_T
-xrealloc (PTR_T pointer, size_t bytes)
+Bash::xrealloc (PTR_T pointer, size_t bytes)
 {
   PTR_T temp;
 
@@ -97,7 +97,7 @@ xrealloc (PTR_T pointer, size_t bytes)
    glibc reallocarray except that it never returns a null pointer;
    if storage is exhausted it reports an error and exits. */
 PTR_T
-xreallocarray (PTR_T ptr, size_t nmemb, size_t size)
+Bash::xreallocarray (PTR_T ptr, size_t nmemb, size_t size)
 {
   size_t nbytes;
 
@@ -110,7 +110,7 @@ xreallocarray (PTR_T ptr, size_t nmemb, size_t size)
 /* Use this as the function to call when adding unwind protects so we
    don't need to know what free() returns. */
 void
-xfree (PTR_T string)
+Bash::xfree (PTR_T string)
 {
   if (string)
     free (string);

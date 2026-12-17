@@ -133,4 +133,18 @@ extern sighandler trap_handler (int);
 
 extern int block_trapped_signals (sigset_t *, sigset_t *);
 extern int unblock_trapped_signals (sigset_t *);
+
+#if defined (__cplusplus)
+class Bash;
+#endif
+extern void bash_set_signal_owner (Bash *);
+extern void bash_tramp_termsig (int);
+extern void bash_tramp_sigint (int);
+extern void bash_tramp_sigterm (int);
+extern void bash_tramp_trap (int);
+extern void bash_tramp_wait_sigint (int);
+extern void bash_tramp_alrm_catcher (int);
+extern void bash_tramp_sigalrm (int);
+extern void bash_tramp_sigchld (int);
+extern void bash_impossible_trap_handler (int);
 #endif /* _SIG_H_ */

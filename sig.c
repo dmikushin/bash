@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 
@@ -44,40 +44,57 @@
 #include "builtins/common.h"
 #include "builtins/builtext.h"
 
+/* Free-function trampolines: C APIs (signal, sigaction) need plain function
+   pointers; the handlers themselves are Bash members. */
+static Bash *bash_signal_owner;
+void bash_set_signal_owner (Bash *b) { bash_signal_owner = b; }
+void bash_tramp_termsig (int s) { bash_signal_owner->termsig_sighandler (s); }
+void bash_tramp_sigint (int s) { bash_signal_owner->sigint_sighandler (s); }
+void bash_tramp_sigterm (int s) { bash_signal_owner->sigterm_sighandler (s); }
+void bash_tramp_trap (int s) { bash_signal_owner->trap_handler (s); }
+void bash_tramp_wait_sigint (int s) { bash_signal_owner->wait_sigint_handler (s); }
+void bash_tramp_alrm_catcher (int s) { bash_signal_owner->alrm_catcher (s); }
+void bash_tramp_sigalrm (int s) { bash_signal_owner->sigalrm (s); }
+void bash_tramp_sigchld (int s) { bash_signal_owner->sigchld_handler (s); }
+void bash_impossible_trap_handler (int s) { (void)s; }
+void bash_invalid_signal_handler_sentinel (void) {}
+
+
+
 
 extern void initialize_siglist (void);
 extern void set_original_signal (int, SigHandler *);
 
 
 /* Non-zero after SIGINT. */
-volatile sig_atomic_t interrupt_state = 0;
+                                          
 
 /* Non-zero after SIGTERM */
-volatile sig_atomic_t sigterm_received = 0;
+                                           
 
 /* Set to the value of any terminating signal received. */
-volatile sig_atomic_t terminating_signal = 0;
+                                             
 
-volatile int builtin_catch_sigpipe = 0;
+                                       
 
 /* The environment at the top-level R-E loop.  We use this in
    the case of error return. */
-procenv_t top_level;
+                    
 
 /* The signal masks that this shell runs with. */
-sigset_t top_level_mask;
+                        
 
 /* When non-zero, we throw_to_top_level (). */
-int interrupt_immediately = 0;
+                              
 
 /* When non-zero, we call the terminating signal handler immediately. */
-int terminate_immediately = 0;
+                              
 
-static void initialize_shell_signals (void);
-static void kill_shell (int);
+                                            
+                             
 
 void
-initialize_signals (int reinit)
+Bash::initialize_signals (int reinit)
 {
   initialize_shell_signals ();
 #if !defined (HAVE_SYS_SIGLIST) && !defined (HAVE_UNDER_SYS_SIGLIST) && !defined (HAVE_STRSIGNAL)
@@ -89,106 +106,106 @@ initialize_signals (int reinit)
 /* A structure describing a signal that terminates the shell if not
    caught.  The orig_handler member is present so children can reset
    these signals back to their original handlers. */
-struct termsig {
-     int signum;
-     SigHandler *orig_handler;
-     int orig_flags;
-     int core_dump;
-};
+                
+                
+                              
+                    
+                   
+  
 
-#define NULL_HANDLER (SigHandler *)SIG_DFL
+                                          
 
 /* The list of signals that would terminate the shell if not caught.
    We catch them so that the shell can run its EXIT trap and clean up. */
-static struct termsig terminating_signals[] = {
-#ifdef SIGHUP
-{  SIGHUP, NULL_HANDLER, 0 },
-#endif
+                                               
+             
+                             
+      
 
-#ifdef SIGINT
-{  SIGINT, NULL_HANDLER, 0 },
-#endif
+             
+                             
+      
 
-#ifdef SIGILL
-{  SIGILL, NULL_HANDLER, 0, 1},
-#endif
+             
+                               
+      
 
-#ifdef SIGTRAP
-{  SIGTRAP, NULL_HANDLER, 0, 1 },
-#endif
+              
+                                 
+      
 
-#ifdef SIGIOT
-{  SIGIOT, NULL_HANDLER, 0, 1 },
-#endif
+             
+                                
+      
 
-#ifdef SIGDANGER
-{  SIGDANGER, NULL_HANDLER, 0 },
-#endif
+                
+                                
+      
 
-#ifdef SIGEMT
-{  SIGEMT, NULL_HANDLER, 0 },
-#endif
+             
+                             
+      
 
-#ifdef SIGFPE
-{  SIGFPE, NULL_HANDLER, 0, 1 },
-#endif
+             
+                                
+      
 
-#ifdef SIGBUS
-{  SIGBUS, NULL_HANDLER, 0, 1 },
-#endif
+             
+                                
+      
 
-#ifdef SIGSEGV
-{  SIGSEGV, NULL_HANDLER, 0, 1 },
-#endif
+              
+                                 
+      
 
-#ifdef SIGSYS
-{  SIGSYS, NULL_HANDLER, 0, 1 },
-#endif
+             
+                                
+      
 
-#ifdef SIGPIPE
-{  SIGPIPE, NULL_HANDLER, 0 },
-#endif
+              
+                              
+      
 
-#ifdef SIGALRM
-{  SIGALRM, NULL_HANDLER, 0 },
-#endif
+              
+                              
+      
 
-#ifdef SIGTERM
-{  SIGTERM, NULL_HANDLER, 0 },
-#endif
+              
+                              
+      
 
-/* These don't generate core dumps on anything but Linux, but we're doing
-   this just for Linux anyway. */
-#ifdef SIGXCPU
-{  SIGXCPU, NULL_HANDLER, 0, 1 },
-#endif
+                                                                         
+                                 
+              
+                                 
+      
 
-#ifdef SIGXFSZ
-{  SIGXFSZ, NULL_HANDLER, 0, 1 },
-#endif
+              
+                                 
+      
 
-#ifdef SIGVTALRM
-{  SIGVTALRM, NULL_HANDLER, 0 },
-#endif
+                
+                                
+      
 
-#if 0
-#ifdef SIGPROF
-{  SIGPROF, NULL_HANDLER, 0 },
-#endif
-#endif
+     
+              
+                              
+      
+      
 
-#ifdef SIGLOST
-{  SIGLOST, NULL_HANDLER, 0 },
-#endif
+              
+                              
+      
 
-#ifdef SIGUSR1
-{  SIGUSR1, NULL_HANDLER, 0 },
-#endif
+              
+                              
+      
 
-#ifdef SIGUSR2
-{  SIGUSR2, NULL_HANDLER, 0 },
-#endif
-};
+              
+                              
+      
+  
 
 #define TERMSIGS_LENGTH (sizeof (terminating_signals) / sizeof (struct termsig))
 
@@ -197,14 +214,14 @@ static struct termsig terminating_signals[] = {
 #define XSAFLAGS(x) (terminating_signals[x].orig_flags)
 #define XCOREDUMP(x) (terminating_signals[x].core_dump)
 
-static int termsigs_initialized = 0;
+                                    
 
 /* Initialize signals that will terminate the shell to do some
    unwind protection.  For non-interactive shells, we only call
    this when a trap is defined for EXIT (0) or when trap is run
    to display signal dispositions. */
 void
-initialize_terminating_signals (void)
+Bash::initialize_terminating_signals (void)
 {
    int i;
 #if defined (HAVE_POSIX_SIGNALS)
@@ -219,7 +236,7 @@ initialize_terminating_signals (void)
      this is possible in Posix.  Unfortunately, we have to call signal ()
      on non-Posix systems for each signal in terminating_signals. */
 #if defined (HAVE_POSIX_SIGNALS)
-  act.sa_handler = termsig_sighandler;
+  act.sa_handler = bash_tramp_termsig;
   act.sa_flags = 0;
   sigemptyset (&act.sa_mask);
   sigemptyset (&oact.sa_mask);
@@ -264,7 +281,7 @@ initialize_terminating_signals (void)
       if (signal_is_trapped (XSIG (i)))
 	continue;
 
-      XHANDLER(i) = signal (XSIG (i), termsig_sighandler);
+      XHANDLER(i) = signal (XSIG (i), bash_tramp_termsig);
       XSAFLAGS(i) = 0;
       /* Don't do anything with signals that are ignored at shell entry
 	 if the shell is not interactive. */
@@ -285,8 +302,8 @@ initialize_terminating_signals (void)
   termsigs_initialized = 1;
 }
 
-static void
-initialize_shell_signals (void)
+       void
+Bash::initialize_shell_signals (void)
 {
   if (interactive)
     initialize_terminating_signals ();
@@ -308,14 +325,14 @@ initialize_shell_signals (void)
 
   if (interactive)
     {
-      set_signal_handler (SIGINT, sigint_sighandler);
+      set_signal_handler (SIGINT, bash_tramp_sigint);
       get_original_signal (SIGTERM);
       set_signal_handler (SIGTERM, SIG_IGN);
     }
 }
 
 void
-reset_terminating_signals (void)
+Bash::reset_terminating_signals (void)
 {
    int i;
 #if defined (HAVE_POSIX_SIGNALS)
@@ -357,7 +374,7 @@ reset_terminating_signals (void)
    jump_to_top_level from a builtin command context.  XXX - might want to
    also call reset_parser here. */
 void
-top_level_cleanup (void)
+Bash::top_level_cleanup (void)
 {
   /* Clean up string parser environment. */
   while (parse_and_execute_level)
@@ -376,7 +393,7 @@ top_level_cleanup (void)
 
 /* What to do when we've been interrupted, and it is safe to handle it. */
 void
-throw_to_top_level (void)
+Bash::throw_to_top_level (void)
 {
   int print_newline = 0;
 
@@ -447,21 +464,21 @@ throw_to_top_level (void)
 
 /* This is just here to isolate the longjmp calls. */
 void
-jump_to_top_level (int value)
+Bash::jump_to_top_level (int value)
 {
   sh_longjmp (top_level, value);
 }
 
 void
-restore_sigmask (void)
+Bash::restore_sigmask (void)
 {
   sigprocmask (SIG_SETMASK, &top_level_mask, (sigset_t *)NULL);
 }
 
-static int handling_termsig = 0;
+                                
 
 sighandler
-termsig_sighandler (int sig)
+Bash::termsig_sighandler (int sig)
 {
   /* If we get called twice with the same signal before handling it,
      terminate right away. */
@@ -526,7 +543,7 @@ termsig_sighandler (int sig)
 }
 
 void
-termsig_handler (int sig)
+Bash::termsig_handler (int sig)
 {
   /* Simple semaphore to keep this function from being executed multiple
      times.  Since we no longer are running as a signal handler, we don't
@@ -545,7 +562,7 @@ termsig_handler (int sig)
     run_interrupt_trap (0);
 
 
-  if (this_shell_builtin == read_builtin)
+  if (this_shell_builtin == &Bash::read_builtin)
     read_tty_cleanup ();
 
   if (sig == SIGHUP && (interactive || (subshell_environment & (SUBSHELL_COMSUB|SUBSHELL_PROCSUB))))
@@ -569,8 +586,8 @@ termsig_handler (int sig)
   kill_shell (sig);
 }
 
-static void
-kill_shell (int sig)
+       void
+Bash::kill_shell (int sig)
 {
   int i, core;
   sigset_t mask;
@@ -616,10 +633,10 @@ kill_shell (int sig)
 
 /* What we really do when SIGINT occurs. */
 sighandler
-sigint_sighandler (int sig)
+Bash::sigint_sighandler (int sig)
 {
 #if defined (MUST_REINSTALL_SIGHANDLERS)
-  signal (sig, sigint_sighandler);
+  signal (sig, bash_tramp_sigint);
 #endif
 
   /* interrupt_state needs to be set for the stack of interrupts to work
@@ -655,14 +672,14 @@ sigint_sighandler (int sig)
 }
 
 sighandler
-sigterm_sighandler (int sig)
+Bash::sigterm_sighandler (int sig)
 {
   sigterm_received = 1;		/* XXX - counter? */
   SIGRETURN (0);
 }
 
 void
-sigpipe_handler (int sig)
+Bash::sigpipe_handler (int sig)
 {
   handling_termsig = 0;
   builtin_catch_sigpipe = 0;
@@ -712,7 +729,7 @@ sigprocmask (int operation, int *newset, int *oldset)
 #endif
 
 SigHandler *
-set_signal_handler (int sig, SigHandler *handler)
+Bash::set_signal_handler (int sig, SigHandler *handler)
 {
   struct sigaction act, oact;
 
@@ -734,7 +751,7 @@ set_signal_handler (int sig, SigHandler *handler)
 #endif
   /* If we're installing a SIGTERM handler for interactive shells, we want
      it to be as close to SIG_IGN as possible. */
-  if (sig == SIGTERM && handler == sigterm_sighandler)
+  if (sig == SIGTERM && handler == bash_tramp_sigterm)
     act.sa_flags |= SA_RESTART;		/* XXX */
 
   sigemptyset (&act.sa_mask);

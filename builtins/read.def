@@ -66,7 +66,7 @@ The return code is zero, unless end-of-file is encountered, read times out
 or an invalid file descriptor is supplied as the argument to -u.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include "posixstat.h"
@@ -102,32 +102,32 @@ $END
 #include "timer.h"
 
 #if !defined(errno)
-extern int errno;
+                 
 #endif
 
-struct ttsave
-{
-  int fd;
-  TTYSTRUCT attrs;
-};
+             
+ 
+         
+                  
+  
 
-static SHELL_VAR *bind_read_variable (char *, char *, int);
+                                                           
 #if defined (HANDLE_MULTIBYTE)
-static int read_mbchar (int, char *, int, int, int, int);
+                                                         
 #endif
-static void ttyrestore (struct ttsave *);
-static void uw_ttyrestore (void *);
+                                         
+                                   
 
-static sighandler sigalrm (int);
-static void reset_timeout (void);
-static void uw_reset_timeout (void *);
+                                
+                                 
+                                      
 
 /* Try this to see what the rest of the shell can do with the information. */
-sh_timer *read_timeout;
+                       
 
-static int reading, tty_modified;
+                                 
 
-static struct ttsave termsave;
+                              
 
 /* In all cases, SIGALRM just sets a flag that we check periodically.  This
    avoids problems with the semi-tricky stuff we do with the xfree of
@@ -135,16 +135,16 @@ static struct ttsave termsave;
 
 /* Set a flag that check_read_timeout can check.  This relies on zread or
    read_builtin calling trap.c:check_signals() (which calls check_read_timeout()) */
-static sighandler
-sigalrm (int s)
+       sighandler
+Bash::sigalrm (int s)
 {
   /* Display warning if this is called without read_timeout set? */
   if (read_timeout)
     read_timeout->alrmflag = 1;
 }
 
-static void
-reset_timeout (void)
+       void
+Bash::reset_timeout (void)
 {
   /* Cancel alarm before restoring signal handler. */
   if (read_timeout)
@@ -152,21 +152,21 @@ reset_timeout (void)
   read_timeout = 0;
 }
 
-static void
-uw_reset_timeout (void *ignore)
+       void
+Bash::uw_reset_timeout (void *ignore)
 {
   reset_timeout ();
 }
 
 void
-check_read_timeout (void)
+Bash::check_read_timeout (void)
 {
   if (read_timeout && shtimer_chktimeout (read_timeout))
     sh_longjmp (read_timeout->jmpenv, 1);
 }
 
 int
-read_builtin_timeout (int fd)
+Bash::read_builtin_timeout (int fd)
 {
   if ((read_timeout == 0) ||
       (read_timeout->fd != fd) ||
@@ -189,7 +189,7 @@ read_builtin_timeout (int fd)
    gets the remainder of the words on the line.  If no variables
    are mentioned in LIST, then the default variable is $REPLY. */
 int
-read_builtin (WORD_LIST *list)
+Bash::read_builtin (WORD_LIST *list)
 {
   char *varname;
   int nr, pass_next, saw_escape, eof, opt, retval, code, print_ps2, nflag;
@@ -445,7 +445,7 @@ read_builtin (WORD_LIST *list)
 #endif
       read_timeout->fd = fd;
 
-      read_timeout->alrm_handler = sigalrm;
+      read_timeout->alrm_handler = bash_tramp_sigalrm;
     }
 
   if (tmsec > 0 || tmusec > 0)
@@ -480,7 +480,7 @@ read_builtin (WORD_LIST *list)
 	}
       if (interactive_shell == 0)
 	initialize_terminating_signals ();
-      add_unwind_protect (uw_reset_timeout, NULL);
+      add_unwind_protect (&Bash::uw_reset_timeout, NULL);
       shtimer_set (read_timeout, tmsec, tmusec);
     }
 
@@ -500,7 +500,7 @@ read_builtin (WORD_LIST *list)
 	  if ((silent ? ttfd_cbreak (fd, &ttset) : ttfd_onechar (fd, &ttset)) < 0)
 	    sh_ttyerror (1);
 	  tty_modified = 1;
-	  add_unwind_protect (uw_ttyrestore, &termsave);
+	  add_unwind_protect (&Bash::uw_ttyrestore, &termsave);
 	  if (interactive_shell == 0)
 	    initialize_terminating_signals ();
 	}
@@ -517,7 +517,7 @@ read_builtin (WORD_LIST *list)
 	sh_ttyerror (1);
 
       tty_modified = 1;
-      add_unwind_protect (uw_ttyrestore, &termsave);
+      add_unwind_protect (&Bash::uw_ttyrestore, &termsave);
       if (interactive_shell == 0)
 	initialize_terminating_signals ();
     }
@@ -525,7 +525,7 @@ read_builtin (WORD_LIST *list)
 
   /* This *must* be the top unwind-protect on the stack, so the manipulation
      of the unwind-protect stack after the realloc() works right. */
-  add_unwind_protect (xfree, input_string);
+  add_unwind_protect (&Bash::xfree, input_string);
 
   check_read_timeout ();
   if ((nchars > 0) && (input_is_tty == 0) && ignore_delim)	/* read -N */
@@ -627,7 +627,7 @@ read_builtin (WORD_LIST *list)
 	    {
 	      input_string = x;
 	      remove_unwind_protect ();
-	      add_unwind_protect (xfree, input_string);
+	      add_unwind_protect (&Bash::xfree, input_string);
 	    }
 	}
 
@@ -942,8 +942,8 @@ assign_vars:
   return (retval);
 }
 
-static SHELL_VAR *
-bind_read_variable (char *name, char *value, int flags)
+       SHELL_VAR *
+Bash::bind_read_variable (char *name, char *value, int flags)
 {
   SHELL_VAR *v;
 
@@ -952,8 +952,8 @@ bind_read_variable (char *name, char *value, int flags)
 }
 
 #if defined (HANDLE_MULTIBYTE)
-static int
-read_mbchar (int fd, char *string, int ind, int ch, int delim, int unbuffered)
+       int
+Bash::read_mbchar (int fd, char *string, int ind, int ch, int delim, int unbuffered)
 {
   char mbchar[MB_LEN_MAX + 1];
   int i, n, r, delim_ind;
@@ -1020,28 +1020,28 @@ mbchar_return:
 #endif
 
 
-static void
-ttyrestore (struct ttsave *ttp)
+       void
+Bash::ttyrestore (struct ttsave *ttp)
 {
   ttsetattr (ttp->fd, &(ttp->attrs));
   tty_modified = 0;
 }
 
-static void
-uw_ttyrestore (void *ttp)
+       void
+Bash::uw_ttyrestore (void *ttp)
 {
   ttyrestore ((struct ttsave *)ttp);
 }
 
 void
-read_tty_cleanup (void)
+Bash::read_tty_cleanup (void)
 {
   if (tty_modified)
     ttyrestore (&termsave);
 }
 
 int
-read_tty_modified (void)
+Bash::read_tty_modified (void)
 {
   return (tty_modified);
 }

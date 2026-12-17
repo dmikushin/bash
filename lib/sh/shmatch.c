@@ -21,7 +21,7 @@
 */
 
 #ifdef HAVE_CONFIG_H
-#  include <config.h>
+#include "bash_class.h"
 #endif
 
 #if defined (HAVE_POSIX_REGEXP)
@@ -39,14 +39,14 @@
 #include "variables.h"
 #include "externs.h"
 
-extern int match_ignore_case;
+                            ;
 
 #if defined (ARRAY_VARS)
 extern SHELL_VAR *builtin_find_indexed_array (char *, int);
 #endif
 
-static char *
-strregerror (int err, const regex_t *regex_p)
+       char *
+Bash::strregerror (int err, const regex_t *regex_p)
 {
   char *str;
   size_t size;
@@ -59,7 +59,7 @@ strregerror (int err, const regex_t *regex_p)
 }
 
 int
-sh_regmatch (const char *string, const char *pattern, int flags, char **errbuf)
+Bash::sh_regmatch (const char *string, const char *pattern, int flags, char **errbuf)
 {
   regex_t regex = { 0 };
   regmatch_t *matches;

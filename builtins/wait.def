@@ -48,7 +48,7 @@ option is given, or if -n is supplied and the shell has no unwaited-for
 children.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "../bashtypes.h"
 #include <signal.h>
@@ -69,14 +69,14 @@ $END
 #include "common.h"
 #include "bashgetopt.h"
 
-extern int wait_signal_received;
+                                
 
-procenv_t wait_intr_buf;
-int wait_intr_flag;
+                        
+                   
 
-static int set_waitlist (WORD_LIST *);
-static void unset_waitlist (void);
-static int check_nonjobs (WORD_LIST *, struct procstat *);
+                                      
+                                  
+                                                          
 
 /* Wait for the pid in LIST to stop or die.  If no arguments are given, then
    wait for all of the active background processes of the shell and return
@@ -93,7 +93,7 @@ static int check_nonjobs (WORD_LIST *, struct procstat *);
   while (0)
 
 int
-wait_builtin (WORD_LIST *list)
+Bash::wait_builtin (WORD_LIST *list)
 {
   int status, code, opt, nflag, vflags, bindflags;
   volatile int wflags;
@@ -323,8 +323,8 @@ wait_builtin (WORD_LIST *list)
    If we have process substitutions, allow wait -n to wait for procsubs by
    pid by marking them with PROC_WAITING.
    Return the number of jobs or procsubs we found. */
-static int
-set_waitlist (WORD_LIST *list)
+       int
+Bash::set_waitlist (WORD_LIST *list)
 {
   sigset_t set, oset;
   int job, njob;
@@ -376,8 +376,8 @@ set_waitlist (WORD_LIST *list)
 }
 
 /* Clean up after a call to wait -n jobs */
-static void
-unset_waitlist (void)
+       void
+Bash::unset_waitlist (void)
 {
   int i;
   sigset_t set, oset;
@@ -394,8 +394,8 @@ unset_waitlist (void)
 
 /* For each pid in LIST, check the bgpids list and the procsub list, if we
    have process substitutions. */
-static int
-check_nonjobs (WORD_LIST *list, struct procstat *pstat)
+       int
+Bash::check_nonjobs (WORD_LIST *list, struct procstat *pstat)
 {
   sigset_t set, oset;
   pid_t pid;

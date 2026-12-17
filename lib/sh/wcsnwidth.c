@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HANDLE_MULTIBYTE)
 
@@ -31,7 +31,7 @@
    PWCS.  If the display width exceeds MAX, return the number of wide chars
    from PWCS required to display MAX characters on the screen. */
 int
-wcsnwidth(const wchar_t *pwcs, size_t n, size_t max)
+Bash::wcsnwidth(const wchar_t *pwcs, size_t n, size_t max)
 {
   wchar_t wc, *ws;
   int len, l;

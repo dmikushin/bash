@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 
@@ -36,23 +36,23 @@
 
 #include "shell.h"
 
-extern time_t shell_start_time;
+                              ;
 
-extern int last_random_value;
+                            ;
 
-static u_bits32_t intrand32 (u_bits32_t);
-static u_bits32_t genseed (void);
+                                         
+                                 
 
-static u_bits32_t brand32 (void);
-static void sbrand32 (u_bits32_t);
-static void perturb_rand32 (void);
+                                 
+                                  
+                                  
 
 /* The random number seed.  You can change this by setting RANDOM. */
-static u_bits32_t rseed = 1;
+                            
 
 /* Returns a 32-bit pseudo-random number. */
-static u_bits32_t
-intrand32 (u_bits32_t last)
+       u_bits32_t
+Bash::intrand32 (u_bits32_t last)
 {
   /* Minimal Standard generator from
      "Random number generators: good ones are hard to find",
@@ -84,14 +84,14 @@ intrand32 (u_bits32_t last)
   return (ret);
 }
 
-static u_bits32_t
-genseed (void)
+       u_bits32_t
+Bash::genseed (void)
 {
   struct timeval tv;
   u_bits32_t iv;
 
   gettimeofday (&tv, NULL);
-  iv = (uintptr_t)seedrand;		/* let the compiler truncate */
+  iv = (uintptr_t)this;		/* let the compiler truncate */
   iv = tv.tv_sec ^ tv.tv_usec ^ getpid () ^ getppid () ^ current_user.uid ^ iv;
   return (iv);
 }
@@ -100,7 +100,7 @@ genseed (void)
 
 /* Returns a pseudo-random number between 0 and 32767. */
 int
-brand (void)
+Bash::brand (void)
 {
   unsigned int ret;
 
@@ -114,14 +114,14 @@ brand (void)
 
 /* Set the random number generator seed to SEED. */
 void
-sbrand (unsigned long seed)
+Bash::sbrand (unsigned long seed)
 {
   rseed = seed;
   last_random_value = 0;
 }
 
 void
-seedrand (void)
+Bash::seedrand (void)
 {
   u_bits32_t iv;
 
@@ -129,16 +129,16 @@ seedrand (void)
   sbrand (iv);
 }
 
-static u_bits32_t rseed32 = 1073741823;
-static int last_rand32;
+                                       
+                       
 
-static int urandfd = -1;
+                        
 
 #define BASH_RAND32_MAX	0x7fffffff	/* 32 bits */
 
 /* Returns a 32-bit pseudo-random number between 0 and 4294967295. */
-static u_bits32_t
-brand32 (void)
+       u_bits32_t
+Bash::brand32 (void)
 {
   u_bits32_t ret;
 
@@ -146,14 +146,14 @@ brand32 (void)
   return (rseed32 & BASH_RAND32_MAX);
 }
 
-static void
-sbrand32 (u_bits32_t seed)
+       void
+Bash::sbrand32 (u_bits32_t seed)
 {
   last_rand32 = rseed32 = seed;
 }
 
 void
-seedrand32 (void)
+Bash::seedrand32 (void)
 {
   u_bits32_t iv;
 
@@ -161,15 +161,15 @@ seedrand32 (void)
   sbrand32 (iv);
 }
 
-static void
-perturb_rand32 (void)
+       void
+Bash::perturb_rand32 (void)
 {
   rseed32 ^= genseed ();
 }
 
 /* Force another attempt to open /dev/urandom on the next call to get_urandom32 */
 void
-urandom_close (void)
+Bash::urandom_close (void)
 {
   if (urandfd >= 0)
     close (urandfd);
@@ -216,7 +216,7 @@ getrandom (void *buf, size_t len, unsigned int flags)
 #endif
       
 u_bits32_t
-get_urandom32 (void)
+Bash::get_urandom32 (void)
 {
   u_bits32_t ret;
 

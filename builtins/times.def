@@ -32,7 +32,7 @@ Exit Status:
 Always succeeds.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -62,7 +62,7 @@ $END
 
 /* Print the totals for system and user time used. */
 int
-times_builtin (WORD_LIST *list)
+Bash::times_builtin (WORD_LIST *list)
 {
 #if defined (HAVE_GETRUSAGE) && defined (HAVE_TIMEVAL) && defined (RUSAGE_SELF)
   struct rusage self, kids;

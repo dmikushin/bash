@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "stdc.h"
 
@@ -29,7 +29,7 @@
 #if HAVE_FPURGE
 #  define fpurge _bash_fpurge
 #endif
-extern int fpurge (FILE *stream);
+                                 
 
 #if HAVE___FPURGE                   /* glibc >= 2.2, Haiku, Solaris >= 7 */
 # include <stdio_ext.h>
@@ -121,7 +121,7 @@ extern int fpurge (FILE *stream);
 #endif
 
 int
-fpurge (FILE *fp)
+Bash::fpurge (FILE *fp)
 {
 #if HAVE___FPURGE                   /* glibc >= 2.2, Haiku, Solaris >= 7 */
 

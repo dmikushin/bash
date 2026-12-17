@@ -25,7 +25,7 @@
 */
 #define INSTALL_DEBUG_MODE
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #if !defined (_MINIX) && defined (HAVE_SYS_FILE_H)
@@ -84,21 +84,21 @@ extern char **environ;	/* used if no third argument to main() */
 
 /* Non-zero means that this shell has already been run; i.e. you should
    call shell_reinitialize () if you need to start afresh. */
-int shell_initialized = 0;
-int bash_argv_initialized = 0;
+                          
+                              
 
-COMMAND *global_command = (COMMAND *)NULL;
+                                          
 
 /* Information about the current user. */
-struct user_info current_user =
-{
-  (uid_t)-1, (uid_t)-1, (uid_t)-1,
-  (gid_t)-1, (gid_t)-1, (gid_t)-1,
-  (char *)NULL, (char *)NULL, (char *)NULL
-};
+                               
+ 
+                                  
+                                  
+                                          
+  
 
 /* The current host's name. */
-char *current_host_name = (char *)NULL;
+                                       
 
 /* Non-zero means that this shell is a login shell.
    Specifically:
@@ -107,28 +107,28 @@ char *current_host_name = (char *)NULL;
   -1 = login shell from "--login" (or -l) flag.
   -2 = both from getty, and from flag.
  */
-int login_shell = 0;
+                    
 
 /* Non-zero if this shell is being run by `su'. */
-int su_shell = 0;
+                 
 
 /* Non-zero means that at this moment, the shell is interactive.  In
    general, this means that the shell is at this moment reading input
    from the keyboard. */
-int interactive = 0;
+                    
 
 /* Non-zero means that the shell was started as an interactive shell. */
-int interactive_shell = 0;
+                          
 
 /* Non-zero means to send a SIGHUP to all jobs when an interactive login
    shell exits. */
-int hup_on_exit = 0;
+                    
 
 /* Non-zero means to list status of running and stopped jobs at shell exit */
-int check_jobs_at_exit = 0;
+                           
 
 /* Non-zero means to change to a directory name supplied as a command name */
-int autocd = 0;
+               
 
 /* Tells what state the shell was in when it started:
 	0 = non-interactive shell script
@@ -137,182 +137,182 @@ int autocd = 0;
 	3 = wordexp evaluation
    This is a superset of the information provided by interactive_shell.
 */
-int startup_state = 0;
-int reading_shell_script = 0;
+                      
+                             
 
-int ssh_reading_startup_files = 0;
+                                  
 
 /* Special debugging helper. */
-int debugging_login_shell = 0;
+                              
 
 /* The environment that the shell passes to other commands. */
-char **shell_environment;
+                         
 
 /* Non-zero when we are parsing a command, managed by parse_command/parse_comsub */
-int parsing_command = 0;
+                        
 
 /* Non-zero when we are executing a top-level command. */
-int executing = 0;
+                  
 
 /* The number of commands executed so far. */
-int current_command_number = 1;
+                               
 
 /* Non-zero is the recursion depth for commands. */
-int indirection_level = 0;
+                          
 
 /* The name of this shell, as taken from argv[0]. */
-char *shell_name = (char *)NULL;
+                                
 
 /* time in seconds when the shell was started */
-time_t shell_start_time;
-struct timeval shellstart;
+                        
+                          
 
 /* Do we have /dev/fd? */
 #ifdef HAVE_DEV_FD
-int have_devfd = HAVE_DEV_FD;
+                             
 #else
 int have_devfd = 0;
 #endif
 
 /* The name of the .(shell)rc file, DEFAULT_BASHRC is sourced by default */
-static char *bashrc_file;
+                         
 
 /* Non-zero means to act more like the Bourne shell on startup. */
-static int act_like_sh;
+                       
 
 /* Non-zero if we have already expanded and sourced $ENV. */
-static int sourced_env;
+                       
 
 /* Is this shell running setuid? */
-static int running_setuid;
+                          
 
 /* Values for the long-winded argument names. */
-static int debugging;			/* Do debugging things. */
-static int no_rc;			/* Don't execute ~/.bashrc */
-static int no_profile;			/* Don't execute .profile */
-static int do_version;			/* Display interesting version info. */
-static int make_login_shell;		/* Make this shell be a `-bash' shell. */
-static int want_initial_help;		/* --help option */
+                     			/* Do debugging things. */
+                 			/* Don't execute ~/.bashrc */
+                      			/* Don't execute .profile */
+                      			/* Display interesting version info. */
+                            		/* Make this shell be a `-bash' shell. */
+                             		/* --help option */
 
-int debugging_mode = 0;		/* In debugging mode with --debugger */
+                       		/* In debugging mode with --debugger */
 /* --noediting is still accepted (callers such as dario-agent pass it); there
    is no line editing, so it has no effect. */
-static int no_line_editing;
+                           
 #if defined (TRANSLATABLE_STRINGS)
-int dump_translatable_strings;	/* Dump strings in $"...", don't execute. */
-int dump_po_strings;		/* Dump strings in $"..." in po format */
+                              	/* Dump strings in $"...", don't execute. */
+                    		/* Dump strings in $"..." in po format */
 #endif
-int wordexp_only = 0;		/* Do word expansion only */
-int protected_mode = 0;		/* No command substitution with --wordexp */
+                     		/* Do word expansion only */
+                       		/* No command substitution with --wordexp */
 
-int pretty_print_mode = 0;	/* pretty-print a shell script */
+                          	/* pretty-print a shell script */
 
 #if defined (STRICT_POSIX)
 int posixly_correct = 1;	/* Non-zero means posix.2 superset. */
 #else
-int posixly_correct = 0;	/* Non-zero means posix.2 superset. */
+                        	/* Non-zero means posix.2 superset. */
 #endif
 
 /* Some long-winded argument names.  These are obviously new. */
 #define Int 1
 #define Charp 2
-static const struct {
-  const char *name;
-  int type;
-  int *int_value;
-  char **char_value;
-} long_args[] = {
-  { "debug", Int, &debugging, (char **)0x0 },
-#if defined (DEBUGGER)
-  { "debugger", Int, &debugging_mode, (char **)0x0 },
-#endif
-#if defined (TRANSLATABLE_STRINGS)
-  { "dump-po-strings", Int, &dump_po_strings, (char **)0x0 },
-  { "dump-strings", Int, &dump_translatable_strings, (char **)0x0 },
-#endif
-  { "help", Int, &want_initial_help, (char **)0x0 },
-  { "init-file", Charp, (int *)0x0, &bashrc_file },
-  { "login", Int, &make_login_shell, (char **)0x0 },
-  { "noediting", Int, &no_line_editing, (char **)0x0 },
-  { "noprofile", Int, &no_profile, (char **)0x0 },
-  { "norc", Int, &no_rc, (char **)0x0 },
-  { "posix", Int, &posixly_correct, (char **)0x0 },
-  { "pretty-print", Int, &pretty_print_mode, (char **)0x0 },
-#if defined (WORDEXP_OPTION)
-  { "protected", Int, &protected_mode, (char **)0x0 },
-#endif
-  { "rcfile", Charp, (int *)0x0, &bashrc_file },
-#if defined (RESTRICTED_SHELL)
-  { "restricted", Int, &restricted, (char **)0x0 },
-#endif
-  { "verbose", Int, &verbose_flag, (char **)0x0 },
-  { "version", Int, &do_version, (char **)0x0 },
-#if defined (WORDEXP_OPTION)
-  { "wordexp", Int, &wordexp_only, (char **)0x0 },
-#endif
-  { (char *)0x0, Int, (int *)0x0, (char **)0x0 }
-};
+                     
+                   
+           
+                 
+                    
+                 
+                                             
+                      
+                                                     
+      
+                                  
+                                                             
+                                                                    
+      
+                                                    
+                                                   
+                                                    
+                                                       
+                                                  
+                                        
+                                                   
+                                                            
+                            
+                                                      
+      
+                                                
+                              
+                                                   
+      
+                                                  
+                                                
+                            
+                                                  
+      
+                                                
+  
 
 /* These are extern so execute_simple_command can set them, and then
    longjmp back to main to execute a shell script, instead of calling
    main () again and resulting in indefinite, possibly fatal, stack
    growth. */
-procenv_t subshell_top_level;
-int subshell_argc;
-char **subshell_argv;
-char **subshell_envp;
+                             
+                  
+                     
+                     
 
-char *exec_argv0;
+                 
 
 /* The file descriptor from which the shell is reading input. */
-int default_buffered_input = -1;
+                                
 
 /* The following two variables are not static so they can show up in $-. */
-int read_from_stdin;		/* -s flag supplied */
-int want_pending_command;	/* -c flag supplied */
+                    		/* -s flag supplied */
+                         	/* -c flag supplied */
 
 /* This variable is not static so it can be bound to $BASH_EXECUTION_STRING */
-char *command_execution_string;	/* argument to -c option */
-char *shell_script_filename; 	/* shell script */
+                               	/* argument to -c option */
+                             	/* shell script */
 
-static int shell_reinitialized = 0;
+                                   
 
-static FILE *default_input;
+                           
 
-static STRING_INT_ALIST *shopt_alist;
-static int shopt_ind = 0, shopt_len = 0;
+                                     
+                                        
 
-static int parse_long_options (char **, int, int);
-static int parse_shell_options (char **, int, int);
-static int bind_args (char **, int, int, int);
+                                                  
+                                                   
+                                              
 
-static void start_debugger (void);
+                                  
 
-static void add_shopt_to_alist (char *, int);
-static void run_shopt_alist (void);
+                                             
+                                   
 
-static void execute_env_file (char *);
-static void execute_profile_file (void);
-static void execute_bashrc_file (void);
-static void run_startup_files (void);
-static int open_shell_script (char *);
-static void set_bash_input (void);
-static int run_one_command (char *);
+                                      
+                                        
+                                       
+                                     
+                                      
+                                  
+                                    
 #if defined (WORDEXP_OPTION)
 static int run_wordexp (char *);
 #endif
 
-static int uidget (void);
+                         
 
-static void init_interactive (void);
-static void init_noninteractive (void);
-static void init_interactive_script (void);
+                                    
+                                       
+                                           
 
-static void set_shell_name (char *);
-static void shell_initialize (void);
-static void shell_reinitialize (void);
+                                    
+                                    
+                                      
 
-static void show_shell_usage (FILE *, int);
+                                           
 
 #ifdef __CYGWIN__
 static void
@@ -333,13 +333,15 @@ _cygwin32_check_tmp (void)
 #if defined (NO_MAIN_ENV_ARG)
 /* systems without third argument to main() */
 int
-main (int argc, char **argv)
+Bash::main (int argc, char **argv)
 #else /* !NO_MAIN_ENV_ARG */
 int
-main (int argc, char **argv, char **env)
+Bash::main (int argc, char **argv, char **env)
 #endif /* !NO_MAIN_ENV_ARG */
 {
    int i;
+  builtins_table_setup ();
+  bash_set_signal_owner (this);
   int code, old_errexit_flag;
 #if defined (RESTRICTED_SHELL)
   int saverst;
@@ -723,8 +725,8 @@ main (int argc, char **argv, char **env)
   exit_shell (last_command_exit_value);
 }
 
-static int
-parse_long_options (char **argv, int arg_start, int arg_end)
+       int
+Bash::parse_long_options (char **argv, int arg_start, int arg_end)
 {
   int arg_index, longarg, i;
   char *arg_string;
@@ -776,8 +778,8 @@ parse_long_options (char **argv, int arg_start, int arg_end)
   return (arg_index);
 }
 
-static int
-parse_shell_options (char **argv, int arg_start, int arg_end)
+       int
+Bash::parse_shell_options (char **argv, int arg_start, int arg_end)
 {
   int arg_index;
   int arg_character, on_or_off, next_arg, i;
@@ -868,7 +870,7 @@ parse_shell_options (char **argv, int arg_start, int arg_end)
 
 /* Exit the shell with status S. */
 void
-exit_shell (int s)
+Bash::exit_shell (int s)
 {
   fflush (stdout);		/* XXX */
   fflush (stderr);
@@ -902,7 +904,7 @@ exit_shell (int s)
 /* A wrapper for exit that (optionally) can do other things, like malloc
    statistics tracing. */
 void
-sh_exit (int s)
+Bash::sh_exit (int s)
 {
 
   exit (s);
@@ -912,7 +914,7 @@ sh_exit (int s)
    do any more cleanup, since a subshell is created as an exact copy of its
    parent. */
 void
-subshell_exit (int s)
+Bash::subshell_exit (int s)
 {
   fflush (stdout);
   fflush (stderr);
@@ -927,7 +929,7 @@ subshell_exit (int s)
 }
 
 void
-set_exit_status (int s)
+Bash::set_exit_status (int s)
 {
   set_pipestatus_from_exit (last_command_exit_value = s);
 }
@@ -959,9 +961,9 @@ set_exit_status (int s)
 	 bash			YES
 */
 
-static void
+       void
 
-execute_env_file (char *env_file)
+Bash::execute_env_file (char *env_file)
 {
   char *fn;
 
@@ -975,8 +977,8 @@ execute_env_file (char *env_file)
 }
 
 /* Execute /etc/profile and one of the personal login shell initialization files. */
-static void
-execute_profile_file (void)
+       void
+Bash::execute_profile_file (void)
 {
   maybe_execute_file (SYS_PROFILE, 1);
 
@@ -987,8 +989,8 @@ execute_profile_file (void)
     maybe_execute_file ("~/.profile", 1);
 }
 
-static void
-execute_bashrc_file (void)
+       void
+Bash::execute_bashrc_file (void)
 {
 #ifdef SYS_BASHRC
 #  if defined (__OPENNT)
@@ -1004,8 +1006,8 @@ execute_bashrc_file (void)
     maybe_execute_file (DEFAULT_BASHRC, 1);
 }
 
-static void
-run_startup_files (void)
+       void
+Bash::run_startup_files (void)
 {
   int sourced_login, run_by_ssh;
 
@@ -1104,7 +1106,7 @@ run_startup_files (void)
    value of `restricted'.  Don't actually do anything, just return a
    boolean value. */
 int
-shell_is_restricted (char *name)
+Bash::shell_is_restricted (char *name)
 {
   char *temp;
 
@@ -1124,7 +1126,7 @@ shell_is_restricted (char *name)
    Do this also if `restricted' is already set to 1; maybe the shell was
    started with -r. */
 int
-maybe_make_restricted (char *name)
+Bash::maybe_make_restricted (char *name)
 {
   char *temp;
 
@@ -1149,8 +1151,8 @@ maybe_make_restricted (char *name)
 
 /* Fetch the current set of uids and gids and return 1 if we're running
    setuid or setgid. */
-static int
-uidget (void)
+       int
+Bash::uidget (void)
 {
   uid_t u;
 
@@ -1184,7 +1186,7 @@ uidget (void)
 }
 
 void
-disable_priv_mode (void)
+Bash::disable_priv_mode (void)
 {
   int e, r;
 
@@ -1301,8 +1303,8 @@ run_wordexp (char *words)
 #if defined (ONESHOT)
 /* Run one command, given as the argument to the -c option.  Tell
    parse_and_execute not to fork for a simple command. */
-static int
-run_one_command (char *command)
+       int
+Bash::run_one_command (char *command)
 {
   int code;
 
@@ -1332,8 +1334,8 @@ run_one_command (char *command)
 }
 #endif /* ONESHOT */
 
-static int
-bind_args (char **argv, int arg_start, int arg_end, int start_index)
+       int
+Bash::bind_args (char **argv, int arg_start, int arg_end, int start_index)
 {
    int i;
   WORD_LIST *args, *tl;
@@ -1385,14 +1387,14 @@ bind_args (char **argv, int arg_start, int arg_end, int start_index)
 }
 
 void
-unbind_args (void)
+Bash::unbind_args (void)
 {
   remember_args ((WORD_LIST *)NULL, 1);
   pop_args ();				/* Reset BASH_ARGV and BASH_ARGC */
 }
 
-static void
-start_debugger (void)
+       void
+Bash::start_debugger (void)
 {
 #if defined (DEBUGGER) && defined (DEBUGGER_START_FILE)
   int old_errexit;
@@ -1416,8 +1418,8 @@ start_debugger (void)
 #endif
 }
 
-static int
-open_shell_script (char *script_name)
+       int
+Bash::open_shell_script (char *script_name)
 {
   int fd, e, fd_is_tty;
   char *filename, *path_filename, *t;
@@ -1560,8 +1562,8 @@ open_shell_script (char *script_name)
 }
 
 /* Initialize the input routines for the parser. */
-static void
-set_bash_input (void)
+       void
+Bash::set_bash_input (void)
 {
   /* Make sure the fd from which we are reading input is not in
      no-delay mode. */
@@ -1592,7 +1594,7 @@ set_bash_input (void)
    is non-zero, we close default_buffered_input even if it's the standard
    input (fd 0). */
 void
-unset_bash_input (int check_zero)
+Bash::unset_bash_input (int check_zero)
 {
   if ((check_zero && default_buffered_input >= 0) ||
       (check_zero == 0 && default_buffered_input > 0))
@@ -1608,8 +1610,8 @@ unset_bash_input (int check_zero)
 #  define PROGRAM "bash"
 #endif
 
-static void
-set_shell_name (char *argv0)
+       void
+Bash::set_shell_name (char *argv0)
 {
   /* Here's a hack.  If the name of this shell is "sh", then don't do
      any startup files; just try to be more like /bin/sh. */
@@ -1638,30 +1640,30 @@ set_shell_name (char *argv0)
     shell_name = (char *)PROGRAM;
 }
 
-static void
-init_interactive (void)
+       void
+Bash::init_interactive (void)
 {
   expand_aliases = expaliases_flag = 1;
   interactive_shell = startup_state = interactive = 1;
 }
 
-static void
-init_noninteractive (void)
+       void
+Bash::init_noninteractive (void)
 {
   interactive_shell = startup_state = interactive = 0;
   expand_aliases = expaliases_flag = posixly_correct;	/* XXX - was 0 not posixly_correct */
   no_line_editing = 1;
 }
 
-static void
-init_interactive_script (void)
+       void
+Bash::init_interactive_script (void)
 {
   init_noninteractive ();
   expand_aliases = expaliases_flag = interactive_shell = startup_state = 1;
 }
 
 void
-get_current_user_info (void)
+Bash::get_current_user_info (void)
 {
   struct passwd *entry;
 
@@ -1696,8 +1698,8 @@ get_current_user_info (void)
 
 /* Do whatever is necessary to initialize the shell.
    Put new initializations in here. */
-static void
-shell_initialize (void)
+       void
+Bash::shell_initialize (void)
 {
   char hostname[256];
   int should_be_restricted;
@@ -1776,8 +1778,8 @@ shell_initialize (void)
 /* Function called by main () when it appears that the shell has already
    had some initialization performed.  This is supposed to reset the world
    back to a pristine state, as if we had been exec'ed. */
-static void
-shell_reinitialize (void)
+       void
+Bash::shell_reinitialize (void)
 {
   /* The default shell prompts. */
   primary_prompt = PPROMPT;
@@ -1830,8 +1832,8 @@ shell_reinitialize (void)
   shell_reinitialized = 1;
 }
 
-static void
-show_shell_usage (FILE *fp, int extra)
+       void
+Bash::show_shell_usage (FILE *fp, int extra)
 {
   int i;
   char *set_opts, *s, *t;
@@ -1879,8 +1881,8 @@ show_shell_usage (FILE *fp, int extra)
     }
 }
 
-static void
-add_shopt_to_alist (char *opt, int on_or_off)
+       void
+Bash::add_shopt_to_alist (char *opt, int on_or_off)
 {
   if (shopt_ind >= shopt_len)
     {
@@ -1892,8 +1894,8 @@ add_shopt_to_alist (char *opt, int on_or_off)
   shopt_ind++;
 }
 
-static void
-run_shopt_alist (void)
+       void
+Bash::run_shopt_alist (void)
 {
    int i;
 
@@ -1904,3 +1906,21 @@ run_shopt_alist (void)
   shopt_alist = 0;
   shopt_ind = shopt_len = 0;
 }
+
+
+/* The thin CLI: one Bash instance per process. */
+#if defined (NO_MAIN_ENV_ARG)
+int
+main (int argc, char **argv)
+{
+  Bash shell_instance{};
+  return shell_instance.main (argc, argv);
+}
+#else
+int
+main (int argc, char **argv, char **env)
+{
+  Bash shell_instance{};
+  return shell_instance.main (argc, argv, env);
+}
+#endif

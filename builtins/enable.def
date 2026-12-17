@@ -44,7 +44,7 @@ Exit Status:
 Returns success unless NAME is not a shell builtin or an error occurs.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -74,14 +74,14 @@ $END
 #define PFLAG	4
 #define SFLAG	8
 
-static void list_some_builtins (int);
-static int enable_shell_command (char *, int);
+                                     
+                                              
 
 /* Enable/disable shell commands present in LIST.  If list is not specified,
    then print out a list of shell commands showing which are enabled and
    which are disabled. */
 int
-enable_builtin (WORD_LIST *list)
+Bash::enable_builtin (WORD_LIST *list)
 {
   int result, flags;
   int opt, filter;
@@ -153,8 +153,8 @@ enable_builtin (WORD_LIST *list)
 
 /* List some builtins.
    FILTER is a mask with three slots: SPECIAL, ENABLED, and DISABLED. */
-static void
-list_some_builtins (int filter)
+       void
+Bash::list_some_builtins (int filter)
 {
   int i;
 
@@ -177,8 +177,8 @@ list_some_builtins (int filter)
 
 /* Enable the shell command NAME.  If DISABLE_P is non-zero, then
    disable NAME instead. */
-static int
-enable_shell_command (char *name, int disable_p)
+       int
+Bash::enable_shell_command (char *name, int disable_p)
 {
   struct builtin *b;
 

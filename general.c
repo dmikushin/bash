@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #if defined (HAVE_SYS_PARAM_H)
@@ -62,9 +62,9 @@ extern int errno;
 #  include <sys/cygwin.h>
 #endif
 
-static char *bash_special_tilde_expansions (char *);
-static int unquoted_tilde_word (const char *);
-static void initialize_group_array (void);
+                                                    
+                                              
+                                          
 
 /* A standard error message to use when getcwd() returns NULL. */
 extern const char * const bash_getcwd_errstr = N_("getcwd: cannot access parent directories");
@@ -85,22 +85,22 @@ extern const char * const bash_getcwd_errstr = N_("getcwd: cannot access parent 
   If we add to the first list, we need to change the table and functions
   below */
 
-static struct {
-  int *posix_mode_var;
-} posix_vars[] = 
-{
-  &interactive_comments,
-  &source_uses_path,
-  &expaliases_flag,
-  &inherit_errexit,
-  &print_shift_error,
-  0
-};
+               
+                      
+                 
+ 
+                        
+                    
+                   
+                   
+                     
+   
+  
 
-static char *saved_posix_vars = 0;
+                                  
 
 void
-posix_initialize (int on)
+Bash::posix_initialize (int on)
 {
   /* Things that should be turned on when posix mode is enabled. */
   if (on != 0)
@@ -129,13 +129,13 @@ posix_initialize (int on)
 }
 
 size_t
-num_posix_options (void)
+Bash::num_posix_options (void)
 {
   return ((sizeof (posix_vars) / sizeof (posix_vars[0])) - 1);
 }
 
 char *
-get_posix_options (char *bitmap)
+Bash::get_posix_options (char *bitmap)
 {
    int i;
 
@@ -148,13 +148,13 @@ get_posix_options (char *bitmap)
 
 #undef save_posix_options
 void
-save_posix_options (void)
+Bash::save_posix_options (void)
 {
   saved_posix_vars = get_posix_options (saved_posix_vars);
 }
 
 void
-set_posix_options (const char *bitmap)
+Bash::set_posix_options (const char *bitmap)
 {
    int i;
 
@@ -170,7 +170,7 @@ set_posix_options (const char *bitmap)
 
 #if defined (RLIMTYPE)
 RLIMTYPE
-string_to_rlimtype (const char *string, char **ep)
+Bash::string_to_rlimtype (const char *string, char **ep)
 {
   RLIMTYPE ret;
   int neg;
@@ -196,7 +196,7 @@ string_to_rlimtype (const char *string, char **ep)
 }
 
 void
-print_rlimtype (RLIMTYPE n, int addnl)
+Bash::print_rlimtype (RLIMTYPE n, int addnl)
 {
   char s[INT_STRLEN_BOUND (RLIMTYPE) + 1], *p;
 
@@ -230,7 +230,7 @@ print_rlimtype (RLIMTYPE n, int addnl)
 
 /* Return non-zero if all of the characters in STRING are digits. */
 int
-all_digits (const char *string)
+Bash::all_digits (const char *string)
 {
    const char *s;
 
@@ -245,7 +245,7 @@ all_digits (const char *string)
    valid number.  Stuff the converted number into RESULT if RESULT is
    not null. */
 int
-valid_number (const char *string, intmax_t *result)
+Bash::valid_number (const char *string, intmax_t *result)
 {
   intmax_t value;
   char *ep;
@@ -285,7 +285,7 @@ valid_number (const char *string, intmax_t *result)
    solely of letters, digits, and underscores, and does not begin with a
    digit. */
 int
-valid_identifier (const char *name)
+Bash::valid_identifier (const char *name)
 {
    const char *s;
   unsigned char c;
@@ -307,7 +307,7 @@ valid_identifier (const char *name)
    be used to allow values to be stored and indirectly referenced, but
    not used in assignments. */
 int
-valid_nameref_value (const char *name, int flags)
+Bash::valid_nameref_value (const char *name, int flags)
 {
   if (name == 0 || *name == 0)
     return 0;
@@ -324,7 +324,7 @@ valid_nameref_value (const char *name, int flags)
 }
 
 int
-check_selfref (const char *name, char *value, int flags)
+Bash::check_selfref (const char *name, char *value, int flags)
 {
   char *t;
 
@@ -353,7 +353,7 @@ check_selfref (const char *name, char *value, int flags)
    the word is checked to ensure that it consists of only letters,
    digits, and underscores, and does not consist of all digits. */
 int
-check_identifier (WORD_DESC *word, int check_word)
+Bash::check_identifier (WORD_DESC *word, int check_word)
 {
   if (word->flags & (W_HASDOLLAR|W_QUOTED))	/* XXX - HASDOLLAR? */
     {
@@ -375,7 +375,7 @@ check_identifier (WORD_DESC *word, int check_word)
    Posix mode, we require that STRING be a valid shell identifier.  Not
    used yet. */
 int
-importable_function_name (const char *string, size_t len)
+Bash::importable_function_name (const char *string, size_t len)
 {
   if (absolute_program (string))	/* don't allow slash */
     return 0;
@@ -387,7 +387,7 @@ importable_function_name (const char *string, size_t len)
 }
 
 int
-exportable_function_name (const char *string)
+Bash::exportable_function_name (const char *string)
 {
   if (absolute_program (string))
     return 0;
@@ -400,7 +400,7 @@ exportable_function_name (const char *string)
    essentially all characters except those which must be quoted to the
    parser (which disqualifies them from alias expansion anyway) and `/'. */
 int
-valid_alias_name (const char *string, int flags)
+Bash::valid_alias_name (const char *string, int flags)
 {
    const char *s;
 
@@ -416,7 +416,7 @@ valid_alias_name (const char *string, int flags)
    for ASSIGNMENT_WORD. So you can pass posixly_correct as FLAGS and get
    POSIX checks. */
 int
-valid_function_name (const char *name, int flags)
+Bash::valid_function_name (const char *name, int flags)
 {
   if ((flags & 1) && find_reserved_word (name) >= 0)
     return 0;
@@ -442,7 +442,7 @@ valid_function_name (const char *name, int flags)
    We pass flags|2 to valid_function_name to suppress the check for an
    assignment word, since we want to allow those here. */
 int
-valid_function_word (WORD_DESC *word, int flags)
+Bash::valid_function_word (WORD_DESC *word, int flags)
 {
   char *name;
 
@@ -477,7 +477,7 @@ valid_function_word (WORD_DESC *word, int flags)
    and require an array subscript before the `=' to denote an assignment
    statement. */
 int
-assignment (const char *string, int flags)
+Bash::assignment (const char *string, int flags)
 {
   unsigned char c;
   int newi, indx;
@@ -537,7 +537,7 @@ assignment (const char *string, int flags)
 }
 
 int
-line_isblank (const char *line)
+Bash::line_isblank (const char *line)
 {
    int i;
 
@@ -567,7 +567,7 @@ line_isblank (const char *line)
 
 /* Make sure no-delay mode is not set on file descriptor FD. */
 int
-sh_unset_nodelay_mode (int fd)
+Bash::sh_unset_nodelay_mode (int fd)
 {
   int flags, bflags;
 
@@ -596,7 +596,7 @@ sh_unset_nodelay_mode (int fd)
 }
 
 int
-sh_setnodelay (int fd)
+Bash::sh_setnodelay (int fd)
 {
   int flags;
 
@@ -618,20 +618,20 @@ sh_setnodelay (int fd)
 
 /* Just a wrapper for the define in include/filecntl.h */
 int
-sh_setclexec (int fd)
+Bash::sh_setclexec (int fd)
 {
   return (SET_CLOSE_ON_EXEC (fd));
 }
 
 /* Return 1 if file descriptor FD is valid; 0 otherwise. */
 int
-sh_validfd (int fd)
+Bash::sh_validfd (int fd)
 {
   return (fcntl (fd, F_GETFD, 0) >= 0);
 }
 
 int
-fd_ispipe (int fd)
+Bash::fd_ispipe (int fd)
 {
   errno = 0;
   return ((lseek (fd, 0L, SEEK_CUR) < 0) && (errno == ESPIPE));
@@ -648,7 +648,7 @@ fd_ispipe (int fd)
 #endif /* __BEOS__ */
 
 void
-check_dev_tty (void)
+Bash::check_dev_tty (void)
 {
   int tty_fd;
   char *tty;
@@ -670,7 +670,7 @@ check_dev_tty (void)
    expensive.  If non-NULL STP1 and STP2 point to stat structures
    corresponding to PATH1 and PATH2, respectively. */
 int
-same_file (const char *path1, const char *path2, struct stat *stp1, struct stat *stp2)
+Bash::same_file (const char *path1, const char *path2, struct stat *stp1, struct stat *stp2)
 {
   struct stat st1, st2;
 
@@ -699,7 +699,7 @@ same_file (const char *path1, const char *path2, struct stat *stp1, struct stat 
    file descriptors.  If it's less than 20, we get the maximum value
    available from getdtablesize(2). */
 int
-move_to_high_fd (int fd, int check_new, int maxfd)
+Bash::move_to_high_fd (int fd, int check_new, int maxfd)
 {
   int script_fd, nfds, ignore;
 
@@ -736,7 +736,7 @@ move_to_high_fd (int fd, int check_new, int maxfd)
    All of the characters must be printable or whitespace. */
 
 int
-check_binary_file (const char *sample, int sample_len)
+Bash::check_binary_file (const char *sample, int sample_len)
 {
    int i;
   int nline;
@@ -768,7 +768,7 @@ check_binary_file (const char *sample, int sample_len)
 /* **************************************************************** */
 
 int
-sh_openpipe (int *pv)
+Bash::sh_openpipe (int *pv)
 {
   int r;
 
@@ -782,7 +782,7 @@ sh_openpipe (int *pv)
 }
 
 int
-sh_closepipe (int *pv)
+Bash::sh_closepipe (int *pv)
 {
   if (pv[0] >= 0)
     close (pv[0]);
@@ -801,7 +801,7 @@ sh_closepipe (int *pv)
 /* **************************************************************** */
 
 int
-file_exists (const char *fn)
+Bash::file_exists (const char *fn)
 {
   struct stat sb;
 
@@ -809,7 +809,7 @@ file_exists (const char *fn)
 }
 
 int
-file_isdir (const char *fn)
+Bash::file_isdir (const char *fn)
 {
   struct stat sb;
 
@@ -817,7 +817,7 @@ file_isdir (const char *fn)
 }
 
 int
-file_iswdir (const char *fn)
+Bash::file_iswdir (const char *fn)
 {
   return (file_isdir (fn) && sh_eaccess (fn, W_OK) == 0);
 }
@@ -825,7 +825,7 @@ file_iswdir (const char *fn)
 /* Return 1 if STRING is "." or "..", optionally followed by a directory
    separator */
 int
-path_dot_or_dotdot (const char *string)
+Bash::path_dot_or_dotdot (const char *string)
 {
   if (string == 0 || *string == '\0' || *string != '.')
     return (0);
@@ -840,7 +840,7 @@ path_dot_or_dotdot (const char *string)
 /* Return 1 if STRING contains an absolute pathname, else 0.  Used by `cd'
    to decide whether or not to look up a directory name in $CDPATH. */
 int
-absolute_pathname (const char *string)
+Bash::absolute_pathname (const char *string)
 {
   if (string == 0 || *string == '\0')
     return (0);
@@ -861,7 +861,7 @@ absolute_pathname (const char *string)
    contains any slashes.  This is used to decide whether or not to look
    up through $PATH. */
 int
-absolute_program (const char *string)
+Bash::absolute_program (const char *string)
 {
 #ifndef __MSYS__
   return ((char *)mbschr (string, '/') != (char *)NULL);
@@ -882,7 +882,7 @@ absolute_program (const char *string)
    returns a new string, even if STRING was an absolute pathname to
    begin with. */
 char *
-make_absolute (const char *string, const char *dot_path)
+Bash::make_absolute (const char *string, const char *dot_path)
 {
   char *result;
 
@@ -907,7 +907,7 @@ make_absolute (const char *string, const char *dot_path)
 /* Return the `basename' of the pathname in STRING (the stuff after the
    last '/').  If STRING is `/', just return it. */
 char *
-base_pathname (char *string)
+Bash::base_pathname (char *string)
 {
   char *p;
 
@@ -928,7 +928,7 @@ base_pathname (char *string)
    the current working directory prepended.  A new string is
    returned in either case. */
 char *
-full_pathname (char *file)
+Bash::full_pathname (char *file)
 {
   char *ret;
 
@@ -945,12 +945,12 @@ full_pathname (char *file)
 
 /* A slightly related function.  Get the prettiest name of this
    directory possible. */
-static char tdir[PATH_MAX];
+                           
 
 /* Return a pretty pathname.  If the first part of the pathname is
    the same as $HOME, then replace that with `~'.  */
 char *
-polite_directory_format (char *name)
+Bash::polite_directory_format (char *name)
 {
   char *home;
   int l;
@@ -973,7 +973,7 @@ polite_directory_format (char *name)
    than its argument.  If FLAGS is non-zero, we are printing for portable
    re-input and should single-quote filenames appropriately. */
 char *
-printable_filename (char *fn, int flags)
+Bash::printable_filename (char *fn, int flags)
 {
   char *newf;
 
@@ -991,7 +991,7 @@ printable_filename (char *fn, int flags)
    return the next one pointed to by (P_INDEX), or NULL if there are no more.
    Advance (P_INDEX) to the character after the colon. */
 char *
-extract_colon_unit (char *string, int *p_index)
+Bash::extract_colon_unit (char *string, int *p_index)
 {
   int i, start, len;
   char *value;
@@ -1042,18 +1042,18 @@ extract_colon_unit (char *string, int *p_index)
 extern char *get_dirstack_from_string (char *);
 #endif
 
-static char **bash_tilde_prefixes;
-static char **bash_tilde_prefixes2;
-static char **bash_tilde_suffixes;
-static char **bash_tilde_suffixes2;
+                                  
+                                   
+                                  
+                                   
 
 /* If tilde_expand hasn't been able to expand the text, perhaps it
    is a special shell expansion.  This function is installed as the
    tilde_expansion_preexpansion_hook.  It knows how to expand ~- and ~+.
    If PUSHD_AND_POPD is defined, ~[+-]N expands to directories from the
    directory stack. */
-static char *
-bash_special_tilde_expansions (char *text)
+       char *
+Bash::bash_special_tilde_expansions (char *text)
 {
   char *result;
 
@@ -1075,12 +1075,12 @@ bash_special_tilde_expansions (char *text)
    well as handling special tilde prefixes; `:~" and `=~' are indications
    that we should do tilde expansion. */
 void
-tilde_initialize (void)
+Bash::tilde_initialize (void)
 {
   static int times_called = 0;
 
   /* Tell the tilde expander that we want a crack first. */
-  tilde_expansion_preexpansion_hook = bash_special_tilde_expansions;
+  tilde_expansion_preexpansion_hook = &Bash::bash_special_tilde_expansions;
 
   /* Tell the tilde expander about special strings which start a tilde
      expansion, and the special strings that end one.  Only do this once. */
@@ -1119,8 +1119,8 @@ tilde_initialize (void)
 
 #define TILDE_END(c)	((c) == '\0' || (c) == '/' || (c) == ':')
 
-static int
-unquoted_tilde_word (const char *s)
+       int
+Bash::unquoted_tilde_word (const char *s)
 {
   const char *r;
 
@@ -1142,7 +1142,7 @@ unquoted_tilde_word (const char *s)
    *LENP.  FLAGS tells whether or not we're in an assignment context --
    if so, `:' delimits the end of the tilde prefix as well. */
 char *
-bash_tilde_find_word (const char *s, int flags, size_t *lenp)
+Bash::bash_tilde_find_word (const char *s, int flags, size_t *lenp)
 {
   const char *r;
   char *ret;
@@ -1179,7 +1179,7 @@ bash_tilde_find_word (const char *s, int flags, size_t *lenp)
    ASSIGN_P is 2, we are expanding the rhs of an assignment statement,
    so `=~' is not valid. */
 char *
-bash_tilde_expand (const char *s, int assign_p)
+Bash::bash_tilde_expand (const char *s, int assign_p)
 {
   int r;
   char *ret;
@@ -1203,17 +1203,17 @@ bash_tilde_expand (const char *s, int assign_p)
 /*								    */
 /* **************************************************************** */
 
-static int ngroups, maxgroups;
+                              
 
 /* The set of groups that this user is a member of. */
-static GETGROUPS_T *group_array = (GETGROUPS_T *)NULL;
+                                                      
 
 #if !defined (NOGROUP)
 #  define NOGROUP (gid_t) -1
 #endif
 
-static void
-initialize_group_array (void)
+       void
+Bash::initialize_group_array (void)
 {
    int i;
 
@@ -1266,7 +1266,7 @@ initialize_group_array (void)
 
 /* Return non-zero if GID is one that we have in our groups list. */
 int
-sh_group_member (gid_t gid)
+Bash::sh_group_member (gid_t gid)
 {
 #if defined (HAVE_GETGROUPS)
    int i;
@@ -1294,7 +1294,7 @@ sh_group_member (gid_t gid)
 }
 
 char **
-get_group_list (int *ngp)
+Bash::get_group_list (int *ngp)
 {
   static char **group_vector = (char **)NULL;
    int i;
@@ -1326,7 +1326,7 @@ get_group_list (int *ngp)
 }
 
 int *
-get_group_array (int *ngp)
+Bash::get_group_array (int *ngp)
 {
   int i;
   static int *group_iarray = (int *)NULL;
@@ -1367,7 +1367,7 @@ get_group_array (int *ngp)
    utilities.  This uses Posix.2 configuration variables, if present.  It
    uses a value defined in config.h as a last resort. */
 char *
-conf_standard_path (void)
+Bash::conf_standard_path (void)
 {
 #if defined (_CS_PATH) && defined (HAVE_CONFSTR)
   char *p;
@@ -1393,7 +1393,7 @@ conf_standard_path (void)
 }
 
 int
-default_columns (void)
+Bash::default_columns (void)
 {
   char *v;
   int c;

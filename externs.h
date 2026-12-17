@@ -1,3 +1,4 @@
+class Bash;
 /* externs.h -- extern function declarations which do not appear in their
    own header file. */
 
@@ -147,12 +148,12 @@ extern int locale_decpoint (void);
 #endif
 
 /* Declarations for functions defined in list.c. */
-extern void list_walk (GENERIC_LIST *, sh_glist_func_t *);
-extern void wlist_walk (WORD_LIST *, sh_icpfunc_t *);
+extern void list_walk (GENERIC_LIST *, sh_glist_func_t );
+extern void wlist_walk (WORD_LIST *, sh_icpfunc_t );
 extern GENERIC_LIST *list_reverse (GENERIC_LIST *);
 extern int list_length (GENERIC_LIST *);
 extern GENERIC_LIST *list_append (GENERIC_LIST *, GENERIC_LIST *);
-extern GENERIC_LIST *list_emove (GENERIC_LIST **, sh_gcp_func_t *, char *); /* unused */
+extern GENERIC_LIST *list_emove (GENERIC_LIST **, sh_gcp_func_t , char *); /* unused */
 
 /* Declarations for functions defined in stringlib.c */
 extern int find_string_in_alist (char *, STRING_INT_ALIST *, int);
@@ -403,7 +404,7 @@ typedef struct _list_of_strings {
   size_t list_len;
 } STRINGLIST;
 
-typedef int sh_strlist_map_func_t (char *);
+typedef int (Bash::*sh_strlist_map_func_t)(char *);
 
 extern STRINGLIST *strlist_create (size_t);
 extern STRINGLIST *strlist_resize (STRINGLIST *, size_t);
@@ -415,7 +416,7 @@ extern STRINGLIST *strlist_merge (STRINGLIST *, STRINGLIST *);
 extern STRINGLIST *strlist_append (STRINGLIST *, STRINGLIST *);
 extern STRINGLIST *strlist_prefix_suffix (STRINGLIST *, const char *, const char *);
 extern void strlist_print (STRINGLIST *, const char *);
-extern void strlist_walk (STRINGLIST *, sh_strlist_map_func_t *);
+extern void strlist_walk (STRINGLIST *, sh_strlist_map_func_t );
 extern void strlist_sort (STRINGLIST *);
 extern WORD_LIST *strlist_to_word_list (STRINGLIST *, int, int);
 

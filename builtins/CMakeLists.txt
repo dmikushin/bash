@@ -48,6 +48,11 @@ add_custom_command(OUTPUT builtext.h builtins.c
   DEPENDS bash-mkbuiltins ${_def_paths}
   COMMENT "Generating builtins.c and builtext.h")
 
+# bash_class.h includes builtext.h, so every bash source needs the generated
+# headers to exist first; order it as a target in this directory, where the
+# files are made.
+add_custom_target(bash-builtin-headers DEPENDS builtext.h builtins.c)
+
 set(_generated "")
 foreach(_def IN LISTS BASH_DEFS)
   if(_def STREQUAL "reserved.def")

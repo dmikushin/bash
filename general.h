@@ -1,3 +1,4 @@
+class Bash;
 /* general.h -- defines that everybody likes to use. */
 
 /* Copyright (C) 1993-2025 Free Software Foundation, Inc.
@@ -199,42 +200,42 @@ STREQN(const char *a, const char *b, size_t n)
 /* Shell function typedefs with prototypes */
 /* `Generic' function pointer typedefs */
 
-typedef int sh_intfunc_t (int);
-typedef int sh_ivoidfunc_t (void);
-typedef int sh_icpfunc_t (char *);
-typedef int sh_icppfunc_t (char **);
-typedef int sh_iptrfunc_t (PTR_T);
+typedef int (Bash::*sh_intfunc_t)(int);
+typedef int (Bash::*sh_ivoidfunc_t)(void);
+typedef int (Bash::*sh_icpfunc_t)(char *);
+typedef int (Bash::*sh_icppfunc_t)(char **);
+typedef int (Bash::*sh_iptrfunc_t)(PTR_T);
 
-typedef void sh_voidfunc_t (void);
-typedef void sh_vintfunc_t (int);
-typedef void sh_vcpfunc_t (char *);
-typedef void sh_vcppfunc_t (char **);
-typedef void sh_vptrfunc_t (PTR_T);
+typedef void (Bash::*sh_voidfunc_t)(void);
+typedef void (Bash::*sh_vintfunc_t)(int);
+typedef void (Bash::*sh_vcpfunc_t)(char *);
+typedef void (Bash::*sh_vcppfunc_t)(char **);
+typedef void (Bash::*sh_vptrfunc_t)(PTR_T);
 
-typedef int sh_wdesc_func_t (WORD_DESC *);
-typedef int sh_wlist_func_t (WORD_LIST *);
+typedef int (Bash::*sh_wdesc_func_t)(WORD_DESC *);
+typedef int (Bash::*sh_wlist_func_t)(WORD_LIST *);
 
-typedef int sh_glist_func_t (GENERIC_LIST *);
-typedef int sh_gcp_func_t (GENERIC_LIST *, char *);
+typedef int (Bash::*sh_glist_func_t)(GENERIC_LIST *);
+typedef int (Bash::*sh_gcp_func_t)(GENERIC_LIST *, char *);
 
-typedef char *sh_string_func_t (char *);	/* like savestring, et al. */
-typedef void *sh_copy_func_t (void *);		/* generic copy function */
+typedef char * (Bash::*sh_string_func_t)(char *);	/* like savestring, et al. */
+typedef void * (Bash::*sh_copy_func_t)(void *);		/* generic copy function */
 
-typedef int sh_msg_func_t (const char *, ...);	/* printf(3)-like */
-typedef void sh_vmsg_func_t (const char *, ...);	/* printf(3)-like */
+typedef int (Bash::*sh_msg_func_t)(const char *, ...);	/* printf(3)-like */
+typedef void (Bash::*sh_vmsg_func_t)(const char *, ...);	/* printf(3)-like */
 
 /* Specific function pointer typedefs.  Most of these could be done
    with #defines. */
-typedef void sh_sv_func_t (const char *);
-typedef void sh_free_func_t (PTR_T);	/* sh_vptrfunc_t */
-typedef void sh_resetsig_func_t (int);	/* sh_vintfunc_t */
+typedef void (Bash::*sh_sv_func_t)(const char *);
+typedef void (Bash::*sh_free_func_t)(PTR_T);	/* sh_vptrfunc_t */
+typedef void (Bash::*sh_resetsig_func_t)(int);	/* sh_vintfunc_t */
 
-typedef int sh_ignore_func_t (const char *);	/* sh_icpfunc_t */
+typedef int (Bash::*sh_ignore_func_t)(const char *);	/* sh_icpfunc_t */
 
-typedef int sh_assign_func_t (const char *);
-typedef int sh_wassign_func_t (const WORD_DESC *, int);
+typedef int (Bash::*sh_assign_func_t)(const char *);
+typedef int (Bash::*sh_wassign_func_t)(const WORD_DESC *, int);
 
-typedef int sh_builtin_func_t (WORD_LIST *); /* sh_wlist_func_t */
+typedef int (Bash::*sh_builtin_func_t)(WORD_LIST *); /* sh_wlist_func_t */
 
 #endif /* SH_FUNCTION_TYPEDEF */
 

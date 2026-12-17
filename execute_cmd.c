@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #if !defined (__GNUC__) && !defined (HAVE_ALLOCA_H) && defined (_AIX)
   #pragma alloca
@@ -103,11 +103,11 @@ extern int errno;
 #  include <mbstr.h>		/* mbschr */
 #endif
 
-extern int command_string_index;
-extern char *the_printed_command;
-extern time_t shell_start_time;
+                               ;
+                                ;
+                              ;
 #if defined (HAVE_GETTIMEOFDAY)
-extern struct timeval shellstart;
+                                ;
 #endif
 #if 0
 extern char *glob_argv_flags;
@@ -116,168 +116,168 @@ extern char *glob_argv_flags;
 extern int close (int);
 
 /* Static functions defined and used in this file. */
-static void close_pipes (int, int);
-static void do_piping (int, int);
-static int shell_control_structure (enum command_type);
-static void cleanup_redirects (REDIRECT *);
+                                   
+                                 
+                                                       
+                                           
 
-static void uw_restore_signal_mask (void *);
+                                            
 
-static int builtin_status (int);
+                                
 
-static int execute_for_command (FOR_COM *);
+                                           
 #if defined (SELECT_COMMAND)
-static int displen (const char *);
-static int print_index_and_element (int, int, WORD_LIST *);
-static void indent (int, int);
-static void print_select_list (WORD_LIST *, int, int, int);
-static char *select_query (WORD_LIST *, int, char *, int);
-static int execute_select_command (SELECT_COM *);
+                                  
+                                                           
+                              
+                                                           
+                                                          
+                                                 
 #endif
 #if defined (DPAREN_ARITHMETIC)
-static int execute_arith_command (ARITH_COM *);
+                                               
 #endif
 #if defined (COND_COMMAND)
-static int execute_cond_node (COND_COM *);
-static int execute_cond_command (COND_COM *);
+                                          
+                                             
 #endif
 #if defined (COMMAND_TIMING)
-static int mkfmt (char *, int, int, time_t, long);
-static void print_formatted_time (FILE *, char *,
-				      time_t, long, time_t, long,
-				      time_t, long, int);
-static int time_command (COMMAND *, int, int, int, struct fd_bitmap *);
+                                                  
+                                                 
+                                     
+                             
+                                                                       
 #endif
 #if defined (ARITH_FOR_COMMAND)
-static intmax_t eval_arith_for_expr (WORD_LIST *, int *);
-static int execute_arith_for_command (ARITH_FOR_COM *);
+                                                         
+                                                       
 #endif
-static int execute_case_command (CASE_COM *);
-static int execute_while_command (WHILE_COM *);
-static int execute_until_command (WHILE_COM *);
-static int execute_while_or_until (WHILE_COM *, int);
-static int execute_if_command (IF_COM *);
-static int execute_null_command (REDIRECT *, int, int, int);
-static void fix_assignment_words (WORD_LIST *);
-static void fix_arrayref_words (WORD_LIST *);
-static int execute_simple_command (SIMPLE_COM *, int, int, int, struct fd_bitmap *);
-static int execute_builtin (sh_builtin_func_t *, WORD_LIST *, int, int);
-static int execute_function (SHELL_VAR *, WORD_LIST *, int, struct fd_bitmap *, int, int);
-static int execute_builtin_or_function (WORD_LIST *, sh_builtin_func_t *,
-					    SHELL_VAR *,
-					    REDIRECT *, struct fd_bitmap *, int);
-static void execute_subshell_builtin_or_function (WORD_LIST *, REDIRECT *,
-						      sh_builtin_func_t *,
-						      SHELL_VAR *,
-						      int, int, int,
-						      struct fd_bitmap *,
-						      int);
-static int execute_disk_command (WORD_LIST *, REDIRECT *, char *,
-				      int, int, int, struct fd_bitmap *, int);
+                                             
+                                               
+                                               
+                                                     
+                                         
+                                                            
+                                               
+                                             
+                                                                                    
+                                                                        
+                                                                                          
+                                                                         
+                     
+                                              
+                                                                          
+                                
+                        
+                          
+                               
+                 
+                                                                 
+                                                  
 
-static char *getinterp (char *, int, int *);
-static void initialize_subshell (void);
-static int execute_in_subshell (COMMAND *, int, int, int, struct fd_bitmap *);
+                                            
+                                       
+                                                                              
 #if defined (COPROCESS_SUPPORT)
-static void coproc_setstatus (struct coproc *, WAIT);
-static int execute_coproc (COMMAND *, int, int, struct fd_bitmap *);
+                                                     
+                                                                    
 #endif
 
-static int execute_pipeline (COMMAND *, int, int, int, struct fd_bitmap *);
+                                                                           
 
-static int execute_connection (COMMAND *, int, int, int, struct fd_bitmap *);
+                                                                             
 
-static int execute_intern_function (WORD_DESC *, FUNCTION_DEF *);
+                                                                 
 
 /* Set to 1 if fd 0 was the subject of redirection to a subshell.  Global
    so that reader_loop can set it to zero before executing a command. */
-int stdin_redir;
+                
 
 /* The name of the command that is currently being executed.
    `test' needs this, for example. */
-char *this_command_name;
+                        
 
 /* The printed representation of the currently-executing command (same as
    the_printed_command), except when a trap is being executed.  Useful for
    a debugger to know where exactly the program is currently executing. */
-char *the_printed_command_except_trap;
+                                      
 
 /* Used to compute the correct line number. */
-COMMAND *currently_executing_command;
+                                     
 
 /* For catching RETURN in a function. */
-int return_catch_flag;
-int return_catch_value;
-procenv_t return_catch;
+                      
+                       
+                       
 
 /* The value returned by the last synchronous command. */
-volatile int last_command_exit_value;
+                                     
 
 /* Whether or not the last command (corresponding to last_command_exit_value)
    was terminated by a signal, and, if so, which one. */
-int last_command_exit_signal;
+                             
 
 /* Are we currently ignoring the -e option for the duration of a builtin's
    execution? */
-int builtin_ignoring_errexit = 0;
+                                 
 
 /* The list of redirections to perform which will undo the redirections
    that I made in the shell. */
-REDIRECT *redirection_undo_list = (REDIRECT *)NULL;
+                                                   
 
 /* The list of redirections to perform which will undo the internal
    redirections performed by the `exec' builtin.  These are redirections
    that must be undone even when exec discards redirection_undo_list. */
-REDIRECT *exec_redirection_undo_list = (REDIRECT *)NULL;
+                                                        
 
 /* When greater than zero, value is the `level' of builtins we are
    currently executing (e.g. `eval echo a' would have it set to 2). */
-int executing_builtin = 0;
+                          
 
 /* Non-zero if we are executing a command list (a;b;c, etc.) or a loop and we
    should break out of it on a SIGINT. */
-int interrupt_execution = 0;
+                            
 
 /* Non-zero if we should defer closing process substitution FDs. */
-int retain_fifos = 0;
+                     
 
 /* Non-zero if failing commands in a command substitution should not exit the
    shell even if -e is set.  Used to pass the CMD_IGNORE_RETURN flag down to
    commands run in command substitutions by parse_and_execute. */
-int comsub_ignore_return = 0;
+                             
 
 /* Non-zero if we have just forked and are currently running in a subshell
    environment. */
-int subshell_environment;
+                         
 
 /* Count of nested subshells, like SHLVL.  Available via $BASH_SUBSHELL */
-int subshell_level = 0;
+                       
 
 /* Currently-executing shell function. */
-SHELL_VAR *this_shell_function;
+                               
 
 /* If non-zero, matches in case and [[ ... ]] are case-insensitive */
-int match_ignore_case = 0;
+                          
 
-int executing_command_builtin = 0;
+                                  
 
-struct stat SB;		/* used for debugging */
+               		/* used for debugging */
 
-static int special_builtin_failed;
+                                  
 
 /* The line number that the currently executing function starts on. */
-static int function_line_number;
+                                
 
 /* XXX - set to 1 if we're running the DEBUG trap and we want to show the line
    number containing the function name.  Used by executing_line_number to
    report the correct line number.  Kind of a hack. */
-static int showing_function_line;
+                                 
 
-static int connection_count;
+                            
 
 /* $LINENO ($BASH_LINENO) for use by an ERR trap.  Global so parse_and_execute
    can save and restore it. */
-int line_number_for_err_trap;
+                             
 
 /* A convenience macro to avoid resetting line_number_for_err_trap while
    running the ERR trap. */
@@ -310,20 +310,20 @@ do { \
 } while (0)
 
 /* A sort of function nesting level counter */
-int funcnest = 0;
-int funcnest_max = 0;
+                 
+                     
 
-int evalnest = 0;
-int evalnest_max = EVALNEST_MAX;
+                 
+                                
 
-int sourcenest = 0;
-int sourcenest_max = SOURCENEST_MAX;
+                   
+                                    
 
-volatile int from_return_trap = 0;
+                                  
 
-int lastpipe_opt = 0;
+                     
 
-struct fd_bitmap *current_fds_to_close = (struct fd_bitmap *)NULL;
+                                                                  
 
 #define FD_BITMAP_DEFAULT_SIZE 32
 
@@ -331,7 +331,7 @@ struct fd_bitmap *current_fds_to_close = (struct fd_bitmap *)NULL;
    information from the shell to its children about file descriptors
    to close. */
 struct fd_bitmap *
-new_fd_bitmap (int size)
+Bash::new_fd_bitmap (int size)
 {
   struct fd_bitmap *ret;
 
@@ -350,20 +350,20 @@ new_fd_bitmap (int size)
 }
 
 void
-dispose_fd_bitmap (struct fd_bitmap *fdbp)
+Bash::dispose_fd_bitmap (struct fd_bitmap *fdbp)
 {
   FREE (fdbp->bitmap);
   free (fdbp);
 }
 
 void
-uw_dispose_fd_bitmap (void *fdbp)
+Bash::uw_dispose_fd_bitmap (void *fdbp)
 {
   dispose_fd_bitmap ((struct fd_bitmap *)fdbp);
 }
 
 void
-close_fd_bitmap (struct fd_bitmap *fdbp)
+Bash::close_fd_bitmap (struct fd_bitmap *fdbp)
 {
   int i;
 
@@ -378,27 +378,27 @@ close_fd_bitmap (struct fd_bitmap *fdbp)
     }
 }
 
-static void
-uw_close_fd_bitmap (void *fdbp)
+       void
+Bash::uw_close_fd_bitmap (void *fdbp)
 {
   close_fd_bitmap ((struct fd_bitmap *)fdbp);
 }
 
 void
-uw_close (void *fd)
+Bash::uw_close (void *fd)
 {
   close ((intptr_t) fd);		/* XXX */
 }
 
-static void
-uw_restore_lineno (void *line)
+       void
+Bash::uw_restore_lineno (void *line)
 {
   line_number = (intptr_t) line;
 }
 
 /* Return the line number of the currently executing command. */
 int
-executing_line_number (void)
+Bash::executing_line_number (void)
 {
   if (executing && showing_function_line == 0 &&
       (variable_context == 0 || interactive_shell == 0) &&
@@ -431,7 +431,7 @@ executing_line_number (void)
    return values.  Executing a command with nothing in it returns
    EXECUTION_SUCCESS. */
 int
-execute_command (COMMAND *command)
+Bash::execute_command (COMMAND *command)
 {
   struct fd_bitmap *bitmap;
   int result;
@@ -439,7 +439,7 @@ execute_command (COMMAND *command)
   current_fds_to_close = (struct fd_bitmap *)NULL;
   bitmap = new_fd_bitmap (FD_BITMAP_DEFAULT_SIZE);
   begin_unwind_frame ((char *)"execute-command");
-  add_unwind_protect (uw_dispose_fd_bitmap, (char *)bitmap);
+  add_unwind_protect (&Bash::uw_dispose_fd_bitmap, (char *)bitmap);
 
   /* Just do the command, but not asynchronously. */
   result = execute_command_internal (command, 0, NO_PIPE, NO_PIPE, bitmap);
@@ -459,8 +459,8 @@ execute_command (COMMAND *command)
 }
 
 /* Return 1 if TYPE is a shell control structure type. */
-static int
-shell_control_structure (enum command_type type)
+       int
+Bash::shell_control_structure (enum command_type type)
 {
   switch (type)
     {
@@ -492,27 +492,27 @@ shell_control_structure (enum command_type type)
 
 /* A function to use to unwind_protect the redirection undo list
    for loops. */
-static void
-cleanup_redirects (REDIRECT *list)
+       void
+Bash::cleanup_redirects (REDIRECT *list)
 {
   do_redirections (list, RX_ACTIVE);
   dispose_redirects ((REDIRECT *)list);
 }
 
-static void
-uw_cleanup_redirects (void *list)
+       void
+Bash::uw_cleanup_redirects (void *list)
 {
   cleanup_redirects ((REDIRECT *)list);
 }
 
-static void
-uw_dispose_redirects (void *list)
+       void
+Bash::uw_dispose_redirects (void *list)
 {
   dispose_redirects ((REDIRECT *)list);
 }
 
 void
-undo_partial_redirects (void)
+Bash::undo_partial_redirects (void)
 {
   if (redirection_undo_list)
     {
@@ -531,7 +531,7 @@ cleanup_func_redirects (REDIRECT *list)
 #endif
 
 void
-dispose_exec_redirects (void)
+Bash::dispose_exec_redirects (void)
 {
   if (exec_redirection_undo_list)
     {
@@ -541,7 +541,7 @@ dispose_exec_redirects (void)
 }
 
 void
-dispose_partial_redirects (void)
+Bash::dispose_partial_redirects (void)
 {
   if (redirection_undo_list)
     {
@@ -552,8 +552,8 @@ dispose_partial_redirects (void)
 
 /* A function to restore the signal mask to its proper value when the shell
    is interrupted or errors occur while creating a pipeline. */
-static void
-uw_restore_signal_mask (void *set)
+       void
+Bash::uw_restore_signal_mask (void *set)
 {
   sigprocmask (SIG_SETMASK, (const sigset_t *)set, NULL);
 }
@@ -579,7 +579,7 @@ open_files (void)
 #endif
 
 void
-async_redirect_stdin (void)
+Bash::async_redirect_stdin (void)
 {
   int fd;
 
@@ -608,7 +608,7 @@ async_redirect_stdin (void)
    return values.  Executing a command with nothing in it returns
    EXECUTION_SUCCESS. */
 int
-execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
+Bash::execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
 {
   int exec_result, user_subshell, invert, ignore_return, was_error_trap, fork_flags;
   REDIRECT *my_undo_list, *exec_undo_list;
@@ -824,7 +824,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
       ofifo_list = copy_fifo_list ((int *)&osize);
       begin_unwind_frame ((char *)"internal_fifos");
       if (ofifo_list)
-	add_unwind_protect (xfree, ofifo_list);
+	add_unwind_protect (&Bash::xfree, ofifo_list);
       saved_fifo = 1;
     }
   else
@@ -878,10 +878,10 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
     begin_unwind_frame ((char *)"loop_redirections");
 
   if (my_undo_list)
-    add_unwind_protect (uw_cleanup_redirects, my_undo_list);
+    add_unwind_protect (&Bash::uw_cleanup_redirects, my_undo_list);
 
   if (exec_undo_list)
-    add_unwind_protect (uw_dispose_redirects, exec_undo_list);
+    add_unwind_protect (&Bash::uw_dispose_redirects, exec_undo_list);
 
   QUIT;
 
@@ -904,7 +904,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 	  command->value.Simple->flags |= CMD_STDIN_REDIR;
 
 	begin_unwind_frame ((char *)"simple_lineno");
-	add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
+	add_unwind_protect (&Bash::uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
 	/* Limit the scope of this attempted optimization for now: async
 	   commands for which TRY_OPTIMIZING is set (see call to optimize_shell_function
@@ -1118,7 +1118,7 @@ execute_command_internal (COMMAND *command, int asynchronous, int pipe_in, int p
 
       line_number_for_err_trap = save_line_number = line_number;	/* XXX */
       begin_unwind_frame ((char *)"misc_compound");
-      add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
+      add_unwind_protect (&Bash::uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
 #if defined (DPAREN_ARITHMETIC)
       if (command->type == cm_arith)
@@ -1229,7 +1229,7 @@ static const int maxvals[] = { 1, 10, 100, 1000, 10000, 100000, 10000000 };
 /* SEC_FRACTION is in usecs. We normalize and round that based on the
   precision. */
 int
-mkfmt (char *buf, int prec, int lng, time_t sec, long sec_fraction)
+Bash::mkfmt (char *buf, int prec, int lng, time_t sec, long sec_fraction)
 {
   time_t min;
   char abuf[INT_STRLEN_BOUND(time_t) + 1];
@@ -1320,8 +1320,8 @@ mkfmt (char *buf, int prec, int lng, time_t sec, long sec_fraction)
    result is printed to FP, a pointer to a FILE.  The other variables are
    the seconds and thousandths of a second of real, user, and system time,
    resectively. */
-static void
-print_formatted_time (FILE *fp, char *format,
+       void
+Bash::print_formatted_time (FILE *fp, char *format,
 		      time_t rs, long rsf, time_t us, long usf, time_t ss, long ssf,
 		      int cpu)
 {
@@ -1404,8 +1404,8 @@ print_formatted_time (FILE *fp, char *format,
   free (str);
 }
 
-static int
-time_command (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
+       int
+Bash::time_command (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
 {
   int rv, posix_time, nullcmd, code;
   time_t rs, us, ss;		/* seconds */
@@ -1550,8 +1550,8 @@ time_command (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, str
 /* Execute a command that's supposed to be in a subshell.  This must be
    called after make_child and we must be running in the child process.
    The caller will return or exit() immediately with the value this returns. */
-static int
-execute_in_subshell (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
+       int
+Bash::execute_in_subshell (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
 {
   volatile int user_subshell, user_coproc, invert;
   int return_code, function_value, should_redir_stdin, ois, result;
@@ -1821,44 +1821,44 @@ execute_in_subshell (COMMAND *command, int asynchronous, int pipe_in, int pipe_o
 #if defined (COPROCESS_SUPPORT)
 #define COPROC_MAX	16
 
-typedef struct cpelement
-  {
-    struct cpelement *next;
-    struct coproc *coproc;
-  }
-cpelement_t;
+                        
+   
+                           
+                          
+   
+            
     
-typedef struct cplist
-  {
-    struct cpelement *head;
-    struct cpelement *tail;
-    int ncoproc;
-    int lock;
-  }
-cplist_t;
+                     
+   
+                           
+                           
+                
+             
+   
+         
 
-static struct cpelement *cpe_alloc (struct coproc *);
-static void cpe_dispose (struct cpelement *);
-static struct cpelement *cpl_add (struct coproc *);
-static struct cpelement *cpl_delete (pid_t);
-static void cpl_reap (void);
-static void cpl_flush (void);
-static void cpl_closeall (void);
-static struct cpelement *cpl_search (pid_t);
-static struct cpelement *cpl_searchbyname (const char *);
+                                                     
+                                             
+                                                   
+                                            
+                            
+                             
+                                
+                                            
+                                                         
 static void cpl_prune (void);
 
-static void coproc_free (struct coproc *);
+                                          
 
 /* Will go away when there is fully-implemented support for multiple coprocs. */
-Coproc sh_coproc = { 0, NO_PID, -1, -1, 0, 0, 0, 0, 0 };
+                                                        
 
-cplist_t coproc_list = {0, 0, 0};
+                                 
 
 /* Functions to manage the list of coprocs */
 
-static struct cpelement *
-cpe_alloc (Coproc *cp)
+       struct cpelement *
+Bash::cpe_alloc (Coproc *cp)
 {
   struct cpelement *cpe;
 
@@ -1868,14 +1868,14 @@ cpe_alloc (Coproc *cp)
   return cpe;
 }
 
-static void
-cpe_dispose (struct cpelement *cpe)
+       void
+Bash::cpe_dispose (struct cpelement *cpe)
 {
   free (cpe);
 }
 
-static struct cpelement *
-cpl_add (Coproc *cp)
+       struct cpelement *
+Bash::cpl_add (Coproc *cp)
 {
   struct cpelement *cpe;
 
@@ -1896,8 +1896,8 @@ cpl_add (Coproc *cp)
   return cpe;
 }
 
-static struct cpelement *
-cpl_delete (pid_t pid)
+       struct cpelement *
+Bash::cpl_delete (pid_t pid)
 {
   struct cpelement *prev, *p;
 
@@ -1928,8 +1928,8 @@ cpl_delete (pid_t pid)
   return (p);
 }
 
-static void
-cpl_reap (void)
+       void
+Bash::cpl_reap (void)
 {
   struct cpelement *p, *next, *nh, *nt;
 
@@ -1971,8 +1971,8 @@ cpl_reap (void)
 }
 
 /* Clear out the list of saved statuses */
-static void
-cpl_flush (void)
+       void
+Bash::cpl_flush (void)
 {
   struct cpelement *cpe, *p;
 
@@ -1989,8 +1989,8 @@ cpl_flush (void)
   coproc_list.ncoproc = 0;
 }
 
-static void
-cpl_closeall (void)
+       void
+Bash::cpl_closeall (void)
 {
   struct cpelement *cpe;
 
@@ -1998,8 +1998,8 @@ cpl_closeall (void)
     coproc_close (cpe->coproc);
 }
 
-static void
-cpl_fdchk (int fd)
+       void
+Bash::cpl_fdchk (int fd)
 {
   struct cpelement *cpe;
 
@@ -2009,8 +2009,8 @@ cpl_fdchk (int fd)
 
 /* Search for PID in the list of coprocs; return the cpelement struct if
    found.  If not found, return NULL. */
-static struct cpelement *
-cpl_search (pid_t pid)
+       struct cpelement *
+Bash::cpl_search (pid_t pid)
 {
   struct cpelement *cpe;
 
@@ -2022,8 +2022,8 @@ cpl_search (pid_t pid)
 
 /* Search for the coproc named NAME in the list of coprocs; return the
    cpelement struct if found.  If not found, return NULL. */
-static struct cpelement *
-cpl_searchbyname (const char *name)
+       struct cpelement *
+Bash::cpl_searchbyname (const char *name)
 {
   struct cpelement *cp;
 
@@ -2033,8 +2033,8 @@ cpl_searchbyname (const char *name)
   return (struct cpelement *)NULL;
 }
 
-static pid_t
-cpl_firstactive (void)
+       pid_t
+Bash::cpl_firstactive (void)
 {
   struct cpelement *cpe;
 
@@ -2066,7 +2066,7 @@ cpl_prune (void)
    package above). */
 
 struct coproc *
-getcoprocbypid (pid_t pid)
+Bash::getcoprocbypid (pid_t pid)
 {
 #if MULTIPLE_COPROCS
   struct cpelement *p;
@@ -2079,7 +2079,7 @@ getcoprocbypid (pid_t pid)
 }
 
 struct coproc *
-getcoprocbyname (const char *name)
+Bash::getcoprocbyname (const char *name)
 {
 #if MULTIPLE_COPROCS
   struct cpelement *p;
@@ -2092,7 +2092,7 @@ getcoprocbyname (const char *name)
 }
 
 void
-coproc_init (struct coproc *cp)
+Bash::coproc_init (struct coproc *cp)
 {
   cp->c_name = 0;
   cp->c_pid = NO_PID;
@@ -2102,7 +2102,7 @@ coproc_init (struct coproc *cp)
 }
 
 struct coproc *
-coproc_alloc (char *name, pid_t pid)
+Bash::coproc_alloc (char *name, pid_t pid)
 {
   struct coproc *cp;
 
@@ -2123,14 +2123,14 @@ coproc_alloc (char *name, pid_t pid)
   return (cp);
 }
 
-static void
-coproc_free (struct coproc *cp)
+       void
+Bash::coproc_free (struct coproc *cp)
 {
   free (cp);
 }
 
 void
-coproc_dispose (struct coproc *cp)
+Bash::coproc_dispose (struct coproc *cp)
 {
   sigset_t set, oset;
 
@@ -2153,7 +2153,7 @@ coproc_dispose (struct coproc *cp)
 
 /* Placeholder for now.  Will require changes for multiple coprocs */
 void
-coproc_flush (void)
+Bash::coproc_flush (void)
 {
 #if MULTIPLE_COPROCS
   cpl_flush ();
@@ -2163,7 +2163,7 @@ coproc_flush (void)
 }
 
 void
-coproc_close (struct coproc *cp)
+Bash::coproc_close (struct coproc *cp)
 {
   if (cp->c_rfd >= 0)
     {
@@ -2179,7 +2179,7 @@ coproc_close (struct coproc *cp)
 }
 
 void
-coproc_closeall (void)
+Bash::coproc_closeall (void)
 {
 #if MULTIPLE_COPROCS
   cpl_closeall ();
@@ -2189,7 +2189,7 @@ coproc_closeall (void)
 }
 
 void
-coproc_reap (void)
+Bash::coproc_reap (void)
 {
 #if MULTIPLE_COPROCS
   cpl_reap ();
@@ -2207,7 +2207,7 @@ INTERNAL_DEBUG (("coproc_reap: deleting %d", cp->c_pid));
 }
 
 void
-coproc_rclose (struct coproc *cp, int fd)
+Bash::coproc_rclose (struct coproc *cp, int fd)
 {
   if (cp->c_rfd >= 0 && cp->c_rfd == fd)
     {
@@ -2217,7 +2217,7 @@ coproc_rclose (struct coproc *cp, int fd)
 }
 
 void
-coproc_wclose (struct coproc *cp, int fd)
+Bash::coproc_wclose (struct coproc *cp, int fd)
 {
   if (cp->c_wfd >= 0 && cp->c_wfd == fd)
     {
@@ -2227,7 +2227,7 @@ coproc_wclose (struct coproc *cp, int fd)
 }
 
 void
-coproc_checkfd (struct coproc *cp, int fd)
+Bash::coproc_checkfd (struct coproc *cp, int fd)
 {
   int update;
 
@@ -2241,7 +2241,7 @@ coproc_checkfd (struct coproc *cp, int fd)
 }
 
 void
-coproc_fdchk (int fd)
+Bash::coproc_fdchk (int fd)
 {
 #if MULTIPLE_COPROCS
   cpl_fdchk (fd);
@@ -2251,7 +2251,7 @@ coproc_fdchk (int fd)
 }
 
 void
-coproc_fdclose (struct coproc *cp, int fd)
+Bash::coproc_fdclose (struct coproc *cp, int fd)
 {
   coproc_rclose (cp, fd);
   coproc_wclose (cp, fd);
@@ -2259,22 +2259,22 @@ coproc_fdclose (struct coproc *cp, int fd)
 }
 
 void
-coproc_fdsave (struct coproc *cp)
+Bash::coproc_fdsave (struct coproc *cp)
 {
   cp->c_rsave = cp->c_rfd;
   cp->c_wsave = cp->c_wfd;
 }
 
 void
-coproc_fdrestore (struct coproc *cp)
+Bash::coproc_fdrestore (struct coproc *cp)
 {
   cp->c_rfd = cp->c_rsave;
   cp->c_wfd = cp->c_wsave;
 }
 
 /* Translate an exit status encoded in WAIT into a coproc state */
-static inline int
-coproc_getstate (WAIT status)
+              int
+Bash::coproc_getstate (WAIT status)
 {
   if (WIFEXITED (status) || WIFSIGNALED (status))
     return COPROC_DEAD;
@@ -2286,8 +2286,8 @@ coproc_getstate (WAIT status)
     return COPROC_DEAD;		/* defaults to terminated */    
 }
 
-static void
-coproc_setstatus (struct coproc *cp, WAIT status)
+       void
+Bash::coproc_setstatus (struct coproc *cp, WAIT status)
 {
   cp->c_lock = 4;
   cp->c_status = process_exit_status (status);
@@ -2300,7 +2300,7 @@ coproc_setstatus (struct coproc *cp, WAIT status)
 }
 
 void
-coproc_pidchk (pid_t pid, WAIT status)
+Bash::coproc_pidchk (pid_t pid, WAIT status)
 {
   struct coproc *cp;
 
@@ -2319,7 +2319,7 @@ coproc_pidchk (pid_t pid, WAIT status)
 }
 
 pid_t
-coproc_active (void)
+Bash::coproc_active (void)
 {
 #if MULTIPLE_COPROCS
   return (cpl_firstactive ());
@@ -2329,7 +2329,7 @@ coproc_active (void)
 }
 
 void
-coproc_setvars (struct coproc *cp)
+Bash::coproc_setvars (struct coproc *cp)
 {
   SHELL_VAR *v;
   char *namevar, *t;
@@ -2414,7 +2414,7 @@ coproc_setvars (struct coproc *cp)
 }
 
 void
-coproc_unsetvars (struct coproc *cp)
+Bash::coproc_unsetvars (struct coproc *cp)
 {
   size_t l;
   char *namevar;
@@ -2440,8 +2440,8 @@ coproc_unsetvars (struct coproc *cp)
   free (namevar);
 }
 
-static int
-execute_coproc (COMMAND *command, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
+       int
+Bash::execute_coproc (COMMAND *command, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
 {
   int rpipe[2], wpipe[2], estat, invert;
   pid_t coproc_pid;
@@ -2550,8 +2550,8 @@ execute_coproc (COMMAND *command, int pipe_in, int pipe_out, struct fd_bitmap *f
 #endif
 
 /* If S == -1, it's a special value saying to close stdin */
-static void
-restore_stdin (int s)
+       void
+Bash::restore_stdin (int s)
 {
   if (s == -1)
     close (0);
@@ -2562,27 +2562,27 @@ restore_stdin (int s)
     }
 }
 
-static void
-uw_restore_stdin (void *s)
+       void
+Bash::uw_restore_stdin (void *s)
 {
   restore_stdin ((intptr_t)s);
 }
 
-static void
-uw_merge_temporary_env (void *ignore)
+       void
+Bash::uw_merge_temporary_env (void *ignore)
 {
   merge_temporary_env ();
 }
 
 /* Catch-all cleanup function for lastpipe code for unwind-protects */
 void
-uw_lastpipe_cleanup (void *s)
+Bash::uw_lastpipe_cleanup (void *s)
 {
   set_jobs_list_frozen ((intptr_t) s);
 }
 
-static int
-execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
+       int
+Bash::execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
 {
   int prev, fildes[2], new_bitmap_size, dummyfd, ignore_return, invert, exec_result;
   int lstdin, lastpipe_flag, lastpipe_jid, old_frozen, stdin_valid;
@@ -2649,14 +2649,14 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
 	 unwind-protects are run, and the storage used for the
 	 bitmaps freed up. */
       begin_unwind_frame ((char *)"pipe-file-descriptors");
-      add_unwind_protect (uw_dispose_fd_bitmap, fd_bitmap);
-      add_unwind_protect (uw_close_fd_bitmap, fd_bitmap);
+      add_unwind_protect (&Bash::uw_dispose_fd_bitmap, fd_bitmap);
+      add_unwind_protect (&Bash::uw_close_fd_bitmap, fd_bitmap);
       if (prev >= 0)
-	add_unwind_protect (uw_close, (void *) (intptr_t) prev);
+	add_unwind_protect (&Bash::uw_close, (void *) (intptr_t) prev);
       dummyfd = fildes[1];
-      add_unwind_protect (uw_close, (void *) (intptr_t) dummyfd);
+      add_unwind_protect (&Bash::uw_close, (void *) (intptr_t) dummyfd);
 
-      add_unwind_protect (uw_restore_signal_mask, &oset);
+      add_unwind_protect (&Bash::uw_restore_signal_mask, &oset);
 
       if ((ignore_return || invert) && cmd->value.Connection->first)
 	cmd->value.Connection->first->flags |= CMD_IGNORE_RETURN;
@@ -2698,18 +2698,18 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
 	{
 	  do_piping (prev, pipe_out);
 	  prev = NO_PIPE;
-	  add_unwind_protect (uw_restore_stdin, (void *) (intptr_t) lstdin);
+	  add_unwind_protect (&Bash::uw_restore_stdin, (void *) (intptr_t) lstdin);
 	  lastpipe_flag = 1;
 	  old_frozen = freeze_jobs_list (1);
 	  lastpipe_jid = stop_pipeline (0, (COMMAND *)NULL);	/* XXX */
-	  add_unwind_protect (uw_lastpipe_cleanup, (void *) (intptr_t) old_frozen);
+	  add_unwind_protect (&Bash::uw_lastpipe_cleanup, (void *) (intptr_t) old_frozen);
 	  UNBLOCK_CHILD (oset);		/* XXX */
 	}
       if (cmd)
 	cmd->flags |= CMD_LASTPIPE;
     }	  
   if (prev >= 0)
-    add_unwind_protect (uw_close, (void *) (intptr_t) prev);
+    add_unwind_protect (&Bash::uw_close, (void *) (intptr_t) prev);
 
   exec_result = execute_command_internal (cmd, asynchronous, prev, pipe_out, fds_to_close);
 
@@ -2755,8 +2755,8 @@ execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pipe_out,
   return (exec_result);
 }
 
-static int
-execute_connection (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
+       int
+Bash::execute_connection (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, struct fd_bitmap *fds_to_close)
 {
   COMMAND *tc, *second;
   int ignore_return, exec_result, was_error_trap, invert;
@@ -2922,8 +2922,8 @@ execute_connection (COMMAND *command, int asynchronous, int pipe_in, int pipe_ou
 
 /* Execute a FOR command.  The syntax is: FOR word_desc IN word_list;
    DO command; DONE */
-static int
-execute_for_command (FOR_COM *for_command)
+       int
+Bash::execute_for_command (FOR_COM *for_command)
 {
   WORD_LIST *releaser, *list;
   SHELL_VAR *v;
@@ -2953,15 +2953,15 @@ execute_for_command (FOR_COM *for_command)
   list = releaser = expand_words_no_vars (for_command->map_list);
 
   begin_unwind_frame ((char *)"for");
-  add_unwind_protect (uw_dispose_words, releaser);
-  add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
+  add_unwind_protect (&Bash::uw_dispose_words, releaser);
+  add_unwind_protect (&Bash::uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
 #if 0
   if (lexical_scoping)
     {
       old_value = copy_variable (find_variable (identifier));
       if (old_value)
-	add_unwind_protect (uw_dispose_variable, old_value);
+	add_unwind_protect (&Bash::uw_dispose_variable, old_value);
     }
 #endif
 
@@ -3095,8 +3095,8 @@ execute_for_command (FOR_COM *for_command)
 		eval \(\( step \)\)
 	done
 */
-static intmax_t
-eval_arith_for_expr (WORD_LIST *l, int *okp)
+       intmax_t
+Bash::eval_arith_for_expr (WORD_LIST *l, int *okp)
 {
   WORD_LIST *newp;
   intmax_t expresult;
@@ -3151,8 +3151,8 @@ eval_arith_for_expr (WORD_LIST *l, int *okp)
   return (expresult);
 }
 
-static int
-execute_arith_for_command (ARITH_FOR_COM *arith_for_command)
+       int
+Bash::execute_arith_for_command (ARITH_FOR_COM *arith_for_command)
 {
   intmax_t expresult;
   int expok, body_status, arith_lineno, save_lineno;
@@ -3237,7 +3237,7 @@ execute_arith_for_command (ARITH_FOR_COM *arith_for_command)
 #endif
 
 #if defined (SELECT_COMMAND)
-static int LINES, COLS, tabsize;
+                                
 
 #define RP_SPACE ") "
 #define RP_SPACE_LEN 2
@@ -3251,8 +3251,8 @@ static int LINES, COLS, tabsize;
 						 : ((s < 100000) ? 5 \
 								: 6)))))
 
-static int
-displen (const char *s)
+       int
+Bash::displen (const char *s)
 {
 #if defined (HANDLE_MULTIBYTE)
   wchar_t *wcstr;
@@ -3273,8 +3273,8 @@ displen (const char *s)
 #endif
 }
 
-static int
-print_index_and_element (int len, int ind, WORD_LIST *list)
+       int
+Bash::print_index_and_element (int len, int ind, WORD_LIST *list)
 {
   WORD_LIST *l;
   int i;
@@ -3289,8 +3289,8 @@ print_index_and_element (int len, int ind, WORD_LIST *list)
   return (displen (l->word->word));
 }
 
-static void
-indent (int from, int to)
+       void
+Bash::indent (int from, int to)
 {
   while (from < to)
     {
@@ -3307,8 +3307,8 @@ indent (int from, int to)
     }
 }
 
-static void
-print_select_list (WORD_LIST *list, int list_len, int max_elem_len, int indices_len)
+       void
+Bash::print_select_list (WORD_LIST *list, int list_len, int max_elem_len, int indices_len)
 {
   int ind, row, elem_len, pos, cols, rows;
   int first_column_indices_len, other_indices_len;
@@ -3358,8 +3358,8 @@ print_select_list (WORD_LIST *list, int list_len, int max_elem_len, int indices_
    If the number is between 1 and LIST_LEN, return that selection.  If EOF
    is read, return a null string.  If a blank line is entered, or an invalid
    number is entered, the loop is executed again. */
-static char *
-select_query (WORD_LIST *list, int list_len, char *prompt, int print_menu)
+       char *
+Bash::select_query (WORD_LIST *list, int list_len, char *prompt, int print_menu)
 {
   int max_elem_len, indices_len, len, r, oe;
   intmax_t reply;
@@ -3427,8 +3427,8 @@ select_query (WORD_LIST *list, int list_len, char *prompt, int print_menu)
    SELECT word IN list DO command_list DONE
    Only `break' or `return' in command_list will terminate
    the command. */
-static int
-execute_select_command (SELECT_COM *select_command)
+       int
+Bash::execute_select_command (SELECT_COM *select_command)
 {
   WORD_LIST *releaser, *list;
   SHELL_VAR *v;
@@ -3490,8 +3490,8 @@ execute_select_command (SELECT_COM *select_command)
     }
 
   begin_unwind_frame ((char *)"select");
-  add_unwind_protect (uw_dispose_words, releaser);
-  add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
+  add_unwind_protect (&Bash::uw_dispose_words, releaser);
+  add_unwind_protect (&Bash::uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
   if (select_command->flags & CMD_IGNORE_RETURN)
     select_command->action->flags |= CMD_IGNORE_RETURN;
@@ -3576,8 +3576,8 @@ execute_select_command (SELECT_COM *select_command)
    The pattern_list is a linked list of pattern clauses; each clause contains
    some patterns to compare word_desc against, and an associated command to
    execute. */
-static int
-execute_case_command (CASE_COM *case_command)
+       int
+Bash::execute_case_command (CASE_COM *case_command)
 {
   WORD_LIST *list;
   WORD_LIST *wlist, *es;
@@ -3635,8 +3635,8 @@ execute_case_command (CASE_COM *case_command)
   ignore_return = case_command->flags & CMD_IGNORE_RETURN;
 
   begin_unwind_frame ((char *)"case");
-  add_unwind_protect (xfree, word);
-  add_unwind_protect (uw_restore_lineno, (void *) (intptr_t) save_line_number);
+  add_unwind_protect (&Bash::xfree, word);
+  add_unwind_protect (&Bash::uw_restore_lineno, (void *) (intptr_t) save_line_number);
 
 #define EXIT_CASE()  goto exit_case_command
 
@@ -3710,15 +3710,15 @@ exit_case_command:
 /* The WHILE command.  Syntax: WHILE test DO action; DONE.
    Repeatedly execute action while executing test produces
    EXECUTION_SUCCESS. */
-static int
-execute_while_command (WHILE_COM *while_command)
+       int
+Bash::execute_while_command (WHILE_COM *while_command)
 {
   return (execute_while_or_until (while_command, CMD_WHILE));
 }
 
 /* UNTIL is just like WHILE except that the test result is negated. */
-static int
-execute_until_command (WHILE_COM *while_command)
+       int
+Bash::execute_until_command (WHILE_COM *while_command)
 {
   return (execute_while_or_until (while_command, CMD_UNTIL));
 }
@@ -3728,8 +3728,8 @@ execute_until_command (WHILE_COM *while_command)
    CMD_WHILE or CMD_UNTIL.  The return value for both commands should
    be EXECUTION_SUCCESS if no commands in the body are executed, and
    the status of the last command executed in the body otherwise. */
-static int
-execute_while_or_until (WHILE_COM *while_command, int type)
+       int
+Bash::execute_while_or_until (WHILE_COM *while_command, int type)
 {
   int return_value, body_status;
 
@@ -3792,8 +3792,8 @@ execute_while_or_until (WHILE_COM *while_command, int type)
 /* IF test THEN command [ELSE command].
    IF also allows ELIF in the place of ELSE IF, but
    the parser makes *that* stupidity transparent. */
-static int
-execute_if_command (IF_COM *if_command)
+       int
+Bash::execute_if_command (IF_COM *if_command)
 {
   int return_value, save_line_number;
 
@@ -3823,8 +3823,8 @@ execute_if_command (IF_COM *if_command)
 }
 
 #if defined (DPAREN_ARITHMETIC)
-static int
-execute_arith_command (ARITH_COM *arith_command)
+       int
+Bash::execute_arith_command (ARITH_COM *arith_command)
 {
   int expok, save_line_number, retval, eflag;
   intmax_t expresult;
@@ -3905,8 +3905,8 @@ execute_arith_command (ARITH_COM *arith_command)
 static char * const nullstr = (char *)"";
 
 /* XXX - can COND ever be NULL when this is called? */
-static int
-execute_cond_node (COND_COM *cond)
+       int
+Bash::execute_cond_node (COND_COM *cond)
 {
   int result, invert, patmatch, rmatch, arith, mode, mflags, ignore;
   char *arg1, *arg2, *op;
@@ -4062,8 +4062,8 @@ execute_cond_node (COND_COM *cond)
   return result;
 }
 
-static int
-execute_cond_command (COND_COM *cond_command)
+       int
+Bash::execute_cond_command (COND_COM *cond_command)
 {
   int retval, save_line_number;
 
@@ -4108,7 +4108,7 @@ execute_cond_command (COND_COM *cond_command)
 #endif /* COND_COMMAND */
 
 char *
-save_lastarg (void)
+Bash::save_lastarg (void)
 {
   char *v;
 
@@ -4119,7 +4119,7 @@ save_lastarg (void)
 }
 
 void
-bind_lastarg (char *arg)
+Bash::bind_lastarg (char *arg)
 {
   SHELL_VAR *var;
 
@@ -4133,8 +4133,8 @@ bind_lastarg (char *arg)
 /* Execute a null command.  Fork a subshell if the command uses pipes or is
    to be run asynchronously.  This handles all the side effects that are
    supposed to take place. */
-static int
-execute_null_command (REDIRECT *redirects, int pipe_in, int pipe_out, int async)
+       int
+Bash::execute_null_command (REDIRECT *redirects, int pipe_in, int pipe_out, int async)
 {
   int r, code;
   int forcefork, fork_flags;
@@ -4214,8 +4214,8 @@ execute_null_command (REDIRECT *redirects, int pipe_in, int pipe_out, int async)
 
 /* This is a hack to suppress word splitting for assignment statements
    given as arguments to builtins with the ASSIGNMENT_BUILTIN flag set. */
-static void
-fix_assignment_words (WORD_LIST *words)
+       void
+Bash::fix_assignment_words (WORD_LIST *words)
 {
   WORD_LIST *w, *wcmd;
   struct builtin *b;
@@ -4300,8 +4300,8 @@ fix_assignment_words (WORD_LIST *words)
 /* Set W_ARRAYREF on words that are valid array references to a builtin that
    accepts them. This is intended to completely replace array_expand_once in
    time. */
-static void
-fix_arrayref_words (WORD_LIST *words)
+       void
+Bash::fix_arrayref_words (WORD_LIST *words)
 {
   WORD_LIST *w, *wcmd;
   struct builtin *b;
@@ -4349,8 +4349,8 @@ fix_arrayref_words (WORD_LIST *words)
    the command and options stripped and sets *TYPEP to a non-zero value. If
    any other options are supplied, or there is not a command_name, we punt
    and return a zero value in *TYPEP without updating WORDS. */
-static WORD_LIST *
-check_command_builtin (WORD_LIST *words, int *typep)
+       WORD_LIST *
+Bash::check_command_builtin (WORD_LIST *words, int *typep)
 {
   int type;
   WORD_LIST *w;
@@ -4383,8 +4383,8 @@ check_command_builtin (WORD_LIST *words, int *typep)
 
 /* Return 1 if the file found by searching $PATH for PATHNAME, defaulting
    to PATHNAME, is a directory.  Used by the autocd code below. */
-static int
-is_dirname (char *pathname)
+       int
+Bash::is_dirname (char *pathname)
 {
   char *temp;
   int ret;
@@ -4398,15 +4398,15 @@ is_dirname (char *pathname)
 /* The meaty part of all the executions.  We have to start hacking the
    real execution of commands here.  Fork a process, set things up,
    execute the command. */
-static int
-execute_simple_command (SIMPLE_COM *simple_command, int pipe_in, int pipe_out, int async, struct fd_bitmap *fds_to_close)
+       int
+Bash::execute_simple_command (SIMPLE_COM *simple_command, int pipe_in, int pipe_out, int async, struct fd_bitmap *fds_to_close)
 {
   WORD_LIST *words, *lastword;
   char *command_line, *lastarg, *temp;
   int first_word_quoted, result, builtin_is_special, already_forked, dofork;
   int fork_flags, cmdflags;
   pid_t old_last_async_pid;
-  sh_builtin_func_t *builtin;
+  sh_builtin_func_t builtin;
   SHELL_VAR *func;
   volatile int old_builtin, old_command_builtin;
 
@@ -4580,7 +4580,7 @@ execute_simple_command (SIMPLE_COM *simple_command, int pipe_in, int pipe_out, i
   if (echo_command_at_execute && (cmdflags & CMD_COMMAND_BUILTIN) == 0)
     xtrace_print_word_list (words, 1);
 
-  builtin = (sh_builtin_func_t *)NULL;
+  builtin = (sh_builtin_func_t )NULL;
   func = (SHELL_VAR *)NULL;
 
   /* This test is still here in case we want to change the command builtin
@@ -4641,7 +4641,7 @@ itrace("execute_simple_command: posix mode tempenv assignment error");
       int cmdtype;
 
       builtin = find_shell_builtin (words->word->word);
-      while (builtin == command_builtin)
+      while (builtin == &Bash::command_builtin)
 	{
 	  disposer = words;
 	  cmdtype = 0;
@@ -4669,7 +4669,7 @@ itrace("execute_simple_command: posix mode tempenv assignment error");
       builtin = 0;
     }
 
-  add_unwind_protect (uw_dispose_words, words);
+  add_unwind_protect (&Bash::uw_dispose_words, words);
   QUIT;
 
   /* Bind the last word in this command to "$_" after execution. */
@@ -4841,8 +4841,8 @@ execute_from_filesystem:
 
 /* Translate the special builtin exit statuses.  We don't really need a
    function for this; it's a placeholder for future work. */
-static int
-builtin_status (int result)
+       int
+Bash::builtin_status (int result)
 {
   int r;
 
@@ -4866,8 +4866,8 @@ builtin_status (int result)
   return (r);
 }
 
-static int
-execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int subshell)
+       int
+Bash::execute_builtin (sh_builtin_func_t builtin, WORD_LIST *words, int flags, int subshell)
 {
   int result, eval_unwind, ignexit_flag;
   int isbltinenv, should_keep;
@@ -4884,7 +4884,7 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
      the ERR trap, then restore them when the command completes.  This is
      also a problem (as below) for the command and source/. builtins. */
   if (subshell == 0 && (flags & CMD_IGNORE_RETURN) &&
-	(builtin == eval_builtin || (flags & CMD_COMMAND_BUILTIN) || builtin == source_builtin))
+	(builtin == &Bash::eval_builtin || (flags & CMD_COMMAND_BUILTIN) || builtin == &Bash::source_builtin))
     {
       begin_unwind_frame ((char *)"eval_builtin");
       unwind_protect_int (exit_immediately_on_error);
@@ -4893,8 +4893,8 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
       if (error_trap)
 	{
 	  error_trap = savestring (error_trap);
-	  add_unwind_protect (xfree, error_trap);
-	  add_unwind_protect (uw_set_error_trap, error_trap);
+	  add_unwind_protect (&Bash::xfree, error_trap);
+	  add_unwind_protect (&Bash::uw_set_error_trap, error_trap);
 	  restore_default_signal (ERROR_TRAP);
 	}
       exit_immediately_on_error = 0;
@@ -4913,12 +4913,12 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
   /* SHOULD_KEEP is for the pop_scope call below; it only matters when
      posixly_correct is set, but we should propagate the temporary environment
      to the enclosing environment only for special builtins. */
-  isbltinenv = (builtin == source_builtin || builtin == eval_builtin || builtin == unset_builtin || builtin == mapfile_builtin);
-  should_keep = isbltinenv && builtin != mapfile_builtin;
+  isbltinenv = (builtin == &Bash::source_builtin || builtin == &Bash::eval_builtin || builtin == &Bash::unset_builtin || builtin == &Bash::mapfile_builtin);
+  should_keep = isbltinenv && builtin != &Bash::mapfile_builtin;
   /* read assigns its variables inside the builtin's temporary scope, so
      that `x=v read x' leaves x as it was: what bash does when it is built
      with readline and history, which is how it is normally built. */
-  if (builtin == read_builtin)
+  if (builtin == &Bash::read_builtin)
     {
       isbltinenv = 1;
       should_keep = 0;
@@ -4935,12 +4935,12 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
 	  if (flags & CMD_COMMAND_BUILTIN)
 	    should_keep = 0;
 	  if (subshell == 0)
-	    add_unwind_protect (pop_scope, (void *) (intptr_t) should_keep);
+	    add_unwind_protect (&Bash::pop_scope, (void *) (intptr_t) should_keep);
           temporary_env = (HASH_TABLE *)NULL;	  
 	}
     }
 
-  if (subshell == 0 && builtin == eval_builtin)
+  if (subshell == 0 && builtin == &Bash::eval_builtin)
     {
       if (evalnest_max > 0 && evalnest >= evalnest_max)
 	{
@@ -4953,7 +4953,7 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
       /* The test for subshell == 0 above doesn't make a difference */
       evalnest++;	/* execute_subshell_builtin_or_function sets this to 0 */
     }
-  else if (subshell == 0 && builtin == source_builtin)
+  else if (subshell == 0 && builtin == &Bash::source_builtin)
     {
       if (sourcenest_max > 0 && sourcenest >= sourcenest_max)
 	{
@@ -4973,19 +4973,19 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
      table, since `return' is a POSIX special builtin. We don't do this if
      it's being run by the `command' builtin, since that's supposed to inhibit
      the special builtin properties. */
-  if (posixly_correct && subshell == 0 && builtin == return_builtin && (flags & CMD_COMMAND_BUILTIN) == 0 && temporary_env)
+  if (posixly_correct && subshell == 0 && builtin == &Bash::return_builtin && (flags & CMD_COMMAND_BUILTIN) == 0 && temporary_env)
     {
       begin_unwind_frame ((char *)"return_temp_env");
-      add_unwind_protect (uw_merge_temporary_env, NULL);
+      add_unwind_protect (&Bash::uw_merge_temporary_env, NULL);
     }
 
   executing_builtin++;
-  executing_command_builtin |= builtin == command_builtin;
-  result = ((*builtin) (words->next));
+  executing_command_builtin |= builtin == &Bash::command_builtin;
+  result = ((this->*builtin) (words->next));
 
   /* This shouldn't happen, but in case `return' comes back instead of
      longjmp'ing, we need to unwind. */
-  if (posixly_correct && subshell == 0 && builtin == return_builtin && temporary_env)
+  if (posixly_correct && subshell == 0 && builtin == &Bash::return_builtin && temporary_env)
     discard_unwind_frame ((char *)"return_temp_env");
 
   if (subshell == 0 && isbltinenv)
@@ -5007,7 +5007,7 @@ execute_builtin (sh_builtin_func_t *builtin, WORD_LIST *words, int flags, int su
 }
 
 void
-uw_maybe_restore_getopt_state (void *arg)
+Bash::uw_maybe_restore_getopt_state (void *arg)
 {
   sh_getopt_state_t *gs;
 
@@ -5024,7 +5024,7 @@ uw_maybe_restore_getopt_state (void *arg)
 
 #if defined (ARRAY_VARS)
 void
-restore_funcarray_state (struct func_array_state *fa)
+Bash::restore_funcarray_state (struct func_array_state *fa)
 {
   SHELL_VAR *nfv;
   ARRAY *funcname_a;
@@ -5040,14 +5040,14 @@ restore_funcarray_state (struct func_array_state *fa)
 }
 
 void
-uw_restore_funcarray_state (void *fa)
+Bash::uw_restore_funcarray_state (void *fa)
 {
   restore_funcarray_state ((struct func_array_state *)fa);
 }
 #endif
 
-static void
-function_misc_cleanup (void)
+       void
+Bash::function_misc_cleanup (void)
 {
   if (variable_context == 0 || this_shell_function == 0)
     {
@@ -5058,14 +5058,14 @@ function_misc_cleanup (void)
     }
 }
 
-static void
-uw_function_misc_cleanup (void *ignore)
+       void
+Bash::uw_function_misc_cleanup (void *ignore)
 {
   function_misc_cleanup ();
 }
 
-static int
-execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap *fds_to_close, int async, int subshell)
+       int
+Bash::execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap *fds_to_close, int async, int subshell)
 {
   int return_val, result, lineno;
   COMMAND *tc, *fc, *save_current;
@@ -5121,16 +5121,16 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
       /* This has to be before the pop_context(), because the unwinding of
 	 local variables may cause the restore of a local declaration of
 	 OPTIND to force a getopts state reset. */
-      add_unwind_protect (uw_maybe_restore_getopt_state, gs);
+      add_unwind_protect (&Bash::uw_maybe_restore_getopt_state, gs);
       /* This also, because pop_context has to decrement variable_context */
-      add_unwind_protect (uw_function_misc_cleanup, NULL);      
-      add_unwind_protect (pop_context, NULL);
+      add_unwind_protect (&Bash::uw_function_misc_cleanup, NULL);      
+      add_unwind_protect (&Bash::pop_context, NULL);
       unwind_protect_int (line_number);
       unwind_protect_int (line_number_for_err_trap);
       unwind_protect_int (function_line_number);
       unwind_protect_int (return_catch_flag);
       unwind_protect_jmp_buf (return_catch);
-      add_unwind_protect (uw_dispose_command, (char *)tc);
+      add_unwind_protect (&Bash::uw_dispose_command, (char *)tc);
       unwind_protect_pointer (this_shell_function);
       unwind_protect_int (funcnest);
       unwind_protect_int (loop_level);
@@ -5159,8 +5159,8 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
       if (subshell == 0)
 	{
 	  debug_trap = savestring (debug_trap);
-	  add_unwind_protect (xfree, debug_trap);
-	  add_unwind_protect (uw_maybe_set_debug_trap, debug_trap);
+	  add_unwind_protect (&Bash::xfree, debug_trap);
+	  add_unwind_protect (&Bash::uw_maybe_set_debug_trap, debug_trap);
 	}
       restore_default_signal (DEBUG_TRAP);
     }
@@ -5171,8 +5171,8 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
       if (subshell == 0)
 	{
 	  error_trap = savestring (error_trap);
-	  add_unwind_protect (xfree, error_trap);
-	  add_unwind_protect (uw_maybe_set_error_trap, error_trap);
+	  add_unwind_protect (&Bash::xfree, error_trap);
+	  add_unwind_protect (&Bash::uw_maybe_set_error_trap, error_trap);
 	}
       restore_default_signal (ERROR_TRAP);
     }
@@ -5184,8 +5184,8 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
       if (subshell == 0)
 	{
 	  return_trap = savestring (return_trap);
-	  add_unwind_protect (xfree, return_trap);
-	  add_unwind_protect (uw_maybe_set_return_trap, return_trap);
+	  add_unwind_protect (&Bash::xfree, return_trap);
+	  add_unwind_protect (&Bash::uw_maybe_set_return_trap, return_trap);
 	}
       restore_default_signal (RETURN_TRAP);
     }
@@ -5213,7 +5213,7 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
   fa->funcname_a = (ARRAY *)funcname_a;
   fa->funcname_v = funcname_v;
   if (subshell == 0)
-    add_unwind_protect (uw_restore_funcarray_state, fa);
+    add_unwind_protect (&Bash::uw_restore_funcarray_state, fa);
 #endif
 
   /* The temporary environment for a function is supposed to apply to
@@ -5231,7 +5231,7 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
     {
       push_args (words->next);
       if (subshell == 0)
-	add_unwind_protect (uw_pop_args, 0);
+	add_unwind_protect (&Bash::uw_pop_args, 0);
     }
 
   /* Number of the line on which the function body starts. */
@@ -5319,14 +5319,14 @@ execute_function (SHELL_VAR *var, WORD_LIST *words, int flags, struct fd_bitmap 
 /* A convenience routine for use by other parts of the shell to execute
    a particular shell function. */
 int
-execute_shell_function (SHELL_VAR *var, WORD_LIST *words)
+Bash::execute_shell_function (SHELL_VAR *var, WORD_LIST *words)
 {
   int ret;
   struct fd_bitmap *bitmap;
 
   bitmap = new_fd_bitmap (FD_BITMAP_DEFAULT_SIZE);
   begin_unwind_frame ((char *)"execute-shell-function");
-  add_unwind_protect (uw_dispose_fd_bitmap, (char *)bitmap);
+  add_unwind_protect (&Bash::uw_dispose_fd_bitmap, (char *)bitmap);
       
   ret = execute_function (var, words, 0, bitmap, 0, 0);
 
@@ -5342,23 +5342,23 @@ execute_shell_function (SHELL_VAR *var, WORD_LIST *words)
    VAR points at the body of a function to execute.  WORDS is the arguments
    to the command, REDIRECTS specifies redirections to perform before the
    command is executed. */
-static void
-execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirects,
-				      sh_builtin_func_t *builtin, SHELL_VAR *var,
+       void
+Bash::execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirects,
+				      sh_builtin_func_t builtin, SHELL_VAR *var,
 				      int pipe_in, int pipe_out, int async,
 				      struct fd_bitmap *fds_to_close, int flags)
 {
   int result, r, funcvalue;
   int jobs_hack;
 
-  jobs_hack = (builtin == jobs_builtin) &&
+  jobs_hack = (builtin == &Bash::jobs_builtin) &&
 		((subshell_environment & SUBSHELL_ASYNC) == 0 || pipe_out != NO_PIPE);
 
   /* A subshell is neither a login shell nor interactive. */
   login_shell = interactive = 0;
-  if (builtin == eval_builtin)
+  if (builtin == &Bash::eval_builtin)
     evalnest = 0;
-  else if (builtin == source_builtin)
+  else if (builtin == &Bash::source_builtin)
     sourcenest = 0;
 
   if (async)
@@ -5410,7 +5410,7 @@ execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirects,
       /* Give the return builtin a place to jump to when executed in a subshell
          or pipeline */
       funcvalue = 0;
-      if (return_catch_flag && builtin == return_builtin)
+      if (return_catch_flag && builtin == &Bash::return_builtin)
         funcvalue = setjmp_nosigs (return_catch);
 
       if (result == EXITPROG || result == EXITBLTIN)
@@ -5459,9 +5459,9 @@ execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirects,
 
    If BUILTIN is exec_builtin, the redirections specified in REDIRECTS are
    not undone before this function returns. */
-static int
-execute_builtin_or_function (WORD_LIST *words,
-			     sh_builtin_func_t *builtin, SHELL_VAR *var,
+       int
+Bash::execute_builtin_or_function (WORD_LIST *words,
+			     sh_builtin_func_t builtin, SHELL_VAR *var,
 			     REDIRECT *redirects, struct fd_bitmap *fds_to_close,
 			     int flags)
 {
@@ -5479,7 +5479,7 @@ execute_builtin_or_function (WORD_LIST *words,
   ofifo = num_fifos ();
   ofifo_list = copy_fifo_list (&osize);
   if (ofifo_list)
-    add_unwind_protect (xfree, ofifo_list);
+    add_unwind_protect (&Bash::xfree, ofifo_list);
 #endif
 
   if (do_redirections (redirects, RX_ACTIVE|RX_UNDOABLE) != 0)
@@ -5495,12 +5495,12 @@ execute_builtin_or_function (WORD_LIST *words,
   /* Is this the exec builtin with redirections? We want to undo them and
      throw away the exec_redirection_undo_list if exec has a program name
      argument, fails to execute it, and does not exit the shell */
-  has_exec_redirects = (builtin == exec_builtin) && redirection_undo_list;
+  has_exec_redirects = (builtin == &Bash::exec_builtin) && redirection_undo_list;
 
   saved_undo_list = redirection_undo_list;
 
   /* Calling the "exec" builtin changes redirections forever. */
-  if (builtin == exec_builtin)
+  if (builtin == &Bash::exec_builtin)
     {
       /* let exec_builtin handle disposing redirection_undo_list */
       saved_undo_list = exec_redirection_undo_list;
@@ -5515,7 +5515,7 @@ execute_builtin_or_function (WORD_LIST *words,
   if (saved_undo_list)
     {
       begin_unwind_frame ((char *)"saved-redirects");
-      add_unwind_protect (uw_cleanup_redirects, (char *)saved_undo_list);
+      add_unwind_protect (&Bash::uw_cleanup_redirects, (char *)saved_undo_list);
     }
 
   if (builtin)
@@ -5546,7 +5546,7 @@ execute_builtin_or_function (WORD_LIST *words,
       saved_undo_list = exec_redirection_undo_list = (REDIRECT *)NULL;      
     }
   /* This code is no longer executed and remains only for explanatory reasons. */
-  else if (builtin == command_builtin && this_shell_builtin == exec_builtin)
+  else if (builtin == &Bash::command_builtin && this_shell_builtin == &Bash::exec_builtin)
     {
       /* If we are executing the `command' builtin, but this_shell_builtin is
 	 set to `exec_builtin', we know that we have something like
@@ -5585,7 +5585,7 @@ execute_builtin_or_function (WORD_LIST *words,
 }
 
 void
-setup_async_signals (void)
+Bash::setup_async_signals (void)
 {
 #if defined (__BEOS__)
   set_signal_handler (SIGHUP, SIG_IGN);	/* they want csh-like behavior */
@@ -5635,8 +5635,8 @@ setup_async_signals (void)
 #  define NOTFOUND_HOOK "command_not_found_handle"
 #endif
 
-static int
-execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command_line,
+       int
+Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command_line,
 		      int pipe_in, int pipe_out, int async,
 		      struct fd_bitmap *fds_to_close, int cmdflags)
 {
@@ -5827,8 +5827,8 @@ parent_return:
     (ind < sample_len && whitespace (sample[ind]))
 #endif	/* MSDOS */
 
-static char *
-getinterp (char *sample, int sample_len, int *endp)
+       char *
+Bash::getinterp (char *sample, int sample_len, int *endp)
 {
   int i;
   char *execname;
@@ -5909,8 +5909,8 @@ execute_shell_script (char *sample, int sample_len,
 
 #endif /* !HAVE_HASH_BANG_EXEC */
 
-static void
-initialize_subshell (void)
+       void
+Bash::initialize_subshell (void)
 {
 #if defined (ALIAS)
   /* Forget about any aliases that we knew of.  We are in a subshell. */
@@ -5978,7 +5978,7 @@ initialize_subshell (void)
 /* Call execve (), handling interpreting shell scripts, and handling
    exec failures. */
 int
-shell_execve (char *command, char **args, char **env)
+Bash::shell_execve (char *command, char **args, char **env)
 {
   int i, fd, sample_len;
   char sample[HASH_BANG_BUFSIZ];
@@ -6140,8 +6140,8 @@ shell_execve (char *command, char **args, char **env)
   /*NOTREACHED*/
 }
 
-static int
-execute_intern_function (WORD_DESC *name, FUNCTION_DEF *funcdef)
+       int
+Bash::execute_intern_function (WORD_DESC *name, FUNCTION_DEF *funcdef)
 {
   SHELL_VAR *var;
   char *t;
@@ -6209,8 +6209,8 @@ close_all_files (void)
 #endif /* PROCESS_SUBSTITUTION */
 #endif
 
-static void
-close_pipes (int in, int out)
+       void
+Bash::close_pipes (int in, int out)
 {
   if (in >= 0)
     close (in);
@@ -6218,16 +6218,16 @@ close_pipes (int in, int out)
     close (out);
 }
 
-static void
-dup_error (int oldd, int newd)
+       void
+Bash::dup_error (int oldd, int newd)
 {
   sys_error (_("cannot duplicate fd %d to fd %d"), oldd, newd);
 }
 
 /* Redirect input and output to be from and to the specified pipes.
    NO_PIPE and REDIRECT_BOTH are handled correctly. */
-static void
-do_piping (int pipe_in, int pipe_out)
+       void
+Bash::do_piping (int pipe_in, int pipe_out)
 {
   if (pipe_in != NO_PIPE)
     {

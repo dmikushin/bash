@@ -33,7 +33,7 @@ Exit Status:
 Returns the exit status of SHELL-BUILTIN, or false if SHELL-BUILTIN is
 not a shell builtin.
 $END
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  ifdef _MINIX
@@ -50,9 +50,9 @@ $END
 /* Run the command mentioned in list directly, without going through the
    normal alias/function/builtin/filename lookup process. */
 int
-builtin_builtin (WORD_LIST *list)
+Bash::builtin_builtin (WORD_LIST *list)
 {
-  sh_builtin_func_t *function;
+  sh_builtin_func_t function;
   char *command;
 
   if (no_options (list))
@@ -79,6 +79,6 @@ builtin_builtin (WORD_LIST *list)
       this_command_name = command;
       this_shell_builtin = function;	/* overwrite "builtin" as this builtin */
       list = list->next;
-      return ((*function) (list));
+      return ((this->*function) (list));
     }
 }

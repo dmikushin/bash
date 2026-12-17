@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
    
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
@@ -35,7 +35,7 @@
 #include <shell.h>
 #include <bashansi.h>
 
-static int anonunlink (const char *);
+                                     
 
 #if defined (HAVE_MEMFD_CREATE) && !defined (MFD_NOEXEC_SEAL)
 #  define MFD_NOEXEC_SEAL 0
@@ -70,7 +70,7 @@ anonshmopen (const char *name, int flags, char **fn)
 #endif
 
 int
-anonopen (const char *name, int flags, char **fn)
+Bash::anonopen (const char *name, int flags, char **fn)
 {
   int fd, flag;
   char *fname;
@@ -102,7 +102,7 @@ anonopen (const char *name, int flags, char **fn)
 }
 
 int
-anonclose (int fd, const char *name)
+Bash::anonclose (int fd, const char *name)
 {
   int r;
 
@@ -110,8 +110,8 @@ anonclose (int fd, const char *name)
   return r;
 }
 
-static int
-anonunlink (const char *fn)
+       int
+Bash::anonunlink (const char *fn)
 {
   int r;
 

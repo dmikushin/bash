@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include <fcntl.h>
@@ -46,13 +46,13 @@ extern int errno;
 
 extern int executing_line_number (void);
 
-extern pid_t shell_pgrp;
+                       ;
 
 #if defined (ARRAY_VARS)
 extern const char * const bash_badsub_errmsg;
 #endif
 
-static void error_prolog (int);
+                               
 
 /* The current maintainer of the shell.  You change this in the
    Makefile. */
@@ -62,10 +62,10 @@ static void error_prolog (int);
 
 extern const char * const the_current_maintainer = MAINTAINER;
 
-int gnu_error_format = 0;
+                         
 
-static void
-error_prolog (int print_lineno)
+       void
+Bash::error_prolog (int print_lineno)
 {
   char *ename;
   int line;
@@ -81,7 +81,7 @@ error_prolog (int print_lineno)
 
 /* Return the name of the shell or the shell script for error reporting. */
 char *
-get_name_for_error (void)
+Bash::get_name_for_error (void)
 {
   char *name;
 #if defined (ARRAY_VARS)
@@ -117,13 +117,13 @@ get_name_for_error (void)
    sys_error so the filename is not interpreted as a printf-style
    format string. */
 void
-file_error (const char *filename)
+Bash::file_error (const char *filename)
 {
   report_error ("%s: %s", filename, strerror (errno));
 }
 
 void
-programming_error (const char *format, ...)
+Bash::programming_error (const char *format, ...)
 {
   va_list args;
   char *h;
@@ -150,7 +150,7 @@ programming_error (const char *format, ...)
    outside this file mostly to report substitution and expansion errors,
    and for bad invocation options. */
 void
-report_error (const char *format, ...)
+Bash::report_error (const char *format, ...)
 {
   va_list args;
 
@@ -171,7 +171,7 @@ report_error (const char *format, ...)
 }
 
 void
-fatal_error (const char *format, ...)
+Bash::fatal_error (const char *format, ...)
 {
   va_list args;
 
@@ -187,7 +187,7 @@ fatal_error (const char *format, ...)
 }
 
 void
-internal_error (const char *format, ...)
+Bash::internal_error (const char *format, ...)
 {
   va_list args;
 
@@ -202,7 +202,7 @@ internal_error (const char *format, ...)
 }
 
 void
-internal_warning (const char *format, ...)
+Bash::internal_warning (const char *format, ...)
 {
   va_list args;
 
@@ -218,7 +218,7 @@ internal_warning (const char *format, ...)
 }
 
 void
-internal_inform (const char *format, ...)
+Bash::internal_inform (const char *format, ...)
 {
   va_list args;
 
@@ -235,7 +235,7 @@ internal_inform (const char *format, ...)
 }
 
 void
-internal_debug (const char *format, ...)
+Bash::internal_debug (const char *format, ...)
 {
 #ifdef DEBUG
   va_list args;
@@ -255,7 +255,7 @@ internal_debug (const char *format, ...)
 }
 
 void
-sys_error (const char *format, ...)
+Bash::sys_error (const char *format, ...)
 {
   int e;
   va_list args;
@@ -280,7 +280,7 @@ sys_error (const char *format, ...)
    the input file name is inserted only if it is different from the
    shell name. */
 void
-parser_error (int lineno, const char *format, ...)
+Bash::parser_error (int lineno, const char *format, ...)
 {
   va_list args;
   char *ename, *iname;
@@ -401,7 +401,7 @@ static const char * const cmd_error_table[] = {
 };
 
 void
-command_error (const char *func, int code, int e, int flags)
+Bash::command_error (const char *func, int code, int e, int flags)
 {
   if (code > CMDERR_LAST)
     code = CMDERR_DEFAULT;
@@ -410,7 +410,7 @@ command_error (const char *func, int code, int e, int flags)
 }
 
 char *
-command_errstr (int code)
+Bash::command_errstr (int code)
 {
   if (code > CMDERR_LAST)
     code = CMDERR_DEFAULT;
@@ -420,26 +420,26 @@ command_errstr (int code)
 
 #ifdef ARRAY_VARS
 void
-err_badarraysub (const char *s)
+Bash::err_badarraysub (const char *s)
 {
   report_error ("%s: %s", s, _(bash_badsub_errmsg));
 }
 #endif
 
 void
-err_unboundvar (const char *s)
+Bash::err_unboundvar (const char *s)
 {
   report_error (_("%s: unbound variable"), s);
 }
 
 void
-err_readonly (const char *s)
+Bash::err_readonly (const char *s)
 {
   report_error (_("%s: readonly variable"), s);
 }
 
 void
-err_invalidid (const char *s)
+Bash::err_invalidid (const char *s)
 {
   internal_error (_("`%s': not a valid identifier"), s);
 }

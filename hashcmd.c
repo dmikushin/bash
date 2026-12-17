@@ -19,7 +19,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <config.h>
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include "posixstat.h"
@@ -35,34 +35,34 @@
 #include "findcmd.h"
 #include "hashcmd.h"
 
-HASH_TABLE *hashed_filenames = (HASH_TABLE *)NULL;
+                                                  
 
-static void phash_freedata (PTR_T);
+                                   
 
 void
-phash_create (void)
+Bash::phash_create (void)
 {
   if (hashed_filenames == 0)
     hashed_filenames = hash_create (FILENAME_HASH_BUCKETS);
 }
 
-static void
-phash_freedata (PTR_T data)
+       void
+Bash::phash_freedata (PTR_T data)
 {
   free (((PATH_DATA *)data)->path);
   free (data);
 }
 
 void
-phash_flush (void)
+Bash::phash_flush (void)
 {
   if (hashed_filenames)
-    hash_flush (hashed_filenames, phash_freedata);
+    hash_flush (hashed_filenames, &Bash::phash_freedata);
 }
 
 /* Remove FILENAME from the table of hashed commands. */
 int
-phash_remove (const char *filename)
+Bash::phash_remove (const char *filename)
 {
    BUCKET_CONTENTS *item;
 
@@ -90,7 +90,7 @@ phash_remove (const char *filename)
    in a directory in $PATH that is not an absolute pathname.
    FOUND is the initial value for times_found. */
 void
-phash_insert (char *filename, char *full_path, int check_dot, int found)
+Bash::phash_insert (char *filename, char *full_path, int check_dot, int found)
 {
    BUCKET_CONTENTS *item;
 
@@ -123,7 +123,7 @@ phash_insert (char *filename, char *full_path, int check_dot, int found)
    returns a newly-allocated string; the caller is responsible
    for freeing it. */
 char *
-phash_search (const char *filename)
+Bash::phash_search (const char *filename)
 {
    BUCKET_CONTENTS *item;
   char *path, *dotted_filename, *tail;

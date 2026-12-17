@@ -18,7 +18,7 @@
    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "config.h"
+#include "bash_class.h"
 
 #include "bashtypes.h"
 #include "posixstat.h"
@@ -61,6 +61,8 @@
 #include "builtins/getopt.h"
 #include "builtins/common.h"
 #include "builtins/builtext.h"
+int qsort_var_comp (SHELL_VAR **, SHELL_VAR **);
+
 
 #  include <tilde/tilde.h>
 
@@ -95,230 +97,230 @@
 extern char **environ;
 
 /* Variables used here and defined in other files. */
-extern time_t shell_start_time;
-extern struct timeval shellstart;
+                              ;
+                                ;
 
 /* The list of shell variables that the user has created at the global
    scope, or that came from the environment. */
-VAR_CONTEXT *global_variables = (VAR_CONTEXT *)NULL;
+                                                    
 
 /* The current list of shell variables, including function scopes */
-VAR_CONTEXT *shell_variables = (VAR_CONTEXT *)NULL;
+                                                   
 
 /* The list of shell functions that the user has created, or that came from
    the environment. */
-HASH_TABLE *shell_functions = (HASH_TABLE *)NULL;
+                                                 
 
-HASH_TABLE *invalid_env = (HASH_TABLE *)NULL;
+                                             
 
 #if defined (DEBUGGER)
 /* The table of shell function definitions that the user defined or that
    came from the environment. */
-HASH_TABLE *shell_function_defs = (HASH_TABLE *)NULL;
+                                                     
 #endif
 
 /* The current variable context.  This is really a count of how deep into
    executing functions we are. */
-int variable_context = 0;
+                         
 
 /* If non-zero, local variables inherit values and attributes from a variable
    with the same name at a previous scope. */
-int localvar_inherit = 0;
+                         
 
 /* If non-zero, calling `unset' on local variables in previous scopes marks
    them as invisible so lookups find them unset. This is the same behavior
    as local variables in the current local scope. */
-int localvar_unset = 0;
+                       
 
 /* The set of shell assignments which are made only in the environment
    for a single command. */
-HASH_TABLE *temporary_env = (HASH_TABLE *)NULL;
+                                               
 
 /* Set to non-zero if an assignment error occurs while putting variables
    into the temporary environment. */
-int tempenv_assign_error;
+                         
 
 /* Some funky variables which are known about specially.  Here is where
    "$*", "$1", and all the cruft is kept. */
-char *dollar_vars[10];
-WORD_LIST *rest_of_args = (WORD_LIST *)NULL;
-int posparam_count = 0;
+                      
+                                            
+                       
 
 /* The value of $$. */
-pid_t dollar_dollar_pid;
+                        
 
 /* Non-zero means that we have to remake EXPORT_ENV. */
-int array_needs_making = 1;
+                           
 
 /* The number of times BASH has been executed.  This is set
    by initialize_variables (). */
-int shell_level = 0;
+                    
 
 /* If non-zero, each element of BASH_SOURCE contains a full pathnames */
-int bash_source_fullpath = BASH_SOURCE_FULLPATH_DEFAULT;
+                                                        
 
 /* An array which is passed to commands as their environment.  It is
    manufactured from the union of the initial environment and the
    shell variables that are marked for export. */
-char **export_env = (char **)NULL;
-static int export_env_index;
-static size_t export_env_size;
+                                  
+                            
+                              
 
 
-SHELL_VAR nameref_invalid_value;
-static SHELL_VAR nameref_maxloop_value;
+                                
+                                       
 
-static HASH_TABLE *last_table_searched;	/* hash_lookup sets this */
-static VAR_CONTEXT *last_context_searched;
+                                       	/* hash_lookup sets this */
+                                          
 
 /* Some forward declarations. */
-static void create_variable_tables (void);
+                                          
 
-static void set_machine_vars (void);
-static void set_home_var (void);
-static void set_shell_var (void);
-static char *get_bash_name (void);
-static void initialize_shell_level (void);
-static void uidset (void);
+                                    
+                                
+                                 
+                                  
+                                          
+                          
 #if defined (ARRAY_VARS)
-static void make_vers_array (void);
+                                   
 #endif
 
-static SHELL_VAR *null_assign (SHELL_VAR *, char *, arrayind_t, char *);
+                                                                        
 #if defined (ARRAY_VARS)
-static SHELL_VAR *null_array_assign (SHELL_VAR *, char *, arrayind_t, char *);
+                                                                              
 #endif
-static SHELL_VAR *get_self (SHELL_VAR *);
+                                         
 
 #if defined (ARRAY_VARS)
-static SHELL_VAR *init_dynamic_array_var (char *, sh_var_value_func_t *, sh_var_assign_func_t *, int);
-static SHELL_VAR *init_dynamic_assoc_var (char *, sh_var_value_func_t *, sh_var_assign_func_t *, int);
+                                                                                                      
+                                                                                                      
 #endif
 
-static inline SHELL_VAR *set_int_value (SHELL_VAR *, intmax_t, int);
-static inline SHELL_VAR *set_string_value (SHELL_VAR *, const char *, int);
+                                                                    
+                                                                           
 
-static SHELL_VAR *assign_seconds (SHELL_VAR *, char *, arrayind_t, char *);
-static SHELL_VAR *get_seconds (SHELL_VAR *);
-static SHELL_VAR *init_seconds_var (void);
+                                                                           
+                                            
+                                          
 
-static SHELL_VAR *get_monoseconds (SHELL_VAR *);
+                                                
 
-static SHELL_VAR *assign_random (SHELL_VAR *, char *, arrayind_t, char *);
-static SHELL_VAR *get_random (SHELL_VAR *);
+                                                                          
+                                           
 
-static SHELL_VAR *get_urandom (SHELL_VAR *);
+                                            
 
-static SHELL_VAR *assign_lineno (SHELL_VAR *, char *, arrayind_t, char *);
-static SHELL_VAR *get_lineno (SHELL_VAR *);
+                                                                          
+                                           
 
-static SHELL_VAR *assign_subshell (SHELL_VAR *, char *, arrayind_t, char *);
-static SHELL_VAR *get_subshell (SHELL_VAR *);
+                                                                            
+                                             
 
-static SHELL_VAR *get_epochseconds (SHELL_VAR *);
-static SHELL_VAR *get_epochrealtime (SHELL_VAR *);
+                                                 
+                                                  
 
-static SHELL_VAR *get_bashpid (SHELL_VAR *);
+                                            
 
-static SHELL_VAR *get_bash_argv0 (SHELL_VAR *);
-static SHELL_VAR *assign_bash_argv0 (SHELL_VAR *, char *, arrayind_t, char *);
-static void set_argv0 (void);
+                                               
+                                                                              
+                             
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
-static SHELL_VAR *assign_dirstack (SHELL_VAR *, char *, arrayind_t, char *);
-static SHELL_VAR *get_dirstack (SHELL_VAR *);
+                                                                            
+                                             
 #endif
 
 #if defined (ARRAY_VARS)
-static SHELL_VAR *get_groupset (SHELL_VAR *);
+                                             
 #  if defined (DEBUGGER)
-static SHELL_VAR *get_bashargcv (SHELL_VAR *);
+                                              
 #  endif
-static SHELL_VAR *build_hashcmd (SHELL_VAR *);
-static SHELL_VAR *get_hashcmd (SHELL_VAR *);
-static SHELL_VAR *assign_hashcmd (SHELL_VAR *, char *, arrayind_t, char *);
+                                              
+                                            
+                                                                           
 #  if defined (ALIAS)
-static SHELL_VAR *build_aliasvar (SHELL_VAR *);
-static SHELL_VAR *get_aliasvar (SHELL_VAR *);
-static SHELL_VAR *assign_aliasvar (SHELL_VAR *, char *, arrayind_t, char *);
+                                               
+                                             
+                                                                            
 #  endif
 #endif
 
-static SHELL_VAR *get_funcname (SHELL_VAR *);
-static SHELL_VAR *init_funcname_var (void);
+                                             
+                                           
 
-static void initialize_dynamic_variables (void);
+                                                
 
-static SHELL_VAR *bind_invalid_envvar (const char *, const char *, int);
+                                                                        
 
 static int var_sametype (SHELL_VAR *, SHELL_VAR *);
 
-static SHELL_VAR *hash_lookup (const char *, HASH_TABLE *);
-static SHELL_VAR *new_shell_variable (const char *);
-static SHELL_VAR *make_new_variable (const char *, HASH_TABLE *);
-static SHELL_VAR *bind_variable_internal (const char *, const char *, HASH_TABLE *, int, int);
+                                                           
+                                                    
+                                                                 
+                                                                                              
 
 static void init_shell_variable (SHELL_VAR *);
 
-static void dispose_variable_value (SHELL_VAR *);
-static void free_variable_hash_data (PTR_T);
+                                                 
+                                            
 
-static VARLIST *vlist_alloc (size_t);
-static VARLIST *vlist_realloc (VARLIST *, size_t);
-static void vlist_add (VARLIST *, SHELL_VAR *, int);
+                                     
+                                                  
+                                                    
 
-static void flatten (HASH_TABLE *, sh_var_map_func_t *, VARLIST *, int);
+                                                                        
 
-static int qsort_var_comp (SHELL_VAR **, SHELL_VAR **);
+                                                       
 
-static SHELL_VAR **vapply (sh_var_map_func_t *);
-static SHELL_VAR **fapply (sh_var_map_func_t *);
+                                                
+                                                
 
-static int visible_var (SHELL_VAR *);
-static int visible_and_exported (SHELL_VAR *);
-static int export_environment_candidate (SHELL_VAR *);
-static int local_and_exported (SHELL_VAR *);
-static int visible_variable_in_context (SHELL_VAR *);
-static int variable_in_context (SHELL_VAR *);
+                                     
+                                              
+                                                      
+                                            
+                                                     
+                                             
 #if defined (ARRAY_VARS)
-static int visible_array_vars (SHELL_VAR *);
+                                            
 #endif
 
-static SHELL_VAR *find_variable_internal (const char *, int);
+                                                             
 
-static SHELL_VAR *find_nameref_at_context (SHELL_VAR *, VAR_CONTEXT *);
-static SHELL_VAR *find_variable_nameref_context (SHELL_VAR *, VAR_CONTEXT *, VAR_CONTEXT **);
-static SHELL_VAR *find_variable_last_nameref_context (SHELL_VAR *, VAR_CONTEXT *, VAR_CONTEXT **);
+                                                                       
+                                                                                             
+                                                                                                  
 
-static SHELL_VAR *bind_tempenv_variable (const char *, const char *);
-static void push_posix_temp_var (PTR_T);
-static void push_temp_var (PTR_T);
-static void propagate_temp_var (PTR_T);
-static void dispose_temporary_env (sh_free_func_t *);     
+                                                                     
+                                        
+                                  
+                                       
+                                                          
 
-static inline char *mk_env_string (const char *, const char *, int);
-static char **make_env_array_from_var_list (SHELL_VAR **);
-static char **make_var_export_array (VAR_CONTEXT *);
-static char **make_func_export_array (void);
-static void add_temp_array_to_env (char **, int, int);
+                                                                    
+                                                          
+                                                    
+                                            
+                                                      
 
-static int n_shell_variables (void);
-static int set_context (SHELL_VAR *);
+                                    
+                                     
 
-static void push_func_var (PTR_T);
-static void push_builtin_var (PTR_T);
-static void push_exported_var (PTR_T);
+                                  
+                                     
+                                      
 
-static void delete_local_contexts (VAR_CONTEXT *);
+                                                  
 
 /* This needs to be looked at again. */
-static inline void push_posix_tempvar_internal (SHELL_VAR *, int);
+                                                                  
 
-static inline int find_special_var (const char *);
+                                                  
 
-static void
-create_variable_tables (void)
+       void
+Bash::create_variable_tables (void)
 {
   if (shell_variables == 0)
     {
@@ -340,7 +342,7 @@ create_variable_tables (void)
    If PRIVMODE is nonzero, don't import functions from ENV or
    parse $SHELLOPTS. */
 void
-initialize_shell_variables (char **env, int privmode)
+Bash::initialize_shell_variables (char **env, int privmode)
 {
   char *name, *string, *temp_string;
   int c, char_index, string_index, string_length, ro;
@@ -646,8 +648,8 @@ initialize_shell_variables (char **env, int privmode)
 /*								    */
 /* **************************************************************** */
 
-static void
-set_machine_vars (void)
+       void
+Bash::set_machine_vars (void)
 {
   SHELL_VAR *temp_var;
 
@@ -664,15 +666,15 @@ set_machine_vars (void)
 /* This function is not static so the tilde and readline libraries can
    use it. */
 char *
-sh_get_home_dir (void)
+Bash::sh_get_home_dir (void)
 {
   if (current_user.home_dir == 0)
     get_current_user_info ();
   return current_user.home_dir;
 }
 
-static void
-set_home_var (void)
+       void
+Bash::set_home_var (void)
 {
   SHELL_VAR *temp_var;
 
@@ -686,8 +688,8 @@ set_home_var (void)
 
 /* Set $SHELL to the user's login shell if it is not already set.  Call
    get_current_user_info if we haven't already fetched the shell. */
-static void
-set_shell_var (void)
+       void
+Bash::set_shell_var (void)
 {
   SHELL_VAR *temp_var;
 
@@ -703,8 +705,8 @@ set_shell_var (void)
 #endif
 }
 
-static char *
-get_bash_name (void)
+       char *
+Bash::get_bash_name (void)
 {
   char *name;
 
@@ -777,7 +779,7 @@ get_bash_name (void)
 }
 
 void
-adjust_shell_level (int change)
+Bash::adjust_shell_level (int change)
 {
   char new_level[5], *old_SHLVL;
   intmax_t old_level;
@@ -821,8 +823,8 @@ adjust_shell_level (int change)
   set_auto_export (temp_var);
 }
 
-static void
-initialize_shell_level (void)
+       void
+Bash::initialize_shell_level (void)
 {
   adjust_shell_level (1);
 }
@@ -835,7 +837,7 @@ initialize_shell_level (void)
    that's not the same string as $PWD, set PWD=$HOME. */
 
 void
-set_pwd (void)
+Bash::set_pwd (void)
 {
   SHELL_VAR *temp_var, *home_var;
   char *temp_string, *home_string, *current_dir;
@@ -898,7 +900,7 @@ set_pwd (void)
 
 /* Make a variable $PPID, which holds the pid of the shell's parent.  */
 void
-set_ppid (void)
+Bash::set_ppid (void)
 {
   char namebuf[INT_STRLEN_BOUND(pid_t) + 1], *name;
   SHELL_VAR *temp_var;
@@ -911,8 +913,8 @@ set_ppid (void)
   VSETATTR (temp_var, (att_readonly | att_integer));
 }
 
-static void
-uidset (void)
+       void
+Bash::uidset (void)
 {
   char buff[INT_STRLEN_BOUND(uid_t) + 1], *b;
    SHELL_VAR *v;
@@ -937,8 +939,8 @@ uidset (void)
 }
 
 #if defined (ARRAY_VARS)
-static void
-make_vers_array (void)
+       void
+Bash::make_vers_array (void)
 {
   SHELL_VAR *vv;
   ARRAY *av;
@@ -974,7 +976,7 @@ make_vers_array (void)
 /* Print LIST (a list of shell variables) to stdout in such a way that
    they can be read back in. */
 void
-print_var_list (SHELL_VAR **list)
+Bash::print_var_list (SHELL_VAR **list)
 {
    int i;
    SHELL_VAR *var;
@@ -987,7 +989,7 @@ print_var_list (SHELL_VAR **list)
 /* Print LIST (a list of shell functions) to stdout in such a way that
    they can be read back in. */
 void
-print_func_list (SHELL_VAR **list)
+Bash::print_func_list (SHELL_VAR **list)
 {
    int i;
    SHELL_VAR *var;
@@ -1004,7 +1006,7 @@ print_func_list (SHELL_VAR **list)
    output, but the variable is printed in such a way that
    it can be read back in. */
 void
-print_assignment (SHELL_VAR *var)
+Bash::print_assignment (SHELL_VAR *var)
 {
   if (var_isset (var) == 0)
     return;
@@ -1034,7 +1036,7 @@ print_assignment (SHELL_VAR *var)
    and the value contains shell metacharacters, quote the value
    in such a way that it can be read back in. */
 void
-print_var_value (SHELL_VAR *var, int quote)
+Bash::print_var_value (SHELL_VAR *var, int quote)
 {
   char *t;
 
@@ -1060,7 +1062,7 @@ print_var_value (SHELL_VAR *var, int quote)
 /* Print the function cell of VAR, a shell variable.  Do not
    print the name, nor leading/trailing newline. */
 void
-print_var_function (SHELL_VAR *var)
+Bash::print_var_function (SHELL_VAR *var)
 {
   char *x;
 
@@ -1137,15 +1139,15 @@ print_var_function (SHELL_VAR *var)
     } \
   while (0)
 
-static SHELL_VAR *
-null_assign (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
+       SHELL_VAR *
+Bash::null_assign (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
 {
   return (self);
 }
 
 #if defined (ARRAY_VARS)
-static SHELL_VAR *
-null_array_assign (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
+       SHELL_VAR *
+Bash::null_array_assign (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
 {
   return (self);
 }
@@ -1153,8 +1155,8 @@ null_array_assign (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
 
 /* Degenerate `dynamic_value' function; just returns what's passed without
    manipulation. */
-static SHELL_VAR *
-get_self (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::get_self (SHELL_VAR *self)
 {
   return (self);
 }
@@ -1162,8 +1164,8 @@ get_self (SHELL_VAR *self)
 #if defined (ARRAY_VARS)
 /* A generic dynamic array variable initializer.  Initialize array variable
    NAME with dynamic value function GETFUNC and assignment function SETFUNC. */
-static SHELL_VAR *
-init_dynamic_array_var (char *name, sh_var_value_func_t *getfunc, sh_var_assign_func_t *setfunc, int attrs)
+       SHELL_VAR *
+Bash::init_dynamic_array_var (char *name, sh_var_value_func_t getfunc, sh_var_assign_func_t setfunc, int attrs)
 {
   SHELL_VAR *v;
 
@@ -1176,8 +1178,8 @@ init_dynamic_array_var (char *name, sh_var_value_func_t *getfunc, sh_var_assign_
   return v;
 }
 
-static SHELL_VAR *
-init_dynamic_assoc_var (char *name, sh_var_value_func_t *getfunc, sh_var_assign_func_t *setfunc, int attrs)
+       SHELL_VAR *
+Bash::init_dynamic_assoc_var (char *name, sh_var_value_func_t getfunc, sh_var_assign_func_t setfunc, int attrs)
 {
   SHELL_VAR *v;
 
@@ -1194,8 +1196,8 @@ init_dynamic_assoc_var (char *name, sh_var_value_func_t *getfunc, sh_var_assign_
 /* Set the string value of VAR to the string representation of VALUE.
    Right now this takes an INTMAX_T because that's what itos needs. If
    FLAGS&1, we force the integer attribute on. */
-static inline SHELL_VAR *
-set_int_value (SHELL_VAR *var, intmax_t value, int flags)
+              SHELL_VAR *
+Bash::set_int_value (SHELL_VAR *var, intmax_t value, int flags)
 {
   char *p;
 
@@ -1207,8 +1209,8 @@ set_int_value (SHELL_VAR *var, intmax_t value, int flags)
   return (var);
 }
 
-static inline SHELL_VAR *
-set_string_value (SHELL_VAR *var, const char *value, int flags)
+              SHELL_VAR *
+Bash::set_string_value (SHELL_VAR *var, const char *value, int flags)
 {
   char *p;
 
@@ -1227,10 +1229,10 @@ set_string_value (SHELL_VAR *var, const char *value, int flags)
 /* The value of $SECONDS.  This is the number of seconds since shell
    invocation, or, the number of seconds since the last assignment + the
    value of the last assignment. */
-static intmax_t seconds_value_assigned;
+                                       
 
-static SHELL_VAR *
-assign_seconds (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
+       SHELL_VAR *
+Bash::assign_seconds (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
 {
   intmax_t nval;
   int expok;
@@ -1245,8 +1247,8 @@ assign_seconds (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
   return (set_int_value (self, nval, integer_p (self) != 0));
 }
 
-static SHELL_VAR *
-get_seconds (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_seconds (SHELL_VAR *var)
 {
   time_t time_since_start;
   struct timeval tv;
@@ -1256,8 +1258,8 @@ get_seconds (SHELL_VAR *var)
   return (set_int_value (var, seconds_value_assigned + time_since_start, 1));
 }
 
-static SHELL_VAR *
-init_seconds_var (void)
+       SHELL_VAR *
+Bash::init_seconds_var (void)
 {
   SHELL_VAR *v;
 
@@ -1267,13 +1269,13 @@ init_seconds_var (void)
       if (valid_number (value_cell(v), &seconds_value_assigned) == 0)
 	seconds_value_assigned = 0;
     }
-  INIT_DYNAMIC_VAR ("SECONDS", (v ? value_cell (v) : (char *)NULL), get_seconds, assign_seconds);
+  INIT_DYNAMIC_VAR ("SECONDS", (v ? value_cell (v) : (char *)NULL), &Bash::get_seconds, &Bash::assign_seconds);
   return v;      
 }
 
 /* Functions for BASH_MONOSECONDS */
-static SHELL_VAR *
-get_monoseconds (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::get_monoseconds (SHELL_VAR *self)
 {
   int ret;
   intmax_t nval;
@@ -1298,11 +1300,11 @@ get_monoseconds (SHELL_VAR *self)
 
 /* Functions for $RANDOM and $SRANDOM */
 
-int last_random_value;
-static int seeded_subshell = 0;
+                      
+                               
 
-static SHELL_VAR *
-assign_random (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
+       SHELL_VAR *
+Bash::assign_random (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
 {
   intmax_t seedval;
   int expok;
@@ -1320,7 +1322,7 @@ assign_random (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
 }
 
 int
-get_random_number (void)
+Bash::get_random_number (void)
 {
   int rv, pid;
 
@@ -1339,8 +1341,8 @@ get_random_number (void)
   return (last_random_value = rv);
 }
 
-static SHELL_VAR *
-get_random (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_random (SHELL_VAR *var)
 {
   int rv;
 
@@ -1348,8 +1350,8 @@ get_random (SHELL_VAR *var)
   return (set_int_value (var, rv, 1));
 }
 
-static SHELL_VAR *
-get_urandom (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_urandom (SHELL_VAR *var)
 {
   u_bits32_t rv;
 
@@ -1357,8 +1359,8 @@ get_urandom (SHELL_VAR *var)
   return (set_int_value (var, rv, 1));
 }
 
-static SHELL_VAR *
-assign_lineno (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
+       SHELL_VAR *
+Bash::assign_lineno (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
 {
   intmax_t new_value;
 
@@ -1369,8 +1371,8 @@ assign_lineno (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
 }
 
 /* Function which returns the current line number. */
-static SHELL_VAR *
-get_lineno (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_lineno (SHELL_VAR *var)
 {
   int ln;
 
@@ -1378,8 +1380,8 @@ get_lineno (SHELL_VAR *var)
   return (set_int_value (var, ln, 0));
 }
 
-static SHELL_VAR *
-assign_subshell (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
+       SHELL_VAR *
+Bash::assign_subshell (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
 {
   intmax_t new_value;
 
@@ -1389,14 +1391,14 @@ assign_subshell (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
   return var;
 }
 
-static SHELL_VAR *
-get_subshell (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_subshell (SHELL_VAR *var)
 {
   return (set_int_value (var, subshell_level, 0));
 }
 
-static SHELL_VAR *
-get_epochseconds (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_epochseconds (SHELL_VAR *var)
 {
   intmax_t now;
 
@@ -1404,8 +1406,8 @@ get_epochseconds (SHELL_VAR *var)
   return (set_int_value (var, now, 0));
 }
 
-static SHELL_VAR *
-get_epochrealtime (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_epochrealtime (SHELL_VAR *var)
 {
   char buf[32];
   struct timeval tv;
@@ -1418,8 +1420,8 @@ get_epochrealtime (SHELL_VAR *var)
   return (set_string_value (var, buf, 0));
 }
 
-static SHELL_VAR *
-get_bashpid (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_bashpid (SHELL_VAR *var)
 {
   int pid;
 
@@ -1427,16 +1429,16 @@ get_bashpid (SHELL_VAR *var)
   return (set_int_value (var, pid, 1));
 }
 
-static SHELL_VAR *
-get_bash_argv0 (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_bash_argv0 (SHELL_VAR *var)
 {
   return (set_string_value (var, dollar_vars[0], 0));
 }
 
-static char *static_shell_name = 0;
+                                   
 
-static SHELL_VAR *
-assign_bash_argv0 (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
+       SHELL_VAR *
+Bash::assign_bash_argv0 (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
 {
   size_t vlen;
 
@@ -1455,8 +1457,8 @@ assign_bash_argv0 (SHELL_VAR *var, char *value, arrayind_t unused, char *key)
   return var;
 }
 
-static void
-set_argv0 (void)
+       void
+Bash::set_argv0 (void)
 {
   SHELL_VAR *v;
 
@@ -1465,8 +1467,8 @@ set_argv0 (void)
     assign_bash_argv0 (v, value_cell (v), 0, 0);
 }
   
-static SHELL_VAR *
-get_bash_command (SHELL_VAR *var)
+       SHELL_VAR *
+Bash::get_bash_command (SHELL_VAR *var)
 {
   char *p;
 
@@ -1476,15 +1478,15 @@ get_bash_command (SHELL_VAR *var)
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
-static SHELL_VAR *
-assign_dirstack (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
+       SHELL_VAR *
+Bash::assign_dirstack (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
 {
   set_dirstack_element (ind, 1, value);
   return self;
 }
 
-static SHELL_VAR *
-get_dirstack (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::get_dirstack (SHELL_VAR *self)
 {
   ARRAY *a;
   WORD_LIST *l;
@@ -1501,8 +1503,8 @@ get_dirstack (SHELL_VAR *self)
 #if defined (ARRAY_VARS)
 /* We don't want to initialize the group set with a call to getgroups()
    unless we're asked to, but we only want to do it once. */
-static SHELL_VAR *
-get_groupset (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::get_groupset (SHELL_VAR *self)
 {
    int i;
   int ng;
@@ -1520,8 +1522,8 @@ get_groupset (SHELL_VAR *self)
 }
 
 #  if defined (DEBUGGER)
-static SHELL_VAR *
-get_bashargcv (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::get_bashargcv (SHELL_VAR *self)
 {
   static int self_semaphore = 0;
 
@@ -1539,8 +1541,8 @@ get_bashargcv (SHELL_VAR *self)
 }
 #  endif
 
-static SHELL_VAR *
-build_hashcmd (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::build_hashcmd (SHELL_VAR *self)
 {
   HASH_TABLE *h;
   int i;
@@ -1572,15 +1574,15 @@ build_hashcmd (SHELL_VAR *self)
   return self;
 }
 
-static SHELL_VAR *
-get_hashcmd (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::get_hashcmd (SHELL_VAR *self)
 {
   build_hashcmd (self);
   return (self);
 }
 
-static SHELL_VAR *
-assign_hashcmd (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
+       SHELL_VAR *
+Bash::assign_hashcmd (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
 {
 #if defined (RESTRICTED_SHELL)
   char *full_path;
@@ -1609,8 +1611,8 @@ assign_hashcmd (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
 }
 
 #if defined (ALIAS)
-static SHELL_VAR *
-build_aliasvar (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::build_aliasvar (SHELL_VAR *self)
 {
   HASH_TABLE *h;
   int i;
@@ -1642,15 +1644,15 @@ build_aliasvar (SHELL_VAR *self)
   return self;
 }
 
-static SHELL_VAR *
-get_aliasvar (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::get_aliasvar (SHELL_VAR *self)
 {
   build_aliasvar (self);
   return (self);
 }
 
-static SHELL_VAR *
-assign_aliasvar (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
+       SHELL_VAR *
+Bash::assign_aliasvar (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
 {
   if (valid_alias_name (key, 0) == 0)
     {
@@ -1666,8 +1668,8 @@ assign_aliasvar (SHELL_VAR *self, char *value, arrayind_t ind, char *key)
 
 /* If ARRAY_VARS is not defined, this just returns the name of any
    currently-executing function.  If we have arrays, it's a call stack. */
-static SHELL_VAR *
-get_funcname (SHELL_VAR *self)
+       SHELL_VAR *
+Bash::get_funcname (SHELL_VAR *self)
 {
 #if ! defined (ARRAY_VARS)
   if (variable_context && this_shell_function)
@@ -1677,7 +1679,7 @@ get_funcname (SHELL_VAR *self)
 }
 
 void
-make_funcname_visible (int on_or_off)
+Bash::make_funcname_visible (int on_or_off)
 {
   SHELL_VAR *v;
 
@@ -1691,8 +1693,8 @@ make_funcname_visible (int on_or_off)
     VSETATTR (v, att_invisible);
 }
 
-static SHELL_VAR *
-init_funcname_var (void)
+       SHELL_VAR *
+Bash::init_funcname_var (void)
 {
   SHELL_VAR *v;
 
@@ -1700,61 +1702,61 @@ init_funcname_var (void)
   if (v)
     return v;
 #if defined (ARRAY_VARS)
-  INIT_DYNAMIC_ARRAY_VAR ("FUNCNAME", get_funcname, null_array_assign);
+  INIT_DYNAMIC_ARRAY_VAR ("FUNCNAME", &Bash::get_funcname, &Bash::null_array_assign);
 #else
-  INIT_DYNAMIC_VAR ("FUNCNAME", (char *)NULL, get_funcname, null_assign);
+  INIT_DYNAMIC_VAR ("FUNCNAME", (char *)NULL, &Bash::get_funcname, &Bash::null_assign);
 #endif
   VSETATTR (v, att_invisible|att_noassign);
   return v;
 }
 
-static void
-initialize_dynamic_variables (void)
+       void
+Bash::initialize_dynamic_variables (void)
 {
   SHELL_VAR *v;
 
   v = init_seconds_var ();
 
-  INIT_DYNAMIC_VAR ("BASH_ARGV0", (char *)NULL, get_bash_argv0, assign_bash_argv0);
+  INIT_DYNAMIC_VAR ("BASH_ARGV0", (char *)NULL, &Bash::get_bash_argv0, &Bash::assign_bash_argv0);
 
-  INIT_DYNAMIC_VAR ("BASH_COMMAND", (char *)NULL, get_bash_command, (sh_var_assign_func_t *)NULL);
-  INIT_DYNAMIC_VAR ("BASH_SUBSHELL", (char *)NULL, get_subshell, assign_subshell);
+  INIT_DYNAMIC_VAR ("BASH_COMMAND", (char *)NULL, &Bash::get_bash_command, (sh_var_assign_func_t )NULL);
+  INIT_DYNAMIC_VAR ("BASH_SUBSHELL", (char *)NULL, &Bash::get_subshell, &Bash::assign_subshell);
 
-  INIT_DYNAMIC_VAR ("BASH_MONOSECONDS", (char *)NULL, get_monoseconds, (sh_var_assign_func_t *)NULL);
+  INIT_DYNAMIC_VAR ("BASH_MONOSECONDS", (char *)NULL, &Bash::get_monoseconds, (sh_var_assign_func_t )NULL);
 
-  INIT_DYNAMIC_VAR ("RANDOM", (char *)NULL, get_random, assign_random);
+  INIT_DYNAMIC_VAR ("RANDOM", (char *)NULL, &Bash::get_random, &Bash::assign_random);
   VSETATTR (v, att_integer);
-  INIT_DYNAMIC_VAR ("SRANDOM", (char *)NULL, get_urandom, (sh_var_assign_func_t *)NULL);
+  INIT_DYNAMIC_VAR ("SRANDOM", (char *)NULL, &Bash::get_urandom, (sh_var_assign_func_t )NULL);
   VSETATTR (v, att_integer);  
-  INIT_DYNAMIC_VAR ("LINENO", (char *)NULL, get_lineno, assign_lineno);
+  INIT_DYNAMIC_VAR ("LINENO", (char *)NULL, &Bash::get_lineno, &Bash::assign_lineno);
   VSETATTR (v, att_regenerate);
 
-  INIT_DYNAMIC_VAR ("BASHPID", (char *)NULL, get_bashpid, null_assign);
+  INIT_DYNAMIC_VAR ("BASHPID", (char *)NULL, &Bash::get_bashpid, &Bash::null_assign);
   VSETATTR (v, att_integer);
 
-  INIT_DYNAMIC_VAR ("EPOCHSECONDS", (char *)NULL, get_epochseconds, null_assign);
+  INIT_DYNAMIC_VAR ("EPOCHSECONDS", (char *)NULL, &Bash::get_epochseconds, &Bash::null_assign);
   VSETATTR (v, att_regenerate);
-  INIT_DYNAMIC_VAR ("EPOCHREALTIME", (char *)NULL, get_epochrealtime, null_assign);
+  INIT_DYNAMIC_VAR ("EPOCHREALTIME", (char *)NULL, &Bash::get_epochrealtime, &Bash::null_assign);
   VSETATTR (v, att_regenerate);
 
 
 #if defined (PUSHD_AND_POPD) && defined (ARRAY_VARS)
-  v = init_dynamic_array_var ((char *)"DIRSTACK", get_dirstack, assign_dirstack, 0);
+  v = init_dynamic_array_var ((char *)"DIRSTACK", &Bash::get_dirstack, &Bash::assign_dirstack, 0);
 #endif /* PUSHD_AND_POPD && ARRAY_VARS */
 
 #if defined (ARRAY_VARS)
-  v = init_dynamic_array_var ((char *)"GROUPS", get_groupset, null_array_assign, att_noassign);
+  v = init_dynamic_array_var ((char *)"GROUPS", &Bash::get_groupset, &Bash::null_array_assign, att_noassign);
 
 #  if defined (DEBUGGER)
-  v = init_dynamic_array_var ((char *)"BASH_ARGC", get_bashargcv, null_array_assign, att_noassign|att_nounset);
-  v = init_dynamic_array_var ((char *)"BASH_ARGV", get_bashargcv, null_array_assign, att_noassign|att_nounset);
+  v = init_dynamic_array_var ((char *)"BASH_ARGC", &Bash::get_bashargcv, &Bash::null_array_assign, att_noassign|att_nounset);
+  v = init_dynamic_array_var ((char *)"BASH_ARGV", &Bash::get_bashargcv, &Bash::null_array_assign, att_noassign|att_nounset);
 #  endif /* DEBUGGER */
-  v = init_dynamic_array_var ((char *)"BASH_SOURCE", get_self, null_array_assign, att_noassign|att_nounset);
-  v = init_dynamic_array_var ((char *)"BASH_LINENO", get_self, null_array_assign, att_noassign|att_nounset);
+  v = init_dynamic_array_var ((char *)"BASH_SOURCE", &Bash::get_self, &Bash::null_array_assign, att_noassign|att_nounset);
+  v = init_dynamic_array_var ((char *)"BASH_LINENO", &Bash::get_self, &Bash::null_array_assign, att_noassign|att_nounset);
 
-  v = init_dynamic_assoc_var ((char *)"BASH_CMDS", get_hashcmd, assign_hashcmd, att_nofree);
+  v = init_dynamic_assoc_var ((char *)"BASH_CMDS", &Bash::get_hashcmd, &Bash::assign_hashcmd, att_nofree);
 #  if defined (ALIAS)
-  v = init_dynamic_assoc_var ((char *)"BASH_ALIASES", get_aliasvar, assign_aliasvar, att_nofree);
+  v = init_dynamic_assoc_var ((char *)"BASH_ALIASES", &Bash::get_aliasvar, &Bash::assign_aliasvar, att_nofree);
 #  endif
 #endif
 
@@ -1785,8 +1787,8 @@ var_isunset (SHELL_VAR *var)
    HASHED_VARS is a pointer to the hash table containing the list
    of interest (either variables or functions). */
 
-static SHELL_VAR *
-hash_lookup (const char *name, HASH_TABLE *hashed_vars)
+       SHELL_VAR *
+Bash::hash_lookup (const char *name, HASH_TABLE *hashed_vars)
 {
   BUCKET_CONTENTS *bucket;
 
@@ -1799,7 +1801,7 @@ hash_lookup (const char *name, HASH_TABLE *hashed_vars)
 }
 
 SHELL_VAR *
-var_lookup (const char *name, VAR_CONTEXT *vcontext)
+Bash::var_lookup (const char *name, VAR_CONTEXT *vcontext)
 {
   VAR_CONTEXT *vc;
   SHELL_VAR *v;
@@ -1820,7 +1822,7 @@ var_lookup (const char *name, VAR_CONTEXT *vcontext)
 */
 
 SHELL_VAR *
-find_variable_internal (const char *name, int flags)
+Bash::find_variable_internal (const char *name, int flags)
 {
   SHELL_VAR *var;
   int search_tempenv, force_tempenv;
@@ -1862,13 +1864,13 @@ find_variable_internal (const char *name, int flags)
   if (var == 0)
     return ((SHELL_VAR *)NULL);
 
-  return (var->dynamic_value ? (*(var->dynamic_value)) (var) : var);
+  return (var->dynamic_value ? (this->*(var->dynamic_value)) (var) : var);
 }
 
 /* Look up and resolve the chain of nameref variables starting at V all the
    way to NULL or non-nameref. */
 SHELL_VAR *
-find_variable_nameref (SHELL_VAR *v)
+Bash::find_variable_nameref (SHELL_VAR *v)
 {
   int level, flags;
   char *newname;
@@ -1908,7 +1910,7 @@ find_variable_nameref (SHELL_VAR *v)
 
 /* Resolve the chain of nameref variables for NAME.  XXX - could change later */
 SHELL_VAR *
-find_variable_last_nameref (const char *name, int vflags)
+Bash::find_variable_last_nameref (const char *name, int vflags)
 {
   SHELL_VAR *v, *nv;
   char *newname;
@@ -1936,7 +1938,7 @@ find_variable_last_nameref (const char *name, int vflags)
 
 /* Resolve the chain of nameref variables for NAME.  XXX - could change later */
 SHELL_VAR *
-find_global_variable_last_nameref (const char *name, int vflags)
+Bash::find_global_variable_last_nameref (const char *name, int vflags)
 {
   SHELL_VAR *v, *nv;
   char *newname;
@@ -1959,8 +1961,8 @@ find_global_variable_last_nameref (const char *name, int vflags)
   return nv;
 }
 
-static SHELL_VAR *
-find_nameref_at_context (SHELL_VAR *v, VAR_CONTEXT *vc)
+       SHELL_VAR *
+Bash::find_nameref_at_context (SHELL_VAR *v, VAR_CONTEXT *vc)
 {
   SHELL_VAR *nv, *nv2;
   char *newname;
@@ -1989,8 +1991,8 @@ find_nameref_at_context (SHELL_VAR *v, VAR_CONTEXT *vc)
    NVCP is not NULL, return the variable context where we finally ended the
    nameref resolution (so the bind_variable_internal can use the correct
    variable context and hash table). */
-static SHELL_VAR *
-find_variable_nameref_context (SHELL_VAR *v, VAR_CONTEXT *vc, VAR_CONTEXT **nvcp)
+       SHELL_VAR *
+Bash::find_variable_nameref_context (SHELL_VAR *v, VAR_CONTEXT *vc, VAR_CONTEXT **nvcp)
 {
   SHELL_VAR *nv, *nv2;
   VAR_CONTEXT *nvc;
@@ -2017,8 +2019,8 @@ find_variable_nameref_context (SHELL_VAR *v, VAR_CONTEXT *vc, VAR_CONTEXT **nvcp
    NVCP is not NULL, return the variable context where we finally ended the
    nameref resolution (so the bind_variable_internal can use the correct
    variable context and hash table). */
-static SHELL_VAR *
-find_variable_last_nameref_context (SHELL_VAR *v, VAR_CONTEXT *vc, VAR_CONTEXT **nvcp)
+       SHELL_VAR *
+Bash::find_variable_last_nameref_context (SHELL_VAR *v, VAR_CONTEXT *vc, VAR_CONTEXT **nvcp)
 {
   SHELL_VAR *nv, *nv2;
   VAR_CONTEXT *nvc;
@@ -2039,7 +2041,7 @@ find_variable_last_nameref_context (SHELL_VAR *v, VAR_CONTEXT *vc, VAR_CONTEXT *
 }
 
 SHELL_VAR *
-find_variable_nameref_for_create (const char *name, int flags)
+Bash::find_variable_nameref_for_create (const char *name, int flags)
 {
   SHELL_VAR *var;
 
@@ -2068,7 +2070,7 @@ find_variable_nameref_for_create (const char *name, int flags)
 }
 
 SHELL_VAR *
-find_variable_nameref_for_assignment (const char *name, int flags)
+Bash::find_variable_nameref_for_assignment (const char *name, int flags)
 {
   SHELL_VAR *var;
 
@@ -2102,7 +2104,7 @@ find_variable_nameref_for_assignment (const char *name, int flags)
    function, but dealing strictly with names. This takes assignment flags
    so it can deal with the various assignment modes used by `declare'. */
 char *
-nameref_transform_name (const char *name, int flags)
+Bash::nameref_transform_name (const char *name, int flags)
 {
   SHELL_VAR *v;
 
@@ -2125,7 +2127,7 @@ nameref_transform_name (const char *name, int flags)
 
 /* Find a variable, forcing a search of the temporary environment first */
 SHELL_VAR *
-find_variable_tempenv (const char *name)
+Bash::find_variable_tempenv (const char *name)
 {
   SHELL_VAR *var;
 
@@ -2144,7 +2146,7 @@ find_variable_tempenv (const char *name)
 
 /* Find a variable, not forcing a search of the temporary environment first */
 SHELL_VAR *
-find_variable_notempenv (const char *name)
+Bash::find_variable_notempenv (const char *name)
 {
   SHELL_VAR *var;
 
@@ -2162,7 +2164,7 @@ find_variable_notempenv (const char *name)
 }
 
 SHELL_VAR *
-find_global_variable (const char *name)
+Bash::find_global_variable (const char *name)
 {
   SHELL_VAR *var;
 
@@ -2180,11 +2182,11 @@ find_global_variable (const char *name)
   if (var == 0)
     return ((SHELL_VAR *)NULL);
 
-  return (var->dynamic_value ? (*(var->dynamic_value)) (var) : var);
+  return (var->dynamic_value ? (this->*(var->dynamic_value)) (var) : var);
 }
 
 SHELL_VAR *
-find_global_variable_noref (const char *name)
+Bash::find_global_variable_noref (const char *name)
 {
   SHELL_VAR *var;
 
@@ -2193,11 +2195,11 @@ find_global_variable_noref (const char *name)
   if (var == 0)
     return ((SHELL_VAR *)NULL);
 
-  return (var->dynamic_value ? (*(var->dynamic_value)) (var) : var);
+  return (var->dynamic_value ? (this->*(var->dynamic_value)) (var) : var);
 }
 
 SHELL_VAR *
-find_shell_variable (const char *name)
+Bash::find_shell_variable (const char *name)
 {
   SHELL_VAR *var;
 
@@ -2215,12 +2217,12 @@ find_shell_variable (const char *name)
   if (var == 0)
     return ((SHELL_VAR *)NULL);
 
-  return (var->dynamic_value ? (*(var->dynamic_value)) (var) : var);
+  return (var->dynamic_value ? (this->*(var->dynamic_value)) (var) : var);
 }
 
 /* Look up the variable entry named NAME.  Returns the entry or NULL. */
 SHELL_VAR *
-find_variable (const char *name)
+Bash::find_variable (const char *name)
 {
   SHELL_VAR *v;
   int flags;
@@ -2247,7 +2249,7 @@ find_variable (const char *name)
    one found without att_invisible set; return 0 if no non-invisible instances
    found. */
 SHELL_VAR *
-find_variable_no_invisible (const char *name)
+Bash::find_variable_no_invisible (const char *name)
 {
   SHELL_VAR *v;
   int flags;
@@ -2273,7 +2275,7 @@ find_variable_no_invisible (const char *name)
 /* Find the first instance of NAME in the variable context chain; return first
    one found even if att_invisible set. */
 SHELL_VAR *
-find_variable_for_assignment (const char *name)
+Bash::find_variable_for_assignment (const char *name)
 {
   SHELL_VAR *v;
   int flags;
@@ -2297,7 +2299,7 @@ find_variable_for_assignment (const char *name)
 }
 
 SHELL_VAR *
-find_variable_noref (const char *name)
+Bash::find_variable_noref (const char *name)
 {
   SHELL_VAR *v;
   int flags;
@@ -2312,7 +2314,7 @@ find_variable_noref (const char *name)
 /* Look up the function entry whose name matches STRING.
    Returns the entry or NULL. */
 SHELL_VAR *
-find_function (const char *name)
+Bash::find_function (const char *name)
 {
   return (hash_lookup (name, shell_functions));
 }
@@ -2320,7 +2322,7 @@ find_function (const char *name)
 /* Find the function definition for the shell function named NAME.  Returns
    the entry or NULL. */
 FUNCTION_DEF *
-find_function_def (const char *name)
+Bash::find_function_def (const char *name)
 {
 #if defined (DEBUGGER)
   return ((FUNCTION_DEF *)hash_lookup (name, shell_function_defs));
@@ -2332,7 +2334,7 @@ find_function_def (const char *name)
 /* Return the value of VAR.  VAR is assumed to have been the result of a
    lookup without any subscript, if arrays are compiled into the shell. */
 char *
-get_variable_value (SHELL_VAR *var)
+Bash::get_variable_value (SHELL_VAR *var)
 {
   if (var == 0)
     return ((char *)NULL);
@@ -2352,7 +2354,7 @@ get_variable_value (SHELL_VAR *var)
    leak in practice.  Since functions and variables have separate name
    spaces, returns NULL if var_name is a shell function only. */
 char *
-get_string_value (const char *name)
+Bash::get_string_value (const char *name)
 {
   SHELL_VAR *var;
 
@@ -2362,7 +2364,7 @@ get_string_value (const char *name)
 
 /* This is present for use by the tilde and readline libraries. */
 char *
-sh_get_env_value (const char *v)
+Bash::sh_get_env_value (const char *v)
 {
   return get_string_value (v);
 }
@@ -2393,7 +2395,7 @@ var_sametype (SHELL_VAR *v1, SHELL_VAR *v2)
 }
 
 int
-validate_inherited_value (SHELL_VAR *var, int type)
+Bash::validate_inherited_value (SHELL_VAR *var, int type)
 {
 #if defined (ARRAY_VARS)
   if (type == att_array && assoc_p (var))
@@ -2407,7 +2409,7 @@ validate_inherited_value (SHELL_VAR *var, int type)
 
 /* Set NAME to VALUE if NAME has no value. */
 SHELL_VAR *
-set_if_not (const char *name, const char *value)
+Bash::set_if_not (const char *name, const char *value)
 {
   SHELL_VAR *v;
 
@@ -2436,7 +2438,7 @@ set_if_not (const char *name, const char *value)
 
 /* Create a local variable referenced by NAME. */
 SHELL_VAR *
-make_local_variable (const char *name, int flags)
+Bash::make_local_variable (const char *name, int flags)
 {
   SHELL_VAR *new_var, *old_var, *old_ref;
   VAR_CONTEXT *vc;
@@ -2603,14 +2605,14 @@ set_local_var_flags:
   return (new_var);
 }
 
-static void
-init_variable (SHELL_VAR *entry)
+       void
+Bash::init_variable (SHELL_VAR *entry)
 {
   var_setvalue (entry, (char *)NULL);
   CLEAR_EXPORTSTR (entry);
 
-  entry->dynamic_value = (sh_var_value_func_t *)NULL;
-  entry->assign_func = (sh_var_assign_func_t *)NULL;
+  entry->dynamic_value = (sh_var_value_func_t )NULL;
+  entry->assign_func = (sh_var_assign_func_t )NULL;
 
   entry->attributes = 0;
 
@@ -2621,8 +2623,8 @@ init_variable (SHELL_VAR *entry)
 }
 
 /* Create a new shell variable with name NAME. */
-static SHELL_VAR *
-new_shell_variable (const char *name)
+       SHELL_VAR *
+Bash::new_shell_variable (const char *name)
 {
   SHELL_VAR *entry;
 
@@ -2635,8 +2637,8 @@ new_shell_variable (const char *name)
 
 /* Create a new shell variable with name NAME and add it to the hash table
    TABLE. */
-static SHELL_VAR *
-make_new_variable (const char *name, HASH_TABLE *table)
+       SHELL_VAR *
+Bash::make_new_variable (const char *name, HASH_TABLE *table)
 {
   SHELL_VAR *entry;
   BUCKET_CONTENTS *elt;
@@ -2655,7 +2657,7 @@ make_new_variable (const char *name, HASH_TABLE *table)
 
 #if defined (ARRAY_VARS)
 SHELL_VAR *
-make_new_array_variable (const char *name)
+Bash::make_new_array_variable (const char *name)
 {
   SHELL_VAR *entry;
   ARRAY *array;
@@ -2669,7 +2671,7 @@ make_new_array_variable (const char *name)
 }
 
 SHELL_VAR *
-make_local_array_variable (const char *name, int flags)
+Bash::make_local_array_variable (const char *name, int flags)
 {
   SHELL_VAR *var;
   ARRAY *array;
@@ -2708,7 +2710,7 @@ make_local_array_variable (const char *name, int flags)
 }
 
 SHELL_VAR *
-make_new_assoc_variable (const char *name)
+Bash::make_new_assoc_variable (const char *name)
 {
   SHELL_VAR *entry;
   HASH_TABLE *hash;
@@ -2722,7 +2724,7 @@ make_new_assoc_variable (const char *name)
 }
 
 SHELL_VAR *
-make_local_assoc_variable (const char *name, int flags)
+Bash::make_local_assoc_variable (const char *name, int flags)
 {
   SHELL_VAR *var;
   HASH_TABLE *hash;
@@ -2762,7 +2764,7 @@ make_local_assoc_variable (const char *name, int flags)
 #endif
 
 char *
-make_variable_value (SHELL_VAR *var, const char *value, int flags)
+Bash::make_variable_value (SHELL_VAR *var, const char *value, int flags)
 {
   char *retval, *oval;
   intmax_t lval, rval;
@@ -2868,8 +2870,8 @@ make_value:
 }
 
 /* If we can optimize appending to string variables, say so */
-static int
-can_optimize_assignment (SHELL_VAR *entry, const char *value, int aflags)
+       int
+Bash::can_optimize_assignment (SHELL_VAR *entry, const char *value, int aflags)
 {
   if ((aflags & ASS_APPEND) == 0)
     return 0;
@@ -2885,8 +2887,8 @@ can_optimize_assignment (SHELL_VAR *entry, const char *value, int aflags)
 }
 
 /* right now we optimize appends to string variables */
-static SHELL_VAR *
-optimized_assignment (SHELL_VAR *entry, const char *value, int aflags)
+       SHELL_VAR *
+Bash::optimized_assignment (SHELL_VAR *entry, const char *value, int aflags)
 {
   size_t len, vlen;
   char *v, *newp;
@@ -2910,8 +2912,8 @@ optimized_assignment (SHELL_VAR *entry, const char *value, int aflags)
 /* Bind a variable NAME to VALUE in the HASH_TABLE TABLE, which may be the
    temporary environment (but usually is not).  HFLAGS controls how NAME
    is looked up in TABLE; AFLAGS controls how VALUE is assigned */
-static SHELL_VAR *
-bind_variable_internal (const char *name, const char *value, HASH_TABLE *table, int hflags, int aflags)
+       SHELL_VAR *
+Bash::bind_variable_internal (const char *name, const char *value, HASH_TABLE *table, int hflags, int aflags)
 {
   char *newval, *tname;
   SHELL_VAR *entry, *tentry;
@@ -2997,11 +2999,11 @@ bind_variable_internal (const char *name, const char *value, HASH_TABLE *table, 
       INVALIDATE_EXPORTSTR (entry);
       newval = (aflags & ASS_APPEND) ? make_variable_value (entry, value, aflags) : (char *)value;
       if (assoc_p (entry))
-	entry = (*(entry->assign_func)) (entry, newval, -1, savestring ("0"));
+	entry = (this->*(entry->assign_func)) (entry, newval, -1, savestring ("0"));
       else if (array_p (entry))
-	entry = (*(entry->assign_func)) (entry, newval, 0, 0);
+	entry = (this->*(entry->assign_func)) (entry, newval, 0, 0);
       else
-	entry = (*(entry->assign_func)) (entry, newval, -1, 0);
+	entry = (this->*(entry->assign_func)) (entry, newval, -1, 0);
       if (newval != value)
 	free (newval);
       return (entry);
@@ -3082,7 +3084,7 @@ assign_value:
    first, then we bind into shell_variables. */
 
 SHELL_VAR *
-bind_variable (const char *name, const char *value, int flags)
+Bash::bind_variable (const char *name, const char *value, int flags)
 {
   SHELL_VAR *v, *nv;
   VAR_CONTEXT *vc, *nvc;
@@ -3154,7 +3156,7 @@ bind_variable (const char *name, const char *value, int flags)
 }
 
 SHELL_VAR *
-bind_global_variable (const char *name, const char *value, int flags)
+Bash::bind_global_variable (const char *name, const char *value, int flags)
 {
   if (shell_variables == 0)
     create_variable_tables ();
@@ -3163,8 +3165,8 @@ bind_global_variable (const char *name, const char *value, int flags)
   return (bind_variable_internal (name, value, global_variables->table, 0, flags));
 }
 
-static SHELL_VAR *
-bind_invalid_envvar (const char *name, const char *value, int aflags)
+       SHELL_VAR *
+Bash::bind_invalid_envvar (const char *name, const char *value, int aflags)
 {
   if (invalid_env == 0)
     invalid_env = hash_create (64);	/* XXX */
@@ -3177,7 +3179,7 @@ bind_invalid_envvar (const char *name, const char *value, int aflags)
    all modified variables should be exported, mark the variable for export
    and note that the export environment needs to be recreated. */
 SHELL_VAR *
-bind_variable_value (SHELL_VAR *var, char *value, int aflags)
+Bash::bind_variable_value (SHELL_VAR *var, char *value, int aflags)
 {
   char *t;
   int invis;
@@ -3190,7 +3192,7 @@ bind_variable_value (SHELL_VAR *var, char *value, int aflags)
       /* If we're appending, we need the old value, so use
 	 make_variable_value */
       t = (aflags & ASS_APPEND) ? make_variable_value (var, value, aflags) : value;
-      (*(var->assign_func)) (var, t, -1, 0);
+      (this->*(var->assign_func)) (var, t, -1, 0);
       if (t != value && t)
 	free (t);      
     }
@@ -3243,7 +3245,7 @@ bind_variable_value (SHELL_VAR *var, char *value, int aflags)
    variable we set here, then turn it back on after binding as necessary. */
 
 SHELL_VAR *
-bind_int_variable (const char *lhs, const char *rhs, int flags)
+Bash::bind_int_variable (const char *lhs, const char *rhs, int flags)
 {
    SHELL_VAR *v;
   int isint, isarr, implicitarray, vflags, avflags;
@@ -3300,7 +3302,7 @@ bind_int_variable (const char *lhs, const char *rhs, int flags)
 }
 
 SHELL_VAR *
-bind_var_to_int (const char *var, intmax_t val, int flags)
+Bash::bind_var_to_int (const char *var, intmax_t val, int flags)
 {
   char ibuf[INT_STRLEN_BOUND (intmax_t) + 1], *p;
 
@@ -3311,7 +3313,7 @@ bind_var_to_int (const char *var, intmax_t val, int flags)
 /* Do a function binding to a variable.  You pass the name and
    the command to bind to.  This conses the name and command. */
 SHELL_VAR *
-bind_function (const char *name, COMMAND *value)
+Bash::bind_function (const char *name, COMMAND *value)
 {
   SHELL_VAR *entry;
 
@@ -3355,7 +3357,7 @@ bind_function (const char *name, COMMAND *value)
    If (FLAGS & 1), overwrite any existing definition. If FLAGS == 0, leave
    any existing definition alone. */
 void
-bind_function_def (const char *name, FUNCTION_DEF *value, int flags)
+Bash::bind_function_def (const char *name, FUNCTION_DEF *value, int flags)
 {
   FUNCTION_DEF *entry;
   BUCKET_CONTENTS *elt;
@@ -3390,7 +3392,7 @@ bind_function_def (const char *name, FUNCTION_DEF *value, int flags)
    responsible for moving the main temporary env to one of the other
    temporary environments.  The expansion code in subst.c calls this. */
 int
-assign_in_env (const WORD_DESC *word, int flags)
+Bash::assign_in_env (const WORD_DESC *word, int flags)
 {
   int offset, aflags;
   char *name, *temp, *value, *newname;
@@ -3560,8 +3562,8 @@ copy_variable (SHELL_VAR *var)
 /* **************************************************************** */
 
 /* Dispose of the information attached to VAR. */
-static void
-dispose_variable_value (SHELL_VAR *var)
+       void
+Bash::dispose_variable_value (SHELL_VAR *var)
 {
   if (nofree_p (var))
     var_setvalue (var, (char *)NULL);
@@ -3580,7 +3582,7 @@ dispose_variable_value (SHELL_VAR *var)
 }
 
 void
-dispose_variable (SHELL_VAR *var)
+Bash::dispose_variable (SHELL_VAR *var)
 {
   if (var == 0)
     return;
@@ -3606,7 +3608,7 @@ dispose_variable (SHELL_VAR *var)
    unbind_variable again with that variable out of the way. We assume this
    is called from unset_builtin with the shell in posix mode. */
 int
-posix_unbind_tempvar (const char *name)
+Bash::posix_unbind_tempvar (const char *name)
 {
   SHELL_VAR *v;
   int r;
@@ -3642,7 +3644,7 @@ posix_unbind_tempvar (const char *name)
 /* Unset the shell variable referenced by NAME.  Unsetting a nameref variable
    unsets the variable it resolves to but leaves the nameref alone. */
 int
-unbind_variable (const char *name)
+Bash::unbind_variable (const char *name)
 {
   SHELL_VAR *v, *nv;
   int r;
@@ -3661,7 +3663,7 @@ unbind_variable (const char *name)
 
 /* Unbind NAME, where NAME is assumed to be a nameref variable */
 int
-unbind_nameref (const char *name)
+Bash::unbind_nameref (const char *name)
 {
   SHELL_VAR *v;
 
@@ -3673,7 +3675,7 @@ unbind_nameref (const char *name)
 
 /* Unbind the first instance of NAME, whether it's a nameref or not */
 int
-unbind_variable_noref (const char *name)
+Bash::unbind_variable_noref (const char *name)
 {
   SHELL_VAR *v;
 
@@ -3684,7 +3686,7 @@ unbind_variable_noref (const char *name)
 }
 
 int
-unbind_global_variable (const char *name)
+Bash::unbind_global_variable (const char *name)
 {
   SHELL_VAR *v, *nv;
   int r;
@@ -3704,7 +3706,7 @@ unbind_global_variable (const char *name)
 }
 
 int
-unbind_global_variable_noref (const char *name)
+Bash::unbind_global_variable_noref (const char *name)
 {
   SHELL_VAR *v;
 
@@ -3715,7 +3717,7 @@ unbind_global_variable_noref (const char *name)
 }
  
 int
-check_unbind_variable (const char *name)
+Bash::check_unbind_variable (const char *name)
 {
   SHELL_VAR *v;
 
@@ -3735,7 +3737,7 @@ check_unbind_variable (const char *name)
 
 /* Unset the shell function named NAME. */
 int
-unbind_func (const char *name)
+Bash::unbind_func (const char *name)
 {
   BUCKET_CONTENTS *elt;
   SHELL_VAR *func;
@@ -3762,7 +3764,7 @@ unbind_func (const char *name)
 
 #if defined (DEBUGGER)
 int
-unbind_function_def (const char *name)
+Bash::unbind_function_def (const char *name)
 {
   BUCKET_CONTENTS *elt;
   FUNCTION_DEF *funcdef;
@@ -3784,7 +3786,7 @@ unbind_function_def (const char *name)
 #endif /* DEBUGGER */
 
 int
-delete_var (const char *name, VAR_CONTEXT *vc)
+Bash::delete_var (const char *name, VAR_CONTEXT *vc)
 {
   BUCKET_CONTENTS *elt;
   SHELL_VAR *old_var;
@@ -3810,7 +3812,7 @@ delete_var (const char *name, VAR_CONTEXT *vc)
    shell_variables or shell_functions).
    Returns non-zero if the variable couldn't be found. */
 int
-makunbound (const char *name, VAR_CONTEXT *vc)
+Bash::makunbound (const char *name, VAR_CONTEXT *vc)
 {
   BUCKET_CONTENTS *elt, *new_elt;
   SHELL_VAR *old_var;
@@ -3875,7 +3877,7 @@ makunbound (const char *name, VAR_CONTEXT *vc)
 
 /* Get rid of all of the variables in the current context. */
 void
-kill_all_local_variables (void)
+Bash::kill_all_local_variables (void)
 {
   VAR_CONTEXT *vc;
 
@@ -3893,8 +3895,8 @@ kill_all_local_variables (void)
   vc->table = (HASH_TABLE *)NULL;
 }
 
-static void
-free_variable_hash_data (PTR_T data)
+       void
+Bash::free_variable_hash_data (PTR_T data)
 {
   SHELL_VAR *var;
 
@@ -3904,9 +3906,9 @@ free_variable_hash_data (PTR_T data)
 
 /* Delete the entire contents of the hash table. */
 void
-delete_all_variables (HASH_TABLE *hashed_vars)
+Bash::delete_all_variables (HASH_TABLE *hashed_vars)
 {
-  hash_flush (hashed_vars, free_variable_hash_data);
+  hash_flush (hashed_vars, &Bash::free_variable_hash_data);
 }
 
 /* **************************************************************** */
@@ -3930,7 +3932,7 @@ delete_all_variables (HASH_TABLE *hashed_vars)
 /* Make the variable associated with NAME be readonly.
    If NAME does not exist yet, create it. */
 void
-set_var_read_only (char *name)
+Bash::set_var_read_only (char *name)
 {
   SHELL_VAR *entry;
 
@@ -3980,8 +3982,8 @@ set_func_auto_export (const char *name)
 /*								    */
 /* **************************************************************** */
 
-static VARLIST *
-vlist_alloc (size_t nentries)
+       VARLIST *
+Bash::vlist_alloc (size_t nentries)
 {
   VARLIST  *vlist;
 
@@ -3994,8 +3996,8 @@ vlist_alloc (size_t nentries)
   return vlist;
 }
 
-static VARLIST *
-vlist_realloc (VARLIST *vlist, size_t n)
+       VARLIST *
+Bash::vlist_realloc (VARLIST *vlist, size_t n)
 {
   if (vlist == 0)
     return (vlist = vlist_alloc (n));
@@ -4007,8 +4009,8 @@ vlist_realloc (VARLIST *vlist, size_t n)
   return vlist;
 }
 
-static void
-vlist_add (VARLIST *vlist, SHELL_VAR *var, int flags)
+       void
+Bash::vlist_add (VARLIST *vlist, SHELL_VAR *var, int flags)
 {
    int i;
 
@@ -4029,7 +4031,7 @@ vlist_add (VARLIST *vlist, SHELL_VAR *var, int flags)
    variables for which FUNCTION returns a non-zero value.  A NULL value
    for FUNCTION means to use all variables. */
 SHELL_VAR **
-map_over (sh_var_map_func_t *function, VAR_CONTEXT *vc)
+Bash::map_over (sh_var_map_func_t function, VAR_CONTEXT *vc)
 {
   VAR_CONTEXT *v;
   VARLIST *vlist;
@@ -4053,7 +4055,7 @@ map_over (sh_var_map_func_t *function, VAR_CONTEXT *vc)
 }
 
 SHELL_VAR **
-map_over_funcs (sh_var_map_func_t *function)
+Bash::map_over_funcs (sh_var_map_func_t function)
 {
   VARLIST *vlist;
   SHELL_VAR **ret;
@@ -4076,8 +4078,8 @@ map_over_funcs (sh_var_map_func_t *function)
    NULL, each variable in VAR_HASH_TABLE is added to VLIST.  If VLIST is
    NULL, FUNC is applied to each SHELL_VAR in VAR_HASH_TABLE.  If VLIST
    and FUNC are both NULL, nothing happens. */
-static void
-flatten (HASH_TABLE *var_hash_table, sh_var_map_func_t *func, VARLIST *vlist, int flags)
+       void
+Bash::flatten (HASH_TABLE *var_hash_table, sh_var_map_func_t func, VARLIST *vlist, int flags)
 {
    int i;
    BUCKET_CONTENTS *tlist;
@@ -4093,7 +4095,7 @@ flatten (HASH_TABLE *var_hash_table, sh_var_map_func_t *func, VARLIST *vlist, in
 	{
 	  var = (SHELL_VAR *)tlist->data;
 
-	  r = func ? (*func) (var) : 1;
+	  r = func ? (this->*func) (var) : 1;
 	  if (r && vlist)
 	    vlist_add (vlist, var, flags);
 	}
@@ -4101,12 +4103,12 @@ flatten (HASH_TABLE *var_hash_table, sh_var_map_func_t *func, VARLIST *vlist, in
 }
 
 void
-sort_variables (SHELL_VAR **array)
+Bash::sort_variables (SHELL_VAR **array)
 {
   qsort (array, strvec_len ((char **)array), sizeof (SHELL_VAR *), (QSFUNC *)qsort_var_comp);
 }
 
-static int
+       int
 qsort_var_comp (SHELL_VAR **var1, SHELL_VAR **var2)
 {
   int result;
@@ -4119,8 +4121,8 @@ qsort_var_comp (SHELL_VAR **var1, SHELL_VAR **var2)
 
 /* Apply FUNC to each variable in SHELL_VARIABLES, adding each one for
    which FUNC succeeds to an array of SHELL_VAR *s.  Returns the array. */
-static SHELL_VAR **
-vapply (sh_var_map_func_t *func)
+       SHELL_VAR **
+Bash::vapply (sh_var_map_func_t func)
 {
   SHELL_VAR **list;
 
@@ -4132,8 +4134,8 @@ vapply (sh_var_map_func_t *func)
 
 /* Apply FUNC to each variable in SHELL_FUNCTIONS, adding each one for
    which FUNC succeeds to an array of SHELL_VAR *s.  Returns the array. */
-static SHELL_VAR **
-fapply (sh_var_map_func_t *func)
+       SHELL_VAR **
+Bash::fapply (sh_var_map_func_t func)
 {
   SHELL_VAR **list;
 
@@ -4145,40 +4147,40 @@ fapply (sh_var_map_func_t *func)
 
 /* Create a NULL terminated array of all the shell variables. */
 SHELL_VAR **
-all_shell_variables (void)
+Bash::all_shell_variables (void)
 {
-  return (vapply ((sh_var_map_func_t *)NULL));
+  return (vapply ((sh_var_map_func_t )NULL));
 }
 
 /* Create a NULL terminated array of all the shell functions. */
 SHELL_VAR **
-all_shell_functions (void)
+Bash::all_shell_functions (void)
 {
-  return (fapply ((sh_var_map_func_t *)NULL));
+  return (fapply ((sh_var_map_func_t )NULL));
 }
 
-static int
-visible_var (SHELL_VAR *var)
+       int
+Bash::visible_var (SHELL_VAR *var)
 {
   return (invisible_p (var) == 0);
 }
 
 SHELL_VAR **
-all_visible_functions (void)
+Bash::all_visible_functions (void)
 {
-  return (fapply (visible_var));
+  return (fapply (&Bash::visible_var));
 }
 
 SHELL_VAR **
-all_visible_variables (void)
+Bash::all_visible_variables (void)
 {
-  return (vapply (visible_var));
+  return (vapply (&Bash::visible_var));
 }
 
 /* Return non-zero if the variable VAR is visible and exported.  Array
    variables cannot be exported. */
-static int
-visible_and_exported (SHELL_VAR *var)
+       int
+Bash::visible_and_exported (SHELL_VAR *var)
 {
   return (invisible_p (var) == 0 && exported_p (var));
 }
@@ -4186,46 +4188,46 @@ visible_and_exported (SHELL_VAR *var)
 /* Candidate variables for the export environment are either valid variables
    with the export attribute or invalid variables inherited from the initial
    environment and simply passed through. */
-static int
-export_environment_candidate (SHELL_VAR *var)
+       int
+Bash::export_environment_candidate (SHELL_VAR *var)
 {
   return (exported_p (var) && (invisible_p (var) == 0 || imported_p (var)));
 }
 
 /* Return non-zero if VAR is a local variable in the current context and
    is exported. */
-static int
-local_and_exported (SHELL_VAR *var)
+       int
+Bash::local_and_exported (SHELL_VAR *var)
 {
   return (invisible_p (var) == 0 && local_p (var) && var->context == variable_context && exported_p (var));
 }
 
 SHELL_VAR **
-all_exported_variables (void)
+Bash::all_exported_variables (void)
 {
-  return (vapply (visible_and_exported));
+  return (vapply (&Bash::visible_and_exported));
 }
 
 SHELL_VAR **
-local_exported_variables (void)
+Bash::local_exported_variables (void)
 {
-  return (vapply (local_and_exported));
+  return (vapply (&Bash::local_and_exported));
 }
 
-static int
-variable_in_context (SHELL_VAR *var)
+       int
+Bash::variable_in_context (SHELL_VAR *var)
 {
   return (local_p (var) && var->context == variable_context);
 }
 
-static int
-visible_variable_in_context (SHELL_VAR *var)
+       int
+Bash::visible_variable_in_context (SHELL_VAR *var)
 {
   return (invisible_p (var) == 0 && local_p (var) && var->context == variable_context);
 }
 
 SHELL_VAR **
-all_local_variables (int visible_only)
+Bash::all_local_variables (int visible_only)
 {
   VARLIST *vlist;
   SHELL_VAR **ret;
@@ -4247,9 +4249,9 @@ all_local_variables (int visible_only)
   vlist = vlist_alloc (HASH_ENTRIES (vc->table));
 
   if (visible_only)
-    flatten (vc->table, visible_variable_in_context, vlist, 0);
+    flatten (vc->table, &Bash::visible_variable_in_context, vlist, 0);
   else
-    flatten (vc->table, variable_in_context, vlist, 0);
+    flatten (vc->table, &Bash::variable_in_context, vlist, 0);
 
   ret = vlist->list;
   free (vlist);
@@ -4260,21 +4262,21 @@ all_local_variables (int visible_only)
 
 #if defined (ARRAY_VARS)
 /* Return non-zero if the variable VAR is visible and an array. */
-static int
-visible_array_vars (SHELL_VAR *var)
+       int
+Bash::visible_array_vars (SHELL_VAR *var)
 {
   return (invisible_p (var) == 0 && (array_p (var) || assoc_p (var)));
 }
 
 SHELL_VAR **
-all_array_variables (void)
+Bash::all_array_variables (void)
 {
-  return (vapply (visible_array_vars));
+  return (vapply (&Bash::visible_array_vars));
 }
 #endif /* ARRAY_VARS */
 
 char **
-all_variables_matching_prefix (const char *prefix)
+Bash::all_variables_matching_prefix (const char *prefix)
 {
   SHELL_VAR **varlist;
   char **rlist;
@@ -4306,8 +4308,8 @@ all_variables_matching_prefix (const char *prefix)
 /* **************************************************************** */
 
 /* Make variable NAME have VALUE in the temporary environment. */
-static SHELL_VAR *
-bind_tempenv_variable (const char *name, const char *value)
+       SHELL_VAR *
+Bash::bind_tempenv_variable (const char *name, const char *value)
 {
   SHELL_VAR *var;
 
@@ -4326,20 +4328,20 @@ bind_tempenv_variable (const char *name, const char *value)
 /* Find a variable in the temporary environment that is named NAME.
    Return the SHELL_VAR *, or NULL if not found. */
 SHELL_VAR *
-find_tempenv_variable (const char *name)
+Bash::find_tempenv_variable (const char *name)
 {
   return (temporary_env ? hash_lookup (name, temporary_env) : (SHELL_VAR *)NULL);
 }
 
-char **tempvar_list;
-int tvlist_ind;
+                    
+               
 
 /* Take a variable from an assignment statement preceding a posix special
    builtin (including `return') and create a global variable from it. This
    is called from merge_temporary_env, which is only called when in posix
    mode. */
-static void
-push_posix_temp_var (PTR_T data)
+       void
+Bash::push_posix_temp_var (PTR_T data)
 {
   SHELL_VAR *var, *v;
 #if 0
@@ -4396,8 +4398,8 @@ push_posix_temp_var (PTR_T data)
   In this case, the variable should have the att_propagate flag set and
   we can create variables in the current scope.
 */
-static void
-push_temp_var (PTR_T data)
+       void
+Bash::push_temp_var (PTR_T data)
 {
   SHELL_VAR *var, *v;
   HASH_TABLE *binding_table;
@@ -4447,8 +4449,8 @@ push_temp_var (PTR_T data)
    the PROPAGATE attribute is set. That gets set by push_temp_var if we are
    taking a variable like `var=value declare -x var' and propagating it to
    the enclosing scope. */
-static void
-propagate_temp_var (PTR_T data)
+       void
+Bash::propagate_temp_var (PTR_T data)
 {
   SHELL_VAR *var;
 
@@ -4470,8 +4472,8 @@ propagate_temp_var (PTR_T data)
    that require special handling (e.g., IFS) on tempvar_list, so this
    function can call stupidly_hack_special_variables on all the
    variables in the list when the temporary hash table is destroyed. */
-static void
-dispose_temporary_env (sh_free_func_t *pushf)
+       void
+Bash::dispose_temporary_env (sh_free_func_t pushf)
 {
   int i;
   HASH_TABLE *disposer;
@@ -4498,11 +4500,11 @@ dispose_temporary_env (sh_free_func_t *pushf)
 }
 
 void
-dispose_used_env_vars (void)
+Bash::dispose_used_env_vars (void)
 {
   if (temporary_env)
     {
-      dispose_temporary_env (propagate_temp_var);
+      dispose_temporary_env (&Bash::propagate_temp_var);
       maybe_make_export_env ();
     }
 }
@@ -4513,27 +4515,27 @@ dispose_used_env_vars (void)
    accident of creating global variables from assignment statements preceding
    special builtins, but we check in case this acquires another caller later. */
 void
-merge_temporary_env (void)
+Bash::merge_temporary_env (void)
 {
   if (temporary_env)
-    dispose_temporary_env (posixly_correct ? push_posix_temp_var : push_temp_var);
+    dispose_temporary_env (posixly_correct ? &Bash::push_posix_temp_var : &Bash::push_temp_var);
 }
 
 /* Temporary function to use if we want to separate function and special
    builtin behavior. */
 void
-merge_function_temporary_env (void)
+Bash::merge_function_temporary_env (void)
 {
   if (temporary_env)
-    dispose_temporary_env (push_temp_var);
+    dispose_temporary_env (&Bash::push_temp_var);
 }
 
 void
-flush_temporary_env (void)
+Bash::flush_temporary_env (void)
 {
   if (temporary_env)
     {
-      hash_flush (temporary_env, free_variable_hash_data);
+      hash_flush (temporary_env, &Bash::free_variable_hash_data);
       hash_dispose (temporary_env);
       temporary_env = (HASH_TABLE *)NULL;
     }
@@ -4570,8 +4572,8 @@ copy_temporary_env (void)
 /*								    */
 /* **************************************************************** */
 
-static inline char *
-mk_env_string (const char *name, const char *value, int attributes)
+              char *
+Bash::mk_env_string (const char *name, const char *value, int attributes)
 {
   size_t name_len, value_len;
   char	*p, *q, *t;
@@ -4700,8 +4702,8 @@ valid_exportstr (SHELL_VAR *v)
 #  define USE_EXPORTSTR (value == var->exportstr)
 #endif
 
-static char **
-make_env_array_from_var_list (SHELL_VAR **vars)
+       char **
+Bash::make_env_array_from_var_list (SHELL_VAR **vars)
 {
    int i, list_index;
    SHELL_VAR *var;
@@ -4719,7 +4721,7 @@ make_env_array_from_var_list (SHELL_VAR **vars)
       /* If the value is generated dynamically, generate it here. */
       if (regen_p (var) && var->dynamic_value)
 	{
-	  var = (*(var->dynamic_value)) (var);
+	  var = (this->*(var->dynamic_value)) (var);
 	  INVALIDATE_EXPORTSTR (var);
 	}
 
@@ -4771,16 +4773,16 @@ make_env_array_from_var_list (SHELL_VAR **vars)
 /* Make an array of assignment statements from the hash table
    HASHED_VARS which contains SHELL_VARs.  Only visible, exported
    variables are eligible. */
-static char **
-make_var_export_array (VAR_CONTEXT *vcxt)
+       char **
+Bash::make_var_export_array (VAR_CONTEXT *vcxt)
 {
   char **list;
   SHELL_VAR **vars;
 
 #if 0
-  vars = map_over (visible_and_exported, vcxt);
+  vars = map_over (&Bash::visible_and_exported, vcxt);
 #else
-  vars = map_over (export_environment_candidate, vcxt);
+  vars = map_over (&Bash::export_environment_candidate, vcxt);
 #endif
 
   if (vars == 0)
@@ -4792,13 +4794,13 @@ make_var_export_array (VAR_CONTEXT *vcxt)
   return (list);
 }
 
-static char **
-make_func_export_array (void)
+       char **
+Bash::make_func_export_array (void)
 {
   char **list;
   SHELL_VAR **vars;
 
-  vars = map_over_funcs (visible_and_exported);
+  vars = map_over_funcs (&Bash::visible_and_exported);
   if (vars == 0)
     return (char **)NULL;
 
@@ -4825,7 +4827,7 @@ do \
 /* Add ASSIGN to EXPORT_ENV, or supersede a previous assignment in the
    array with the same left-hand side.  Return the new EXPORT_ENV. */
 char **
-add_or_supercede_exported_var (char *assign, int do_alloc)
+Bash::add_or_supercede_exported_var (char *assign, int do_alloc)
 {
    int i;
   int equal_offset;
@@ -4854,8 +4856,8 @@ add_or_supercede_exported_var (char *assign, int do_alloc)
   return (export_env);
 }
 
-static void
-add_temp_array_to_env (char **temp_array, int do_alloc, int do_supercede)
+       void
+Bash::add_temp_array_to_env (char **temp_array, int do_alloc, int do_supercede)
 {
    int i;
 
@@ -4889,8 +4891,8 @@ add_temp_array_to_env (char **temp_array, int do_alloc, int do_supercede)
   any previous) scope.
 */
 
-static int
-n_shell_variables (void)
+       int
+Bash::n_shell_variables (void)
 {
   VAR_CONTEXT *vc;
   int n;
@@ -4901,7 +4903,7 @@ n_shell_variables (void)
 }
 
 int
-chkexport (char *name)
+Bash::chkexport (char *name)
 {
   SHELL_VAR *v;
 
@@ -4916,7 +4918,7 @@ chkexport (char *name)
 }
 
 void
-maybe_make_export_env (void)
+Bash::maybe_make_export_env (void)
 {
    char **temp_array;
   int new_size;
@@ -4996,7 +4998,7 @@ maybe_make_export_env (void)
    just update the variables in place and mark the exported environment
    as no longer needing a remake. */
 void
-update_export_env_inplace (char *env_prefix, int preflen, char *value)
+Bash::update_export_env_inplace (char *env_prefix, int preflen, char *value)
 {
   char *evar;
 
@@ -5009,7 +5011,7 @@ update_export_env_inplace (char *env_prefix, int preflen, char *value)
 
 /* We always put _ in the environment as the name of this command. */
 void
-put_command_name_into_env (char *command_name)
+Bash::put_command_name_into_env (char *command_name)
 {
   update_export_env_inplace ((char *)"_=", 2, command_name);
 }
@@ -5024,7 +5026,7 @@ put_command_name_into_env (char *command_name)
    NAME can be NULL. */
 
 VAR_CONTEXT *
-new_var_context (char *name, int flags)
+Bash::new_var_context (char *name, int flags)
 {
   VAR_CONTEXT *vc;
 
@@ -5042,7 +5044,7 @@ new_var_context (char *name, int flags)
 /* Free a variable context and its data, including the hash table.  Dispose
    all of the variables. */
 void
-dispose_var_context (VAR_CONTEXT *vc)
+Bash::dispose_var_context (VAR_CONTEXT *vc)
 {
   FREE (vc->name);
 
@@ -5056,8 +5058,8 @@ dispose_var_context (VAR_CONTEXT *vc)
 }
 
 /* Set VAR's scope level to the current variable context. */
-static int
-set_context (SHELL_VAR *var)
+       int
+Bash::set_context (SHELL_VAR *var)
 {
   return (var->context = variable_context);
 }
@@ -5066,7 +5068,7 @@ set_context (SHELL_VAR *var)
    temporary variables, and push it onto shell_variables.  This is
    for shell functions. */
 VAR_CONTEXT *
-push_var_context (char *name, int flags, HASH_TABLE *tempvars)
+Bash::push_var_context (char *name, int flags, HASH_TABLE *tempvars)
 {
   VAR_CONTEXT *vc;
   int posix_func_behavior;
@@ -5088,7 +5090,7 @@ push_var_context (char *name, int flags, HASH_TABLE *tempvars)
       /* Have to do this because the temp environment was created before
 	 variable_context was incremented. */
       /* XXX - only need to do it if flags&VC_FUNCENV */
-      flatten (tempvars, set_context, (VARLIST *)NULL, 0);
+      flatten (tempvars, &Bash::set_context, (VARLIST *)NULL, 0);
       vc->flags |= VC_HASTMPVAR;
     }
   vc->down = shell_variables;
@@ -5109,8 +5111,8 @@ push_var_context (char *name, int flags, HASH_TABLE *tempvars)
   variable in data.
 */
 
-static inline void
-push_posix_tempvar_internal (SHELL_VAR *var, int isbltin)
+              void
+Bash::push_posix_tempvar_internal (SHELL_VAR *var, int isbltin)
 {
   SHELL_VAR *v;
   int posix_var_behavior;
@@ -5175,8 +5177,8 @@ push_posix_tempvar_internal (SHELL_VAR *var, int isbltin)
   dispose_variable (var);
 }
 
-static void
-push_func_var (PTR_T data)
+       void
+Bash::push_func_var (PTR_T data)
 {
   SHELL_VAR *var;
 
@@ -5184,8 +5186,8 @@ push_func_var (PTR_T data)
   push_posix_tempvar_internal (var, 0);
 }
 
-static void
-push_builtin_var (PTR_T data)
+       void
+Bash::push_builtin_var (PTR_T data)
 {
   SHELL_VAR *var;
 
@@ -5196,7 +5198,7 @@ push_builtin_var (PTR_T data)
 /* Pop the top context off of VCXT and dispose of it, returning the rest of
    the stack. */
 void
-pop_var_context (void)
+Bash::pop_var_context (void)
 {
   VAR_CONTEXT *ret, *vcxt;
 
@@ -5214,15 +5216,15 @@ pop_var_context (void)
       ret->up = (VAR_CONTEXT *)NULL;
       shell_variables = ret;
       if (vcxt->table)
-	hash_flush (vcxt->table, push_func_var);
+	hash_flush (vcxt->table, &Bash::push_func_var);
       dispose_var_context (vcxt);
     }
   else
     internal_error (_("pop_var_context: no global_variables context"));
 }
 
-static void
-delete_local_contexts (VAR_CONTEXT *vcxt)
+       void
+Bash::delete_local_contexts (VAR_CONTEXT *vcxt)
 {
   VAR_CONTEXT *v, *t;
 
@@ -5236,7 +5238,7 @@ delete_local_contexts (VAR_CONTEXT *vcxt)
 /* Delete the HASH_TABLEs for all variable contexts beginning at VCXT, and
    all of the VAR_CONTEXTs except GLOBAL_VARIABLES. */
 void
-delete_all_contexts (VAR_CONTEXT *vcxt)
+Bash::delete_all_contexts (VAR_CONTEXT *vcxt)
 {
   delete_local_contexts (vcxt);
   delete_all_variables (global_variables->table);
@@ -5246,7 +5248,7 @@ delete_all_contexts (VAR_CONTEXT *vcxt)
 /* Reset the context so we are not executing in a shell function. Only call
    this if you are getting ready to exit the shell. */
 void
-reset_local_contexts (void)
+Bash::reset_local_contexts (void)
 {
   delete_local_contexts (shell_variables);
   shell_variables = global_variables;
@@ -5260,13 +5262,13 @@ reset_local_contexts (void)
 /* **************************************************************** */
 
 VAR_CONTEXT *
-push_scope (int flags, HASH_TABLE *tmpvars)
+Bash::push_scope (int flags, HASH_TABLE *tmpvars)
 {
   return (push_var_context ((char *)NULL, flags, tmpvars));
 }
 
-static void
-push_exported_var (PTR_T data)
+       void
+Bash::push_exported_var (PTR_T data)
 {
   SHELL_VAR *var, *v;
 
@@ -5300,7 +5302,7 @@ push_exported_var (PTR_T data)
    variables in its temporary environment. In the first case, we call
    push_builtin_var, which does the right thing. */
 void
-pop_scope (void *is_special)
+Bash::pop_scope (void *is_special)
 {
   VAR_CONTEXT *vcxt, *ret;
   int is_bltinenv;
@@ -5325,9 +5327,9 @@ pop_scope (void *is_special)
   if (vcxt->table)
     {
       if ((intptr_t) is_special)
-	hash_flush (vcxt->table, push_builtin_var);
+	hash_flush (vcxt->table, &Bash::push_builtin_var);
       else
-	hash_flush (vcxt->table, push_exported_var);
+	hash_flush (vcxt->table, &Bash::push_exported_var);
       hash_dispose (vcxt->table);
     }
   free (vcxt);
@@ -5347,14 +5349,14 @@ struct saved_dollar_vars {
   int count;
 };
 
-static struct saved_dollar_vars *dollar_arg_stack = (struct saved_dollar_vars *)NULL;
-static size_t dollar_arg_stack_slots;
-static int dollar_arg_stack_index;
+                                                                                     
+                                     
+                                  
 
 /* Functions to manipulate dollar_vars array. Need to keep these in sync with
    whatever remember_args() does. */
-static char **
-save_dollar_vars (void)
+       char **
+Bash::save_dollar_vars (void)
 {
   char **ret;
   int i;
@@ -5368,8 +5370,8 @@ save_dollar_vars (void)
   return ret;
 }
 
-static void
-restore_dollar_vars (char **args)
+       void
+Bash::restore_dollar_vars (char **args)
 {
   int i;
 
@@ -5377,8 +5379,8 @@ restore_dollar_vars (char **args)
     dollar_vars[i] = args[i];
 }
 
-static void
-free_dollar_vars (void)
+       void
+Bash::free_dollar_vars (void)
 {
   int i;
 
@@ -5389,8 +5391,8 @@ free_dollar_vars (void)
     }
 }
 
-static void
-free_saved_dollar_vars (char **args)
+       void
+Bash::free_saved_dollar_vars (char **args)
 {
   int i;
 
@@ -5400,7 +5402,7 @@ free_saved_dollar_vars (char **args)
 
 /* Do what remember_args (xxx, 1) would have done. */
 void
-clear_dollar_vars (void)
+Bash::clear_dollar_vars (void)
 {
   free_dollar_vars ();
   dispose_words (rest_of_args);
@@ -5412,7 +5414,7 @@ clear_dollar_vars (void)
 /* XXX - should always be followed by remember_args () */
 /* NAME is the function name */
 void
-push_context (char *name, int is_subshell, HASH_TABLE *tempvars)
+Bash::push_context (char *name, int is_subshell, HASH_TABLE *tempvars)
 {
   if (is_subshell == 0)
     push_dollar_vars ();
@@ -5423,7 +5425,7 @@ push_context (char *name, int is_subshell, HASH_TABLE *tempvars)
 /* Only called when subshell == 0, so we don't need to check, and can
    unconditionally pop the dollar vars off the stack. */
 void
-pop_context (void *ignore)
+Bash::pop_context (void *ignore)
 {
   pop_dollar_vars ();
   variable_context--;
@@ -5434,7 +5436,7 @@ pop_context (void *ignore)
 
 /* Save the existing positional parameters on a stack. */
 void
-push_dollar_vars (void)
+Bash::push_dollar_vars (void)
 {
   if (dollar_arg_stack_index + 2 > dollar_arg_stack_slots)
     {
@@ -5455,7 +5457,7 @@ push_dollar_vars (void)
 
 /* Restore the positional parameters from our stack. */
 void
-pop_dollar_vars (void)
+Bash::pop_dollar_vars (void)
 {
   if (dollar_arg_stack == 0 || dollar_arg_stack_index == 0)
     return;
@@ -5477,7 +5479,7 @@ pop_dollar_vars (void)
 }
 
 void
-dispose_saved_dollar_vars (void)
+Bash::dispose_saved_dollar_vars (void)
 {
   if (dollar_arg_stack == 0 || dollar_arg_stack_index == 0)
     return;
@@ -5494,7 +5496,7 @@ dispose_saved_dollar_vars (void)
 /* Initialize BASH_ARGV and BASH_ARGC after turning on extdebug after the
    shell is initialized */
 void
-init_bash_argv (void)
+Bash::init_bash_argv (void)
 {
   if (bash_argv_initialized == 0)
     {
@@ -5504,7 +5506,7 @@ init_bash_argv (void)
 }
 
 void
-save_bash_argv (void)
+Bash::save_bash_argv (void)
 {
   WORD_LIST *list;
 
@@ -5516,7 +5518,7 @@ save_bash_argv (void)
 /* Manipulate the special BASH_ARGV and BASH_ARGC variables. */
 
 void
-push_args (WORD_LIST *list)
+Bash::push_args (WORD_LIST *list)
 {
 #if defined (ARRAY_VARS) && defined (DEBUGGER)
   SHELL_VAR *bash_argv_v, *bash_argc_v;
@@ -5541,7 +5543,7 @@ push_args (WORD_LIST *list)
    array and use that value as the count of elements to remove from
    BASH_ARGV. */
 void
-pop_args (void)
+Bash::pop_args (void)
 {
 #if defined (ARRAY_VARS) && defined (DEBUGGER)
   SHELL_VAR *bash_argv_v, *bash_argc_v;
@@ -5563,7 +5565,7 @@ pop_args (void)
 }
 
 void
-uw_pop_args (void *ignore)
+Bash::uw_pop_args (void *ignore)
 {
   pop_args ();
 }
@@ -5572,7 +5574,7 @@ uw_pop_args (void *ignore)
 /* Push the current input filename onto BASH_SOURCE. This is where we can
    apply any policy. */
 void
-push_source (ARRAY *a, char *filename)
+Bash::push_source (ARRAY *a, char *filename)
 {
   char *fn;
   char pathname[PATH_MAX];
@@ -5605,63 +5607,63 @@ push_source (ARRAY *a, char *filename)
 #define SET_INT_VAR(name, intvar)  intvar = find_variable (name) != 0
 
 /* This table will be sorted with qsort() the first time it's accessed. */
-struct name_and_function {
-  char *name;
-  sh_sv_func_t *function;
-};
+                          
+             
+                         
+  
 
-static struct name_and_function special_vars[] = {
-  { (char *)"BASH_COMPAT", sv_shcompat },
-  { (char *)"BASH_XTRACEFD", sv_xtracefd },
+                                                  
+                                         
+                                           
 
-  { (char *)"CHILD_MAX", sv_childmax },
-
-
-  { (char *)"EXECIGNORE", sv_execignore },
-
-  { (char *)"FUNCNEST", sv_funcnest },
-
-  { (char *)"GLOBIGNORE", sv_globignore },
-  { (char *)"GLOBSORT", sv_globsort },
+                                       
 
 
-#if defined (__CYGWIN__)
-  { "HOME", sv_home },
-#endif
+                                          
+
+                                      
+
+                                          
+                                      
 
 
-  { (char *)"IFS", sv_ifs },
-  { (char *)"IGNOREEOF", sv_ignoreeof },
-
-  { (char *)"LANG", sv_locale },
-  { (char *)"LC_ALL", sv_locale },
-  { (char *)"LC_COLLATE", sv_locale },
-  { (char *)"LC_CTYPE", sv_locale },
-  { (char *)"LC_MESSAGES", sv_locale },
-  { (char *)"LC_NUMERIC", sv_locale },
-  { (char *)"LC_TIME", sv_locale },
+                        
+                      
+      
 
 
-  { (char *)"OPTERR", sv_opterr },
-  { (char *)"OPTIND", sv_optind },
+                            
+                                        
 
-  { (char *)"PATH", sv_path },
-  { (char *)"POSIXLY_CORRECT", sv_strict_posix },
+                                
+                                  
+                                      
+                                    
+                                       
+                                      
+                                   
 
 
-#if defined (HAVE_TZSET)
-  { (char *)"TZ", sv_tz },
-#endif
+                                  
+                                  
+
+                              
+                                                 
 
 
-  { (char *)"ignoreeof", sv_ignoreeof },
+                        
+                          
+      
 
-  { (char *)0, (sh_sv_func_t *)0 }
-};
+
+                                        
+
+                                  
+  
 
 #define N_SPECIAL_VARS	(sizeof (special_vars) / sizeof (special_vars[0]) - 1)
 
-static int
+       int
 sv_compare (struct name_and_function *sv1, struct name_and_function *sv2)
 {
   int r;
@@ -5671,8 +5673,8 @@ sv_compare (struct name_and_function *sv1, struct name_and_function *sv2)
   return r;
 }
 
-static inline int
-find_special_var (const char *name)
+              int
+Bash::find_special_var (const char *name)
 {
    int i, r;
 
@@ -5694,7 +5696,7 @@ find_special_var (const char *name)
 /* The variable in NAME has just had its state changed.  Check to see if it
    is one of the special ones where something special happens. */
 void
-stupidly_hack_special_variables (const char *name)
+Bash::stupidly_hack_special_variables (const char *name)
 {
   static int sv_sorted = 0;
   int i;
@@ -5708,20 +5710,20 @@ stupidly_hack_special_variables (const char *name)
 
   i = find_special_var (name);
   if (i != -1)
-    (*(special_vars[i].function)) ((char *)name);
+    (this->*(special_vars[i].function)) ((char *)name);
 }
 
 /* Special variables that need hooks to be run when they are unset as part
    of shell reinitialization should have their sv_ functions run here. */
 void
-reinit_special_variables (void)
+Bash::reinit_special_variables (void)
 {
   sv_globignore ("GLOBIGNORE");
   sv_opterr ("OPTERR");
 }
 
 void
-sv_ifs (const char *name)
+Bash::sv_ifs (const char *name)
 {
   SHELL_VAR *v;
 
@@ -5731,14 +5733,14 @@ sv_ifs (const char *name)
 
 /* What to do just after the PATH variable has changed. */
 void
-sv_path (const char *name)
+Bash::sv_path (const char *name)
 {
   /* hash -r */
   phash_flush ();
 }
 
 void
-sv_funcnest (const char *name)
+Bash::sv_funcnest (const char *name)
 {
   SHELL_VAR *v;
   intmax_t num;
@@ -5754,14 +5756,14 @@ sv_funcnest (const char *name)
 
 /* What to do when EXECIGNORE changes. */
 void
-sv_execignore (const char *name)
+Bash::sv_execignore (const char *name)
 {
   setup_exec_ignore (name);
 }
 
 /* What to do when GLOBIGNORE changes. */
 void
-sv_globignore (const char *name)
+Bash::sv_globignore (const char *name)
 {
   if (privileged_mode == 0)
     setup_glob_ignore (name);
@@ -5769,7 +5771,7 @@ sv_globignore (const char *name)
 
 /* What to do when GLOBSORT changes. */
 void
-sv_globsort (const char *name)
+Bash::sv_globsort (const char *name)
 {
   setup_globsort (name);
 }
@@ -5789,7 +5791,7 @@ sv_home (const char *name)
 
 #if defined (HAVE_TZSET)
 void
-sv_tz (const char *name)
+Bash::sv_tz (const char *name)
 {
   SHELL_VAR *v;
 
@@ -5811,7 +5813,7 @@ sv_tz (const char *name)
    of times we actually ignore the EOF.  The default is small,
    (smaller than csh, anyway). */
 void
-sv_ignoreeof (const char *name)
+Bash::sv_ignoreeof (const char *name)
 {
   SHELL_VAR *tmp_var;
   char *temp;
@@ -5827,7 +5829,7 @@ sv_ignoreeof (const char *name)
 }
 
 void
-sv_optind (const char *name)
+Bash::sv_optind (const char *name)
 {
   SHELL_VAR *var;
   char *tt;
@@ -5854,7 +5856,7 @@ sv_optind (const char *name)
 }
 
 void
-sv_opterr (const char *name)
+Bash::sv_opterr (const char *name)
 {
   char *tt;
 
@@ -5863,7 +5865,7 @@ sv_opterr (const char *name)
 }
 
 void
-sv_strict_posix (const char *name)
+Bash::sv_strict_posix (const char *name)
 {
   SHELL_VAR *var;
 
@@ -5874,7 +5876,7 @@ sv_strict_posix (const char *name)
 }
 
 void
-sv_locale (const char *name)
+Bash::sv_locale (const char *name)
 {
   char *v;
   int r;
@@ -5893,7 +5895,7 @@ sv_locale (const char *name)
 
 #if defined (ARRAY_VARS)
 void
-set_pipestatus_array (int *ps, int nproc)
+Bash::set_pipestatus_array (int *ps, int nproc)
 {
   SHELL_VAR *v;
   ARRAY *a;
@@ -5982,7 +5984,7 @@ set_pipestatus_array (int *ps, int nproc)
 }
 
 ARRAY *
-save_pipestatus_array (void)
+Bash::save_pipestatus_array (void)
 {
   SHELL_VAR *v;
   ARRAY *a;
@@ -5997,7 +5999,7 @@ save_pipestatus_array (void)
 }
 
 void
-restore_pipestatus_array (ARRAY *a)
+Bash::restore_pipestatus_array (ARRAY *a)
 {
   SHELL_VAR *v;
   ARRAY *a2;
@@ -6015,7 +6017,7 @@ restore_pipestatus_array (ARRAY *a)
 #endif
 
 void
-set_pipestatus_from_exit (int s)
+Bash::set_pipestatus_from_exit (int s)
 {
 #if defined (ARRAY_VARS)
   static int v[2] = { 0, -1 };
@@ -6026,7 +6028,7 @@ set_pipestatus_from_exit (int s)
 }
 
 void
-sv_xtracefd (const char *name)
+Bash::sv_xtracefd (const char *name)
 {
   SHELL_VAR *v;
   char *t, *e;
@@ -6062,7 +6064,7 @@ sv_xtracefd (const char *name)
 #define MIN_COMPAT_LEVEL 31
 
 void
-sv_shcompat (const char *name)
+Bash::sv_shcompat (const char *name)
 {
   SHELL_VAR *v;
   char *val;
@@ -6113,7 +6115,7 @@ compat_error:
 }
 
 void
-sv_childmax (const char *name)
+Bash::sv_childmax (const char *name)
 {
   char *tt;
   int s;

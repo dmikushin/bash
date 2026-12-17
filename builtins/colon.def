@@ -50,7 +50,7 @@ Exit Status:
 Always fails.
 $END
 
-#include <config.h>
+#include "bash_class.h"
 
 #if defined (HAVE_UNISTD_H)
 #  include <unistd.h>
@@ -61,14 +61,14 @@ $END
 
 /* Return a successful result. */
 int
-colon_builtin (WORD_LIST *ignore)
+Bash::colon_builtin (WORD_LIST *ignore)
 {
   return (0);
 }
 
 /* Return an unsuccessful result. */
 int
-false_builtin (WORD_LIST *ignore)
+Bash::false_builtin (WORD_LIST *ignore)
 {
   return (1);
 }
