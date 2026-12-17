@@ -50,7 +50,7 @@
 static ARRAY_ELEMENT **array_copy_elements (ARRAY *);
 static char *array_to_string_internal (ARRAY *, arrayind_t, arrayind_t, char *, int);
 
-static char *spacesep = " ";
+static char *spacesep = (char *)" ";
 
 void
 array_alloc (ARRAY *a, arrayind_t n)
