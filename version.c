@@ -61,27 +61,19 @@ extern const int default_compatibility_level = DEFAULT_COMPAT_LEVEL;
                                      
 
 /* Give version information about this shell. */
+#define VERSION_STR_(x) #x
+#define VERSION_STR(x) VERSION_STR_(x)
+#if defined (RELSTATUS)
+#  define VERSION_STRING DISTVERSION "." VERSION_STR(PATCHLEVEL) "(" VERSION_STR(BUILDVERSION) ")-" RELSTATUS
+#else
+#  define VERSION_STRING DISTVERSION "." VERSION_STR(PATCHLEVEL) "(" VERSION_STR(BUILDVERSION) ")"
+#endif
 char *
 shell_version_string (void)
 {
-  static char tt[32] = { '\0' };
-
-  if (tt[0] == '\0')
-    {
-      if (release_status)
-#if HAVE_SNPRINTF
-	snprintf (tt, sizeof (tt), "%s.%d(%d)-%s", dist_version, patch_level, build_version, release_status);
-#else
-	sprintf (tt, "%s.%d(%d)-%s", dist_version, patch_level, build_version, release_status);
-#endif
-      else
-#if HAVE_SNPRINTF
-	snprintf (tt, sizeof (tt), "%s.%d(%d)", dist_version, patch_level, build_version);
-#else
-	sprintf (tt, "%s.%d(%d)", dist_version, patch_level, build_version);
-#endif
-    }
-  return tt;
+  /* The string is fixed at compile time, so it lives in read-only storage:
+     no per-process cache to keep, in the shell or in the build-time tool. */
+  return (char *)VERSION_STRING;
 }
 
 void
