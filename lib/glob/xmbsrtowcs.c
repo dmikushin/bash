@@ -47,7 +47,11 @@ extern int errno;
 #endif
 
 #if ! HAVE_STRCHRNUL
+#ifdef __cplusplus
+extern const char *strchrnul (const char *, int) noexcept;
+#else
 extern char *strchrnul (const char *, int);
+#endif
 #endif
 
 /* On some locales (ex. ja_JP.sjis), mbsrtowc doesn't convert 0x5c to U<0x5c>.

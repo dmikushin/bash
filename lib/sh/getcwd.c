@@ -152,25 +152,25 @@ getcwd (char *buf, size_t size)
       if (dotp == dotlist)
 	{
 	  /* My, what a deep directory tree you have, Grandma.  */
-	  char *new;
+	  char *newp;
 	  if (dotlist == dots)
 	    {
-	      new = (char *)malloc (dotsize * 2 + 1);
-	      if (new == NULL)
+	      newp = (char *)malloc (dotsize * 2 + 1);
+	      if (newp == NULL)
 		goto lose;
-	      memcpy (new, dots, dotsize);
+	      memcpy (newp, dots, dotsize);
 	    }
 	  else
 	    {
-	      new = (char *)realloc ((PTR_T) dotlist, dotsize * 2 + 1);
-	      if (new == NULL)
+	      newp = (char *)realloc ((PTR_T) dotlist, dotsize * 2 + 1);
+	      if (newp == NULL)
 		goto lose;
 	    }
-	  memcpy (&new[dotsize], new, dotsize);
-	  dotp = &new[dotsize];
+	  memcpy (&newp[dotsize], newp, dotsize);
+	  dotp = &newp[dotsize];
 	  dotsize *= 2;
-	  new[dotsize] = '\0';
-	  dotlist = new;
+	  newp[dotsize] = '\0';
+	  dotlist = newp;
 	}
 
       dotp -= 3;
@@ -239,24 +239,24 @@ getcwd (char *buf, size_t size)
 
 	  while ((space = pathp - pathbuf) <= namlen)
 	    {
-	      char *new;
+	      char *newp;
 
 	      if (pathbuf == path)
 		{
-		  new = (char *)malloc (pathsize * 2);
-		  if (!new)
+		  newp = (char *)malloc (pathsize * 2);
+		  if (!newp)
 		    goto lose;
 		}
 	      else
 		{
-		  new = (char *)realloc ((PTR_T) pathbuf, (pathsize * 2));
-		  if (!new)
+		  newp = (char *)realloc ((PTR_T) pathbuf, (pathsize * 2));
+		  if (!newp)
 		    goto lose;
-		  pathp = new + space;
+		  pathp = newp + space;
 		}
-	      (void) memcpy (new + pathsize + space, pathp, pathsize - space);
-	      pathp = new + pathsize + space;
-	      pathbuf = new;
+	      (void) memcpy (newp + pathsize + space, pathp, pathsize - space);
+	      pathp = newp + pathsize + space;
+	      pathbuf = newp;
 	      pathsize *= 2;
 	    }
 

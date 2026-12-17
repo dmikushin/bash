@@ -29,12 +29,12 @@ char *
 strdup (const char *s)
 {
   size_t len;
-  void *new;
+  void *newp;
 
   len = strlen (s) + 1;
-  if ((new = malloc (len)) == NULL)
+  if ((newp = malloc (len)) == NULL)
     return NULL;
 
-  memcpy (new, s, len);
-  return ((char *)new);
+  memcpy (newp, s, len);
+  return ((char *)newp);
 }

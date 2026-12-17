@@ -376,7 +376,12 @@ extern char *strcasestr (const char *, const char *);
 
 /* declarations for functions defined in lib/sh/strchrnul.c */
 #if ! HAVE_STRCHRNUL
+#ifdef __cplusplus
+/* glibc declares strchrnul in C++ as extern "C++" const char * (...), no throw */
+extern const char *strchrnul (const char *, int) noexcept;
+#else
 extern char *strchrnul (const char *, int);
+#endif
 #endif
 
 /* declarations for functions defined in lib/sh/strerror.c */

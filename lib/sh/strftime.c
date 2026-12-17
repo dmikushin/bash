@@ -326,7 +326,7 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 {
 	char *endp = s + maxsize;
 	char *start = s;
-	auto char tbuf[100];
+	char tbuf[100];
 	long off;
 	int i, w, oerrno;
 	long y;

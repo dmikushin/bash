@@ -1226,7 +1226,7 @@ write_builtins (DEF_FILE *defs, FILE *structfile, FILE *externfile)
 		  if (builtin->shortdoc && strcmp (builtin->name, builtin->shortdoc) == 0)
 		    {
 		      if (inhibit_functions)
-			fprintf (structfile, "     \"%s\", \"%s\" },\n",
+			fprintf (structfile, "     (char *)\"%s\", (char *)\"%s\" },\n",
 			  builtin->shortdoc ? builtin->shortdoc : builtin->name,
 			  document_name (builtin));
 		      else
@@ -1236,7 +1236,7 @@ write_builtins (DEF_FILE *defs, FILE *structfile, FILE *externfile)
 		  else
 		    {
 		      if (inhibit_functions)
-			fprintf (structfile, "     N_(\"%s\"), \"%s\" },\n",
+			fprintf (structfile, "     N_(\"%s\"), (char *)\"%s\" },\n",
 			  builtin->shortdoc ? builtin->shortdoc : builtin->name,
 			  document_name (builtin));
 		      else
@@ -1413,7 +1413,7 @@ write_documentation (FILE *stream, char **documentation, int indentation, int fl
 		fprintf (stream, "N_(\" ");		/* the empty string translates specially. */
 	    }
 	  else
-	    fprintf (stream, "\"");
+	    fprintf (stream, "(char *)\"");
 	}
     }
 
@@ -1441,7 +1441,7 @@ write_documentation (FILE *stream, char **documentation, int indentation, int fl
 		fprintf (stream, "  N_(\" ");		/* the empty string translates specially. */
 	    }
 	  else
-	    fprintf (stream, "  \"");
+	    fprintf (stream, "  (char *)\"");
 	}
 
       if (indentation)

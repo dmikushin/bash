@@ -676,21 +676,21 @@ sigpipe_handler (int sig)
 /* Perform OPERATION on NEWSET, perhaps leaving information in OLDSET. */
 sigprocmask (int operation, int *newset, int *oldset)
 {
-  int old, new;
+  int old, newp;
 
   if (newset)
-    new = *newset;
+    newp = *newset;
   else
-    new = 0;
+    newp = 0;
 
   switch (operation)
     {
     case SIG_BLOCK:
-      old = sigblock (new);
+      old = sigblock (newp);
       break;
 
     case SIG_SETMASK:
-      old = sigsetmask (new);
+      old = sigsetmask (newp);
       break;
 
     default:

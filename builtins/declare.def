@@ -144,7 +144,7 @@ local_builtin (WORD_LIST *list)
 #if defined (ARRAY_VARS)
 #  define DECLARE_OPTS	(char *)"+acfgilnprtuxAFGI"
 #else
-#  define DECLARE_OPTS	"+cfgilnprtuxFGI"
+#  define DECLARE_OPTS	(char *)"+cfgilnprtuxFGI"
 #endif
 
 static SHELL_VAR *

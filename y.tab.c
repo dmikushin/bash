@@ -2567,7 +2567,7 @@ yyreduce:
   case 60: /* redirection_list: redirection_list redirection  */
 #line 780 "parse.y"
                         {
-			   REDIRECT *t;
+			  REDIRECT *t;
 
 			  for (t = (yyvsp[-1].redirect); t->next; t = t->next)
 			    ;
@@ -2609,7 +2609,7 @@ yyreduce:
 			  tc = (yyvsp[-1].command);
 			  if (tc && tc->redirects)
 			    {
-			       REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = (yyvsp[0].redirect);
@@ -3001,7 +3001,7 @@ yyreduce:
 			     command printing code displays the redirections. */
 			  if (tc && tc->redirects)
 			    {
-			       REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = (yyvsp[0].redirect);
@@ -3072,7 +3072,7 @@ yyreduce:
 			  tc = (yyvsp[-1].command);
 			  if (tc && tc->redirects)
 			    {
-			       REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = (yyvsp[0].redirect);
@@ -3103,7 +3103,7 @@ yyreduce:
 			  tc = (yyvsp[-1].command);
 			  if (tc && tc->redirects)
 			    {
-			       REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = (yyvsp[0].redirect);
@@ -3586,7 +3586,7 @@ INTERNAL_DEBUG (("LEGACY: parser: command substitution simple_list1 ';' -> simpl
 			  r = make_redirection (sd, r_duplicating_output, rd, 0);
 			  if (tc->redirects)
 			    {
-			       REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = r;
@@ -4163,7 +4163,7 @@ pop_stream (void)
 int
 stream_on_stack (enum stream_type type)
 {
-   STREAM_SAVER *s;
+  STREAM_SAVER *s;
 
   for (s = stream_list; s; s = s->next)
     if (s->bash_input.type == type)
@@ -4317,7 +4317,7 @@ pop_string (void)
 static void
 free_string_list (void)
 {
-   STRING_SAVER *t, *t1;
+  STRING_SAVER *t, *t1;
 
   for (t = pushed_string_list; t; )
     {
@@ -4375,7 +4375,7 @@ parser_restore_alias (void)
 void
 clear_string_list_expander (alias_t *ap)
 {
-   STRING_SAVER *t;
+  STRING_SAVER *t;
 
   for (t = pushed_string_list; t; t = t->next)
     {

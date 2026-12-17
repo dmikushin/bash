@@ -31,9 +31,14 @@ set(CMAKE_CXX_EXTENSIONS ON)
 # and or/not/and are ordinary identifiers in its sources.
 add_compile_options(-fno-exceptions -fno-rtti -fno-operator-names)
 
-# Compile ARGN as C++ although the files carry the .c suffix.
+# Compile the sources among ARGN as C++ although the files carry the .c
+# suffix. Headers and generator expressions in the same list are left alone.
 function(bash_cxx)
-  set_source_files_properties(${ARGN} PROPERTIES LANGUAGE CXX)
+  foreach(_src IN LISTS ARGN)
+    if(_src MATCHES "\\.c$")
+      set_source_files_properties("${_src}" PROPERTIES LANGUAGE CXX)
+    endif()
+  endforeach()
 endfunction()
 
 if(CMAKE_CROSSCOMPILING)

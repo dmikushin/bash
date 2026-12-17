@@ -111,7 +111,7 @@ readonly_builtin (WORD_LIST *list)
 #if defined (ARRAY_VARS)
 #  define ATTROPTS	(char *)"aAfnp"
 #else
-#  define ATTROPTS	"fnp"
+#  define ATTROPTS	(char *)"fnp"
 #endif
 
 /* For each variable name in LIST, make that variable have the specified

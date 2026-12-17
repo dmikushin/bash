@@ -778,7 +778,7 @@ redirection_list: redirection
 			}
 	|	redirection_list redirection
 			{
-			  register REDIRECT *t;
+			  REDIRECT *t;
 
 			  for (t = $1; t->next; t = t->next)
 			    ;
@@ -804,7 +804,7 @@ command:	simple_command
 			  tc = $1;
 			  if (tc && tc->redirects)
 			    {
-			      register REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = $2;
@@ -1042,7 +1042,7 @@ function_body:	shell_command
 			     command printing code displays the redirections. */
 			  if (tc && tc->redirects)
 			    {
-			      register REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = $2;
@@ -1083,7 +1083,7 @@ funsub:		DOLBRACE compound_list '}'
 
 coproc:		COPROC shell_command
 			{
-			  $$ = make_coproc_command ("COPROC", $2);
+			  $$ = make_coproc_command ((char *)"COPROC", $2);
 			  $$->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
 	|	COPROC shell_command redirection_list
@@ -1093,14 +1093,14 @@ coproc:		COPROC shell_command
 			  tc = $2;
 			  if (tc && tc->redirects)
 			    {
-			      register REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = $3;
 			    }
 			  else if (tc)
 			    tc->redirects = $3;
-			  $$ = make_coproc_command ("COPROC", $2);
+			  $$ = make_coproc_command ((char *)"COPROC", $2);
 			  $$->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
 	|	COPROC WORD shell_command
@@ -1116,7 +1116,7 @@ coproc:		COPROC shell_command
 			  tc = $3;
 			  if (tc && tc->redirects)
 			    {
-			      register REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = $4;
@@ -1129,7 +1129,7 @@ coproc:		COPROC shell_command
 			}
 	|	COPROC simple_command
 			{
-			  $$ = make_coproc_command ("COPROC", clean_simple_command ($2));
+			  $$ = make_coproc_command ((char *)"COPROC", clean_simple_command ($2));
 			  $$->flags |= CMD_WANT_SUBSHELL|CMD_COPROC_SUBSHELL;
 			}
 	;
@@ -1442,7 +1442,7 @@ pipeline:	pipeline '|' newline_list pipeline
 			  r = make_redirection (sd, r_duplicating_output, rd, 0);
 			  if (tc->redirects)
 			    {
-			      register REDIRECT *t;
+			      REDIRECT *t;
 			      for (t = tc->redirects; t->next; t = t->next)
 				;
 			      t->next = r;
@@ -1804,7 +1804,7 @@ pop_stream (void)
 int
 stream_on_stack (enum stream_type type)
 {
-  register STREAM_SAVER *s;
+  STREAM_SAVER *s;
 
   for (s = stream_list; s; s = s->next)
     if (s->bash_input.type == type)
@@ -1958,7 +1958,7 @@ pop_string (void)
 static void
 free_string_list (void)
 {
-  register STRING_SAVER *t, *t1;
+  STRING_SAVER *t, *t1;
 
   for (t = pushed_string_list; t; )
     {
@@ -2016,7 +2016,7 @@ parser_restore_alias (void)
 void
 clear_string_list_expander (alias_t *ap)
 {
-  register STRING_SAVER *t;
+  STRING_SAVER *t;
 
   for (t = pushed_string_list; t; t = t->next)
     {

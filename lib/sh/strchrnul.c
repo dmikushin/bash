@@ -21,8 +21,13 @@
 #include <string.h>
 
 /* Find the first occurrence of C in S or the final NUL byte.  */
+#ifdef __cplusplus
+const char *
+strchrnul (const char *s, int c_in) noexcept
+#else
 char *
 strchrnul (const char *s, int c_in)
+#endif
 {
   char c;
    char *s1;

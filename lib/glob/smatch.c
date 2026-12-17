@@ -337,9 +337,10 @@ is_cclass (int c, const char *name)
 #define CTYPE_T			enum char_class
 #define IS_CCLASS(C, S)		is_cclass((C), (S))
 #include "sm_loop.c"
-#ifdef __cplusplus
+#if defined (EXTENDED_GLOB) && defined (__cplusplus)
 /* sm_loop.c defines glob_patscan over UNSIGNED_CHAR * (the byte type it is
-   instantiated with); the rest of the shell declares it over char *. */
+   instantiated with); the rest of the shell declares it over char *. The
+   definition exists only with EXTENDED_GLOB (minimal configuration). */
 char *glob_patscan (char *a, char *b, int c, int d)
 {
   return (char *)glob_patscan ((unsigned char *)a, (unsigned char *)b, c, d);

@@ -338,7 +338,7 @@ if (j < n)
 int
 array_rshift (ARRAY *a, int n, char *s)
 {
-	 ARRAY_ELEMENT	*ae, *new;
+	 ARRAY_ELEMENT	*ae, *newp;
 	arrayind_t ni, nsize;
 
 	if (a == 0 || (array_empty(a) && s == 0))
@@ -366,8 +366,8 @@ array_rshift (ARRAY *a, int n, char *s)
 	a->first_index += n;
 	
 	if (s) {
-		new = array_create_element(0, s);
-		a->elements[0] = new;
+		newp = array_create_element(0, s);
+		a->elements[0] = newp;
 		a->num_elements++;
 		a->first_index = 0;
 		if (array_num_elements(a) == 1)		/* array was empty */
@@ -632,7 +632,7 @@ array_dispose_element(ARRAY_ELEMENT *ae)
 int
 array_insert(ARRAY *a, arrayind_t i, char *v)
 {
-	 ARRAY_ELEMENT *new, *old;
+	 ARRAY_ELEMENT *newp, *old;
 	arrayind_t nsize;
 
 	if (a == 0)

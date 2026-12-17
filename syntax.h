@@ -34,13 +34,13 @@
 #if defined (PROCESS_SUBSTITUTION)
 #  define shell_exp_chars		(char *)"$<>"
 #else
-#  define shell_exp_chars		"$"
+#  define shell_exp_chars		(char *)"$"
 #endif
 
 #if defined (EXTENDED_GLOB)
 #  define ext_glob_chars	(char *)"@*+?!"
 #else
-#  define ext_glob_chars	""
+#  define ext_glob_chars	(char *)""
 #endif
 #define shell_glob_chars	(char *)"*?[]^"
 
