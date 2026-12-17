@@ -7,7 +7,6 @@ bash.1		- the bash man page
 builtins.1	- a man page that documents the builtins, extracted from bash.1
 bashref.texi	- the `bash reference manual'
 bashref.info	- the `bash reference manual' processed by `makeinfo'
-readline.3	- the readline man page
 
 The `.ps' files are postscript versions of the above.  The `.html'
 files are HTML versions of the man page and reference manual.  The

@@ -87,11 +87,7 @@ reference on shell behavior.
 * Shell Builtin Commands::	Commands that are a part of the shell.
 * Shell Variables::		Variables used or set by Bash.
 * Bash Features::		Features found only in Bash.
-* Job Control::			What job control is and how Bash allows you
-				to use it.
-* Command Line Editing::	Chapter describing the command line
-				editing features.
-* Using History Interactively::	Command History Expansion
+* Jobs::			How Bash refers to the jobs it starts.
 * Installing Bash::		How to build and install Bash on your system.
 * Reporting Bugs::		How to report bugs in Bash.
 * Major Differences From The Bourne Shell::	A terse list of the differences
@@ -173,7 +169,7 @@ or inconvenient to obtain via separate utilities.
 For example, @code{cd}, @code{break}, @code{continue}, and
 @code{exec} cannot be implemented outside of the shell because
 they directly manipulate the shell itself.
-The @code{history}, @code{getopts}, @code{kill}, or @code{pwd}
+The @code{getopts}, @code{kill}, or @code{pwd}
 builtins, among others, could be implemented in separate utilities,
 but they are more convenient to use as builtin commands.
 All of the shell builtins are described in subsequent sections.
@@ -185,9 +181,8 @@ flow control constructs, quoting, and functions.
 
 Shells offer features geared specifically for
 interactive use rather than to augment the programming language. 
-These interactive features include job control, command line
-editing, command history and aliases.
-This manual describes how Bash provides all of these features.
+This Bash is a non-interactive interpreter first: it has no job control,
+no command line editing and no command history.
 
 @node Definitions
 @chapter Definitions
@@ -239,11 +234,6 @@ A string of characters used to identify a file.
 @cindex job
 A set of processes comprising a pipeline, and any processes descended
 from it, that are all in the same process group.
-
-@item job control
-@cindex job control
-A mechanism by which users can selectively stop (suspend) and restart
-(resume) execution of processes.
 
 @item metacharacter
 @cindex metacharacter
@@ -426,13 +416,6 @@ Each of the shell metacharacters (@pxref{Definitions})
 has special meaning to the shell and must be quoted if it is to
 represent itself.
 
-When the command history expansion facilities are being used
-(@pxref{History Interaction}), the
-@dfn{history expansion} character, usually @samp{!}, must be quoted
-to prevent history expansion.
-@xref{Bash History Facilities}, for more details concerning history
-expansion.
-
 There are four quoting mechanisms: the
 @dfn{escape character}, single quotes, double quotes,
 and dollar-single quotes.
@@ -460,12 +443,7 @@ between single quotes, even when preceded by a backslash.
 
 Enclosing characters in double quotes (@samp{"}) preserves the literal value
 of all characters within the quotes, with the exception of
-@samp{$}, @samp{`}, @samp{\},
-and, when history expansion is enabled, @samp{!}.
-When the shell is in
-@sc{posix} mode (@pxref{Bash POSIX Mode}),
-the @samp{!} has no special meaning
-within double quotes, even when history expansion is enabled.
+@samp{$}, @samp{`}, and @samp{\}.
 The characters @samp{$} and @samp{`}
 retain their special meaning within double quotes (@pxref{Shell Expansions}).
 The backslash retains its special meaning only when followed by one of
@@ -478,10 +456,6 @@ special meaning are left unmodified.
 
 A double quote may be quoted within double quotes by preceding it with
 a backslash.
-If enabled, history expansion will be performed unless an
-@samp{!}
-appearing in double quotes is escaped using a backslash.
-The backslash preceding the @samp{!} is not removed.
 
 The special parameters @samp{*} and @samp{@@} have special meaning
 when in double quotes (@pxref{Shell Parameter Expansion}).
@@ -545,143 +519,16 @@ been present.
 
 @node Locale Translation
 @subsubsection Locale-Specific Translation
-@cindex localization
-@cindex internationalization
-@cindex native languages
 @cindex translation, native languages
-@menu
-* Creating Internationalized Scripts::	How to use translations and different
-					languages in your scripts.
-@end menu
 
 Prefixing a double-quoted string with a dollar sign (@samp{$}), such
-as @verb{|$"hello, world"|},
-causes the string to be translated according to the current locale.
-The @code{gettext} infrastructure performs the lookup and 
-translation, using the @code{LC_MESSAGES}, @code{TEXTDOMAINDIR},
-and @code{TEXTDOMAIN} shell variables, as explained below.
-See the gettext documentation for additional details not covered here.
-If the current locale is @code{C} or @code{POSIX},
-if there are no translations available,
-or if the string is not translated, the dollar sign is ignored,
-and the string is treated as double-quoted as described above.
-Since this is a form of double quoting, the string remains double-quoted
-by default, whether or not it is translated and replaced.
+as @verb{|$"hello, world"|}, marks the string for translation, but Bash
+is built without Native Language Support and does not translate it: the
+dollar sign is ignored, and the string is treated as double-quoted as
+described above.
 If the @code{noexpand_translation} option is enabled
 using the @code{shopt} builtin (@pxref{The Shopt Builtin}),
-translated strings are single-quoted instead of double-quoted.
-
-The rest of this section is a brief overview of how you use gettext to
-create translations for strings in a shell script named @var{scriptname}.
-There are more details in the gettext documentation.
-
-@node Creating Internationalized Scripts
-@cindex internationalized scripts
-@cindex string translations
-Once you've marked the strings in your script
-that you want to translate using $"@dots{}",
-you create a gettext "template" file using the command
-
-@example
-bash --dump-po-strings @var{scriptname} > @var{domain}.pot
-@end example
-
-@noindent
-The @var{domain} is your @dfn{message domain}.
-It's just an arbitrary string that's used to identify the files gettext
-needs, like a package or script name.
-It needs to be unique among all
-the message domains on systems where you install the translations, so
-gettext knows which translations correspond to your script.
-You'll use the template file to create translations for each target language.
-The template file conventionally has the suffix @samp{.pot}.
-
-You copy this template file to a separate file for each target language
-you want to support (called "PO" files, which use the suffix @samp{.po}).
-PO files use various naming conventions, but
-when you are working to translate a template file into a particular
-language, you first copy the template file to a file whose name is the
-language you want to target, with the @samp{.po} suffix.
-For instance, the Spanish translations of your strings would be
-in a file named @samp{es.po}, and to get started using a message
-domain named "example," you would run
-
-@example
-cp example.pot es.po
-@end example
-
-@noindent
-Ultimately, PO files are often named @var{domain}.po and installed in
-directories that contain multiple translation files for a particular language.
-
-Whichever naming convention you choose, you will need to translate the
-strings in the PO files into the appropriate languages.
-This has to be done manually.
-
-When you have the translations and PO files complete, you'll use the
-gettext tools to produce what are called "MO" files, which are compiled
-versions of the PO files the gettext tools use to look up translations
-efficiently.
-MO files are also called "message catalog" files.
-You use the @command{msgfmt} program to do this.
-For instance, if you had a file with Spanish translations, you could run
-
-@example
-msgfmt -o es.mo es.po
-@end example
-
-@noindent
-to produce the corresponding MO file.
-
-Once you have the MO files, you decide where to install them and use the
-@code{TEXTDOMAINDIR} shell variable to tell the gettext tools where they are.
-Make sure to use the same message domain to name the MO files 
-as you did for the PO files when you install them.
-
-@vindex LANG
-@vindex LC_MESSAGES
-@vindex TEXTDOMAIN
-@vindex TEXTDOMAINDIR
-Your users will use the @env{LANG} or @env{LC_MESSAGES} shell variables to
-select the desired language.
-
-You set the @env{TEXTDOMAIN} variable to the script's message domain.
-As above, you use the message domain to name your translation files.
-
-You, or possibly your users, set the @env{TEXTDOMAINDIR} variable to the
-name of a directory where the message catalog files are stored.
-If you install the message files into the system's standard message catalog
-directory, you don't need to worry about this variable.
-
-The directory where the message catalog files are stored varies between
-systems.
-Some use the message catalog selected by the @env{LC_MESSAGES}
-shell variable.
-Others create the name of the message catalog from the value of the
-@env{TEXTDOMAIN} shell variable, possibly adding the @samp{.mo} suffix.
-If you use the @env{TEXTDOMAIN} variable, you may need to set the
-@env{TEXTDOMAINDIR} variable to the location of the message catalog files,
-as above.
-It's common to use both variables in this fashion:
-@env{$TEXTDOMAINDIR}/@env{$LC_MESSAGES}/LC_MESSAGES/@env{$TEXTDOMAIN}.mo.
-
-If you used that last convention, and you wanted to store the message
-catalog files with Spanish (es) and Esperanto (eo) translations into a
-local directory you use for custom translation files, you could run
-
-@example
-TEXTDOMAIN=example
-TEXTDOMAINDIR=/usr/local/share/locale
-
-cp es.mo $@{TEXTDOMAINDIR@}/es/LC_MESSAGES/$@{TEXTDOMAIN@}.mo
-cp eo.mo $@{TEXTDOMAINDIR@}/eo/LC_MESSAGES/$@{TEXTDOMAIN@}.mo
-@end example
-
-When all of this is done, and the message catalog files containing the
-compiled translations are installed in the correct location,
-your users will be able to see translated strings
-in any of the supported languages by setting the @env{LANG} or
-@env{LC_MESSAGES} environment variables before running your script.
+such strings are single-quoted instead of double-quoted.
 
 @node Comments
 @subsection Comments
@@ -829,7 +676,6 @@ is executed in its own @dfn{subshell}, which is a
 separate process (@pxref{Command Execution Environment}).
 If the @code{lastpipe} option is enabled using the @code{shopt} builtin
 (@pxref{The Shopt Builtin}),
-and  job control is not active,
 the last element of a pipeline may be run by the shell process.
 
 The exit
@@ -869,8 +715,7 @@ This is known as executing the command in the @dfn{background},
 and these are referred to as @dfn{asynchronous} commands.
 The shell does not wait for the command to finish, and the return
 status is 0 (true).
-When job control is not active (@pxref{Job Control}),
-the standard input for asynchronous commands, in the absence of any
+The standard input for asynchronous commands, in the absence of any
 explicit redirections, is redirected from @code{/dev/null}.
 
 Commands separated by a @samp{;} are executed sequentially; the shell
@@ -1963,8 +1808,7 @@ not the subshell.
 @item !
 @vindex $!
 ($!) Expands to the process @sc{id} of the job most recently placed into the
-background, whether executed as an asynchronous command or using
-the @code{bg} builtin (@pxref{Job Control Builtins}).
+background as an asynchronous command.
 
 @item 0
 @vindex $0
@@ -2194,7 +2038,7 @@ for unquoted tilde-prefixes immediately
 following a @samp{:} or the first @samp{=},
 and performs tilde expansion in these cases.
 Consequently, one may use filenames with tildes in assignments to
-@env{PATH}, @env{MAILPATH}, and @env{CDPATH},
+@env{PATH} and @env{CDPATH},
 and the shell assigns the expanded value.
 
 The following table shows how Bash treats unquoted tilde-prefixes:
@@ -3838,7 +3682,7 @@ See the description of the @code{inherit_errexit} shell option
 (@pxref{Bash Builtins}) for how to control this behavior when not
 in @sc{posix} mode.
 
-If a command is followed by a @samp{&} and job control is not active, the
+If a command is followed by a @samp{&}, the
 default standard input for the command is the empty file @file{/dev/null}.
 Otherwise, the invoked command inherits the file descriptors of the calling
 shell as modified by redirections.
@@ -3947,8 +3791,6 @@ and catches and handles @code{SIGINT}
 (so that the @code{wait} builtin is interruptible).
 When Bash receives a @code{SIGINT}, it breaks out of any executing loops.
 In all cases, Bash ignores @code{SIGQUIT}.
-If job control is in effect (@pxref{Job Control}), Bash
-ignores @code{SIGTTIN}, @code{SIGTTOU}, and @code{SIGTSTP}.
 
 The @code{trap} builtin modifies the shell's signal handling, as
 described below (@pxref{Bourne Shell Builtins}.
@@ -3957,22 +3799,16 @@ Non-builtin commands Bash executes have signal handlers set to the
 values inherited by the shell from its parent,
 unless @code{trap} sets them to be ignored, in which case the child
 process will ignore them as well.
-When job control is not in effect, asynchronous commands
+Asynchronous commands
 ignore @code{SIGINT} and @code{SIGQUIT} in addition to these inherited
 handlers.
-Commands run as a result of
-command substitution ignore the keyboard-generated job control signals
-@code{SIGTTIN}, @code{SIGTTOU}, and @code{SIGTSTP}.
 
 The shell exits by default upon receipt of a @code{SIGHUP}.
 Before exiting, an interactive shell resends the @code{SIGHUP} to
-all jobs, running or stopped.
-The shell sends @code{SIGCONT} to stopped jobs to ensure that they
-receive the @code{SIGHUP}
-(@xref{Job Control}, for more information about running and stopped jobs).
+all jobs.
 To prevent the shell from sending the @code{SIGHUP} signal to a
 particular job, remove it from the jobs table with the @code{disown}
-builtin (@pxref{Job Control Builtins}) or mark it
+builtin (@pxref{Job Builtins}) or mark it
 not to receive @code{SIGHUP} using @code{disown -h}.
 
 If the  @code{huponexit} shell option has been set using @code{shopt}
@@ -3987,27 +3823,16 @@ and it receives a signal for which a trap has been set,
 the @code{wait} builtin will return immediately with an exit status
 greater than 128, immediately after which the shell executes the trap.
 
-When job control is not enabled, and Bash is waiting for a foreground
-command to complete, the shell receives keyboard-generated signals
-such as @code{SIGINT} (usually generated by @samp{^C}) that users
-commonly intend to send to that command.
-This happens because the shell and the command are in the same process
-group as the terminal, and @samp{^C} sends @code{SIGINT} to all processes
-in that process group.
-Since Bash does not enable job control by default when the
-shell is not interactive,
-this scenario is most common in non-interactive shells.
+When Bash is waiting for a foreground command to complete, the shell
+receives keyboard-generated signals such as @code{SIGINT} (usually
+generated by @samp{^C}) that users commonly intend to send to that
+command: there is no job control, so the shell and every command are in
+the same process group as the terminal, and @samp{^C} sends @code{SIGINT}
+to all processes in that process group.
 
-When job control is enabled, and Bash is waiting for a foreground
-command to complete, the shell does not receive keyboard-generated
-signals, because it is not in the same process group as the terminal.
-This scenario is most common in interactive shells, where Bash
-attempts to enable job control by default.
-See @ref{Job Control}, for a more in-depth discussion of process groups.
-
-When job control is not enabled, and Bash receives @code{SIGINT}
-while waiting for a foreground command, it waits until that foreground
-command terminates and then decides what to do about the @code{SIGINT}:
+When Bash receives @code{SIGINT} while waiting for a foreground command,
+it waits until that foreground command terminates and then decides what
+to do about the @code{SIGINT}:
 
 @enumerate
 @item
@@ -4031,17 +3856,6 @@ trap set on @code{SIGINT}, as it does with any other trapped signal it
 receives while it is waiting for the foreground command to
 complete, for compatibility.
 @end enumerate
-
-When job control is enabled, Bash does not receive keyboard-generated
-signals such as @code{SIGINT}
-while it is waiting for a foreground command.
-An interactive shell does not pay attention to the @code{SIGINT},
-even if the foreground command terminates as a result, other than noting
-its exit status.
-If the shell is not interactive, and
-the foreground command terminates due to the @code{SIGINT},
-Bash pretends it received the @code{SIGINT}
-itself (scenario 1 above), for compatibility.
 
 @node Shell Scripts
 @section Shell Scripts
@@ -4145,12 +3959,9 @@ This section briefly describes the builtins which Bash inherits from
 the Bourne Shell, as well as the builtin commands which are unique
 to or have been extended in Bash.
 
-Several builtin commands are described in other chapters: builtin
-commands which provide the Bash interface to the job control
-facilities (@pxref{Job Control Builtins}), the directory stack
-(@pxref{Directory Stack Builtins}), the command history
-(@pxref{Bash History Builtins}), and the programmable completion
-facilities (@pxref{Programmable Completion Builtins}).
+Several builtin commands are described in other chapters: the builtin
+commands which work with jobs (@pxref{Job Builtins}) and the directory
+stack (@pxref{Directory Stack Builtins}).
 
 Many of the builtins have been extended by @sc{posix} or Bash.
 
@@ -4905,134 +4716,6 @@ during command parsing.
 for which no alias has been defined.
 Aliases are described in @ref{Aliases}.
 
-@item bind
-@btindex bind
-@example
-bind [-m @var{keymap}] [-lsvSVX]
-bind [-m @var{keymap}] [-q @var{function}] [-u @var{function}] [-r @var{keyseq}]
-bind [-m @var{keymap}] -f @var{filename}
-bind [-m @var{keymap}] -x @var{keyseq[: ]shell-command}
-bind [-m @var{keymap}] @var{keyseq:function-name}
-bind [-m @var{keymap}] @var{keyseq:readline-command}
-bind [-m @var{keymap}] -p|-P [@var{readline-command}]
-bind @var{readline-command-line}
-@end example
-
-Display current Readline (@pxref{Command Line Editing})
-key and function bindings,
-bind a key sequence to a Readline function or macro
-or to a shell command,
-or set a Readline variable.
-Each non-option argument is a key binding or command as it would appear in a
-Readline initialization file (@pxref{Readline Init File}),
-but each binding or command must be passed as a separate argument;  e.g.,
-@samp{"\C-x\C-r":re-read-init-file}.
-
-In the following descriptions, options that display output in a form
-available to be re-read format their output
-as commands that would appear in a Readline initialization file or
-that would be supplied as individual arguments to a @code{bind} command.
-
-Options, if supplied, have the following meanings:
-
-@table @code
-@item -m @var{keymap}
-Use @var{keymap} as the keymap to be affected by
-the subsequent bindings.  Acceptable @var{keymap}
-names are
-@code{emacs},
-@code{emacs-standard},
-@code{emacs-meta},
-@code{emacs-ctlx},
-@code{vi},
-@code{vi-move},
-@code{vi-command}, and
-@code{vi-insert}.
-@code{vi} is equivalent to @code{vi-command}
-(@code{vi-move} is also a synonym);
-@code{emacs} is equivalent to @code{emacs-standard}.
-
-@item -l
-List the names of all Readline functions.
-
-@item -p
-Display Readline function names and bindings
-in such a way that they can be used as an argument to a subsequent
-@code{bind} command or in a Readline initialization file.
-If arguments remain after option processing, @code{bind} treats
-them as readline command names and restricts output to those names.
-
-@item -P
-List current Readline function names and bindings.
-If arguments remain after option processing, @code{bind} treats
-them as readline command names and restricts output to those names.
-
-@item -s
-Display Readline key sequences bound to macros and the strings
-they output in such a way that they can be used as
-an argument to a subsequent @code{bind} command
-or in a Readline initialization file.
-
-@item -S
-Display Readline key sequences bound to macros and the strings they output.
-
-@item -v
-Display Readline variable names and values
-in such a way that they can be used as
-an argument to a subsequent @code{bind} command
-or in a Readline initialization file.
-
-@item -V
-List current Readline variable names and values.
-
-@item -f @var{filename}
-Read key bindings from @var{filename}.
-
-@item -q @var{function}
-Display key sequences that invoke the named Readline @var{function}.
-
-@item -u @var{function}
-Unbind all key sequences bound to the named Readline @var{function}.
-
-@item -r @var{keyseq}
-Remove any current binding for @var{keyseq}.
-
-@item -x @var{keyseq:shell-command}
-Cause @var{shell-command} to be executed whenever @var{keyseq} is
-entered.
-The separator between @var{keyseq} and @var{shell-command} is either
-whitespace or a colon optionally followed by whitespace.
-If the separator is whitespace, @var{shell-command}
-must be enclosed in double quotes and Readline expands any of its
-special backslash-escapes in @var{shell-command} before saving it.
-If the separator is a colon, any enclosing double quotes are optional, and
-Readline does not expand the command string before saving it.
-Since the entire key binding expression must be a single argument, it
-should be enclosed in single quotes.
-When @var{shell-command} is executed, the shell sets the
-@code{READLINE_LINE} variable to the contents of the Readline line
-buffer
-and the
-@code{READLINE_POINT} and @code{READLINE_MARK}
-variables to the current location of the insertion point and the saved
-insertion point (the @var{mark}), respectively.
-The shell assigns any numeric argument the user supplied to the
-@code{READLINE_ARGUMENT} variable.
-If there was no argument, that variable is not set.
-If the executed command changes the value of any of
-@code{READLINE_LINE}, @code{READLINE_POINT}, or @code{READLINE_MARK},
-those new values will be reflected in the editing state.
-
-@item -X
-List all key sequences bound to shell commands and the associated commands
-in a format that can be reused as
-an argument to a subsequent @code{bind} command.
-@end table
-
-@noindent
-The return status is zero unless an invalid option is supplied or an
-error occurs.
-
 @item builtin
 @btindex builtin
 @example
@@ -5275,7 +4958,7 @@ The Unicode (ISO/IEC 10646) character whose value is the hexadecimal value
 @item enable
 @btindex enable
 @example
-enable [-a] [-dnps] [-f @var{filename}] [@var{name} @dots{}]
+enable [-a] [-nps] [@var{name} @dots{}]
 @end example
 
 Enable and disable builtin shell commands.
@@ -5300,25 +4983,7 @@ restrict @code{enable} to the
 @sc{posix}
 special builtins.
 
-The @option{-f} option means to load the new builtin command @var{name}
-from shared object @var{filename}, on systems that support dynamic loading.
-If @var{filename} does not contain a slash.
-Bash will use the value of the @env{BASH_LOADABLES_PATH} variable as a
-colon-separated list of directories in which to search for @var{filename}.
-The default for @env{BASH_LOADABLES_PATH} is system-dependent,
-and may include "." to force a search of the current directory.
-The @option{-d} option will delete a builtin loaded with @option{-f}.
-If @option{-s} is used with @option{-f}, the new builtin becomes a
-@sc{posix}
-special builtin (@pxref{Special Builtins}).
-
-If no options are supplied and a @var{name} is not a shell builtin,
-@code{enable} will attempt to load @var{name} from a shared object named
-@var{name}, as if the command were
-@samp{enable -f @var{name} @var{name}}.
-
-The return status is zero unless a @var{name} is not a shell builtin
-or there is an error loading a new builtin from a shared object.
+The return status is zero unless a @var{name} is not a shell builtin.
 
 @item help
 @btindex help
@@ -5548,7 +5213,7 @@ occurs.
 @item read
 @btindex read
 @example
-read [-Eers] [-a @var{aname}] [-d @var{delim}] [-i @var{text}] [-n @var{nchars}]
+read [-rs] [-a @var{aname}] [-d @var{delim}] [-n @var{nchars}]
     [-N @var{nchars}] [-p @var{prompt}] [-t @var{timeout}] [-u @var{fd}] [@var{name} @dots{}]
 @end example
 
@@ -5583,26 +5248,6 @@ The first character of @var{delim} terminates the input line,
 rather than newline.
 If @var{delim} is the empty string, @code{read} will terminate a line
 when it reads a NUL character.
-
-@item -e
-If the standard input is coming from a terminal,
-@code{read} uses
-Readline (@pxref{Command Line Editing})
-to obtain the line.
-Readline uses the current (or default, if line editing was not previously
-active) editing settings, but uses Readline's default filename completion.
-
-@item -E
-If the standard input is coming from a terminal,
-@code{read} uses
-Readline (@pxref{Command Line Editing}) to obtain the line.
-Readline uses the current (or default, if line editing was not previously
-active) editing settings, but uses Bash's default completion, including
-programmable completion.
-
-@item -i @var{text}
-If Readline is being used to read the line, @code{read} places @var{text} into
-the editing buffer before editing begins.
 
 @item -n @var{nchars}
 @code{read} returns after reading @var{nchars} characters rather than
@@ -5924,7 +5569,7 @@ subsequent commands.
 Cause the status of terminated background jobs to be reported
 immediately, rather than before printing the next primary prompt
 or, under some circumstances,  when a foreground command exits.
-This is effective only when job control is enabled.
+There is no job control, so this has no effect.
 
 @item -e
 Exit immediately if
@@ -5973,12 +5618,6 @@ All arguments in the form of assignment statements are placed
 in the environment for a command, not just those that precede
 the command name.
 
-@item -m
-Job control is enabled (@pxref{Job Control}).
-All processes run in a separate process group.
-When a background job completes, the shell prints a line
-containing its exit status.
-
 @item -n
 Read commands but do not execute them.
 This may be used to check a script for syntax errors.
@@ -6003,10 +5642,6 @@ Same as @code{-a}.
 @item braceexpand
 Same as @code{-B}.
 
-@item emacs
-Use an @code{emacs}-style line editing interface (@pxref{Command Line Editing}).
-This also affects the editing interface used for @code{read -e}.
-
 @item errexit
 Same as @code{-e}.
 
@@ -6019,21 +5654,11 @@ Same as @code{-T}.
 @item hashall
 Same as @code{-h}.
 
-@item histexpand
-Same as @code{-H}.
-
-@item history
-Enable command history, as described in @ref{Bash History Facilities}.
-This option is on by default in interactive shells.
-
 @item ignoreeof
 An interactive shell will not exit upon reading EOF.
 
 @item keyword
 Same as @code{-k}.
-
-@item monitor
-Same as @code{-m}.
 
 @item noclobber
 Same as @code{-C}.
@@ -6043,9 +5668,6 @@ Same as @code{-n}.
 
 @item noglob
 Same as @code{-f}.
-
-@item nolog
-Currently ignored.
 
 @item notify
 Same as @code{-b}.
@@ -6078,10 +5700,6 @@ Same as @code{-p}.
 
 @item verbose
 Same as @code{-v}.
-
-@item vi
-Use a @code{vi}-style line editing interface.
-This also affects the editing interface used for @code{read -e}.
 
 @item xtrace
 Same as @code{-x}.
@@ -6141,10 +5759,6 @@ will override this and force the creation of an output file.
 If set, any trap on @code{ERR} is inherited by shell functions, command
 substitutions, and commands executed in a subshell environment.
 The @code{ERR} trap is normally not inherited in such cases.
-
-@item -H
-Enable @samp{!} style history substitution (@pxref{History Interaction}).
-This option is on by default for interactive shells.
 
 @item -P
 If set, Bash does not resolve symbolic links when executing commands
@@ -6304,27 +5918,11 @@ table exists before trying to execute it.
 If a hashed command no longer exists, Bash performs a normal path search.
 
 @item checkjobs
-If set, Bash lists the status of any stopped and running jobs before
+If set, Bash lists the status of any running jobs before
 exiting an interactive shell.
 If any jobs are running, Bash defers
 the exit until a second exit is attempted without an
-intervening command (@pxref{Job Control}).
-The shell always postpones exiting if any jobs are stopped.
-
-@item checkwinsize
-If set, Bash checks the window size after each external (non-builtin)
-command and, if necessary, updates the values of    
-@env{LINES} and @env{COLUMNS},
-using the file descriptor associated with stderr if it is a terminal.
-This option is enabled by default.
-
-@item cmdhist
-If set, Bash
-attempts to save all lines of a multiple-line
-command in the same history entry.
-This allows easy re-editing of multi-line commands.
-This option is enabled by default, but only has an effect if command
-history is enabled (@pxref{Bash History Facilities}).
+intervening command.
 
 @item compat31
 @itemx compat32
@@ -6335,35 +5933,6 @@ history is enabled (@pxref{Bash History Facilities}).
 @itemx compat44
 These control aspects of the shell's compatibility mode
 (@pxref{Shell Compatibility Mode}).
-
-@item complete_fullquote
-If set, Bash
-quotes all shell metacharacters in filenames and directory names when
-performing completion.
-If not set, Bash
-removes metacharacters such as the dollar sign from the set of
-characters that will be quoted in completed filenames
-when these metacharacters appear in shell variable references in words to be
-completed.
-This means that dollar signs in variable names that expand to directories
-will not be quoted;
-however, any dollar signs appearing in filenames will not be quoted, either.
-This is active only when Bash is using backslashes to quote completed
-filenames.
-This variable is set by default, which is the default Bash behavior in
-versions through 4.2.
-
-@item direxpand
-If set, Bash
-replaces directory names with the results of word expansion when performing
-filename completion.
-This changes the contents of the Readline editing buffer.
-If not set, Bash attempts to preserve what the user typed.
-
-@item dirspell
-If set, Bash
-attempts spelling correction on directory names during word completion 
-if the directory name initially supplied does not exist.
 
 @item dotglob
 If set, Bash includes filenames beginning with a @samp{.} in
@@ -6433,13 +6002,6 @@ This option is enabled by default.
 If set, patterns which fail to match filenames during filename expansion
 result in an expansion error.
 
-@item force_fignore
-If set, the suffixes specified by the @env{FIGNORE} shell variable
-cause words to be ignored when performing word completion even if
-the ignored words are the only possible completions.
-@xref{Bash Variables}, for a description of @env{FIGNORE}.
-This option is enabled by default.
-
 @item globasciiranges
 If set, range expressions used in pattern matching bracket expressions
 (@pxref{Pattern Matching})
@@ -6465,28 +6027,6 @@ subdirectories match.
 If set, shell error messages are written in the standard @sc{gnu} error
 message format.
 
-@item histappend
-If set, the history list is appended to the file named by the value
-of the @env{HISTFILE}
-variable when the shell exits, rather than overwriting the file.
-
-@item histreedit
-If set, and Readline is being used,
-the user is given the opportunity to re-edit a failed history substitution.
-
-@item histverify
-If set, and Readline
-is being used, the results of history substitution are not immediately
-passed to the shell parser.
-Instead, the resulting line is loaded into the Readline editing buffer,
-allowing further modification.
-
-@item hostcomplete
-If set, and Readline is being used, Bash will attempt to perform
-hostname completion when a word containing a @samp{@@} is being
-completed (@pxref{Commands For Completion}).
-This option is enabled by default.
-
 @item huponexit
 If set, Bash will send @code{SIGHUP} to all jobs when an interactive
 login shell exits (@pxref{Signals}).
@@ -6503,13 +6043,8 @@ line to be ignored, as in a non-interactive shell.
 This option is enabled by default.
 
 @item lastpipe
-If set, and job control is not active, the shell runs the last command of
+If set, the shell runs the last command of
 a pipeline not executed in the background in the current shell environment.
-
-@item lithist
-If enabled, and the @code{cmdhist}
-option is enabled, multi-line commands are saved to the history with
-embedded newlines rather than using semicolon separators where possible.
 
 @item localvar_inherit
 If set, local variables inherit the value and attributes of a variable of
@@ -6528,16 +6063,6 @@ The shell sets this option if it is started as a login shell
 (@pxref{Invoking Bash}).
 The value may not be changed.
 
-@item mailwarn
-If set, and a file that Bash is checking for mail has been
-accessed since the last time it was checked, Bash displays the message
-@code{"The mail in @var{mailfile} has been read"}.
-
-@item no_empty_cmd_completion
-If set, and Readline is being used, Bash does not search
-the @env{PATH}
-for possible completions when completion is attempted on an empty line.
-
 @item nocaseglob
 If set, Bash matches filenames in a case-insensitive fashion when
 performing filename expansion.
@@ -6545,15 +6070,13 @@ performing filename expansion.
 @item nocasematch
 If set, Bash matches patterns in a case-insensitive fashion when
 performing matching while executing @code{case} or @code{[[}
-conditional commands (@pxref{Conditional Constructs},
-when performing pattern substitution word expansions,
-or when filtering possible completions as part of programmable completion.
+conditional commands (@pxref{Conditional Constructs}) and
+when performing pattern substitution word expansions.
 
 @item noexpand_translation
 If set, Bash
-encloses the translated results of $"@dots{}" quoting in single quotes
+encloses the results of $"@dots{}" quoting in single quotes
 instead of double quotes.
-If the string is not translated, this has no effect.
 
 @item nullglob
 If set, filename expansion patterns which match no files
@@ -6565,25 +6088,6 @@ If set, Bash
 expands occurrences of @samp{&} in the replacement string of pattern
 substitution to the text matched by the pattern, as described
 above (@pxref{Shell Parameter Expansion}).
-This option is enabled by default.
-
-@item progcomp
-If set, enable the programmable completion facilities
-(@pxref{Programmable Completion}).
-This option is enabled by default.
-
-@item progcomp_alias
-If set, and programmable completion is enabled, Bash treats a command
-name that doesn't have any completions as a possible alias and attempts
-alias expansion.
-If it has an alias, Bash attempts programmable
-completion using the command word resulting from the expanded alias.
-
-@item promptvars
-If set, prompt strings undergo
-parameter expansion, command substitution, arithmetic
-expansion, and quote removal after being expanded
-as described below (@pxref{Controlling the Prompt}).
 This option is enabled by default.
 
 @item restricted_shell
@@ -6685,21 +6189,6 @@ words as part of expansion and by the @code{read} builtin to split
 lines into words.
 @xref{Word Splitting}, for a description of word splitting.
 
-@item MAIL
-If the value is set to a filename or directory name
-and the @env{MAILPATH} variable
-is not set, Bash informs the user of the arrival of mail in
-the specified file or Maildir-format directory.
-
-@item MAILPATH
-A colon-separated list of filenames which the shell periodically checks
-for new mail.
-Each list entry can specify the message that is printed when new mail
-arrives in the mail file by separating the filename from the message with
-a @samp{?}.
-When used in the text of the message, @code{$_} expands to the name of
-the current mail file.
-
 @item OPTARG
 The value of the last option argument processed by the @code{getopts} builtin.
 
@@ -6738,10 +6227,6 @@ displayed.
 These variables are set or used by Bash, but other shells
 do not normally treat them specially.
 
-A few variables used by Bash are described in different chapters:
-variables for controlling the job control facilities
-(@pxref{Job Control Variables}).
-
 @vtable @code
 
 @item _
@@ -6755,7 +6240,6 @@ Subsequently, it expands to the last argument to the previous simple
 command executed in the foreground, after expansion. 
 It is also set to the full pathname used to invoke each command executed
 and placed in the environment exported to that command.
-When checking mail, $_ expands to the name of the mail file.
 
 @item BASH
 The full pathname used to execute the current instance of Bash.
@@ -6895,10 +6379,6 @@ referenced within another shell function).
 Use @code{LINENO} to obtain the current line number.
 Assignments to @env{BASH_LINENO} have no effect, and it may not be unset.
 
-@item BASH_LOADABLES_PATH
-A colon-separated list of directories in which the @code{enable}
-command looks for dynamically loadable builtins.
-
 @item BASH_MONOSECONDS
 Each time this variable is referenced, it expands to the value returned
 by the system's monotonic clock, if one is available.
@@ -6998,73 +6478,8 @@ and there is a maximum value (currently 8192) that this may not exceed.
 The minimum value is system-dependent.
 
 @item COLUMNS
-Used by the @code{select} command to determine the terminal width
-when printing selection lists.
-Automatically set if the @code{checkwinsize} option is enabled
-(@pxref{The Shopt Builtin}), or in an interactive shell upon receipt of a
-@code{SIGWINCH}.
-
-@item COMP_CWORD
-An index into @env{$@{COMP_WORDS@}} of the word containing the current
-cursor position.
-This variable is available only in shell functions invoked by the
-programmable completion facilities (@pxref{Programmable Completion}).
-
-@item COMP_KEY
-The key (or final key of a key sequence) used to invoke the current
-completion function.
-This variable is available only in shell functions and external
-commands invoked by the
-programmable completion facilities (@pxref{Programmable Completion}).
-
-@item COMP_LINE
-The current command line.
-This variable is available only in shell functions and external
-commands invoked by the
-programmable completion facilities (@pxref{Programmable Completion}).
-
-@item COMP_POINT
-The index of the current cursor position relative to the beginning of
-the current command.
-If the current cursor position is at the end of the current command,
-the value of this variable is equal to @code{$@{#COMP_LINE@}}.
-This variable is available only in shell functions and external
-commands invoked by the
-programmable completion facilities (@pxref{Programmable Completion}).
-
-@item COMP_TYPE
-Set to an integer value corresponding to the type of attempted completion
-that caused a completion function to be called:
-@key{TAB}, for normal completion,
-@samp{?}, for listing completions after successive tabs,
-@samp{!}, for listing alternatives on partial word completion,
-@samp{@@}, to list completions if the word is not unmodified,
-or
-@samp{%}, for menu completion.
-This variable is available only in shell functions and external
-commands invoked by the
-programmable completion facilities (@pxref{Programmable Completion}).
-
-@item COMP_WORDBREAKS
-The set of characters that the Readline library treats as word
-separators when performing word completion.
-If @env{COMP_WORDBREAKS}
-is unset, it loses its special properties,
-even if it is subsequently reset.
-
-@item COMP_WORDS
-An array variable consisting of the individual
-words in the current command line.
-The line is split into words as Readline would split it, using
-@code{COMP_WORDBREAKS} as described above.
-This variable is available only in shell functions invoked by the
-programmable completion facilities (@pxref{Programmable Completion}).
-
-@item COMPREPLY
-An array variable from which Bash reads the possible completions
-generated by a shell function invoked by the programmable completion
-facility (@pxref{Programmable Completion}).
-Each array element contains one possible completion.
+Used by the @code{select} command and @code{help} to determine the terminal
+width when printing lists; 80 if unset.
 
 @item COPROC
 An array variable created to hold the file descriptors
@@ -7081,11 +6496,6 @@ Assigning to this variable does not change the current directory.
 If @env{DIRSTACK}
 is unset, it loses its special properties, even if
 it is subsequently reset.
-
-@item EMACS
-If Bash finds this variable in the environment when the shell
-starts, and its value is @samp{t}, Bash assumes that the shell is
-running in an Emacs shell buffer and disables line editing.
 
 @item ENV
 Expanded and executed similarly to @code{BASH_ENV}
@@ -7121,7 +6531,7 @@ A colon-separated list of shell patterns (@pxref{Pattern Matching})
 defining the set of filenames to be ignored by command search using
 @code{PATH}.
 Files whose full pathnames match one of these patterns are not considered
-executable files for the purposes of completion and command execution
+executable files for the purposes of command execution
 via @code{PATH} lookup.
 This does not affect the behavior of the @code{[}, @code{test}, and @code{[[}
 commands.
@@ -7130,17 +6540,6 @@ Use this variable to ignore shared library files that have the executable
 bit set, but are not executable files.
 The pattern matching honors the setting of the @code{extglob} shell 
 option.
-
-@item FCEDIT
-The editor used as a default by the @code{fc} builtin command.
-
-@item FIGNORE
-A colon-separated list of suffixes to ignore when performing
-filename completion.
-A filename whose suffix matches one of the entries in 
-@env{FIGNORE}
-is excluded from the list of matched filenames.  A sample
-value is @samp{.o:~}
 
 @item FUNCNAME
 An array variable containing the names of all shell functions
@@ -7237,153 +6636,6 @@ If @env{GROUPS}
 is unset, it loses its special properties, even if it is
 subsequently reset.
 
-@item histchars
-The two or three characters which control history expansion,
-quick substitution, and tokenization
-(@pxref{History Interaction}).
-The first character is the @dfn{history expansion} character,
-the character which begins a history expansion, normally
-@samp{!}.
-The second character is the
-@dfn{quick substitution}
-character, normally
-@samp{^}.
-When it appears as the first character on the line,
-history substitution repeats the previous command,
-replacing one string with another.
-The optional third character is the
-@dfn{history comment}
-character, normally @samp{#},
-which indicates
-that the remainder of the line is a comment
-when it appears as the first character of a word.
-The history comment character disables history substitution
-for the remaining words on the line.
-It does not necessarily cause the shell parser to treat the rest of the
-line as a comment.
-
-@item HISTCMD
-The history number, or index in the history list, of the current
-command.
-Assignments to @env{HISTCMD}
-have no effect.
-If @env{HISTCMD}
-is unset, it loses its special properties,
-even if it is subsequently reset.
-
-@item HISTCONTROL
-A colon-separated list of values controlling how commands are saved on
-the history list.
-If the list of values includes @samp{ignorespace}, lines which begin
-with a space character are not saved in the history list.
-A value of @samp{ignoredups} causes lines which match the previous
-history entry not to be saved.
-A value of @samp{ignoreboth} is shorthand for
-@samp{ignorespace} and @samp{ignoredups}.
-A value of @samp{erasedups} causes all previous lines matching the
-current line to be removed from the history list before that line
-is saved.
-Any value not in the above list is ignored.
-If @env{HISTCONTROL} is unset, or does not include a valid value,
-Bash saves all lines read by the shell parser on the history list, 
-subject to the value of @env{HISTIGNORE}.
-If the first line of a multi-line compound command was saved,
-the second and subsequent lines are not tested,
-and are added to the history regardless of the value of
-@env{HISTCONTROL}.
-If the first line was not saved, the second and subsequent lines of
-the command are not saved either.
-
-@item HISTFILE
-The name of the file to which the command history is saved.
-Bash assigns a default value of @file{~/.bash_history}.
-If @env{HISTFILE} is unset or null,
-the shell does not save the command history when it exits.
-
-@item HISTFILESIZE
-The maximum number of lines contained in the history file.
-When this variable is assigned a value, the history file is truncated,
-if necessary, to contain no more than
-the number of history entries
-that total no more than that number of lines
-by removing the oldest entries.
-If the history list contains multi-line entries,
-the history file may contain more lines than this maximum
-to avoid leaving partial history entries.
-The history file is also truncated to this size after
-writing it when a shell exits or by the @code{history} builtin.
-If the value is 0, the history file is truncated to zero size.
-Non-numeric values and numeric values less than zero inhibit truncation.
-The shell sets the default value to the value of @env{HISTSIZE}
-after reading any startup files.
-
-@item HISTIGNORE
-A colon-separated list of patterns used to decide which command
-lines should be saved on the history list.
-If a command line matches one of the patterns in the value of
-@code{HISTIGNORE},
-it is not saved on the history list.
-Each pattern is anchored at the
-beginning of the line and must match the complete line
-(Bash does not implicitly append a
-@samp{*}).
-Each pattern is tested against the line
-after the checks specified by
-@env{HISTCONTROL}
-are applied.
-In addition to the normal shell pattern matching characters,
-@samp{&}
-matches the previous history line.
-A backslash escapes the
-@samp{&};
-the backslash is removed before attempting a match.
-If the first line of a multi-line compound command was saved,
-the second and subsequent lines are not tested,
-and are added to the history regardless of the value of
-@env{HISTIGNORE}.
-If the first line was not saved, the second and subsequent lines of
-the command are not saved either.
-The pattern matching honors the setting of the @code{extglob} shell
-option.
-
-@env{HISTIGNORE} subsumes some of the function of @env{HISTCONTROL}.
-A pattern of @samp{&} is identical to @code{ignoredups}, and a
-pattern of @samp{[ ]*} is identical to @code{ignorespace}. 
-Combining these two patterns, separating them with a colon,
-provides the functionality of @code{ignoreboth}. 
-
-@item HISTSIZE
-The maximum number of commands to remember on the history list.
-If the value is 0, commands are not saved in the history list.
-Numeric values less than zero result in every command being saved
-on the history list (there is no limit).
-The shell sets the default value to 500 after reading any startup files.
-
-@item HISTTIMEFORMAT
-If this variable is set and not null, its value is used as a format string
-for @code{strftime}(3) to print the time stamp associated with each history
-entry displayed by the @code{history} builtin.
-If this variable is set, the shell writes time stamps to the history file so
-they may be preserved across shell sessions.
-This uses the history comment character to distinguish timestamps from
-other history lines.
-
-@item HOSTFILE
-Contains the name of a file in the same format as @file{/etc/hosts} that
-should be read when the shell needs to complete a hostname.
-The list of possible hostname completions may be changed while the shell
-is running;
-the next time hostname completion is attempted after the
-value is changed, Bash adds the contents of the new file to the
-existing list.
-If @env{HOSTFILE}
-is set, but has no value, or does not name a readable file,
-Bash attempts to read 
-@file{/etc/hosts}
-to obtain the list of possible hostname completions.
-When @env{HOSTFILE} is unset,
-Bash clears the hostname list.
-
 @item HOSTNAME
 The name of the current host.
 
@@ -7401,15 +6653,6 @@ or the value is null, then the default is 10.
 If the variable is unset, then @code{EOF} signifies the end of 
 input to the shell.
 This is only in effect for interactive shells.
-
-@item INPUTRC
-The name of the Readline initialization file, overriding the default
-of @file{~/.inputrc}.
-
-@item INSIDE_EMACS
-If Bash finds this variable in the environment when the shell
-starts, it assumes that the shell is running in an Emacs shell buffer
-and may disable line editing depending on the value of @env{TERM}.
 
 @item LANG  
 Used to determine the locale category for any category not specifically
@@ -7432,8 +6675,7 @@ behavior of character classes within filename expansion and pattern
 matching (@pxref{Filename Expansion}).
 
 @item LC_MESSAGES
-This variable determines the locale used to translate double-quoted
-strings preceded by a @samp{$} (@pxref{Locale Translation}).
+This variable determines the locale category used for messages.
 
 @item LC_NUMERIC
 This variable determines the locale category used for number formatting.
@@ -7454,21 +6696,10 @@ subsequently reset.
 @item LINES
 Used by the @code{select} command to determine the column length
 for printing selection lists.
-Automatically set if the @code{checkwinsize} option is enabled
-(@pxref{The Shopt Builtin}), or in an interactive shell upon receipt of a
-@code{SIGWINCH}.
 
 @item MACHTYPE
 A string that fully describes the system type on which Bash
 is executing, in the standard @sc{gnu} @var{cpu-company-system} format.
-
-@item MAILCHECK
-How often (in seconds) that the shell should check for mail in the
-files specified in the @env{MAILPATH} or @env{MAIL} variables.
-The default is 60 seconds.  When it is time to check
-for mail, the shell does so before displaying the primary prompt.
-If this variable is unset, or set to a value that is not a number
-greater than or equal to zero, the shell disables mail checking.
 
 @item MAPFILE
 An array variable created to hold the text read by the
@@ -7524,24 +6755,6 @@ not already set.
 The process @sc{id} of the shell's parent process.
 This variable is readonly.
 
-@item PROMPT_COMMAND
-If this variable is set, and is an array,
-the value of each set element is interpreted as a command to execute
-before printing the primary prompt (@env{$PS1}).
-If this is set but not an array variable,
-its value is used as a command to execute instead.
-
-@item PROMPT_DIRTRIM
-If set to a number greater than zero, the value is used as the number of
-trailing directory components to retain when expanding the @code{\w} and
-@code{\W} prompt string escapes (@pxref{Controlling the Prompt}).
-Characters removed are replaced with an ellipsis.
-
-@item PS0
-The value of this parameter is expanded like @env{PS1}
-and displayed by interactive shells after reading a command
-and before the command is executed.
-
 @item PS3
 The value of this variable is used as the prompt for the
 @code{select} command.  If this variable is not set, the
@@ -7569,29 +6782,6 @@ produces the same sequence of values.
 If @env{RANDOM}
 is unset, it loses its special properties, even if it is
 subsequently reset.
-
-@item READLINE_ARGUMENT
-Any numeric argument given to a Readline
-command that was defined using
-@samp{bind -x} (@pxref{Bash Builtins}
-when it was invoked.
-
-@item READLINE_LINE
-The contents of the Readline
-line buffer, for use with
-@samp{bind -x} (@pxref{Bash Builtins}).
-
-@item READLINE_MARK
-The position of the @dfn{mark} (saved insertion point) in the Readline
-line buffer, for use
-with @samp{bind -x} (@pxref{Bash Builtins}).
-The characters between the insertion point and the mark are often
-called the @dfn{region}.
-
-@item READLINE_POINT
-The position of the insertion point in the Readline
-line buffer, for use with
-@samp{bind -x} (@pxref{Bash Builtins}).
 
 @item REPLY
 The default variable for the @code{read} builtin;
@@ -7784,8 +6974,7 @@ in an interactive shell.
 Equivalent to @option{-l}.
 
 @item --noediting
-Do not use the @sc{gnu} Readline library (@pxref{Command Line Editing})
-to read  command lines when the shell is interactive.
+Accepted for compatibility; there is no command line editing.
 
 @item --noprofile
 Don't load the system-wide startup file @file{/etc/profile}
@@ -8130,39 +7319,15 @@ several ways.
 Bash reads and executes startup files as described in @ref{Bash Startup Files}.
 
 @item
-Job Control (@pxref{Job Control}) is enabled by default.
-When job control is in effect, Bash ignores the keyboard-generated
-job control signals @code{SIGTTIN}, @code{SIGTTOU}, and @code{SIGTSTP}.
-
-@item
-Bash executes the values of the set elements of the @env{PROMPT_COMMAND}
-array variable as commands before printing the primary prompt, @env{$PS1}
-(@pxref{Bash Variables}).
-
-@item
 Bash expands and displays @env{PS1} before reading the first line
 of a command, and expands and displays @env{PS2} before reading the
-second and subsequent lines of a multi-line command.
-Bash expands and displays @env{PS0} after it reads a command but before
-executing it.
-See @ref{Controlling the Prompt}, for a complete list of prompt
-string escape sequences.
-
-@item
-Bash uses Readline (@pxref{Command Line Editing}) to read commands from
-the user's terminal.
+second and subsequent lines of a multi-line command
+(@pxref{Controlling the Prompt}).
 
 @item
 Bash inspects the value of the @code{ignoreeof} option to @code{set -o}
 instead of exiting immediately when it receives an @code{EOF} on its
 standard input when reading a command (@pxref{The Set Builtin}).
-
-@item
-Bash enables Command history (@pxref{Bash History Facilities})
-and history expansion (@pxref{History Interaction})
-by default.
-When a shell with history enabled exits,
-Bash saves the command history to the file named by @env{$HISTFILE}.
 
 @item
 Alias expansion (@pxref{Aliases}) is performed by default.
@@ -8183,11 +7348,6 @@ if the @code{huponexit} shell option has been enabled (@pxref{Signals}).
 @item
 The @option{-n} option has no effect, whether at invocation or when
 using @samp{set -n} (@pxref{The Set Builtin}).
-
-@item
-Bash will check for mail periodically, depending on the values of the
-@env{MAIL}, @env{MAILPATH}, and @env{MAILCHECK} shell variables
-(@pxref{Bash Variables}).
 
 @item
 The shell will not exit on
@@ -8960,89 +8120,13 @@ Bash runs @code{dirs} to show the final contents of the directory stack.
 @section Controlling the Prompt
 @cindex prompting
 
-In addition, the following table describes the special characters which
-can appear in the prompt variables @env{PS0}, @env{PS1}, @env{PS2}, and
-@env{PS4}:
-
-@table @code
-@item \a
-A bell character.
-@item \d
-The date, in "Weekday Month Date" format (e.g., "Tue May 26").
-@item \D@{@var{format}@}
-The @var{format} is passed to @code{strftime}(3) and the result is inserted
-into the prompt string; an empty @var{format} results in a locale-specific
-time representation.
-The braces are required.
-@item \e
-An escape character.
-@item \h
-The hostname, up to the first @samp{.}.
-@item \H
-The hostname.
-@item \j
-The number of jobs currently managed by the shell.
-@item \l
-The basename of the shell's terminal device name (e.g., "ttys0").
-@item \n
-A newline.
-@item \r
-A carriage return.
-@item \s
-The name of the shell: the basename of @code{$0} (the portion
-following the final slash).
-@item \t
-The time, in 24-hour HH:MM:SS format.
-@item \T
-The time, in 12-hour HH:MM:SS format.
-@item \@@
-The time, in 12-hour am/pm format.
-@item \A
-The time, in 24-hour HH:MM format.
-@item \u
-The username of the current user.
-@item \v
-The Bash version (e.g., 2.00).
-@item \V
-The Bash release, version + patchlevel (e.g., 2.00.0).
-@item \w
-The value of the @code{PWD} shell variable (@env{$PWD}),
-with @env{$HOME} abbreviated with a tilde
-(uses the @env{$PROMPT_DIRTRIM} variable).
-@item \W
-The basename of @env{$PWD}, with @env{$HOME} abbreviated with a tilde.
-@item \!
-The history number of this command.
-@item \#
-The command number of this command.
-@item \$
-If the effective uid is 0, @code{#}, otherwise @code{$}.
-@item \@var{nnn}
-The character whose ASCII code is the octal value @var{nnn}.
-@item \\
-A backslash.
-@item \[
-Begin a sequence of non-printing characters.
-Thiss could be used to
-embed a terminal control sequence into the prompt.
-@item \]
-End a sequence of non-printing characters.
-@end table
-
-The command number and the history number are usually different:
-the history number of a command is its position in the history
-list, which may include commands restored from the history file
-(@pxref{Bash History Facilities}), while the command number is
-the position in the sequence of commands executed during the current
-shell session.
-
-After the string is decoded, it is expanded via
+Bash displays @env{PS1} when it is ready to read a command and @env{PS2}
+when it needs more input to complete a command, and displays @env{PS4}
+before tracing each command when the @option{-x} option is enabled.
+Before a prompt string is displayed, it is expanded via
 parameter expansion, command substitution, arithmetic
-expansion, and quote removal, subject to the value of the
-@code{promptvars} shell option (@pxref{The Shopt Builtin}).
-This can have unwanted side effects if escaped portions of the string
-appear within command substitution or contain characters special to
-word expansion.
+expansion, and quote removal.
+Backslash escapes in prompt strings are not decoded.
 
 @node The Restricted Shell
 @section The Restricted Shell
@@ -9063,7 +8147,6 @@ with the exception that the following are disallowed or not performed:
 Changing directories with the @code{cd} builtin.
 @item
 Setting or unsetting the values of the @env{SHELL}, @env{PATH},
-@env{HISTFILE},
 @env{ENV}, or @env{BASH_ENV} variables.
 @item
 Specifying command names containing slashes.
@@ -9073,9 +8156,6 @@ builtin command.
 @item
 Using the @option{-p} option to the @code{.} builtin command
 to specify a search path.
-@item
-Specifying a filename containing a slash as an argument to the @code{history}
-builtin command.
 @item
 Specifying a filename containing a slash as an argument to the @option{-p}
 option to the @code{hash} builtin command.
@@ -9302,13 +8382,8 @@ command hash table, even if it returns it as a (last-ditch) result
 from a @env{$PATH} search.
 
 @item
-The message printed by the job control code and builtins when a job
+The message printed by the builtins when a job
 exits with a non-zero status is `Done(status)'.
-
-@item
-The message printed by the job control code and builtins when a job
-is stopped is `Stopped(@var{signame})', where @var{signame} is, for
-example, @code{SIGTSTP}.
 
 @item
 If the shell is interactive, Bash does not perform job notifications
@@ -9336,19 +8411,8 @@ the @samp{v} command is run, instead of checking @code{$VISUAL} and
 @code{$EDITOR}.
 
 @item
-Prompt expansion enables the
-@sc{posix} @env{PS1} and @env{PS2} expansions of @samp{!} to
-the history number and @samp{!!} to @samp{!},
-and Bash performs parameter expansion on the values of @env{PS1} and
-@env{PS2} regardless of the setting of the @code{promptvars} option.
-
-@item
-The default history file is @file{~/.sh_history} (this is the
-default value the shell assigns to @env{$HISTFILE}).
-
-@item
-The @samp{!} character does not introduce history expansion within a
-double-quoted string, even if the @code{histexpand} option is enabled.
+Bash performs parameter expansion on the values of @env{PS1} and
+@env{PS2}.
 
 @item
 When printing shell function definitions (e.g., by @code{type}), Bash does
@@ -9445,11 +8509,6 @@ display them with a leading @samp{alias } unless the @option{-p} option
 is supplied.
 
 @item
-The @code{bg} builtin uses the required format to describe each job placed
-in the background, which does not include an indication of whether the job
-is the current or previous job.
-
-@item
 When the @code{cd} builtin is invoked in logical mode, and the pathname
 constructed from @code{$PWD} and the directory name supplied as an argument
 does not refer to an existing directory, @code{cd} will fail instead of
@@ -9470,16 +8529,6 @@ interpret any arguments to @code{echo} as options.
 @item
 The @code{export} and @code{readonly} builtin commands display their
 output in the format required by @sc{posix}.
-
-@item
-When listing the history, the @code{fc} builtin does not include an
-indication of whether or not a history entry has been modified.
-
-@item
-The default editor used by @code{fc} is @code{ed}.
-
-@item
-@code{fc} treats extra arguments as an error instead of ignoring them.
 
 @item
 If there are too many arguments supplied to @code{fc -s}, @code{fc} prints
@@ -9604,12 +8653,6 @@ split a valid multibyte character even if one of the bytes composing that
 character appears in @env{IFS}.
 This is @sc{posix} interpretation 1560, further modified by issue 1924.
 
-@item
-The @code{fc} builtin checks @code{$EDITOR} as a program to edit history
-entries if @code{FCEDIT} is unset, rather than defaulting directly to
-@code{ed}.
-@code{fc} uses @code{ed} if @code{EDITOR} is unset.
-
 @ignore
 @item
 A non-interactive shell does not exit if a variable assignment preceding
@@ -9623,9 +8666,8 @@ the @code{echo} builtin to be fully conformant.
 
 @end enumerate
 
-Bash can be configured to be @sc{posix}-conformant by default, by specifying
-the @option{--enable-strict-posix-default} to @code{configure} when building
-(@pxref{Optional Features}).
+Bash can be configured to be @sc{posix}-conformant by default, with the
+CMake option @option{-DBASH_STRICT_POSIX_DEFAULT=ON} (@pxref{Installing Bash}).
 
 @node Shell Compatibility Mode
 @section Shell Compatibility Mode
@@ -9839,12 +8881,6 @@ enabled by the time the command is executed.
 The @code{test} builtin uses its historical algorithm to parse parenthesized
 subexpressions when given five or more arguments.
 @item
-If the @option{-p} or @option{-P} option is supplied to the @code{bind} builtin,
-@code{bind} treats any arguments remaining after option processing
-as bindable command names, and
-displays any key sequences bound to those commands, instead of treating
-the arguments as key sequences to bind.
-@item
 Interactive shells will notify the user of completed jobs while sourcing a
 script.
 Newer versions defer notification until script execution completes.
@@ -9858,129 +8894,38 @@ default.
 
 @end table
 
-@node Job Control
-@chapter Job Control
-
-This chapter discusses what job control is, how it works, and how
-Bash allows you to access its facilities.
+@node Jobs
+@chapter Jobs
+@cindex job
 
 @menu
-* Job Control Basics::		How job control works.
-* Job Control Builtins::	Bash builtin commands used to interact
-				with job control.
-* Job Control Variables::	Variables Bash uses to customize job
-				control.
+* Job Builtins::	Builtin commands that work with jobs.
 @end menu
 
-@node Job Control Basics
-@section Job Control Basics
-@cindex job control
-@cindex foreground
-@cindex background
-@cindex suspending jobs
+Every pipeline the shell starts is a @dfn{job}, with a small integer job
+number; @code{jobs} lists them.
+Jobs run in the shell's process group: Bash has no job control, no
+command line editing and no command history.
 
-Job control
-refers to the ability to selectively stop (suspend)
-the execution of processes and continue (resume)
-their execution at a later point.
-A user typically employs
-this facility via an interactive interface supplied jointly
-by the operating system kernel's terminal driver and Bash.
-
-The shell associates a @var{job} with each pipeline.
-It keeps a
-table of currently executing jobs, which the
-@code{jobs} command will display.
-Each job has a @dfn{job number}, which @code{jobs} displays between brackets.
-Job numbers start at 1.
-When Bash starts a job asynchronously, it prints a line that looks
-like:
-@example
-[1] 25647
-@end example
-@noindent
-indicating that this job is job number 1 and that the process @sc{id}
-of the last process in the pipeline associated with this job is
-25647.
-All of the processes in a single pipeline are members of
-the same job.
-Bash uses the @var{job} abstraction as the basis for job control. 
-
-To facilitate the implementation of the user interface to job control,
-each process has a @dfn{process group @sc{id}}, and
-the operating system maintains the notion of a current terminal
-process group @sc{id}.
-This terminal process group @sc{id} is associated with the
-@dfn{controlling terminal}.
-
-Processes that have the same process group ID are said to be part of
-the same @dfn{process group}.
-Members of the foreground process group (processes whose
-process group @sc{id} is equal to the current terminal process group
-@sc{id}) receive keyboard-generated signals such as @code{SIGINT}. 
-Processes in the foreground process group are said to be
-foreground processes.
-Background processes
-are those whose process group @sc{id} differs from the
-controlling terminal's;
-such processes are immune to keyboard-generated signals.
-Only foreground processes are allowed to read from or,
-if the user so specifies with
-@code{stty tostop},
-write to the controlling terminal.
-The system sends a
-@code{SIGTTIN} (@code{SIGTTOU})
-signal to background processes which attempt to
-read from (write to when @code{tostop} is in effect)
-the terminal,
-which, unless caught, suspends the process. 
-
-If the operating system on which Bash is running supports
-job control, Bash contains facilities to use it.
-Typing the
-@dfn{suspend} character (typically @samp{^Z}, Control-Z) while a
-process is running stops that process
-and returns control to Bash.
-Typing the @dfn{delayed suspend} character
-(typically @samp{^Y}, Control-Y) causes the process to stop
-when it attempts to read input from the terminal,
-and returns control to Bash.
-The user then manipulates the state of
-this job, using
-the @code{bg} command to continue it in the background,
-the @code{fg} command to continue it in the foreground, or
-the @code{kill} command to kill it.
-The suspend character
-takes effect immediately, and has the additional side effect of
-discarding any pending output and typeahead.
-If you want to force a background process to stop, or stop a process
-that's not associated with your terminal session,
-send it the @code{SIGSTOP} signal using @code{kill}.
-
+@cindex jobspec
 There are a number of ways to refer to a job in the shell.
 The @samp{%} character introduces a @dfn{job specification} (jobspec).
 
 Job number @code{n} may be referred to as @samp{%n}.
-A job may also be referred to
-using a prefix of the name used to start it,
-or using a substring that appears in its command line.
-For example, @samp{%ce} refers
-to a job whose command name begins with @samp{ce}.
-Using @samp{%?ce}, on the
-other hand, refers to any job containing the string @samp{ce} in
-its command line.
-If the prefix or substring matches more than one job,
-Bash reports an error.
+A job may also be referred to using a prefix of the name used to
+start it, or using a substring that appears in its command line.
+For example, @samp{%ce} refers to a job whose command name begins
+with @samp{ce}.
+Using @samp{%?ce}, on the other hand, refers to any job containing
+the string @samp{ce} in its command line.
+If the prefix or substring matches more than one job, Bash reports an error.
 
-The symbols @samp{%%} and  @samp{%+} refer to the shell's notion of the
+The symbols @samp{%%} and @samp{%+} refer to the shell's notion of the
 @dfn{current job}.
 A single @samp{%} (with no accompanying job specification) also refers
 to the current job.
 @samp{%-} refers to the @dfn{previous job}.
-When a job starts in the background,
-a job stops while in the foreground,
-or a job is resumed in the background,
-it becomes the current job.
+When a job starts in the background, it becomes the current job.
 The job that was the current job becomes the previous job.
 When the current job terminates, the previous job becomes the
 current job.
@@ -9988,83 +8933,12 @@ If there is only a single job, @samp{%+} and @samp{%-} can both be used
 to refer to that job.
 In output pertaining to jobs (e.g., the output of the @code{jobs}
 command), the current job is always marked with a @samp{+}, and the
-previous job with a @samp{-}. 
+previous job with a @samp{-}.
 
-Simply naming a job can be used to bring it into the foreground:
-@samp{%1} is a synonym for @samp{fg %1}, bringing job 1 from the
-background into the foreground.
-Similarly, @samp{%1 &} resumes
-job 1 in the background, equivalent to @samp{bg %1}.
-
-The shell learns immediately whenever a job changes state. 
-Normally, Bash waits until it is about to print a prompt before
-notifying the user about
-changes in a job's status so as to not interrupt
-any other output,
-though it will notify of changes in a job's status after a
-foreground command in
-a list completes, before executing the next command in the list.
-If the @option{-b} option to the @code{set} builtin is enabled,
-Bash reports status changes immediately (@pxref{The Set Builtin}).
-Bash executes any trap on @code{SIGCHLD}
-for each child process that terminates.
-
-When a job terminates and Bash notifies the user about it,
-Bash removes the job from the jobs table.
-It will not appear in @code{jobs} output, but @code{wait} will
-report its exit status, as long as it's supplied the process ID
-associated with the job as an argument.
-When the table is empty, job numbers start over at 1.
-
-If a user attempts to exit
-Bash while jobs are stopped, (or running, if
-the @code{checkjobs} option is enabled -- see @ref{The Shopt Builtin}), the
-shell prints a warning message, and if the @code{checkjobs} option is
-enabled, lists the jobs and their statuses.
-The @code{jobs} command may then be used to inspect their status.
-If the user immediately attempts to exit again,
-without an intervening command,
-Bash does not print another warning, and
-terminates any stopped jobs.
-
-When the shell is waiting for a job or process using the @code{wait}
-builtin, and job control is enabled, @code{wait} will return when the
-job changes state.
-The @option{-f} option causes @code{wait} to wait
-until the job or process terminates before returning.
-
-@node Job Control Builtins
-@section Job Control Builtins
+@node Job Builtins
+@section Job Builtins
 
 @table @code
-
-@item bg
-@btindex bg
-@example
-bg [@var{jobspec} @dots{}]
-@end example
-
-Resume each suspended job @var{jobspec} in the background, as if it
-had been started with @samp{&}.
-If @var{jobspec} is not supplied, the shell uses its
-notion of the current job.
-@code{bg} returns  zero unless it is run when job control is not
-enabled, or, when run with job control enabled, any
-@var{jobspec} was not found or specifies a job
-that was started without job control.
-
-@item fg
-@btindex fg
-@example
-fg [@var{jobspec}]
-@end example
-
-Resume the job @var{jobspec} in the foreground and make it the current job.
-If @var{jobspec} is not supplied, @code{fg} resumes the current job.
-The return status is that of the command placed into the foreground,
-or non-zero if run when job control is disabled or, when run with
-job control enabled, @var{jobspec} does not specify a valid job or
-@var{jobspec} specifies a job that was started without job control.
 
 @item jobs
 @btindex jobs
@@ -10091,7 +8965,8 @@ List only the process @sc{id} of the job's process group leader.
 Display only running jobs.
 
 @item -s
-Display only stopped jobs.
+Display only stopped jobs (there are none: the shell is not notified when a
+job stops).
 @end table
 
 If @var{jobspec} is supplied,
@@ -10174,9 +9049,8 @@ which cannot be readonly,
 will be unset initially, before any assignment.
 This is useful only when used with the @option{-n} option.
 
-Supplying the @option{-f} option, when job control is enabled,
-forces @code{wait} to wait for each @var{id} to terminate before
-returning its status, instead of returning when it changes status.
+The @option{-f} option is accepted for compatibility: @code{wait} always
+waits for each @var{id} to terminate.
 
 If none of the @var{id}s specify one of the shell's an active child
 processes, the return status is 127.
@@ -10216,689 +9090,23 @@ and neither the @option{-a} nor the @option{-r} option is supplied,
 
 The return value is 0 unless an @var{id} does not specify a valid job.
 
-@item suspend
-@btindex suspend
-@example
-suspend [-f]
-@end example
-
-Suspend the execution of this shell until it receives a
-@code{SIGCONT} signal.
-A login shell, or a shell without job control enabled,
-cannot be suspended; the @option{-f}
-option will override this and force the suspension.
-The return status is 0 unless the shell is a login shell
-or job control is not enabled
-and
-@option{-f}
-is not supplied.
-
 @end table
-
-When job control is not active, the @code{kill} and @code{wait}
-builtins do not accept @var{jobspec} arguments.
-They must be supplied process @sc{id}s.
-
-@node Job Control Variables
-@section Job Control Variables
-
-@vtable @code
-
-@item auto_resume
-This variable controls how the shell interacts with the user and
-job control.
-If this variable exists then simple commands
-consisting of only a single word,
-without redirections, are treated as candidates for resumption
-of an existing job.
-There is no ambiguity allowed; if there is more than one job
-beginning with or containing the word, then
-this selects the most recently accessed job.
-The name of a stopped job, in this context, is the command line
-used to start it, as displayed by @code{jobs}.
-If this variable is set to the value @samp{exact},
-the word must match the name of a stopped job exactly;
-if set to @samp{substring},
-the word needs to match a substring of the name of a stopped job.
-The @samp{substring} value provides functionality
-analogous to the @samp{%?string} job @sc{id} (@pxref{Job Control Basics}).
-If set to any other value (e.g., @samp{prefix}),
-the word must be a prefix of a stopped job's name;
-this provides functionality analogous to the @samp{%string} job @sc{id}.
-
-@end vtable
-
-@set readline-appendix
-@set history-appendix
-@cindex Readline, how to use
-@include rluser.texi
-@cindex History, how to use
-@include hsuser.texi
-@clear readline-appendix
-@clear history-appendix
 
 @node Installing Bash
 @chapter Installing Bash
 
-This chapter provides basic instructions for installing Bash on
-the various supported platforms.
-The distribution supports the
-@sc{gnu} operating systems, nearly every version of Unix, and several
-non-Unix systems such as BeOS and Interix.
-Other independent ports exist for Windows platforms.
-
-@menu
-* Basic Installation::	Installation instructions.
-* Compilers and Options::	How to set special options for various
-				systems.
-* Compiling For Multiple Architectures::	How to compile Bash for more
-						than one kind of system from
-						the same source tree.
-* Installation Names::	How to set the various paths used by the installation.
-* Specifying the System Type::	How to configure Bash for a particular system.
-* Sharing Defaults::	How to share default configuration values among GNU
-			programs.
-* Operation Controls::	Options recognized by the configuration program.
-* Optional Features::	How to enable and disable optional features when
-			building Bash.
-@end menu
-
-@node Basic Installation
-@section Basic Installation
-@cindex installation
-@cindex configuration
-@cindex Bash installation
-@cindex Bash configuration
-
-These are installation instructions for Bash.
-
-The simplest way to compile Bash is:
-
-@enumerate
-@item
-@code{cd} to the directory containing the source code and type
-@samp{./configure} to configure Bash for your system.
-If you're using @code{csh} on an old version of System V, you might
-need to type @samp{sh ./configure} instead to prevent @code{csh}
-from trying to execute @code{configure} itself.
-
-Running @code{configure} takes some time.
-While running, it prints messages telling which features it is
-checking for.
-
-@item
-Type @samp{make} to compile Bash and build the @code{bashbug} bug
-reporting script.
-
-@item
-Optionally, type @samp{make tests} to run the Bash test suite.
-
-@item
-Type @samp{make install} to install @code{bash} and @code{bashbug}.
-This will also install the manual pages and Info file, message translation
-files, some supplemental documentation, a number of example loadable
-builtin commands, and a set of header files for developing loadable
-builtins.
-You may need additional privileges to install @code{bash} to your
-desired destination, which may require @samp{sudo make install}.
-More information about controlling the locations where @code{bash} and
-other files are installed is below (@pxref{Installation Names}).
-
-@end enumerate
-
-The @code{configure} shell script attempts to guess correct
-values for various system-dependent variables used during compilation.
-It uses those values to create a @file{Makefile} in
-each directory of the package (the top directory, the
-@file{builtins}, @file{doc}, @file{po}, and @file{support} directories,
-each directory under @file{lib}, and several others).
-It also creates a
-@file{config.h} file containing system-dependent definitions. 
-Finally, it creates a shell script named @code{config.status} that you
-can run in the future to recreate the current configuration, a
-file @file{config.cache} that saves the results of its tests to
-speed up reconfiguring, and a file @file{config.log} containing
-compiler output (useful mainly for debugging @code{configure}). 
-If at some point
-@file{config.cache} contains results you don't want to keep, you
-may remove or edit it. 
-
-To find out more about the options and arguments that the
-@code{configure} script understands, type 
+Bash builds with CMake (version 3.25 or later) and a C compiler:
 
 @example
-bash-4.2$ ./configure --help
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build -V
+cmake --install build
 @end example
 
-@noindent
-at the Bash prompt in your Bash source directory.
-
-If you want to build Bash in a directory separate from the source
-directory -- to build for multiple architectures, for example --
-just use the full path to the configure script.
-The following commands
-will build Bash in a directory under @file{/usr/local/build} from
-the source code in @file{/usr/local/src/bash-4.4}:
-
-@example
-mkdir /usr/local/build/bash-4.4
-cd /usr/local/build/bash-4.4
-bash /usr/local/src/bash-4.4/configure
-make
-@end example
-
-See @ref{Compiling For Multiple Architectures} for more information
-about building in a directory separate from the source.
-
-If you need to do unusual things to compile Bash, please
-try to figure out how @code{configure} could check whether or not
-to do them, and mail diffs or instructions to
-@email{bash-maintainers@@gnu.org} so they can be
-considered for the next release.
-
-The file @file{configure.ac} is used to create @code{configure}
-by a program called Autoconf.
-You only need @file{configure.ac} if you want to change it or regenerate
-@code{configure} using a newer version of Autoconf.
-If you do this, make sure you are using Autoconf version 2.69 or
-newer.
-
-You can remove the program binaries and object files from the
-source code directory by typing @samp{make clean}.
-To also remove the
-files that @code{configure} created (so you can compile Bash for
-a different kind of computer), type @samp{make distclean}.
-
-@node Compilers and Options
-@section Compilers and Options
-
-Some systems require unusual options for compilation or linking
-that the @code{configure} script does not know about.
-You can give @code{configure} initial values for variables by setting
-them in the environment.
-Using a Bourne-compatible shell, you can do that on the command line
-like this:
-
-@example
-CC=c89 CFLAGS=-O2 LIBS=-lposix ./configure
-@end example
-
-On systems that have the @code{env} program, you can do it like this:
-
-@example
-env CPPFLAGS=-I/usr/local/include LDFLAGS=-s ./configure
-@end example
-
-The configuration process uses GCC to build Bash if it
-is available.
-
-@node Compiling For Multiple Architectures
-@section Compiling For Multiple Architectures
-
-You can compile Bash for more than one kind of computer at the
-same time, by placing the object files for each architecture in their
-own directory.
-To do this, you must use a version of @code{make} that
-supports the @code{VPATH} variable, such as GNU @code{make}.
-@code{cd} to the
-directory where you want the object files and executables to go and run
-the @code{configure} script from the source directory
-(@pxref{Basic Installation}).
-You may need to
-supply the @option{--srcdir=PATH} argument to tell @code{configure}
-where the source files are.
-@code{configure} automatically checks for the
-source code in the directory that @code{configure} is in and in @file{..}.
-
-If you have to use a @code{make} that does not support the @code{VPATH}
-variable, you can compile Bash for one architecture at a
-time in the source code directory.
-After you have installed
-Bash for one architecture, use @samp{make distclean} before
-reconfiguring for another architecture.
-
-Alternatively, if your system supports symbolic links, you can use the
-@file{support/mkclone} script to create a build tree which has
-symbolic links back to each file in the source directory.
-Here's an
-example that creates a build directory in the current directory from a
-source directory @file{/usr/gnu/src/bash-2.0}:
-
-@example
-bash /usr/gnu/src/bash-2.0/support/mkclone -s /usr/gnu/src/bash-2.0 .
-@end example
-
-@noindent
-The @code{mkclone} script requires Bash, so you must have already built
-Bash for at least one architecture before you can create build
-directories for other architectures.
-
-@node Installation Names
-@section Installation Names
-
-By default, @samp{make install} will install into
-@file{/usr/local/bin}, @file{/usr/local/man}, etc.;
-that is, the @dfn{installation prefix} defaults to @file{/usr/local}.
-You can specify an installation prefix other than @file{/usr/local} by
-giving @code{configure} the option @option{--prefix=@var{PATH}},
-or by specifying a value for the @env{prefix} @samp{make}
-variable when running @samp{make install}
-(e.g., @samp{make install prefix=@var{PATH}}).
-The @env{prefix} variable provides a default for @env{exec_prefix} and
-other variables used when installing Bash.
-
-You can specify separate installation prefixes for
-architecture-specific files and architecture-independent files. 
-If you give @code{configure} the option
-@option{--exec-prefix=@var{PATH}}, @samp{make install} will use
-@var{PATH} as the prefix for installing programs and libraries.
-Documentation and other data files will still use the regular prefix.
-
-If you would like to change the installation locations for a single run,
-you can specify these variables as arguments to @code{make}:
-@samp{make install exec_prefix=/} will install @code{bash} and
-@code{bashbug} into @file{/bin} instead of the default @file{/usr/local/bin}.
-
-If you want to see the files Bash will install and where it will install
-them without changing anything on your system, specify the variable
-@env{DESTDIR} as an argument to @code{make}.
-Its value should be the absolute directory path you'd like to use as the
-root of your sample installation tree.
-For example,
-
-@example
-mkdir /fs1/bash-install
-make install DESTDIR=/fs1/bash-install
-@end example
-
-@noindent
-will install @code{bash} into @file{/fs1/bash-install/usr/local/bin/bash},
-the documentation into directories within
-@file{/fs1/bash-install/usr/local/share}, the example loadable builtins into
-@file{/fs1/bash-install/usr/local/lib/bash}, and so on.
-You can use the usual @env{exec_prefix} and @env{prefix} variables to alter
-the directory paths beneath the value of @env{DESTDIR}.
-
-The GNU Makefile standards provide a more complete description of these
-variables and their effects.
-
-@node Specifying the System Type
-@section Specifying the System Type
-
-There may be some features @code{configure} can not figure out
-automatically, but needs to determine by the type of host Bash
-will run on.
-Usually @code{configure} can figure that
-out, but if it prints a message saying it can not guess the host
-type, give it the @option{--host=TYPE} option.
-@samp{TYPE} can
-either be a short name for the system type, such as @samp{sun4},
-or a canonical name with three fields: @samp{CPU-COMPANY-SYSTEM}
-(e.g., @samp{i386-unknown-freebsd4.2}).
-
-See the file @file{support/config.sub} for the possible
-values of each field. 
-
-@node Sharing Defaults
-@section Sharing Defaults
-
-If you want to set default values for @code{configure} scripts to
-share, you can create a site shell script called
-@code{config.site} that gives default values for variables like
-@code{CC}, @code{cache_file}, and @code{prefix}.
-@code{configure}
-looks for @file{PREFIX/share/config.site} if it exists, then
-@file{PREFIX/etc/config.site} if it exists.
-Or, you can set the
-@code{CONFIG_SITE} environment variable to the location of the site
-script.
-A warning: the Bash @code{configure} looks for a site script,
-but not all @code{configure} scripts do.
-
-@node Operation Controls
-@section Operation Controls
-
-@code{configure} recognizes the following options to control how it
-operates.
-
-@table @code
-
-@item --cache-file=@var{file}
-Use and save the results of the tests in
-@var{file} instead of @file{./config.cache}.
-Set @var{file} to @file{/dev/null} to disable caching,
-for debugging @code{configure}. 
-
-@item --help
-Print a summary of the options to @code{configure}, and exit.
-
-@item --quiet
-@itemx --silent
-@itemx -q
-Do not print messages saying which checks are being made.
-
-@item --srcdir=@var{dir}
-Look for the Bash source code in directory @var{dir}.
-Usually @code{configure} can determine that directory automatically.
-
-@item --version
-Print the version of Autoconf used to generate the @code{configure}
-script, and exit.
-@end table
-
-@code{configure} also accepts some other, not widely used, boilerplate
-options.
-@samp{configure --help} prints the complete list.
-
-@node Optional Features
-@section Optional Features
-
-The Bash @code{configure} has a number of @option{--enable-@var{feature}}
-options, where @var{feature} indicates an optional part of Bash.
-There are also several @option{--with-@var{package}} options,
-where @var{package} is something like @samp{bash-malloc} or @samp{afs}.
-To turn off the default use of a package, use
-@option{--without-@var{package}}.
-To configure Bash without a feature
-that is enabled by default, use @option{--disable-@var{feature}}.
-
-Here is a complete list of the @option{--enable-} and @option{--with-}
-options that the Bash @code{configure} recognizes. 
-
-@table @code
-@item --with-afs
-Define if you are using the Andrew File System from Transarc.
-
-@item --with-bash-malloc
-Use the Bash version of
-@code{malloc} in the directory @file{lib/malloc}.
-This is not the same
-@code{malloc} that appears in @sc{gnu} libc, but a custom version
-originally derived from the 4.2 @sc{bsd} @code{malloc}.
-This @code{malloc} is very fast, but wastes some space on each allocation,
-though it uses several techniques to minimize the waste.
-This option is enabled by default.
-The @file{NOTES} file contains a list of systems for
-which this should be turned off, and @code{configure} disables this
-option automatically for a number of systems.
-
-@item --with-curses
-Use the curses library instead of the termcap library.
-@code{configure} usually chooses this automatically, since most systems
-include the termcap functions in the curses library.
-
-@item --with-gnu-malloc
-A synonym for @code{--with-bash-malloc}.
-
-@item --with-installed-readline[=@var{PREFIX}]
-Define this to make Bash link with a locally-installed version of Readline
-rather than the version in @file{lib/readline}.
-This works only with Readline 5.0 and later versions.
-If @var{PREFIX} is @code{yes} or not
-supplied, @code{configure} uses the values of the make variables
-@code{includedir} and @code{libdir}, which are subdirectories of @code{prefix}
-by default, to find the installed version of Readline if it is not in
-the standard system include and library directories.
-If @var{PREFIX} is @code{no}, Bash links with the version in
-@file{lib/readline}.
-If @var{PREFIX} is set to any other value, @code{configure} treats it as
-a directory pathname and looks for
-the installed version of Readline in subdirectories of that directory
-(include files in @var{PREFIX}/@code{include} and the library in
-@var{PREFIX}/@code{lib}).
-The Bash default is to link with a static library built in the
-@file{lib/readline} subdirectory of the build directory.
-
-@item --with-libintl-prefix[=@var{PREFIX}]
-Define this to make Bash link with a locally-installed version of the
-libintl library instead of the version in @file{lib/intl}.
-
-@item --with-libiconv-prefix[=@var{PREFIX}]
-Define this to make Bash look for libiconv in @var{PREFIX} instead of the
-standard system locations.
-The Bash distribution does not include this library.
-
-@item --enable-minimal-config
-This produces a shell with minimal features, closer to the historical
-Bourne shell.
-@end table
-
-There are several @option{--enable-} options that alter how Bash is
-compiled, linked, and installed, rather than changing run-time features.
-
-@table @code
-@item --enable-largefile
-Enable support for @url{http://www.unix.org/version2/whatsnew/lfs20mar.html,
-large files} if the operating system requires special compiler options
-to build programs which can access large files.
-This is enabled by
-default, if the operating system provides large file support.
-
-@item --enable-profiling
-This builds a Bash binary that produces profiling information to be
-processed by @code{gprof} each time it is executed.
-
-@item --enable-separate-helpfiles
-Use external files for the documentation displayed by the @code{help} builtin
-instead of storing the text internally.
-
-@item --enable-static-link
-This causes Bash to be linked statically, if @code{gcc} is being used.
-This could be used to build a version to use as root's shell.
-
-@end table
-
-The @samp{minimal-config} option can be used to disable all of
-the following options, but it is processed first, so individual
-options may be enabled using @samp{enable-@var{feature}}. 
-
-All of the following options except for
-@samp{alt-array-implementation},
-@samp{disabled-builtins},
-@samp{direxpand-default},
-@samp{strict-posix-default},
-and
-@samp{xpg-echo-default} are
-enabled by default, unless the operating system does not provide the
-necessary support.
-
-@table @code
-@item --enable-alias
-Allow alias expansion and include the @code{alias} and @code{unalias}
-builtins (@pxref{Aliases}).
-
-@item --enable-alt-array-implementation
-This builds Bash using an alternate implementation of arrays
-(@pxref{Arrays}) that provides faster access at the expense of using
-more memory (sometimes many times more, depending on how sparse an array is).
-
-@item --enable-arith-for-command
-Include support for the alternate form of the @code{for} command
-that behaves like the C language @code{for} statement
-(@pxref{Looping Constructs}).
-
-@item --enable-array-variables
-Include support for one-dimensional array shell variables
-(@pxref{Arrays}).
-
-@item --enable-bang-history
-Include support for @code{csh}-like history substitution
-(@pxref{History Interaction}).
-
-@item --enable-bash-source-fullpath-default
-Set the default value of the @code{bash_source_fullpath} shell option
-described above under @ref{The Shopt Builtin} to be enabled.
-This controls how filenames are assigned to the @code{BASH_SOURCE}
-array variable.
-
-@item --enable-brace-expansion
-Include @code{csh}-like brace expansion
-( @code{b@{a,b@}c} @expansion{} @code{bac bbc} ).
-See @ref{Brace Expansion}, for a complete description.
-
-@item --enable-casemod-attributes
-Include support for case-modifying attributes in the @code{declare} builtin
-and assignment statements.
-Variables with the @code{uppercase} attribute,
-for example, will have their values converted to uppercase upon assignment.
-
-@item --enable-casemod-expansion
-Include support for case-modifying word expansions.
-
-@item --enable-command-timing
-Include support for recognizing @code{time} as a reserved word and for
-displaying timing statistics for the pipeline following @code{time}
-(@pxref{Pipelines}).
-This allows timing pipelines, shell compound commands, shell builtins,
-and shell functions, which an external command cannot do easily.
-
-@item --enable-cond-command
-Include support for the @code{[[} conditional command.
-(@pxref{Conditional Constructs}).
-
-@item --enable-cond-regexp
-Include support for matching @sc{posix} regular expressions using the
-@samp{=~} binary operator in the @code{[[} conditional command.
-(@pxref{Conditional Constructs}).
-
-@item --enable-coprocesses
-Include support for coprocesses and the @code{coproc} reserved word
-(@pxref{Pipelines}).
-
-@item --enable-debugger
-Include support for the Bash debugger (distributed separately).
-
-@item --enable-dev-fd-stat-broken
-If calling @code{stat} on /dev/fd/@var{N} returns different results than
-calling @code{fstat} on file descriptor @var{N}, supply this option to
-enable a workaround.
-This has implications for conditional commands that test file attributes.
-
-@item --enable-direxpand-default
-Cause the @code{direxpand} shell option (@pxref{The Shopt Builtin})
-to be enabled by default when the shell starts.
-It is normally disabled by default.
-
-@item --enable-directory-stack
-Include support for a @code{csh}-like directory stack and the
-@code{pushd}, @code{popd}, and @code{dirs} builtins
-(@pxref{The Directory Stack}).
-
-@item --enable-disabled-builtins
-Allow builtin commands to be invoked via @samp{builtin xxx}
-even after @code{xxx} has been disabled using @samp{enable -n xxx}.
-See @ref{Bash Builtins}, for details of the @code{builtin} and
-@code{enable} builtin commands.
-
-@item --enable-dparen-arithmetic
-Include support for the @code{((@dots{}))} command
-(@pxref{Conditional Constructs}).
-
-@item --enable-extended-glob
-Include support for the extended pattern matching features described
-above under @ref{Pattern Matching}.
-
-@item --enable-extended-glob-default
-Set the default value of the @code{extglob} shell option described
-above under @ref{The Shopt Builtin} to be enabled.
-
-@item --enable-function-import
-Include support for importing function definitions exported by another
-instance of the shell from the environment.
-This option is enabled by default.
-
-@item --enable-glob-asciiranges-default
-Set the default value of the @code{globasciiranges} shell option described
-above under @ref{The Shopt Builtin} to be enabled.
-This controls the behavior of character ranges when used in pattern matching
-bracket expressions.
-
-@item --enable-help-builtin
-Include the @code{help} builtin, which displays help on shell builtins and
-variables (@pxref{Bash Builtins}).
-
-@item --enable-history
-Include command history and the @code{fc} and @code{history}
-builtin commands (@pxref{Bash History Facilities}).
-
-@item --enable-job-control
-This enables the job control features (@pxref{Job Control}),
-if the operating system supports them.
-
-@item --enable-multibyte
-This enables support for multibyte characters if the operating
-system provides the necessary support.
-
-@item --enable-net-redirections
-This enables the special handling of filenames of the form
-@code{/dev/tcp/@var{host}/@var{port}} and
-@code{/dev/udp/@var{host}/@var{port}}
-when used in redirections (@pxref{Redirections}).
-
-@item --enable-process-substitution
-This enables process substitution (@pxref{Process Substitution}) if
-the operating system provides the necessary support.
-
-@item --enable-progcomp
-Enable the programmable completion facilities
-(@pxref{Programmable Completion}).
-If Readline is not enabled, this option has no effect.
-
-@item --enable-prompt-string-decoding
-Turn on the interpretation of a number of backslash-escaped characters
-in the @env{$PS0}, @env{$PS1}, @env{$PS2}, and @env{$PS4} prompt
-strings.
-See @ref{Controlling the Prompt}, for a complete list of prompt
-string escape sequences.
-
-@item --enable-readline
-Include support for command-line editing and history with the Bash
-version of the Readline library (@pxref{Command Line Editing}).
-
-@item --enable-restricted
-Include support for a @dfn{restricted shell}.
-If this is enabled,
-Bash enters a restricted mode when called as @code{rbash}.
-See @ref{The Restricted Shell}, for a description of restricted mode.
-
-@item --enable-select
-Include the @code{select} compound command, which allows generation of
-simple menus (@pxref{Conditional Constructs}).
-
-@item --enable-single-help-strings
-Store the text displayed by the @code{help} builtin as a single string for
-each help topic.
-This aids in translating the text to different languages.
-You may need to disable this if your compiler cannot handle very long string
-literals.
-
-@item --enable-strict-posix-default
-Make Bash @sc{posix}-conformant by default (@pxref{Bash POSIX Mode}).
-
-@item --enable-translatable-strings
-Enable support for @code{$"@var{string}"} translatable strings
-(@pxref{Locale Translation}).
-
-@item --enable-usg-echo-default
-A synonym for @code{--enable-xpg-echo-default}.
-
-@item --enable-xpg-echo-default
-Make the @code{echo} builtin expand backslash-escaped characters by default,
-without requiring the @option{-e} option.
-This sets the default value of the @code{xpg_echo} shell option to @code{on},
-which makes the Bash @code{echo} behave more like the version specified in
-the Single Unix Specification, version 3.
-@xref{Bash Builtins}, for a description of the escape sequences that
-@code{echo} recognizes.
-@end table
-
-The file @file{config-top.h} contains C Preprocessor
-@samp{#define} statements for options which are not settable from
-@code{configure}.
-Some of these are not meant to be changed; beware of the consequences if
-you do.
-Read the comments associated with each definition for more
-information about its effect.
+The file @file{INSTALL} in the Bash source distribution describes the
+build in detail, including the CMake options that select optional
+features.
 
 @node Reporting Bugs
 @appendix Reporting Bugs
@@ -10967,38 +9175,6 @@ Bash has multi-character invocation options (@pxref{Invoking Bash}).
 @item
 The Bash restricted mode is more useful (@pxref{The Restricted Shell});
 the SVR4.2 shell restricted mode is too limited.
-
-@item
-Bash has command-line editing (@pxref{Command Line Editing}) and
-the @code{bind} builtin.
-
-@item
-Bash provides a programmable word completion mechanism
-(@pxref{Programmable Completion}), and builtin commands
-@code{complete}, @code{compgen}, and @code{compopt}, to
-manipulate it.
-
-@item
-Bash decodes a number of backslash-escape sequences in the prompt string
-variables (@code{PS0}, @code{PS1}, @code{PS2}, and @code{PS4})
-(@pxref{Controlling the Prompt}).
-
-@item
-Bash expands and displays the @code{PS0} prompt string variable.
-
-@item
-Bash runs commands from the @code{PROMPT_COMMAND} array variable before
-issuing each primary prompt.
-
-@item
-Bash has command history (@pxref{Bash History Facilities}) and the
-@code{history} and @code{fc} builtins to manipulate it.
-The Bash history list maintains timestamp information and uses the
-value of the @code{HISTTIMEFORMAT} variable to display it.
-
-@item
-Bash implements @code{csh}-like history expansion
-(@pxref{History Interaction}).
 
 @item
 Bash supports the @code{$'@dots{}'} quoting syntax, which expands ANSI-C
@@ -11283,7 +9459,7 @@ and function attributes, and to assign values to variables.
 
 @item
 The @code{disown} builtin can remove a job from the internal shell
-job table (@pxref{Job Control Builtins}) or suppress sending
+job table (@pxref{Job Builtins}) or suppress sending
 @code{SIGHUP} to a job when the shell exits as the result of a
 @code{SIGHUP}.
 
@@ -11340,11 +9516,7 @@ default if no non-option arguments are supplied.
 
 @item
 The @code{read} builtin (@pxref{Bash Builtins})
-accepts a prompt string with the @option{-p} option and will use
-Readline to obtain the line when given the @option{-e} or @option{-E}
-options,
-with the ability to insert text into the line using the @option{-i}
-option.
+accepts a prompt string with the @option{-p} option.
 The @code{read} builtin also has additional options to control input:
 the @option{-s} option will turn off echoing of input characters as
 they are read, the @option{-t} option will allow @code{read} to time out
@@ -11506,7 +9678,7 @@ a script only if one of the @sc{posix} special builtins fails, and
 only for certain failures, as enumerated in the @sc{posix} standard.
 
 @item
-If the @code{lastpipe} option is enabled, and job control is not active,
+If the @code{lastpipe} option is enabled,
 Bash runs the last element of a pipeline in the current shell execution
 environment.
 
@@ -11525,7 +9697,6 @@ environment.
 * Reserved Word Index::		Index of Bash reserved words.
 * Variable Index::		Quick reference helps you find the
 				variable you want.
-* Function Index::		Index of bindable Readline functions.
 * Concept Index::		General index for concepts described in
 				this manual.
 @end menu
@@ -11541,10 +9712,6 @@ environment.
 @node Variable Index
 @appendixsec Parameter and Variable Index
 @printindex vr
-
-@node Function Index
-@appendixsec Function Index
-@printindex fn
 
 @node Concept Index
 @appendixsec Concept Index

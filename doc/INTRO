@@ -5,7 +5,7 @@ in the GNU operating system.  Bash is an sh-compatible shell that
 incorporates useful features from the Korn shell (ksh) and C shell
 (csh).  It is intended to conform to the IEEE POSIX P1003.2/ISO 9945.2
 Shell and Tools standard.  It offers functional improvements over sh
-for both programming and interactive use.  In addition, most sh scripts
+for programming.  In addition, most sh scripts
 can be run by Bash without modification. 
 
 Bash is quite portable.  It uses a configuration system that discovers
@@ -15,38 +15,6 @@ UNIX-like systems such as QNX and Minix and to non-UNIX systems such
 as OS/2, Windows 95, and Windows NT are available. 
 
 Bash includes the following features:
-
-Editing and Completion
-
-Bash offers a command-line editing facility which permits users to
-edit command lines using familiar emacs or vi-style editing commands.
-Editing allows corrections to be made without having to erase back
-to the point of error or start the command line anew.  The editing
-facilities include a feature that allows users to complete command and
-file names.
-
-The Bash line editing library is fully customizable.  Users may define
-their own key bindings -- the action taken when a key is pressed.  A
-number of variables to fine-tune editing behavior are also available.
-
-History and Command Re-entry
-
-The Bash history feature remembers commands entered to the shell and
-allows them to be recalled and re-executed.  The history list may be
-of unlimited size.  Bash allows users to search for previous commands
-and reuse portions of those commands when composing new ones.  The
-history list may be saved across shell sessions. 
-
-Bash allows users to control which commands are saved on the history
-list.
-
-Job Control
-
-On systems that support it, Bash provides an interface to the
-operating system's job control facilities, which allow processes
-to be suspended and restarted, and moved between the foreground
-and background.  Bash allows users to selectively `forget' about
-background jobs. 
 
 Shell Functions and Aliases
 

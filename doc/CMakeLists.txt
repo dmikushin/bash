@@ -5,11 +5,9 @@
 # manual pages, makeinfo and texi2dvi for the reference manual, gs and dvips
 # for PostScript and PDF.
 
-set(_texinputs "${PROJECT_SOURCE_DIR}/lib/readline/doc")
 set(_bashref_files
   "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi" "${CMAKE_CURRENT_SOURCE_DIR}/fdl.texi"
-  "${CMAKE_CURRENT_SOURCE_DIR}/version.texi"
-  "${_texinputs}/hsuser.texi")
+  "${CMAKE_CURRENT_SOURCE_DIR}/version.texi")
 set(BASH_PAPERSIZE letter CACHE STRING "paper size of the PostScript and PDF documents (letter, a4)")
 set(BASH_PSDPI 600 CACHE STRING "dvips resolution")
 
@@ -19,7 +17,6 @@ find_program(BASH_DVIPS dvips)
 find_program(BASH_GS gs)
 set(_texi2dvi "${PROJECT_SOURCE_DIR}/support/texi2dvi")
 set(_nroff ${BASH_GROFF} -Tascii -P -c)
-set(_env ${CMAKE_COMMAND} -E env "TEXINPUTS=.:${_texinputs}:$ENV{TEXINPUTS}")
 
 foreach(_list _info _text _html _ps _pdf _dvi)
   set(${_list} "")
@@ -27,22 +24,22 @@ endforeach()
 
 # The reference manual.
 add_custom_command(OUTPUT bashref.info
-  COMMAND ${BASH_MAKEINFO} --no-split -I${_texinputs} "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
+  COMMAND ${BASH_MAKEINFO} --no-split "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
   DEPENDS ${_bashref_files})
 add_custom_command(OUTPUT bash.info
-  COMMAND ${BASH_MAKEINFO} -o bash.info --no-split -I${_texinputs} "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
+  COMMAND ${BASH_MAKEINFO} -o bash.info --no-split "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
   DEPENDS ${_bashref_files})
 add_custom_command(OUTPUT bashref.html
-  COMMAND ${BASH_MAKEINFO} --html --no-split -I${_texinputs} "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
+  COMMAND ${BASH_MAKEINFO} --html --no-split "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
   DEPENDS ${_bashref_files})
 add_custom_command(OUTPUT bashref.dvi
-  COMMAND ${_env} sh "${_texi2dvi}" "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
+  COMMAND sh "${_texi2dvi}" "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
   DEPENDS ${_bashref_files})
 add_custom_command(OUTPUT bashref.ps
   COMMAND ${BASH_DVIPS} -D ${BASH_PSDPI} -t ${BASH_PAPERSIZE} -o bashref.ps bashref.dvi
   DEPENDS bashref.dvi)
 add_custom_command(OUTPUT bashref.pdf
-  COMMAND ${_env} sh "${_texi2dvi}" --pdf "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
+  COMMAND sh "${_texi2dvi}" --pdf "${CMAKE_CURRENT_SOURCE_DIR}/bashref.texi"
   DEPENDS ${_bashref_files})
 list(APPEND _info bashref.info bash.info)
 list(APPEND _html bashref.html)
