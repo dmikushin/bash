@@ -1,8 +1,6 @@
 #
 # Master author manifest for bash
 #
-# The files in lib/intl were taken from the GNU gettext distribution.
-#
 # Any files appearing in the bash distribution not listed in this file
 # were created by Chet Ramey.
 #
@@ -164,14 +162,6 @@ lib/glob/glob.h		Chet Ramey
 lib/glob/ndir.h		Doug Gwyn, Richard Stallman
 lib/glob/doc/Makefile.in	Brian Fox, Chet Ramey
 lib/glob/doc/glob.texi	Brian Fox, Chet Ramey
-lib/malloc/Makefile.in	Chet Ramey
-lib/malloc/alloca.c	Doug Gwyn, Richard Stallman, Brian Fox, Chet Ramey
-lib/malloc/getpagesize.h	Brian Fox, Chet Ramey
-lib/malloc/malloc.c	Chris Kingsley, Mike Muuss, Richard Stallman, Brian Fox, Chet Ramey
-lib/malloc/gmalloc.c	Mike Haertel, Roland McGrath
-lib/malloc/stub.c	Chet Ramey
-lib/malloc/i386-alloca.s	Richard Stallman
-lib/malloc/x386-alloca.s	Chip Salzenberg, Richard Stallman
 lib/malloc/xmalloc.c	Brian Fox, Chet Ramey
 lib/posixheaders/posixstat.h	Brian Fox, Chet Ramey
 lib/posixheaders/ansi_stdlib.h	Brian Fox, Chet Ramey

@@ -326,7 +326,7 @@ sh_chkwrite (int s)
 
 /* Convert a WORD_LIST into a C-style argv.  Return the number of elements
    in the list in *IP, if IP is non-null.  A convenience function for
-   `test'. */
+   the builtins. */
 char **
 make_builtin_argv (WORD_LIST *list, int *ip)
 {

@@ -14,7 +14,6 @@
 # test restricted shell mode -- these should all be errors
 #
 # things not tested for:
-#	adding builtins dynamically with enable -f
 #	importing function definitions from environment
 
 ${THIS_SH} ./rsh1.sub

@@ -36,6 +36,7 @@ cmake/checks	d
 cmake/AutoconfChecks.cmake	f
 cmake/BashConfigure.cmake	f
 cmake/BashSystemChecks.cmake	f
+cmake/BashLibcChecks.cmake	f
 cmake/checks/func_chown_works.c	f
 cmake/checks/func_iconv_works.c	f
 cmake/checks/func_working_mktime.c	f
@@ -382,12 +383,6 @@ examples/INDEX.html	f
 #examples/obashdb/README	f
 #examples/obashdb/bashdb		f
 #examples/obashdb/bashdb.el	f
-#examples/complete/complete.ianmac	f
-#examples/complete/complete2.ianmac	f
-#examples/complete/complete.freebsd	f
-#examples/complete/complete.gnu-longopt	f
-#examples/loadables/sprintf.c	f
-#examples/loadables/xtitle.c	f
 examples/functions/array-stuff	f
 examples/functions/array-to-string	f
 examples/functions/arrayops.bash	f

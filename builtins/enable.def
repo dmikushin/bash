@@ -69,10 +69,10 @@ $END
 #define DISABLED 2
 #define SPECIAL  4
 
-#define AFLAG	0x01
-#define NFLAG	0x08
-#define PFLAG	0x10
-#define SFLAG	0x20
+#define AFLAG	1
+#define NFLAG	2
+#define PFLAG	4
+#define SFLAG	8
 
 static void list_some_builtins (int);
 static int enable_shell_command (char *, int);

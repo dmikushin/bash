@@ -22,12 +22,7 @@
 
 #include <stdio.h>
 
-#include <xmalloc.h>
-
-#  define LBUF_BUFSIZE	BUFSIZ
-
-static char *stdoutbuf = 0;
-static char *stderrbuf = 0;
+#define LBUF_BUFSIZE	BUFSIZ
 
 /* Cause STREAM to buffer lines as opposed to characters or blocks. */
 int
@@ -38,11 +33,7 @@ sh_setlinebuf (FILE *stream)
 #endif
 
 #if defined (HAVE_SETVBUF)
-  char *local_linebuf;
-
-  local_linebuf = (char *)NULL;
-
-  return (setvbuf (stream, local_linebuf, _IOLBF, LBUF_BUFSIZE));
+  return (setvbuf (stream, (char *)NULL, _IOLBF, LBUF_BUFSIZE));
 #else /* !HAVE_SETVBUF */
 
   setlinebuf (stream);

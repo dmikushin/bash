@@ -37,44 +37,7 @@ Path	Description	X-Ref
 ./functions/whence	An almost-ksh compatible 'whence(1)' command.	
 ./functions/which	An emulation of 'which(1)' as it appears in FreeBSD.	
 
-./loadables/	Example loadable replacements	
-./loadables/basename.c	Return non-directory portion of pathname.	basename
-./loadables/cat.c	cat(1) replacement with no options - the way cat was intended.	cat, readline pager
-./loadables/dirname.c	Return directory portion of pathname.	dirname
-./loadables/fdflags.c	Display or modify file descriptor flags
-./loadables/finfo.c	Print file info.	
-./loadables/head.c	Copy first part of files.	
-./loadables/hello.c	Obligatory "Hello World" / sample loadable.	
-./loadables/id.c	POSIX.2 user identity.	
-./loadables/ln.c	Make links.	
-./loadables/logname.c	Print login name of current user.	
-./loadables/Makefile.in	Simple makefile for the sample loadable builtins.	
-./loadables/Makefile.inc.in	Sample makefile to use for loadable builtin development.
-./loadables/mkdir.c	Make directories.	
-./loadables/mypid.c	Demonstrate how a loadable builtin can create and delete shell variables.
-./loadables/necho.c	echo without options or argument interpretation.	
-./loadables/pathchk.c	Check pathnames for validity and portability.	
-./loadables/print.c	Loadable ksh-93 style print builtin.	
-./loadables/printenv.c	Minimal builtin clone of BSD printenv(1).
-./loadables/push.c	Anyone remember TOPS-20?
-./loadables/README	README
-./loadables/realpath.c	Canonicalize pathnames, resolving symlinks.
-./loadables/rm.c	Remove file.
-./loadables/rmdir.c	Remove directory.
-./loadables/setpgid.c	Set a child process's process group.
-./loadables/sleep.c	sleep for fractions of a second.
-./loadables/stat.c	Load an associative array with stat information about a file.
-./loadables/strftime.c	Loadable builtin interface to strftime(3).
-./loadables/sync.c	Sync the disks by forcing pending filesystem writes to complete.
-./loadables/tee.c	Duplicate standard input.
-./loadables/template.c	Example template for loadable builtin.
-./loadables/truefalse.c	True and false builtins.
-./loadables/tty.c	Return terminal name.
-./loadables/uname.c	Print system information.
-./loadables/unlink.c	Remove a directory entry.
-./loadables/whoami.c	Print out username of current user.
 
-./loadables/perl/	Illustrate how to build a Perl interpreter into bash.	
 
 ./misc	Miscellaneous	
 ./misc/aliasconv.bash	Convert csh aliases to bash aliases and functions.	csh, xalias

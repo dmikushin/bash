@@ -1,79 +1,12 @@
-# The libc checks that came with configure's gettext section and that the
-# shell itself still reads: uintmax_t and the AC_CHECK_FUNCS_ONCE list between
-# the stdint and inttypes checks (gl_STDINT_H / gl_INTTYPES_H), iconv
-# (lib/sh's \u conversion), localeconv and the uid functions, wchar_t/wint_t/
-# intmax_t, nl_langinfo (CODESET).
+# The libc checks that configure ran inside its gettext section and whose
+# results the shell still reads: the AC_CHECK_FUNCS_ONCE list between
+# gl_STDINT_H and gl_INTTYPES_H, iconv (lib/sh's \u conversion), a few libc
+# functions and headers, wchar_t/wint_t and nl_langinfo (CODESET).
 
-# gl_STDINT_H / gl_INTTYPES_H: the header declares uintmax_t.
-foreach(_header stdint inttypes)
-  string(TOUPPER "${_header}" _id)
-  bash_program(_text "#include <sys/types.h>\n#include <${_header}.h>" "uintmax_t i = (uintmax_t) -1; return !i;")
-  bash_try(COMPILE gl_cv_header_${_header}_h "${_text}")
-  if(_header STREQUAL "stdint" AND gl_cv_header_stdint_h)
-    bash_define(HAVE_STDINT_H_WITH_UINTMAX)
-  endif()
-  if(_header STREQUAL "stdint")
-    # AC_FUNC_ALLOCA and the AC_CHECK_FUNCS_ONCE list come between the two.
-    bash_func_alloca()
-    bash_check_funcs(getpagesize symlink uselocale vprintf alarm fpurge __fpurge
-      snprintf vsnprintf)
-    # gt_INTDIV0
-    bash_try(RUN gt_cv_int_divbyzero_sigfpe [[
-#include <stdlib.h> /* for exit() */
-#include <signal.h>
-#if !(defined _WIN32 && !defined __CYGWIN__)
-#include <unistd.h> /* for _exit() */
-#endif
-
-static void
-sigfpe_handler (int sig)
-{
-  /* Exit with code 0 if SIGFPE, with code 1 if any other signal.  */
-  _exit (sig != SIGFPE);
-}
-
-int x = 1;
-int y = 0;
-int z;
-int inan;
-
-int main ()
-{
-  signal (SIGFPE, sigfpe_handler);
-/* IRIX and AIX (when "xlc -qcheck" is used) yield signal SIGTRAP.  */
-#if (defined (__sgi) || defined (_AIX)) && defined (SIGTRAP)
-  signal (SIGTRAP, sigfpe_handler);
-#endif
-/* Linux/SPARC yields signal SIGILL.  */
-#if defined (__sparc__) && defined (__linux__)
-  signal (SIGILL, sigfpe_handler);
-#endif
-
-  z = x / y;
-  inan = y / y;
-  exit (2);
-}
-]])
-    if(gt_cv_int_divbyzero_sigfpe)
-      bash_define(INTDIV0_RAISES_SIGFPE 1)
-    else()
-      bash_define(INTDIV0_RAISES_SIGFPE 0)
-    endif()
-  endif()
-endforeach()
-if(gl_cv_header_inttypes_h)
-  bash_define(HAVE_INTTYPES_H_WITH_UINTMAX)
-endif()
-
-# gl_AC_TYPE_UINTMAX_T
-bash_type_long_long_int()
-if(gl_cv_header_inttypes_h OR gl_cv_header_stdint_h)
-  bash_define(HAVE_UINTMAX_T)
-elseif(ac_cv_type_unsigned_long_long_int)
-  bash_define(uintmax_t "unsigned long long")
-else()
-  bash_define(uintmax_t "unsigned long")
-endif()
+# The AC_CHECK_FUNCS_ONCE list that configure ran between gl_STDINT_H and
+# gl_INTTYPES_H.
+bash_func_alloca()
+bash_check_funcs(vprintf alarm fpurge __fpurge snprintf vsnprintf)
 
 # AM_ICONV: iconv in libc, else in an installed libiconv; whether it works;
 # whether its declaration needs const.
@@ -150,8 +83,7 @@ else()
 endif()
 
 bash_check_headers(inttypes.h unistd.h sys/param.h)
-bash_check_funcs(getcwd getegid geteuid getgid getuid mempcpy munmap stpcpy
-  strcasecmp tsearch __fsetlocking)
+bash_check_funcs(getcwd strcasecmp)
 bash_check_funcs(localeconv)
 
 # gt_TYPE_WCHAR_T, gt_TYPE_WINT_T, gt_TYPE_INTMAX_T
@@ -167,22 +99,6 @@ bash_try(COMPILE gt_cv_c_wint_t "${_text}")
 if(gt_cv_c_wint_t)
   bash_define(HAVE_WINT_T)
 endif()
-bash_program(_text "
-#include <stddef.h>
-#include <stdlib.h>
-#if HAVE_STDINT_H_WITH_UINTMAX
-#include <stdint.h>
-#endif
-#if HAVE_INTTYPES_H_WITH_UINTMAX
-#include <inttypes.h>
-#endif
-" "intmax_t x = -1;
-            return !x;")
-bash_try(COMPILE gt_cv_c_intmax_t "${_text}")
-if(gt_cv_c_intmax_t)
-  bash_define(HAVE_INTMAX_T)
-endif()
-
 # AM_LANGINFO_CODESET
 bash_program(_text "#include <langinfo.h>" "char* cs = nl_langinfo(CODESET); return !cs;")
 bash_try(LINK am_cv_langinfo_codeset "${_text}")

@@ -74,6 +74,36 @@ else
 	yes=yes no=no
 fi
 
+function check {
+  # bash impl: pathname expansion with nullglob and extglob, which calls the
+  # matcher with FNM_PATHNAME|FNM_PERIOD|FNM_EXTMATCH (lib/glob/glob.c), the
+  # flags these cases were written for
+  local dir=$WORK_DIR/check.$check_count
+  mkdir -p "$dir/${2%/*}" 2>/dev/null
+  ( cd "$dir" && : > "$2" ) 2>/dev/null
+  local -a m
+  local opts_were=$(shopt -p nullglob extglob)
+  shopt -s nullglob extglob
+  m=( $( cd "$dir" && printf '%s\n' $1 ) )
+  eval "$opts_were"
+  if [[ ${#m[@]} -eq 1 && ${m[0]} == "$2" ]]; then
+    local strmatch=$yes
+  else
+    local strmatch=$no
+  fi
+
+  # fnmatch
+  local expect=${3-}
+  if [[ ! $expect ]]; then
+    if $WORK_DIR/fnmatch "$2" "$1"; then
+      expect=$yes
+    else
+      expect=$no
+    fi
+  fi
+  printf '#%d: pat=%-20s str=%-16s %s/%s\n' "$((check_count++))" "$1" "$2" "$strmatch" "$expect"
+}
+
 function pcheck {
   local GLOBIGNORE=$1
 
@@ -130,6 +160,95 @@ pcheck '*@(/)cd/efg'	"$no"
 pcheck '*/cd/efg'
 shopt -u extglob
 fi
+
+cd "$WORK_DIR"
+
+echo
+echo '---Tests for a slash in bracket expressions---'
+check 'ab[/]ef'          'ab[/]ef'     "$yes"
+check 'ab[/]ef'          'ab/ef'       "$no"
+check 'ab[c/d]ef'        'ab[c/d]ef'   "$yes"
+check 'ab[c/d]ef'        'abcef'       "$no"
+check 'ab[.-/]ef'        'ab[.-/]ef'   "$yes"
+check 'ab[.-/]ef'        'ab.ef'       "$no"
+check 'ab[[=/=]]ef'      'ab[[=/=]]ef' "$yes"
+check 'ab[[=/=]]ef'      'ab/ef'       "$no"
+check 'ab[[=c=]/]ef'     'ab[=/]ef'    "$yes"
+check 'ab[[=c=]/]ef'     'abcef'       "$no"
+check 'ab[[:alpha:]/]ef' 'ab[:/]ef'    "$yes"
+check 'ab[[:alpha:]/]ef' 'abxef'       "$no"
+check 'ab[/[abc]]ef'     'ab[/c]ef'    "$yes"
+check 'ab[/[abc]]ef'     'abc]ef'      "$no"
+check 'ab[c[=/=]]ef'     'ab[c[=/=]]ef' "$yes"
+check 'ab[c[=/=]]ef'     'abc[=/=]ef'   "$no"
+check 'ab[c[=/=]]ef'     'abcef'        "$no"
+check 'a[b\/c]'          'a[b/c]'      "$yes"
+check 'a[b\/c]'          'ab'          "$no"
+check 'a[b\/c]'          'ac'          "$no"
+
+echo
+echo '---Tests for incomplete bracket expressions---'
+check 'ab[c'             'ab[c'         "$yes"
+check 'ab[c'             'abc'          "$no"
+check 'ab[c[=d='         'ab[c[=d='     "$yes"
+check 'ab[c[=d='         'abc'          "$no"
+check 'ab[c[.d'          'ab[c[.d'      "$yes"
+check 'ab[c[.d'          'abc'          "$no"
+check 'ab[c[:alpha:'     'ab[c[:alpha:' "$yes"
+check 'ab[c[:alpha:'     'abc'          "$no"
+check 'ab[c-'            'ab[c-'        "$yes"
+check 'ab[c-'            'abc'          "$no"
+check 'ab[c\'            'ab[c\'        "$yes"
+check 'ab[c\'            'abc'          "$no"
+check 'ab[[\'            'ab[[\'        "$yes"
+check 'ab[[\'            'ab['          "$no"
+
+echo
+echo '--- PATSCAN vs BRACKMATCH ---'
+check '@([[.].])A])' ']'        "$yes"
+check '@([[.].])A])' '==]A])'   "$no"
+check '@([[.].])A])' 'AA])'     "$no"
+check '@([[=]=])A])' ']'        "$no"
+check '@([[=]=])A])' '==]A])'   "$yes"
+check '@([[=]=])A])' 'AA])'     "$no"
+
+echo
+echo '--- BRACKMATCH: after match vs before match ---'
+check '[[=]=]ab]'    'a'     "$no"
+check '[[.[=.]ab]'   'a'     "$yes"
+check '[[.[==].]ab]' 'a'     "$yes"
+echo
+check '[a[=]=]b]'    'a'     "$no"
+check '[a[.[=.]b]'   'a'     "$yes"
+check '[a[.[==].]b]' 'a'     "$yes"
+echo
+check '[a[=]=]b]'    'b'     "$no"
+check '[a[=]=]b]'    'a=]b]' "$yes"
+check '[a[.[=.]b]'   'b'     "$yes"
+check '[a[.[=.]b]'   'ab]'   "$no"
+check '[a[.[==].]b]' 'b'     "$yes"
+check '[a[.[==].]b]' 'ab]'   "$no"
+
+echo
+echo '--- incomplete POSIX brackets ---'
+check 'x[a[:y]' 'x['   "$yes"
+check 'x[a[:y]' 'x:'   "$yes"
+check 'x[a[:y]' 'xy'   "$yes"
+check 'x[a[:y]' 'x[ay' "$no"
+echo                   
+check 'x[a[.y]' 'x['   "$yes"
+check 'x[a[.y]' 'x.'   "$yes"
+check 'x[a[.y]' 'xy'   "$yes"
+check 'x[a[.y]' 'x[ay' "$no"
+echo                   
+check 'x[a[=y]' 'x['   "$yes"
+check 'x[a[=y]' 'x='   "$yes"
+check 'x[a[=y]' 'xy'   "$yes"
+check 'x[a[=y]' 'x[ay' "$no"
+
+echo
+echo '--- MISC tests ---'
+check 'a\'               'a\'          "$yes"
 
 cd $ORIG_DIR
 

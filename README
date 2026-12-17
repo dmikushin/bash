@@ -1,13 +1,11 @@
 Introduction
 ============
 
-This is GNU Bash, version 5.3. Bash is the GNU Project's Bourne
-Again SHell, a complete implementation of the POSIX shell spec,
-but also with interactive command line editing, job control on
-architectures that support it, csh-like features such as history
-substitution and brace expansion, and a slew of other features. 
-For more information on the features of Bash that are new to this
-type of shell, see the file `doc/bashref.info'.  There is also a
+This is GNU Bash, version 5.3, as a fork that keeps what a
+non-interactive shell needs: a complete implementation of the POSIX shell
+spec, brace expansion, and a slew of other features.  It has no command
+line editing, command history or job control.
+For more information on its features, see the file `doc/bashref.info'.  There is also a
 large Unix-style man page. If the info fie and the man page conflict,
 the man page is the definitive description of the shell's features. 
 
@@ -86,18 +84,6 @@ to bash-maintainers@gnu.org.
 While the Bash maintainers do not promise to fix all bugs, we would
 like this shell to be the best that we can make it.
 
-Other Packages
-==============
-
-This distribution includes, in examples/bash-completion, a recent version
-of the `bash-completion' package, which provides programmable completions
-for a number of commands. It's available as a package in many distributions,
-and that is the first place from which to obtain it.
-
-The latest version of bash-completion is always available from
-https://github.com/scop/bash-completion.
-
-If it's not a package from your vendor, you may install the included version.
 
 Enjoy!
 

@@ -21,8 +21,8 @@ The simplest way to compile Bash is:
      by the operating system or the locale.
 
   4. Type ‘cmake --install build’ to install ‘bash’ and ‘bashbug’.  This
-     will also install the manual pages and Info file, message
-     translation files and some supplemental documentation.  You may
+     will also install the manual pages and Info file and some
+     supplemental documentation.  You may
      need additional privileges
      to install ‘bash’ to your desired destination, which may require
      ‘sudo cmake --install build’.  More information about controlling
@@ -285,8 +285,7 @@ does not provide the necessary support.
 
 ‘-DBASH_SINGLE_HELP_STRINGS=ON’
      Store the text displayed by the ‘help’ builtin as a single string
-     for each help topic.  This aids in translating the text to
-     different languages.  You may need to disable this if your compiler
+     for each help topic.  You may need to disable this if your compiler
      cannot handle very long string literals.
 
 ‘-DBASH_STRICT_POSIX_DEFAULT=ON’

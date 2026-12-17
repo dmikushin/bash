@@ -227,10 +227,6 @@
 
 /* Memory management functions. */
 
-/* Define to one of _getb67, GETB67, getb67 for Cray-2 and Cray-YMP systems.
-   This function is required for alloca.c support on those systems.  */
-#cmakedefine CRAY_STACKSEG_END @CRAY_STACKSEG_END@
-
 /* Define if you have alloca, as a function or macro.  */
 #cmakedefine HAVE_ALLOCA @HAVE_ALLOCA@
 
@@ -524,9 +520,6 @@
 /* Define if you have the bcopy function.  */
 #cmakedefine HAVE_BCOPY @HAVE_BCOPY@
 
-/* Define if you have the brk function. */
-#cmakedefine HAVE_BRK @HAVE_BRK@
-
 /* Define if you have the bzero function.  */
 #cmakedefine HAVE_BZERO @HAVE_BZERO@
 
@@ -588,9 +581,6 @@
 
 /* Define if you have the gethostname function.  */
 #cmakedefine HAVE_GETHOSTNAME @HAVE_GETHOSTNAME@
-
-/* Define if you have the getpagesize function.  */
-#cmakedefine HAVE_GETPAGESIZE @HAVE_GETPAGESIZE@
 
 /* Define if you have the getpeername function.  */
 #cmakedefine HAVE_GETPEERNAME @HAVE_GETPEERNAME@
@@ -941,9 +931,6 @@
 
 /* Define if you have the <libaudit.h> header file. */
 #cmakedefine HAVE_LIBAUDIT_H @HAVE_LIBAUDIT_H@
-
-/* Define if you have the <libintl.h> header file. */
-#cmakedefine HAVE_LIBINTL_H @HAVE_LIBINTL_H@
 
 /* Define if you have the <limits.h> header file.  */
 #cmakedefine HAVE_LIMITS_H @HAVE_LIMITS_H@

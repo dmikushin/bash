@@ -644,7 +644,7 @@ endif()
 
 # System calls.
 bash_check_funcs(dup2 eaccess fcntl getdtablesize getentropy getgroups
-  gethostname getpagesize getpeername getrandom getrlimit
+  gethostname getpeername getrandom getrlimit
   getrusage gettimeofday kill killpg lstat nanosleep
   pselect readlink
   select setdtablesize setitimer statfs
