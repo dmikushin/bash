@@ -5,7 +5,6 @@
   "forbidden:abort": 2,
   "forbidden:alarm": 2,
   "forbidden:arc4random": 1,
-  "forbidden:chdir": 3,
   "forbidden:dup2": 16,
   "forbidden:endpwent": 2,
   "forbidden:environ": 3,
@@ -65,8 +64,8 @@
   "forbidden:waitpid": 1,
   "forbidden:wctomb": 3
  },
- "site_relocs": 423,
- "sites": 247,
+ "site_relocs": 420,
+ "sites": 246,
  "storage_relro": 87,
  "storage_writable": 8
 }

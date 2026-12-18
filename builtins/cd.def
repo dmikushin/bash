@@ -597,7 +597,7 @@ Bash::change_to_directory (char *newdir, int nolinks, int xattr)
   else
 #endif
     {
-      r = chdir (nolinks ? newdir : tdir);
+      r = cd_into (nolinks ? newdir : tdir);
       if (r >= 0)
 	resetxattr ();
     }
@@ -605,7 +605,6 @@ Bash::change_to_directory (char *newdir, int nolinks, int xattr)
   /* If the chdir succeeds, update the_current_working_directory. */
   if (r == 0)
     {
-      refresh_cwd_fd ();
       /* If canonicalization failed, but the chdir succeeded, reset the
 	 shell's idea of the_current_working_directory. */
       if (canon_failed)
@@ -639,15 +638,14 @@ Bash::change_to_directory (char *newdir, int nolinks, int xattr)
 
   /* The first block is step 9 in the POSIX cd algorithm. */
   if (posixly_correct && ndlen < PATH_MAX && strlen (tdir) >= PATH_MAX)
-    r = chdir (newdir);
+    r = cd_into (newdir);
   else if (posixly_correct == 0)
-    r = chdir (newdir);
+    r = cd_into (newdir);
   else
     r = -1;
 
   if (r == 0)
     {
-      refresh_cwd_fd ();
       t = resetpwd ((char *)"cd");
       if (t == 0)
 	set_working_directory (tdir);

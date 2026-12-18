@@ -3,7 +3,6 @@
 # entry in symbols.txt: why it is forbidden and the stage that removes
 # the site.  A new site fails the check; entries may only be removed.
 builtins/cd.c _ZN4Bash10cd_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/cd.c _ZN4Bash19change_to_directoryEPcii chdir process cwd; stage 6 cwd row (instance dirfd)
 builtins/common.c _ZN4Bash10sh_wrerrorEv strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/common.c _ZN4Bash11sh_ttyerrorEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/common.c _ZN4Bash21get_working_directoryEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row

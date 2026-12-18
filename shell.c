@@ -2033,8 +2033,10 @@ Bash::apply_instance_limits_before_exec (void)
 {
   int r, k;
 
-  /* stage 6: an exec'd program sees the instance's stdio on 0/1/2 (the
-     shadow fds are close-on-exec) */
+  /* stage 6: an exec'd program starts in the instance's directory and sees
+     its stdio on 0/1/2 (the shadow fds are close-on-exec) */
+  if (sh_cwd_fd >= 0)
+    fchdir (sh_cwd_fd);
   for (k = 0; k < 3; k++)
     if (stdiofd[k] != k)
       dup2 (stdiofd[k], k);
@@ -2198,4 +2200,21 @@ Bash::sh_getcwd (char *buf, size_t size)
     }
   strcpy (buf, path);
   return (buf);
+}
+
+/* stage 6 (DESIGN.md 6, cwd row): change the instance's directory without
+   touching the process cwd — open the new directory relative to the held
+   handle, swap the handle. */
+int
+Bash::cd_into (const char *path)
+{
+  int fd;
+
+  fd = openat (sh_cwd_fd, path, O_PATH | O_DIRECTORY | O_CLOEXEC);
+  if (fd < 0)
+    return -1;
+  if (sh_cwd_fd >= 0)
+    close (sh_cwd_fd);
+  sh_cwd_fd = fd;
+  return 0;
 }

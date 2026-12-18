@@ -227,3 +227,4 @@ unlinkat instance-safe resolves relative to the instance's dirfd (stage 6 cwd ro
 readlinkat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row)
 mkdirat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row)
 fdopendir instance-safe binds a DIR* to the instance's own dirfd; stage 6 cwd row
+fchdir instance-safe the process about to be replaced by execve takes the instance directory; stage 6 cwd row
