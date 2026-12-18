@@ -44,7 +44,6 @@ fcntl instance-safe syscall on caller-owned fd; stage 6 fd table row
 fdopen instance-safe binds a FILE* to the caller's own fd; stage 6 shadow stdio
 ferror_unlocked pure operates on the given FILE*
 fflush_unlocked pure operates on the given FILE*
-fgetc forbidden no state shared between instances
 fileno pure operates on the given FILE*
 fnmatch pure thread locale; caller pattern
 fork forbidden forks the process; stage 7 clones (instance copy on a thread)
