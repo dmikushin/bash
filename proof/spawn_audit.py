@@ -9,13 +9,13 @@ and a shebang script (`/bin/sh -c ...`): every one of them must go through
 the spawn child.  The output must equal the same script run without the
 filter, and the exit status must be 0.
 
-The negative control proves the filter is live: a pipeline of simple commands
-is still forked before word expansion (execute_simple_command; the rest of
-stage 7) and must fail under it.
+The negative control proves the filter is live: the helper's --probe-fork
+mode calls fork(2) under the filter and must be refused.
 
-Stage 7: a subshell and a command substitution are clones of the instance on a
-thread (clone with CLONE_VM, which the filter allows, then unshare of the fd
-table); the POSITIVE script runs both under the fork-denying filter.
+Stage 7: subshells, command substitutions and pipeline/async simple commands
+are clones of the instance on a thread (raw clone with CLONE_VM, which the
+filter allows); the POSITIVE script runs all of them under the fork-denying
+filter.
 """
 
 import argparse
@@ -43,12 +43,11 @@ grep -c "command not found" "$AUDIT_OUT/nf"
 /bin/echo both >&2 2>/dev/null
 ( /bin/echo sub )
 x=$(/bin/echo cs); echo "cs=$x"
+/bin/echo p | /bin/cat
 echo done
 '''
 
-NEGATIVE = [
-    ("pipeline", '/bin/echo p | /bin/cat'),
-]
+NEGATIVE = []
 
 
 def run(cmd, env):
@@ -85,16 +84,16 @@ def main():
             print("  stderr audit: %r\n  stderr ref:   %r" % (aud[2], ref[2]))
         fail = 1
 
-    for name, script in NEGATIVE:
-        rc = run([a.helper, a.bash, "--norc", "--noprofile", "-c", script], env)[0]
-        if rc == 0:
-            print("FAIL: the negative control (%s) succeeded under the "
-                  "fork-denying filter: the filter is not live" % name)
-            fail = 1
+    # the filter is live iff the helper's own fork(2) is refused
+    rc = run([a.helper, "--probe-fork"], env)[0]
+    if rc == 0:
+        print("FAIL: the negative control (probe fork) succeeded under the "
+              "fork-denying filter: the filter is not live")
+        fail = 1
 
     if fail:
         return 1
-    print("spawn audit ok: external commands, a subshell and a command substitution ran with fork denied")
+    print("spawn audit ok: external commands, subshells, command substitutions and pipelines ran with fork denied")
     return 0
 
 

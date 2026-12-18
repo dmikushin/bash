@@ -4,13 +4,10 @@
 # the site.  A new site fails the check; entries may only be removed.
 builtins/ulimit.c _ZN4Bash8pipesizeEPm pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/ulimit.c _ZN4Bash9get_limitEiPmS0_ getdtablesize process fd table; stage 6 fd table row (virtual fd table)
-clone.c _ZN4Bash17clone_thread_mainEv _exit ends the forked shell child process (a fork from a clone thread), never a clone thread; stage 7 clones
 clone.c _ZN4Bash7sh_dup2Eii dup2 process fd table; stage 6 fd table row (virtual fds); stage 7 sh_dup2 emulates the forked child rlimit check for clones
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
 general.c _ZN4Bash15move_to_high_fdEiii getdtablesize process fd table; stage 6 fd table row (virtual fd table)
 general.c _ZN4Bash22initialize_group_arrayEv getgroups process identity/rlimits; stage 6 ids / umask+rlimits row
-jobs.c _ZN4Bash10make_childEPci fork forks the process; stage 7 clones (instance copy on a thread)
-jobs.c _ZN4Bash10make_childEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash15initialize_jobsEv getpgrp process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash25current_working_directoryEv getcwd process cwd; stage 6 cwd row (logical PWD + dirfd)
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setregid process identity/rlimits; stage 6 ids / umask+rlimits row
@@ -31,8 +28,6 @@ shell.c _ZN4Bash12init_rlimitsEv getrlimit process identity/rlimits; stage 6 ids
 shell.c _ZN4Bash17disable_priv_modeEv setresgid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17disable_priv_modeEv setresuid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17open_shell_scriptEPc dup2 process fd table; stage 6 fd table row (virtual fds)
-shell.c _ZN4Bash30apply_instance_limits_in_childEv setrlimit materialises the instance's rlimits in a forked child only; stage 6 umask/rlimits row (fork path; stage 7 clones)
-shell.c _ZN4Bash30apply_instance_limits_in_childEv umask materialises the instance's umask in a forked child only; stage 6 umask row (fork path; stage 7 clones)
 shell.c _ZN4Bash33apply_instance_limits_before_execEv dup2 materialises the instance stdio shadows onto 0/1/2 in the process about to execve; stage 6 fd table row
 shell.c _ZN4Bash33apply_instance_limits_before_execEv setrlimit the process is about to be replaced by execve; stage 6 umask/rlimits row (no-fork/exec path)
 shell.c _ZN4Bash33apply_instance_limits_before_execEv umask the process is about to be replaced by execve; stage 6 umask row (no-fork/exec path)
@@ -41,6 +36,5 @@ shell.c _ZN4Bash6uidgetEv getresuid process identity/rlimits; stage 6 ids / umas
 shell.c _ZN4Bash8init_idsEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash8init_idsEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
 subst.c _ZN4Bash13add_fifo_listEi getdtablesize process fd table; stage 6 fd table row (virtual fd table)
-subst.c _ZN4Bash18process_substituteEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 version.c _Z18show_shell_versioni printf process stdout; stage 6 shadow stdio (instance FILE*)
 version.c _Z18show_shell_versioni puts process stdout; stage 6 shadow stdio (instance FILE*)

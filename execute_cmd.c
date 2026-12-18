@@ -2506,32 +2506,26 @@ Bash::execute_coproc (COMMAND *command, int pipe_in, int pipe_out, struct fd_bit
 
   BLOCK_SIGNAL (SIGCHLD, set, oset);
 
-  coproc_pid = make_child (p = savestring (tcmd), FORK_ASYNC);
-
-  if (coproc_pid == 0)
-    {
-      close (rpipe[0]);
-      close (wpipe[1]);
-
+  {
+    struct sh_coproc_arg *arg = (struct sh_coproc_arg *)xmalloc (sizeof *arg);
+    arg->command = copy_command (command);
+    arg->fds = clone_fd_bitmap_copy (fds_to_close);
+    arg->rpipe0 = rpipe[0]; arg->rpipe1 = rpipe[1];
+    arg->wpipe0 = wpipe[0]; arg->wpipe1 = wpipe[1];
 #if !MULTIPLE_COPROCS
-      /* Do this here instead of letting execute_in_subshell call
-	 coproc_closeall since we've already overwritten sh_coproc */
-      if (oldrfd != -1)
-	close (oldrfd);
-      if (oldwfd != -1)
-	close (oldwfd);
+    arg->oldrfd = oldrfd; arg->oldwfd = oldwfd;
+#else
+    arg->oldrfd = arg->oldwfd = -1;
 #endif
-
-      FREE (p);
-
-      UNBLOCK_SIGNAL (oset);
-      estat = execute_in_subshell (command, 1, wpipe[0], rpipe[1], fds_to_close);
-
-      fflush (sh_stdout);
-      fflush (sh_stderr);
-
-      sh_exit (estat);
-    }
+    arg->oset = oset;
+    this->sh_clone_body = &Bash::coproc_clone_child_body;
+    this->sh_clone_body_arg = (void *)arg;
+    this->sh_clone_pending_arg = (void *)arg;
+    this->sh_clone_pending_arg_dispose = &Bash::dispose_coproc_arg;
+    this->sh_clone_pending_command = arg->command;
+    this->sh_clone_pending_fds = arg->fds;
+    coproc_pid = make_child (p = savestring (tcmd), FORK_ASYNC|FORK_CLONE);
+  }
 
   close (rpipe[1]);
   close (wpipe[0]);
@@ -4147,6 +4141,52 @@ Bash::bind_lastarg (char *arg)
     VUNSETATTR (var, att_exported);
 }
 
+/* stage 7 (DESIGN.md 6.3): null-command and coproc child bodies. */
+void
+Bash::null_clone_child_body (void *varg)
+{
+  struct sh_null_arg *arg = (struct sh_null_arg *)varg;
+  int code;
+
+  restore_original_signals ();		/* XXX */
+  do_piping (arg->pipe_in, arg->pipe_out);
+#if defined (COPROCESS_SUPPORT)
+  coproc_closeall ();
+#endif
+  interactive = 0;			/* XXX */
+  subshell_environment = 0;
+  if (arg->async)
+    subshell_environment |= SUBSHELL_ASYNC;
+  if (arg->pipe_in != NO_PIPE || arg->pipe_out != NO_PIPE)
+    subshell_environment |= SUBSHELL_PIPE;
+  code = setjmp_nosigs (top_level);
+  if (code)
+    sh_exit (EXECUTION_FAILURE);
+  if (do_redirections (arg->redirects, RX_ACTIVE) == 0)
+    sh_exit (EXECUTION_SUCCESS);
+  else
+    sh_exit (EXECUTION_FAILURE);
+}
+
+void
+Bash::coproc_clone_child_body (void *varg)
+{
+  struct sh_coproc_arg *arg = (struct sh_coproc_arg *)varg;
+  int estat;
+
+  close (arg->rpipe0);
+  close (arg->wpipe1);
+  if (arg->oldrfd != -1)
+    close (arg->oldrfd);
+  if (arg->oldwfd != -1)
+    close (arg->oldwfd);
+  sh_sigprocmask (SIG_SETMASK, &arg->oset, (sigset_t *)NULL);
+  estat = execute_in_subshell (arg->command, 1, arg->wpipe0, arg->rpipe1, arg->fds);
+  fflush (sh_stdout);
+  fflush (sh_stderr);
+  sh_exit (estat);
+}
+
 /* Execute a null command.  Fork a subshell if the command uses pipes or is
    to be run asynchronously.  This handles all the side effects that are
    supposed to take place. */
@@ -4169,43 +4209,24 @@ Bash::execute_null_command (REDIRECT *redirects, int pipe_in, int pipe_out, int 
       /* We have a null command, but we really want a subshell to take
 	 care of it.  Just fork, do piping and redirections, and exit. */
       fork_flags = async ? FORK_ASYNC : 0;
-      if (make_child ((char *)NULL, fork_flags) == 0)
-	{
-	  /* Cancel traps, in trap.c. */
-	  restore_original_signals ();		/* XXX */
-
-	  do_piping (pipe_in, pipe_out);
-
-#if defined (COPROCESS_SUPPORT)
-	  coproc_closeall ();
-#endif
-
-	  interactive = 0;			/* XXX */
-
-	  subshell_environment = 0;
-	  if (async)
-	    subshell_environment |= SUBSHELL_ASYNC;
-	  if (pipe_in != NO_PIPE || pipe_out != NO_PIPE)
-	    subshell_environment |= SUBSHELL_PIPE;
-
-	  code = setjmp_nosigs (top_level);
-	  if (code)
-	    sh_exit (EXECUTION_FAILURE);
-
-	  if (do_redirections (redirects, RX_ACTIVE) == 0)
-	    sh_exit (EXECUTION_SUCCESS);
-	  else
-	    sh_exit (EXECUTION_FAILURE);
-	}
-      else
-	{
-	  close_pipes (pipe_in, pipe_out);
+      {
+	struct sh_null_arg *arg = (struct sh_null_arg *)xmalloc (sizeof *arg);
+	arg->redirects = redirects ? copy_redirects (redirects) : (REDIRECT *)NULL;
+	arg->pipe_in = pipe_in;
+	arg->pipe_out = pipe_out;
+	arg->async = async;
+	this->sh_clone_body = &Bash::null_clone_child_body;
+	this->sh_clone_body_arg = (void *)arg;
+	this->sh_clone_pending_arg = (void *)arg;
+	this->sh_clone_pending_arg_dispose = &Bash::dispose_null_arg;
+	(void) make_child ((char *)NULL, fork_flags|FORK_CLONE);
+      }
+      close_pipes (pipe_in, pipe_out);
 #if defined (PROCESS_SUBSTITUTION) && defined (HAVE_DEV_FD)
-	  if (pipe_out == NO_PIPE)
-	    unlink_fifo_list ();
+      if (pipe_out == NO_PIPE)
+	unlink_fifo_list ();
 #endif
-	  return (EXECUTION_SUCCESS);
-	}
+      return (EXECUTION_SUCCESS);
     }
   else
     {
@@ -4427,6 +4448,42 @@ Bash::execute_simple_command (SIMPLE_COM *simple_command, int pipe_in, int pipe_
   SHELL_VAR *func;
   volatile int old_builtin, old_command_builtin;
 
+  if (sh_clone_simple_reenter)
+    {
+      /* stage 7: a clone of the pipeline/async simple command continues
+         exactly where a forked child did after make_child () == 0 */
+      sh_clone_simple_reenter = 0;
+      result = EXECUTION_SUCCESS;
+      special_builtin_failed = builtin_is_special = 0;
+      command_line = (char *)0;
+      cmdflags = simple_command->flags | CMD_NO_FORK;
+      first_word_quoted =
+	simple_command->words ? (simple_command->words->word->flags & W_QUOTED) : 0;
+      last_command_subst_pid = NO_PID;
+      old_last_async_pid = last_asynchronous_pid;
+      already_forked = 1;
+      subshell_environment = SUBSHELL_FORK|SUBSHELL_IGNTRAP;	/* XXX */
+      if (pipe_in != NO_PIPE || pipe_out != NO_PIPE)
+	subshell_environment |= SUBSHELL_PIPE;
+      if (async)
+	subshell_environment |= SUBSHELL_ASYNC;
+      if (fds_to_close)
+	close_fd_bitmap (fds_to_close);
+      stdin_redir |= pipe_in != NO_PIPE;
+      do_piping (pipe_in, pipe_out);
+      pipe_in = pipe_out = NO_PIPE;
+#if defined (COPROCESS_SUPPORT)
+      coproc_closeall ();
+#endif
+#if defined (PROCESS_SUBSTITUTION)
+      clear_fifo_list ();
+#endif
+      last_asynchronous_pid = old_last_async_pid;
+      if (async)
+	subshell_level++;
+      goto after_fork_setup;
+    }
+
   result = EXECUTION_SUCCESS;
   special_builtin_failed = builtin_is_special = 0;
   command_line = (char *)0;
@@ -4488,67 +4545,39 @@ Bash::execute_simple_command (SIMPLE_COM *simple_command, int pipe_in, int pipe_
 
   if (dofork)
     {
-      char *p, *xc;
+      COMMAND *cc;
+      struct sh_simple_arg *carg;
+      char *p;
 
-      /* Do this now, because execute_disk_command will do it anyway in the
-	 vast majority of cases. */
       maybe_make_export_env ();
-
-      /* Don't let a DEBUG trap overwrite the command string to be saved with
-	 the process/job associated with this child. */
       fork_flags = async ? FORK_ASYNC : 0;
-      xc = the_printed_command_except_trap;
-      if (make_child (p = xc ? savestring (xc) : savestring (""), fork_flags) == 0)
-	{
-	  already_forked = 1;
-	  cmdflags |= CMD_NO_FORK;
-
-	  /* We redo some of what make_child() does with SUBSHELL_IGNTRAP */
-	  subshell_environment = SUBSHELL_FORK|SUBSHELL_IGNTRAP;	/* XXX */
-	  if (pipe_in != NO_PIPE || pipe_out != NO_PIPE)
-	    subshell_environment |= SUBSHELL_PIPE;
-	  if (async)
-	    subshell_environment |= SUBSHELL_ASYNC;
-
-	  /* We need to do this before piping to handle some really
-	     pathological cases where one of the pipe file descriptors
-	     is < 2. */
-	  if (fds_to_close)
-	    close_fd_bitmap (fds_to_close);
-
-	  /* If we fork because of an input pipe, note input pipe for later to
-	     inhibit async commands from redirecting stdin from /dev/null */
-	  stdin_redir |= pipe_in != NO_PIPE;
-
-	  do_piping (pipe_in, pipe_out);
-	  pipe_in = pipe_out = NO_PIPE;
-#if defined (COPROCESS_SUPPORT)
-	  coproc_closeall ();
-#endif
-
-#if defined (PROCESS_SUBSTITUTION)
-	  clear_fifo_list ();		/* subshells don't inherit fifos */
-#endif
-
-	  last_asynchronous_pid = old_last_async_pid;
-
-	  if (async)
-	    subshell_level++;		/* not for pipes yet */
-
-	  FREE (p);			/* child doesn't use pointer */
-	}
-      else
-	{
-	  /* Don't let simple commands that aren't the last command in a
-	     pipeline change $? for the rest of the pipeline (or at all). */
-	  if (pipe_out != NO_PIPE)
-	    result = last_command_exit_value;
-	  close_pipes (pipe_in, pipe_out);
-	  command_line = (char *)NULL;      /* don't free this. */
-	  return (result);
-	}
+      carg = (struct sh_simple_arg *)xmalloc (sizeof *carg);
+      carg->simple = copy_simple_command (simple_command);
+      cc = (COMMAND *)xmalloc (sizeof (COMMAND));
+      memset ((void *)cc, 0, sizeof (COMMAND));
+      cc->type = cm_simple;
+      cc->value.Simple = carg->simple;
+      cc->flags = simple_command->flags;
+      cc->line = simple_command->line;
+      carg->fds = clone_fd_bitmap_copy (fds_to_close);
+      carg->pipe_in = pipe_in;
+      carg->pipe_out = pipe_out;
+      carg->async = async;
+      this->sh_clone_body = &Bash::simple_clone_child_body;
+      this->sh_clone_body_arg = (void *)carg;
+      this->sh_clone_pending_arg = (void *)carg;
+      this->sh_clone_pending_arg_dispose = &Bash::dispose_simple_arg;
+      this->sh_clone_pending_command = cc;
+      this->sh_clone_pending_fds = carg->fds;
+      (void) make_child (p = savestring (the_printed_command_except_trap ? the_printed_command_except_trap : ""), fork_flags|FORK_CLONE);
+      if (pipe_out != NO_PIPE)
+	result = last_command_exit_value;
+      close_pipes (pipe_in, pipe_out);
+      command_line = (char *)NULL;
+      return (result);
     }
 
+after_fork_setup:
   QUIT;		/* XXX */
 
   /* If we are re-running this as the result of executing the `command'
@@ -5945,6 +5974,25 @@ restore:
   return (result);
 }
 
+/* stage 7 (DESIGN.md 6.3): the pipeline/async simple-command child body. */
+void
+Bash::simple_clone_child_body (void *varg)
+{
+  struct sh_simple_arg *arg = (struct sh_simple_arg *)varg;
+  int r;
+
+  sh_clone_simple_reenter = 1;
+  r = execute_simple_command (arg->simple, arg->pipe_in, arg->pipe_out, arg->async, arg->fds);
+  /* A spawned external command (the normal path for a clone) is waited
+     for here, as execute_command_internal would wait for a simple command. */
+  if (last_made_pid != NO_PID && sh_child_index (last_made_pid) >= 0)
+    {
+      stop_pipeline (0, (COMMAND *)NULL);
+      r = wait_for (last_made_pid, 0);
+    }
+  sh_exit (r);
+}
+
 /* Execute a simple command that is hopefully defined in a disk file
    somewhere.
 
@@ -5969,6 +6017,94 @@ restore:
 #  define NOTFOUND_HOOK "command_not_found_handle"
 #endif
 
+/* stage 7 (DESIGN.md 6.3): the execute_disk_command child body: the
+   #!-less script fallback, variable-assignment redirections and the
+   command-not-found hook.  Run as the clone's body for the fallback, or
+   directly in the host shell's no-fork path. */
+void
+Bash::disk_clone_child_body (void *varg)
+{
+  struct sh_disk_arg *arg = (struct sh_disk_arg *)varg;
+  int r;
+
+  r = disk_child_run (arg->words, arg->redirects, arg->command, arg->pathname,
+		      arg->pipe_in, arg->pipe_out, arg->async, arg->cmdflags, arg->fds);
+  sh_exit (r);
+}
+
+int
+Bash::disk_child_run (WORD_LIST *words, REDIRECT *redirects, char *command, char *pathname,
+		      int pipe_in, int pipe_out, int async, int cmdflags,
+		      struct fd_bitmap *fds_to_close)
+{
+  int old_interactive;
+  char **args;
+  WORD_LIST *wl;
+  SHELL_VAR *hookf;
+
+  reset_terminating_signals ();	/* XXX */
+  restore_original_signals ();	/* XXX */
+  subshell_environment &= ~SUBSHELL_IGNTRAP;
+
+  if (async)
+    {
+      if ((cmdflags & CMD_STDIN_REDIR) &&
+		pipe_in == NO_PIPE &&
+		(stdin_redirects (redirects) == 0))
+	async_redirect_stdin ();
+      setup_async_signals ();
+    }
+
+  if (fds_to_close)
+    close_fd_bitmap (fds_to_close);
+
+  do_piping (pipe_in, pipe_out);
+
+  old_interactive = interactive;
+  if (async)
+    interactive = 0;
+
+  subshell_environment |= SUBSHELL_FORK;	/* XXX - was just = */
+
+#if defined (PROCESS_SUBSTITUTION) && !defined (HAVE_DEV_FD)
+  clear_fifo_list ();
+#endif
+
+  if (redirects && (do_redirections (redirects, RX_ACTIVE) != 0))
+    {
+#if defined (PROCESS_SUBSTITUTION)
+      unlink_all_fifos ();
+#endif
+      return (EXECUTION_FAILURE);
+    }
+
+#if defined (PROCESS_SUBSTITUTION) && !defined (HAVE_DEV_FD)
+  unlink_all_fifos ();
+#endif
+
+  if (async)
+    interactive = old_interactive;
+
+  if (command == 0)
+    {
+      hookf = find_function (NOTFOUND_HOOK);
+      if (hookf == 0)
+	{
+	  pathname = printable_filename (pathname, 0);
+	  internal_error ("%s: %s", pathname, _("command not found"));
+	  return (EX_NOTFOUND);
+	}
+
+      without_job_control ();
+      set_sigchld_handler ();
+      wl = make_word_list (make_word (NOTFOUND_HOOK), words);
+      return (execute_shell_function (hookf, wl));
+    }
+
+  args = strvec_from_word_list (words, 0, 0, (int *)NULL);
+  return (shell_execve (command, args, export_env));
+}
+
        int
 Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command_line,
 		      int pipe_in, int pipe_out, int async,
@@ -5982,10 +6118,6 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
 
   stdpath = (cmdflags & CMD_STDPATH);	/* use command -p path */
   nofork = (cmdflags & CMD_NO_FORK);	/* Don't fork, just exec, if no pipes */
-  /* stage 7: a clone thread cannot execve() the host process; its last
-     command goes through the spawn child like every other external. */
-  if (nofork && sh_is_clone)
-    nofork = 0;
   pathname = words->word->word;
 
   p = 0;
@@ -6032,7 +6164,8 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
      don't bother to fork, just directly exec the command. */
   if (nofork && pipe_in == NO_PIPE && pipe_out == NO_PIPE)
     pid = 0;
-  else if (pipe_in == NO_PIPE && pipe_out == NO_PIPE && async == 0 &&
+  else if (pipe_in == NO_PIPE && pipe_out == NO_PIPE &&
+	   (async == 0 || sh_is_clone) &&
 	   (command ? (!shell_script_file (command) &&
 		       !redirects_with_varassign (redirects))
 		    : (find_function (NOTFOUND_HOOK) == 0)))
@@ -6044,32 +6177,7 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
 	 command_not_found_handle function, the "#! "-less script fallback of
 	 shell_execve, and setting variable-assignment redirections
 	 ({fd}>file, whose variable the child sets). */
-      result = spawn_external_command (command, words, redirects,
-				       command_line, fds_to_close, cmdflags);
-      FREE (command);
-      return (result);
-    }
-  else
-    {
-      fork_flags = async ? FORK_ASYNC : 0;
-      pid = make_child (p = savestring (command_line), fork_flags);
-    }
-
-  if (pid == 0)
-    {
-      int old_interactive;
-
-      reset_terminating_signals ();	/* XXX */
-      /* Cancel traps, in trap.c. */
-      restore_original_signals ();
-      subshell_environment &= ~SUBSHELL_IGNTRAP;
-
-      FREE (p);
-
-      /* restore_original_signals may have undone the work done
-	 by make_child to ensure that SIGINT and SIGQUIT are ignored
-	 in asynchronous children. */
-      if (async)
+      if (sh_is_clone && async)
 	{
 	  if ((cmdflags & CMD_STDIN_REDIR) &&
 		pipe_in == NO_PIPE &&
@@ -6077,78 +6185,45 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
 	    async_redirect_stdin ();
 	  setup_async_signals ();
 	}
-
-      /* This functionality is now provided by close-on-exec of the
-	 file descriptors manipulated by redirection and piping.
-	 Some file descriptors still need to be closed in all children
-	 because of the way bash does pipes; fds_to_close is a
-	 bitmap of all such file descriptors. */
-      if (fds_to_close)
-	close_fd_bitmap (fds_to_close);
-
-      do_piping (pipe_in, pipe_out);
-
-      old_interactive = interactive;
-      if (async)
-	interactive = 0;
-
-      subshell_environment |= SUBSHELL_FORK;	/* XXX - was just = */
-
-#if defined (PROCESS_SUBSTITUTION) && !defined (HAVE_DEV_FD)
-      clear_fifo_list ();	/* XXX - we haven't created any FIFOs */
-#endif
-
-      /* reset shell_pgrp to pipeline_pgrp here for word expansions performed
-         by the redirections here? */
-      if (redirects && (do_redirections (redirects, RX_ACTIVE) != 0))
-	{
-#if defined (PROCESS_SUBSTITUTION)
-	  /* Try to remove named pipes that may have been created as the
-	     result of redirections. */
-	  unlink_all_fifos ();
-#endif /* PROCESS_SUBSTITUTION */
-	  sh_exit (EXECUTION_FAILURE);
-	}
-
-#if defined (PROCESS_SUBSTITUTION) && !defined (HAVE_DEV_FD)
-      /* This should only contain FIFOs created as part of redirection
-	 expansion. */
-      unlink_all_fifos ();
-#endif
-
-      if (async)
-	interactive = old_interactive;
-
-      if (command == 0)
-	{
-	  hookf = find_function (NOTFOUND_HOOK);
-	  if (hookf == 0)
-	    {
-	      /* Make sure filenames are displayed using printable characters */
-	      pathname = printable_filename (pathname, 0);
-	      internal_error ("%s: %s", pathname, _("command not found"));
-	      sh_exit (EX_NOTFOUND);	/* Posix.2 says the exit status is 127 */
-	    }
-
-	  /* We don't want to manage process groups for processes we start
-	     from here, so we turn off job control and don't attempt to
-	     manipulate the terminal's process group. */
-	  without_job_control ();
-
-	  set_sigchld_handler ();
-
-	  wl = make_word_list (make_word (NOTFOUND_HOOK), words);
-	  sh_exit (execute_shell_function (hookf, wl));
-	}
-
-      /* Execve expects the command name to be in args[0].  So we
-	 leave it there, in the same format that the user used to
-	 type it in. */
-      args = strvec_from_word_list (words, 0, 0, (int *)NULL);
-      sh_exit (shell_execve (command, args, export_env));
+      result = spawn_external_command (command, words, redirects,
+				       command_line, fds_to_close, cmdflags);
+      FREE (command);
+      return (result);
     }
   else
     {
+      struct sh_disk_arg *carg;
+      fork_flags = async ? FORK_ASYNC : 0;
+      carg = (struct sh_disk_arg *)xmalloc (sizeof *carg);
+      carg->words = copy_word_list (words);
+      carg->redirects = redirects ? copy_redirects (redirects) : (REDIRECT *)NULL;
+      carg->command = command ? savestring (command) : (char *)NULL;
+      carg->pathname = savestring (pathname);
+      carg->fds = clone_fd_bitmap_copy (fds_to_close);
+      carg->pipe_in = pipe_in;
+      carg->pipe_out = pipe_out;
+      carg->async = async;
+      carg->cmdflags = cmdflags;
+      this->sh_clone_body = &Bash::disk_clone_child_body;
+      this->sh_clone_body_arg = (void *)carg;
+      this->sh_clone_pending_arg = (void *)carg;
+      this->sh_clone_pending_arg_dispose = &Bash::dispose_disk_arg;
+      this->sh_clone_pending_fds = carg->fds;
+      pid = make_child (savestring (command_line), fork_flags|FORK_CLONE);
+    }
+
+  if (pid == 0)
+    {
+      /* only the no-fork path of the host shell reaches here (execve
+         directly, as before); shell code reaches the fallback as a clone */
+      sh_exit (disk_child_run (words, redirects, command, pathname, pipe_in, pipe_out, async, cmdflags, fds_to_close));
+    }
+  else
+    {
+      /* clone parent (or direct exec returned) */
+      (void) p;
+    }
+
 parent_return:
       QUIT;
 
@@ -6162,9 +6237,7 @@ parent_return:
 #endif
       FREE (command);
       return (result);
-    }
 }
-
 /* CPP defines to decide whether a particular index into the #! line
    corresponds to a valid interpreter name or argument character, or
    whitespace.  The MSDOS define is to allow \r to be treated the same
@@ -6480,7 +6553,16 @@ Bash::shell_execve (char *command, char **args, char **env)
       this->spawn_spec.fds_additive = 1;
       this->spawn_spec.close_fds = (const int *)NULL;
       this->spawn_spec.nclose = 0;
-      this->spawn_spec.chdir_fd = sh_cwd_fd;
+      {
+	/* a forked child's shell_execve calls apply_instance_limits_before_exec,
+	   which ignores a failing fchdir; only chdir when the instance's
+	   directory handle is still a directory */
+	int cfd = sh_cwd_fd;
+	struct stat cst;
+	if (cfd < 0 || fstat (cfd, &cst) < 0 || !S_ISDIR (cst.st_mode))
+	  cfd = -1;
+	this->spawn_spec.chdir_fd = cfd;
+      }
       this->spawn_spec.umask_value = (int)sh_umask;
       this->spawn_spec.rlimits = rlimits;
       this->spawn_spec.nrlimits = nrlimits;
@@ -6502,6 +6584,52 @@ Bash::shell_execve (char *command, char **args, char **env)
 	return (shell_exec_error (command, this->spawn_result.err));
       if (st == SH_SPAWN_STEP_EXEC)
 	{
+	  /* ENOEXEC: a text script without a #! line.  A forked child
+	     would have re-executed the shell on it (shell_execve); the
+	     clone spawns this shell (/proc/self/exe) with
+	     [shell_name, command, original args...] and ends with the
+	     script's status. */
+	  char sample_buf[HASH_BANG_BUFSIZ];
+	  ssize_t nread;
+	  int sfd, i, n;
+	  char **nargs;
+
+	  sfd = sh_openat (sh_cwd_fd, command, O_RDONLY | O_CLOEXEC);
+	  if (sfd < 0)
+	    {
+	      errno = this->spawn_result.err;
+	      sys_error ("%s: %s", command, _("cannot execute binary file"));
+	      return (EX_BINARY_FILE);
+	    }
+	  nread = read (sfd, sample_buf, sizeof sample_buf);
+	  close (sfd);
+	  if (nread < 0 || check_binary_file (sample_buf, (int)nread))
+	    {
+	      errno = this->spawn_result.err;
+	      sys_error ("%s: %s", command, _("cannot execute binary file"));
+	      return (EX_BINARY_FILE);
+	    }
+	  for (n = 0; args && args[n]; n++)
+	    ;
+	  nargs = (char **)xmalloc ((size_t)(n + 2) * sizeof (char *));
+	  nargs[0] = shell_name;
+	  nargs[1] = command;
+	  for (i = 1; i < n; i++)
+	    nargs[i + 1] = args[i];
+	  nargs[n > 0 ? n + 1 : 2] = (char *)NULL;
+	  this->spawn_spec.path = "/proc/self/exe";
+	  this->spawn_spec.argv = (char *const *)nargs;
+	  this->spawn_spec.envp = (char *const *)env;
+	  pid = make_child (savestring (command), FORK_SPAWN);
+	  st = this->spawn_result.step;
+	  if (st == 0)
+	    {
+	      stop_pipeline (0, (COMMAND *)NULL);
+	      st = wait_for (pid, 0);
+	      sh_exit (st);
+	    }
+	  stop_pipeline (0, (COMMAND *)NULL);
+	  wait_for (pid, 0);
 	  errno = this->spawn_result.err;
 	  sys_error ("%s: %s", command, _("cannot execute binary file"));
 	  return (EX_BINARY_FILE);

@@ -142,11 +142,11 @@ struct sh_child_entry {
    is shared between the parent (which reaps and joins) and the clone (which
    writes its status and wakes the parent's epoll). */
 struct sh_clone {
-  pthread_t thread;
-  int ready_fd;			/* parent waits on this until unshare() ran */
+  int ctid;			/* child tid (CLONE_CHILD_SETTID/CLEARTID) */
+  void *tls;			/* glibc TLS block (_dl_allocate_tls) */
+  void *stack;			/* mmap'd stack (+ guard page) */
+  size_t stack_size;
   int done_fd;			/* eventfd: written when the clone finished */
-  volatile int ready;
-  volatile int ready_err;	/* errno of unshare(), 0 when it worked */
   volatile int done;
   int status;			/* wait-status encoding */
   pid_t vpid;			/* virtual pid the parent tracks */
@@ -173,6 +173,58 @@ struct sh_subshell_arg {
   int pipe_in;
   int pipe_out;
   int s;
+};
+
+/* Arguments of the simple-command pipeline/async child body (stage 7). */
+struct sh_simple_arg {
+  SIMPLE_COM *simple;
+  struct fd_bitmap *fds;
+  int pipe_in;
+  int pipe_out;
+  int async;
+};
+
+/* Arguments of the execute_disk_command child body (stage 7): the
+   #!-less script fallback, variable-assignment redirections and the
+   command-not-found hook. */
+struct sh_disk_arg {
+  WORD_LIST *words;
+  REDIRECT *redirects;
+  char *command;
+  char *pathname;
+  struct fd_bitmap *fds;
+  int pipe_in;
+  int pipe_out;
+  int async;
+  int cmdflags;
+};
+
+/* Arguments of the process substitution child body (stage 7). */
+struct sh_procsub_arg {
+  char *string;
+  char *pathname;
+  struct fd_bitmap *fds;
+  int open_for_read_in_child;
+  int parent_pipe_fd;
+  int child_pipe_fd;
+};
+
+/* Arguments of the null-command child body (stage 7). */
+struct sh_null_arg {
+  REDIRECT *redirects;
+  int pipe_in;
+  int pipe_out;
+  int async;
+};
+
+/* Arguments of the coproc child body (stage 7). */
+struct sh_coproc_arg {
+  COMMAND *command;
+  struct fd_bitmap *fds;
+  int rpipe0, rpipe1;
+  int wpipe0, wpipe1;
+  int oldrfd, oldwfd;
+  sigset_t oset;
 };
 
 /* Arguments of the command substitution child body (stage 7). */
@@ -1250,7 +1302,6 @@ public:
      changes them; the spawn child materialises them. */
   struct rlimit sh_rlimits[SH_RLIMITS_MAX] = {};
   void init_rlimits (void);
-  void apply_instance_limits_in_child (void);
   void apply_instance_limits_before_exec (void);
   int sh_limit_get (int resource, struct rlimit *out);
   int array_needs_making = 1;
@@ -2861,10 +2912,17 @@ public:
      signals row delivers into it), the one ppoll wrapper every blocking
      site uses, and the interactive TMOUT input deadline (no SIGALRM). */
   int sh_event_fd = -1;
+  int sh_private_event_fd = -1;
+  int sh_shared_wake_fd = -1;
+  int sh_clone_inherited_private_event = -1;
   /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): the instance's own
      children, each by pid and pidfd, in an epoll set; no wait(-1) and no
      SIGCHLD handler. */
   struct sh_child_entry *sh_children = (struct sh_child_entry *)NULL;
+  struct sh_child_entry *sh_clone_inherited_children = (struct sh_child_entry *)NULL;
+  int sh_clone_inherited_nchildren = 0;
+  int sh_clone_inherited_event_fd = -1;
+  int sh_clone_inherited_epoll = -1;
   int sh_nchildren = 0;
   int sh_children_cap = 0;
   int sh_child_epoll = -1;
@@ -2888,7 +2946,6 @@ public:
   void sh_raise (int sig);
   volatile sig_atomic_t sh_sig_pending_any = 0;
   int sh_process_pending_signals (void);
-  void reset_child_state_in_child (void);
   void sh_child_track (pid_t pid, int pidfd);
   void sh_child_track_clone (pid_t pid, int done_fd, struct sh_clone *cl);
   void sh_child_untrack (int idx);
@@ -2927,12 +2984,29 @@ public:
   void * clone_funcdef_copy (void *f);
   SHELL_VAR * clone_shell_var (SHELL_VAR *v);
   struct sh_clone * sh_clone_make (void);
+  void sh_clone_reap_thread (struct sh_clone *h);
+  void *(*sh_dl_alloc_tls) (void *) = (void *(*)(void *))NULL;
+  void (*sh_dl_free_tls) (void *, int) = (void (*)(void *, int))NULL;
   COMMAND *sh_clone_owned_command = (COMMAND *)NULL;
   struct fd_bitmap *sh_clone_owned_fds = (struct fd_bitmap *)NULL;
   void *sh_clone_owned_arg = (void *)NULL;
   COMMAND *sh_clone_pending_command = (COMMAND *)NULL;
   struct fd_bitmap *sh_clone_pending_fds = (struct fd_bitmap *)NULL;
   void *sh_clone_pending_arg = (void *)NULL;
+  void (Bash::*sh_clone_pending_arg_dispose) (void *) = (void (Bash::*)(void *))NULL;
+  void (Bash::*sh_clone_owned_arg_dispose) (void *) = (void (Bash::*)(void *))NULL;
+  int sh_clone_simple_reenter = 0;
+  void dispose_simple_arg (void *p);
+  void dispose_disk_arg (void *p);
+  void dispose_procsub_arg (void *p);
+  void dispose_null_arg (void *p);
+  void dispose_coproc_arg (void *p);
+  void simple_clone_child_body (void *arg);
+  void disk_clone_child_body (void *arg);
+  void procsub_clone_child_body (void *arg);
+  void null_clone_child_body (void *arg);
+  void coproc_clone_child_body (void *arg);
+  int disk_child_run (WORD_LIST *words, REDIRECT *redirects, char *command, char *pathname, int pipe_in, int pipe_out, int async, int cmdflags, struct fd_bitmap *fds);
   struct fd_bitmap * clone_fd_bitmap_copy (struct fd_bitmap *f);
   void subshell_child_body (void *arg);
   /* virtual pid registry: owned by the root instance (sh_root), shared by
@@ -2945,6 +3019,7 @@ public:
   pid_t sh_vpid_base = 1;
   pid_t sh_vpid_next = 0;
   int sh_vpid_init_done = 0;
+  int sh_threads_ready = 0;
   pid_t sh_vpid_alloc (void);
   void sh_vpid_register (pid_t pid, Bash *inst);
   void sh_vpid_unregister (pid_t pid);

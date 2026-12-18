@@ -259,3 +259,4 @@ pthread_create instance-safe starts the clone's own thread (DESIGN.md 6.3)
 pthread_join instance-safe joins a clone's thread when its parent reaps it (stage 7 clones)
 sigfillset pure fills the caller's sigset_t (the clone thread's mask)
 _exit child-only ends the forked shell child process (a fork from a clone thread), never a clone thread; stage 7 clones
+dlvsym instance-safe resolves glibc's _dl_allocate_tls/_dl_deallocate_tls for clone threads; stage 7 clones

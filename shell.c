@@ -2032,21 +2032,6 @@ Bash::sh_limit_get (int resource, struct rlimit *out)
   return (0);
 }
 
-/* stage 6: a forked child (subshell, pipeline element, command
-   substitution, a process substitution) continues as this shell instead of
-   exec'ing.  It was forked while the host process's umask and rlimits were
-   still the original ones, so add the instance's values here — these
-   calls run in the child only, never in the shell's own process. */
-void
-Bash::apply_instance_limits_in_child (void)
-{
-  int r;
-
-  umask (sh_umask);
-  for (r = 0; r < RLIM_NLIMITS && r < SH_RLIMITS_MAX; r++)
-    setrlimit (r, &sh_rlimits[r]);
-}
-
 /* stage 6 (DESIGN.md 6, blocking points row): the instance eventfd and the
    ppoll wrapper every blocking site uses.  The wait set is the site's fd
    and the instance eventfd; a wakeup on the eventfd is drained and the wait
@@ -2058,6 +2043,13 @@ Bash::init_events (void)
   sigset_t ps;
 
   sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
+  sh_private_event_fd = sh_event_fd;
+  /* a high-numbered descriptor for the same eventfd, inherited by every
+     clone (whose fd table is a copy) so cross-instance virtual signal
+     wakeups survive the script's own low-numbered redirections */
+  sh_shared_wake_fd = fcntl (sh_event_fd, F_DUPFD_CLOEXEC, 801);
+  if (sh_shared_wake_fd < 0)
+    sh_shared_wake_fd = sh_event_fd;
   sh_child_epoll = epoll_create1 (EPOLL_CLOEXEC);
   /* stage 6 (DESIGN.md 6, signals + SIGPIPE row): the instance's own
      logical signal state, and its thread keeps SIGPIPE blocked (a write
@@ -2159,6 +2151,22 @@ Bash::sh_default_signal (int sig)
     case SIGWINCH:
     case SIGCONT:
       return;
+#ifdef SIGTSTP
+    case SIGTSTP:
+#endif
+#ifdef SIGTTIN
+    case SIGTTIN:
+#endif
+#ifdef SIGTTOU
+    case SIGTTOU:
+#endif
+    case SIGSTOP:
+      /* a clone thread cannot be stopped by the kernel without stopping
+         the host process: stopping is emulated as a no-op on the job
+         (the job keeps running; CONTIN is already a no-op) */
+      if (sh_is_clone)
+	return;
+      break;
     }
   kill_shell (sig);
 }
@@ -2250,6 +2258,12 @@ Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmas
     }
   for (;;)
     {
+      if (sh_is_clone && sh_sig_pending_any)
+	{
+	  sh_process_pending_signals ();
+	  errno = EINTR;
+	  return (-1);
+	}
       n = 0;
       fd_idx = -1;
       child_idx = -1;
@@ -2296,11 +2310,34 @@ Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmas
 	      rem.tv_nsec = 0;
 	    }
 	}
-      r = ppoll (pfd, n, have_deadline ? &rem : (const struct timespec *)NULL, sigmask);
-      if (r < 0)
-	return (-1);
-      if (r == 0)
-	return (0);
+      {
+	/* clone threads have private fd tables, so a virtual signal from
+	   another instance cannot wake their ppoll by fd; poll briefly and
+	   check the pending set instead */
+	struct timespec cts;
+	cts.tv_sec = 0;
+	cts.tv_nsec = 1000000;
+	if (sh_is_clone)
+	  {
+	    if (have_deadline && (rem.tv_sec > 0 || rem.tv_nsec > cts.tv_nsec))
+	      rem = cts;
+	    else if (!have_deadline)
+	      {
+		r = ppoll (pfd, n, &cts, sigmask);
+		if (r < 0)
+		  return (-1);
+		if (r == 0)
+		  continue;
+		goto polled;
+	      }
+	  }
+	r = ppoll (pfd, n, have_deadline ? &rem : (const struct timespec *)NULL, sigmask);
+	if (r < 0)
+	  return (-1);
+	if (r == 0)
+	  return (0);
+polled: ;
+      }
       if (fd_idx >= 0 && pfd[fd_idx].revents)
 	return (1);
       if (child_idx >= 0 && pfd[child_idx].revents)

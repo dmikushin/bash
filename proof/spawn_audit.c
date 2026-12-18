@@ -14,6 +14,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <sys/wait.h>
+#include <string.h>
 #include <errno.h>
 #include <sys/prctl.h>
 #include <sys/syscall.h>
@@ -61,6 +63,18 @@ main (int argc, char **argv)
     {
       perror ("spawn_audit: seccomp");
       return 2;
+    }
+  if (strcmp (argv[1], "--probe-fork") == 0)
+    {
+      /* filter-liveness control: fork must be refused (nonzero exit);
+         if it somehow succeeded, exit 0 to fail the check */
+      pid_t p = fork ();
+      if (p == 0)
+	_exit (0);
+      if (p < 0)
+	return 1;
+      waitpid (p, NULL, 0);
+      return 0;
     }
   execvp (argv[1], argv + 1);
   perror ("spawn_audit: exec");

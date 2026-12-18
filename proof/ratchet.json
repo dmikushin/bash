@@ -1,14 +1,12 @@
 {
  "by_symbol": {
-  "child-only:_exit": 1,
   "child-only:execve": 1,
   "forbidden:dup2": 3,
-  "forbidden:fork": 1,
   "forbidden:getcwd": 1,
   "forbidden:getdtablesize": 3,
   "forbidden:getgroups": 1,
   "forbidden:getpgrp": 1,
-  "forbidden:getpid": 3,
+  "forbidden:getpid": 1,
   "forbidden:getppid": 1,
   "forbidden:getresgid": 1,
   "forbidden:getresuid": 1,
@@ -24,17 +22,17 @@
   "forbidden:setresgid": 1,
   "forbidden:setresuid": 1,
   "forbidden:setreuid": 2,
-  "forbidden:setrlimit": 2,
+  "forbidden:setrlimit": 1,
   "forbidden:sigaction": 2,
   "forbidden:stderr": 1,
   "forbidden:stdin": 1,
   "forbidden:stdout": 1,
   "forbidden:tcgetattr": 1,
   "forbidden:tcsetattr": 1,
-  "forbidden:umask": 4
+  "forbidden:umask": 3
  },
- "site_relocs": 49,
- "sites": 42,
+ "site_relocs": 43,
+ "sites": 36,
  "storage_relro": 87,
  "storage_writable": 8
 }

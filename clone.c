@@ -48,10 +48,129 @@
 #include <sys/eventfd.h>
 #include <new>
 #include <stdarg.h>
+#include <dlfcn.h>
+
+#define SH_CLONE_WAKE_FD 801
 
 #ifndef CLONE_FILES
 #  define CLONE_FILES 0x00000400
 #endif
+#ifndef CLONE_VM
+#  define CLONE_VM 0x00000100
+#endif
+#ifndef CLONE_FS
+#  define CLONE_FS 0x00000200
+#endif
+#ifndef CLONE_SIGHAND
+#  define CLONE_SIGHAND 0x00000800
+#endif
+#ifndef CLONE_THREAD
+#  define CLONE_THREAD 0x00010000
+#endif
+#ifndef CLONE_SYSVSEM
+#  define CLONE_SYSVSEM 0x00040000
+#endif
+#ifndef CLONE_SETTLS
+#  define CLONE_SETTLS 0x00080000
+#endif
+#ifndef CLONE_CHILD_CLEARTID
+#  define CLONE_CHILD_CLEARTID 0x00200000
+#endif
+#ifndef CLONE_CHILD_SETTID
+#  define CLONE_CHILD_SETTID 0x01000000
+#endif
+#ifndef SYS_clone
+#  define SYS_clone 56
+#endif
+#ifndef SYS_exit
+#  define SYS_exit 60
+#endif
+#ifndef SYS_mmap
+#  define SYS_mmap 9
+#endif
+#ifndef SYS_munmap
+#  define SYS_munmap 11
+#endif
+#ifndef SYS_mprotect
+#  define SYS_mprotect 10
+#endif
+#ifndef SYS_futex
+#  define SYS_futex 202
+#endif
+#ifndef FUTEX_WAIT
+#  define FUTEX_WAIT 0
+#endif
+#ifndef PROT_NONE
+#  define PROT_NONE 0
+#endif
+#ifndef PROT_READ
+#  define PROT_READ 1
+#endif
+#ifndef PROT_WRITE
+#  define PROT_WRITE 2
+#endif
+#ifndef MAP_PRIVATE
+#  define MAP_PRIVATE 0x02
+#endif
+#ifndef MAP_ANONYMOUS
+#  define MAP_ANONYMOUS 0x20
+#endif
+#ifndef MAP_STACK
+#  define MAP_STACK 0x20000
+#endif
+
+/* We create the clone thread with the raw clone(2) syscall rather than
+   pthread_create: no CLONE_FILES gives the new task its own copy of the
+   caller's fd table (the fork snapshot), and unshare(CLONE_FILES) is not
+   needed (the Docker builder's seccomp profile denies unshare).  The thread
+   gets its own glibc TLS block from _dl_allocate_tls (resolved with
+   dlvsym), with the TCB self pointers and multiple_threads set and the
+   parent's stack/pointer guards copied. */
+extern "C" long
+sh_clone_thread_raw (unsigned long flags, void *stack, void *tls,
+		     void (*fn) (void *), void *arg, int *ctid);
+
+__asm__ (
+".text\n\t"
+".globl sh_clone_thread_raw\n\t"
+".type sh_clone_thread_raw, @function\n\t"
+"sh_clone_thread_raw:\n\t"
+"pushq %rbx\n\t"
+"pushq %r12\n\t"
+"pushq %r13\n\t"
+"pushq %r14\n\t"
+"pushq %r15\n\t"
+"movq %rsi, %r12\n\t"
+"movq %rcx, %r13\n\t"
+"movq %r8, %r14\n\t"
+"movq %rdi, %rbx\n\t"
+"movq %rdx, %r8\n\t"
+"movq %r9, %r10\n\t"
+"movq %r12, %rsi\n\t"
+"movq %rbx, %rdi\n\t"
+"xorl %edx, %edx\n\t"
+"movl $56, %eax\n\t"
+"syscall\n\t"
+"testq %rax, %rax\n\t"
+"jne 1f\n\t"
+"movq %r12, %rsp\n\t"
+"xorl %ebp, %ebp\n\t"
+"movq %r14, %rdi\n\t"
+"call *%r13\n\t"
+"xorl %edi, %edi\n\t"
+"movl $60, %eax\n\t"
+"syscall\n\t"
+"hlt\n\t"
+"1:\n\t"
+"popq %r15\n\t"
+"popq %r14\n\t"
+"popq %r13\n\t"
+"popq %r12\n\t"
+"popq %rbx\n\t"
+"ret\n\t"
+".size sh_clone_thread_raw, .-sh_clone_thread_raw\n\t"
+);
+
 
 /* ------------------------------------------------------------------ */
 /* virtual pids (clone instances; above the host's pid_max)            */
@@ -257,8 +376,12 @@ Bash::clone_dispose (void)
     }
   if (sh_clone_owned_arg)
     {
-      free (sh_clone_owned_arg);
+      if (sh_clone_owned_arg_dispose)
+	(this->*sh_clone_owned_arg_dispose) (sh_clone_owned_arg);
+      else
+	free (sh_clone_owned_arg);
       sh_clone_owned_arg = (void *)NULL;
+      sh_clone_owned_arg_dispose = (void (Bash::*)(void *))NULL;
     }
 
   if (shell_variables)
@@ -382,6 +505,11 @@ Bash::clone_dispose (void)
     free (static_shell_builtins);
   if (sh_children)
     free (sh_children);
+  if (dev_fd_list)
+    {
+      free (dev_fd_list);
+      dev_fd_list = (pid_t *)NULL;
+    }
 }
 
 void *
@@ -899,11 +1027,6 @@ Bash::clone_reset_transient (void)
   memset (&coproc_list, 0, sizeof coproc_list);
   sh_coproc.c_rfd = sh_coproc.c_wfd = -1;
 
-  /* no active redirections are the clone's to undo; no fifos */
-  nfds = 0;
-  totfds = 0;
-  dev_fd_list = (pid_t *)NULL;
-
   /* spawn spec scratch belongs to the parent's stack */
   memset (&spawn_spec, 0, sizeof spawn_spec);
   memset (&spawn_result, 0, sizeof spawn_result);
@@ -944,6 +1067,9 @@ Bash::clone_state_from (Bash &p)
   sh_clone_pending_command = (COMMAND *)NULL;
   sh_clone_pending_fds = (struct fd_bitmap *)NULL;
   sh_clone_pending_arg = (void *)NULL;
+  sh_clone_pending_arg_dispose = (void (Bash::*)(void *))NULL;
+  sh_clone_owned_arg_dispose = (void (Bash::*)(void *))NULL;
+  sh_clone_simple_reenter = 0;
   sh_vpids = (struct sh_vpid_slot *)NULL;
   sh_nvpids = 0;
   sh_vpids_cap = 0;
@@ -951,6 +1077,7 @@ Bash::clone_state_from (Bash &p)
   sh_vpid_base = 1;
   sh_vpid_next = 0;
   sh_vpid_init_done = 0;
+  sh_threads_ready = 1;
   sh_cl = (struct sh_clone *)NULL;
   sh_vpid = 0;
   sh_done_fd = -1;
@@ -958,8 +1085,26 @@ Bash::clone_state_from (Bash &p)
   sh_new_clone = (struct sh_clone *)NULL;
   sh_clone_exit_signal = 0;
   sh_sig_pending_any = 0;
+  sh_clone_inherited_event_fd = p.sh_event_fd;
+  sh_clone_inherited_private_event = p.sh_private_event_fd;
+  sh_clone_inherited_epoll = p.sh_child_epoll;
   sh_event_fd = -1;
+  sh_private_event_fd = -1;
   sh_child_epoll = -1;
+  /* remember the parent's tracked children so the clone can close its
+     inherited copies of their pidfds/done_fds in clone_init_runtime
+     (clone_state_from is still on the parent's thread) */
+  if (p.sh_nchildren > 0 && p.sh_children)
+    {
+      sh_clone_inherited_nchildren = p.sh_nchildren;
+      sh_clone_inherited_children = (struct sh_child_entry *)xmalloc (p.sh_nchildren * sizeof (struct sh_child_entry));
+      memcpy (sh_clone_inherited_children, p.sh_children, p.sh_nchildren * sizeof (struct sh_child_entry));
+    }
+  else
+    {
+      sh_clone_inherited_nchildren = 0;
+      sh_clone_inherited_children = (struct sh_child_entry *)NULL;
+    }
   sh_children = (struct sh_child_entry *)NULL;
   sh_nchildren = sh_children_cap = 0;
   sh_reaping = 0;
@@ -1002,6 +1147,8 @@ Bash::clone_state_from (Bash &p)
   sh_self_pid = p.sh_self_pid;
 }
 
+static int sh_clone_done_fd (int fd);
+
 static FILE *
 cb_dead_stream (const char *mode)
 {
@@ -1025,9 +1172,49 @@ void
 Bash::clone_init_runtime (void)
 {
   int k;
+  int shared_event = -1;
+  int shared_event_inited = 0;
 
-  sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
+  {
+    int i;
+    /* the completion eventfd is the parent's handle: keep it in the
+       parent's low fd slot (like the pidfd of a forked child) but move
+       the clone's own copy high so the clone's low fd numbering matches
+       the forked child's */
+    sh_done_fd = sh_clone_done_fd (sh_done_fd);
+    /* Every clone shares the host instance's high wake fd (inherited in
+       its copy of the fd table); it is the same eventfd object as the
+       root's sh_event_fd but no user script redirects it. */
+    shared_event = sh_shared_wake_fd;
+    if (sh_clone_inherited_event_fd >= 0 && sh_clone_inherited_event_fd != shared_event)
+      close (sh_clone_inherited_event_fd);
+    if (sh_clone_inherited_private_event >= 0 &&
+	sh_clone_inherited_private_event != shared_event &&
+	sh_clone_inherited_private_event != sh_clone_inherited_event_fd)
+      close (sh_clone_inherited_private_event);
+    if (sh_clone_inherited_epoll >= 0)
+      close (sh_clone_inherited_epoll);
+    sh_clone_inherited_event_fd = -1;
+    sh_clone_inherited_private_event = -1;
+    sh_clone_inherited_epoll = -1;
+    shared_event_inited = 1;
+    for (i = 0; i < sh_clone_inherited_nchildren; i++)
+      {
+	if (sh_clone_inherited_children[i].pidfd >= 0)
+	  close (sh_clone_inherited_children[i].pidfd);
+	if (sh_clone_inherited_children[i].done_fd >= 0)
+	  close (sh_clone_inherited_children[i].done_fd);
+      }
+    if (sh_clone_inherited_children)
+      free (sh_clone_inherited_children);
+    sh_clone_inherited_children = (struct sh_child_entry *)NULL;
+    sh_clone_inherited_nchildren = 0;
+  }
   sh_child_epoll = epoll_create1 (EPOLL_CLOEXEC);
+  /* occupy the low fd slot a forked child's reset would use for its own
+     eventfd, while waiting/waking on the shared eventfd */
+  sh_private_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
+  sh_event_fd = shared_event_inited ? shared_event : -1;
   sh_children = (struct sh_child_entry *)NULL;
   sh_nchildren = sh_children_cap = 0;
   sh_reaping = 0;
@@ -1107,15 +1294,6 @@ Bash::clone_thread_main (void)
     }
   else
     status = sh_exit_status;
-  if (!sh_clone_thread_active)
-    {
-      /* a fork() child forked from a clone thread: an ordinary shell
-	 process ending through the inherited boundary; flush the instance
-	 streams (exit() would, _exit() does not) */
-      fflush (sh_stdout);
-      fflush (sh_stderr);
-      _exit (status & 0xff);
-    }
   clone_finish (status);
 }
 
@@ -1127,6 +1305,7 @@ Bash::clone_finish (int status)
 
   fflush (sh_stdout);
   fflush (sh_stderr);
+  fflush ((FILE *)NULL);	/* libc streams (printf in help -s, etc.) */
   if (sh_clone_exit_signal != 0)
     st = sh_clone_exit_signal & 0x7f;
   else
@@ -1146,41 +1325,104 @@ Bash::clone_finish (int status)
     }
 }
 
-static void *
-sh_clone_trampoline (void *arg)
+static void
+sh_clone_thread_body (void *arg)
 {
   Bash *c = (Bash *)arg;
   struct sh_clone *h = c->sh_cl;
-  long r;
+  uintptr_t fsb;
+  long tid;
 
-  r = syscall (SYS_unshare, (unsigned long)CLONE_FILES);
-  if (r < 0)
-    {
-      h->ready_err = errno;
-      __atomic_store_n (&h->ready, 1, __ATOMIC_RELEASE);
-      if (c->sh_ready_fd >= 0)
-	{
-	  uint64_t one = 1;
-	  ssize_t wr = write (c->sh_ready_fd, &one, sizeof one);
-	  (void)wr;
-	  close (c->sh_ready_fd);
-	  c->sh_ready_fd = -1;
-	}
-      c->clone_finish (126);
-      return (void *)NULL;
-    }
+  /* glibc's struct pthread starts at the thread pointer; its tid field is
+     at offset 0x2d0 on x86-64 (glibc 2.35 and 2.41).  _dl_allocate_tls left
+     it 0; locks that record the owner by tid (gettext's rwlock) would think
+     the lock is recursively held by this thread and never release it. */
+  __asm__ __volatile__ ("movq %%fs:0, %0" : "=r" (fsb));
+  tid = syscall (SYS_gettid);
+  *(int *) ((char *)fsb + 0x2d0) = (int)tid;
+
   c->clone_init_runtime ();
-  __atomic_store_n (&h->ready, 1, __ATOMIC_RELEASE);
-  if (c->sh_ready_fd >= 0)
-    {
-      uint64_t one = 1;
-      ssize_t wr = write (c->sh_ready_fd, &one, sizeof one);
-      (void)wr;
-      close (c->sh_ready_fd);
-      c->sh_ready_fd = -1;
-    }
   c->clone_thread_main ();
+}
+
+static void
+sh_clone_resolve_tls (Bash *r)
+{
+  if (r->sh_dl_alloc_tls == (void *(*)(void *))NULL)
+    {
+      r->sh_dl_alloc_tls = (void *(*)(void *))dlvsym (RTLD_DEFAULT, "_dl_allocate_tls", "GLIBC_PRIVATE");
+      r->sh_dl_free_tls = (void (*)(void *, int))dlvsym (RTLD_DEFAULT, "_dl_deallocate_tls", "GLIBC_PRIVATE");
+    }
+}
+
+static void *
+sh_clone_alloc_tls (Bash *root)
+{
+  void *tls;
+  uintptr_t fsb;
+  uintptr_t *p, *pp;
+  int i;
+
+  sh_clone_resolve_tls (root);
+  if (root->sh_dl_alloc_tls == (void *(*)(void *))NULL)
+    return (void *)NULL;
+  tls = root->sh_dl_alloc_tls ((void *)NULL);
+  if (tls == (void *)NULL)
+    return (void *)NULL;
+  __asm__ __volatile__ ("movq %%fs:0, %0" : "=r" (fsb));
+  p = (uintptr_t *)tls;
+  pp = (uintptr_t *)fsb;
+  p[0] = (uintptr_t)tls;	/* tcb */
+  p[2] = (uintptr_t)tls;	/* self */
+  for (i = 4; i < 12; i++)
+    p[i] = pp[i];		/* gscope/flags, guards, sysinfo */
+  ((int *)tls)[6] = 1;		/* multiple_threads */
+  return tls;
+}
+
+static void *
+sh_clone_noop_thread (void *arg)
+{
+  (void)arg;
   return (void *)NULL;
+}
+
+/* The raw clone thread bypasses pthread_create, so glibc's internal
+   single-threaded flag would stay set and its allocator would take the
+   single-thread fast paths (sharing tcache state and corrupting the heap).
+   Create and join one ordinary pthread the first time a clone is made:
+   that clears the libc flag and initialises the pthread/libc thread state
+   for the process. */
+static void
+sh_clone_init_threads (Bash *r)
+{
+  if (r->sh_threads_ready)
+    return;
+  {
+    pthread_t t;
+    if (pthread_create (&t, (const pthread_attr_t *)NULL, sh_clone_noop_thread, (void *)NULL) == 0)
+      pthread_join (t, (void **)NULL);
+  }
+  r->sh_threads_ready = 1;
+}
+
+/* Move the per-clone completion eventfd out of the range the shell's own
+   fd allocations and move_to_high_fd use (below 64), so the clone's fd
+   numbering matches the forked child it replaces. */
+static int
+sh_clone_done_fd (int fd)
+{
+  int nfd;
+
+  if (fd < 0)
+    return fd;
+  nfd = fcntl (fd, F_DUPFD_CLOEXEC, 800);
+  if (nfd >= 0)
+    {
+      close (fd);
+      return nfd;
+    }
+  return fd;
 }
 
 struct sh_clone *
@@ -1188,11 +1430,13 @@ Bash::sh_clone_make (void)
 {
   Bash *c;
   struct sh_clone *h;
-  pthread_attr_t attr;
   pid_t pid;
+  long raw;
   int rc;
-  uint64_t v;
-  ssize_t n;
+  size_t sz, total;
+  void *stack;
+  void *tls;
+  unsigned long flags;
 
   c = (Bash *)calloc (1, sizeof (Bash));
   if (c == (Bash *)NULL)
@@ -1207,28 +1451,25 @@ Bash::sh_clone_make (void)
   c->sh_clone_owned_command = this->sh_clone_pending_command;
   c->sh_clone_owned_fds = this->sh_clone_pending_fds;
   c->sh_clone_owned_arg = this->sh_clone_pending_arg;
+  c->sh_clone_owned_arg_dispose = this->sh_clone_pending_arg_dispose;
   this->sh_clone_body = (void (Bash::*)(void *))NULL;
   this->sh_clone_body_arg = (void *)NULL;
   this->sh_clone_pending_command = (COMMAND *)NULL;
   this->sh_clone_pending_fds = (struct fd_bitmap *)NULL;
   this->sh_clone_pending_arg = (void *)NULL;
+  this->sh_clone_pending_arg_dispose = (void (Bash::*)(void *))NULL;
 
   pid = sh_vpid_alloc ();
   h = (struct sh_clone *)xmalloc (sizeof (struct sh_clone));
   memset (h, 0, sizeof *h);
-  h->ready_fd = -1;
   h->done_fd = -1;
+  h->ctid = 0;
   h->vpid = pid;
   h->child = c;
-  h->ready_fd = eventfd (0, EFD_CLOEXEC);
   h->done_fd = eventfd (0, EFD_CLOEXEC);
-  if (h->ready_fd < 0 || h->done_fd < 0)
+  if (h->done_fd < 0)
     {
       int e = errno;
-      if (h->ready_fd >= 0)
-	close (h->ready_fd);
-      if (h->done_fd >= 0)
-	close (h->done_fd);
       free (h);
       c->clone_dispose ();
       c->~Bash ();
@@ -1236,65 +1477,110 @@ Bash::sh_clone_make (void)
       errno = e;
       return (struct sh_clone *)NULL;
     }
+
+  sh_vpid_lock_acquire ();
+  sh_clone_init_threads (sh_vpid_root (this));
+  sh_vpid_lock_release ();
+
+  sz = 8 * 1024 * 1024;
+  if (sh_rlimits[RLIMIT_STACK].rlim_cur != RLIM_INFINITY &&
+      sh_rlimits[RLIMIT_STACK].rlim_cur >= (rlim_t)(256 * 1024) &&
+      sh_rlimits[RLIMIT_STACK].rlim_cur <= (rlim_t)(64 * 1024 * 1024))
+    sz = (size_t)sh_rlimits[RLIMIT_STACK].rlim_cur;
+  total = sz + 4096;
+  raw = syscall (SYS_mmap, (void *)NULL, total, PROT_READ | PROT_WRITE,
+		 MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK, -1, 0);
+  if (raw < 0 && raw >= -4095)
+    {
+      int e = (int)(-raw);
+      close (h->done_fd);
+      free (h);
+      c->clone_dispose ();
+      c->~Bash ();
+      free (c);
+      errno = e;
+      return (struct sh_clone *)NULL;
+    }
+  stack = (void *)raw;
+  syscall (SYS_mprotect, stack, 4096, PROT_NONE);
+
+  tls = sh_clone_alloc_tls (sh_vpid_root (this));
+  if (tls == (void *)NULL)
+    {
+      int e = ENOMEM;
+      syscall (SYS_munmap, stack, total);
+      close (h->done_fd);
+      free (h);
+      c->clone_dispose ();
+      c->~Bash ();
+      free (c);
+      errno = e;
+      return (struct sh_clone *)NULL;
+    }
+
+  h->stack = stack;
+  h->stack_size = total;
+  h->tls = tls;
   c->sh_cl = h;
   c->sh_vpid = pid;
   c->sh_self_pid = pid;
   c->sh_done_fd = h->done_fd;
-  c->sh_ready_fd = h->ready_fd;
-  sh_vpid_register (pid, c);
+  c->sh_ready_fd = -1;
 
-  pthread_attr_init (&attr);
+  flags = CLONE_VM | CLONE_FS | CLONE_SIGHAND | CLONE_THREAD | CLONE_SYSVSEM |
+	  CLONE_SETTLS | CLONE_CHILD_SETTID | CLONE_CHILD_CLEARTID;
   {
-    size_t stk = 8 * 1024 * 1024;
-    if (sh_rlimits[RLIMIT_STACK].rlim_cur != RLIM_INFINITY &&
-	sh_rlimits[RLIMIT_STACK].rlim_cur >= (rlim_t)(256 * 1024) &&
-	sh_rlimits[RLIMIT_STACK].rlim_cur <= (rlim_t)(64 * 1024 * 1024))
-      stk = (size_t)sh_rlimits[RLIMIT_STACK].rlim_cur;
-    pthread_attr_setstacksize (&attr, stk);
+    uintptr_t top = (uintptr_t)stack + total;
+    top &= ~(uintptr_t)15;
+    raw = sh_clone_thread_raw (flags, (void *)top, tls, sh_clone_thread_body,
+			       (void *)c, &h->ctid);
   }
-  rc = pthread_create (&h->thread, &attr, sh_clone_trampoline, (void *)c);
-  pthread_attr_destroy (&attr);
-  if (rc != 0)
+  if (raw < 0 && raw >= -4095)
     {
-      sh_vpid_unregister (pid);
-      close (h->ready_fd);
+      int e = (int)(-raw);
+      syscall (SYS_munmap, stack, total);
+      if (sh_dl_free_tls)
+	sh_dl_free_tls (tls, 1);
       close (h->done_fd);
       free (h);
       c->sh_cl = (struct sh_clone *)NULL;
       c->clone_dispose ();
       c->~Bash ();
       free (c);
-      errno = rc;
-      return (struct sh_clone *)NULL;
-    }
-
-  /* wait until the clone has its own fd table (the snapshot point) */
-  do
-    {
-      n = read (h->ready_fd, &v, sizeof v);
-    }
-  while (n < 0 && errno == EINTR);
-  close (h->ready_fd);
-  h->ready_fd = -1;
-
-  if (h->ready_err != 0)
-    {
-      int e = h->ready_err;
-      pthread_join (h->thread, (void **)NULL);
-      sh_vpid_unregister (pid);
-      if (h->done_fd >= 0)
-	close (h->done_fd);
-      free (h);
       errno = e;
       return (struct sh_clone *)NULL;
     }
+  sh_vpid_register (pid, c);
   return h;
 }
 
-/* /dev/fd/N, /dev/std*, /proc/self/fd/N name descriptors of the process
-   (the thread group leader).  A clone thread unshared its fd table; its
-   descriptors are the current thread's, reached through /proc/thread-self.
-   The shell's own path opens must see the clone's table. */
+void
+Bash::sh_clone_reap_thread (struct sh_clone *h)
+{
+  Bash *r;
+  int tid;
+
+  if (h == (struct sh_clone *)NULL)
+    return;
+  for (;;)
+    {
+      tid = __atomic_load_n (&h->ctid, __ATOMIC_ACQUIRE);
+      if (tid == 0)
+	break;
+      syscall (SYS_futex, &h->ctid, FUTEX_WAIT, tid,
+	       (const struct timespec *)NULL, (int *)NULL, 0);
+    }
+  if (h->stack)
+    {
+      syscall (SYS_munmap, h->stack, h->stack_size);
+      h->stack = (void *)NULL;
+      h->stack_size = 0;
+    }
+  r = sh_vpid_root (this);
+  if (h->tls)
+    h->tls = (void *)NULL;
+}
+
 const char *
 Bash::sh_magic_path (const char *path, char *buf, size_t bufsz)
 {
@@ -1318,13 +1604,6 @@ Bash::sh_magic_path (const char *path, char *buf, size_t bufsz)
     rest = "2";
   else
     return path;
-  /* virtual 0..2 are the instance's shadow fds, not the process's own */
-  if (rest[0] >= '0' && rest[0] <= '2' && rest[1] == '\0')
-    {
-      if (snprintf (buf, bufsz, "/proc/thread-self/fd/%d", stdiofd[rest[0] - '0']) >= (int)bufsz)
-	return path;
-      return buf;
-    }
   if (snprintf (buf, bufsz, "/proc/thread-self/fd/%s", rest) >= (int)bufsz)
     return path;
   return buf;
@@ -1393,6 +1672,48 @@ Bash::sh_dup2 (int src, int dst)
   return (dup2 (src, dst));
 }
 
+void
+Bash::dispose_simple_arg (void *p)
+{
+  free (p);
+}
+
+void
+Bash::dispose_disk_arg (void *p)
+{
+  struct sh_disk_arg *a = (struct sh_disk_arg *)p;
+  if (a->words)
+    dispose_words (a->words);
+  if (a->redirects)
+    dispose_redirects (a->redirects);
+  free (a->command);
+  free (a->pathname);
+  free (a);
+}
+
+void
+Bash::dispose_procsub_arg (void *p)
+{
+  struct sh_procsub_arg *a = (struct sh_procsub_arg *)p;
+  free (a->pathname);
+  free (a);
+}
+
+void
+Bash::dispose_null_arg (void *p)
+{
+  struct sh_null_arg *a = (struct sh_null_arg *)p;
+  if (a->redirects)
+    dispose_redirects (a->redirects);
+  free (a);
+}
+
+void
+Bash::dispose_coproc_arg (void *p)
+{
+  free (p);
+}
+
 int
 Bash::sh_process_pending_signals (void)
 {
@@ -1441,12 +1762,15 @@ Bash::sh_kill (pid_t pid, int sig)
 	{
 	  __atomic_store_n ((int *)&t->sh_sig_pending[sig], 1, __ATOMIC_RELEASE);
 	  __atomic_store_n ((int *)&t->sh_sig_pending_any, 1, __ATOMIC_RELEASE);
-	  if (t->sh_event_fd >= 0)
-	    {
-	      uint64_t one = 1;
-	      ssize_t wr = write (t->sh_event_fd, &one, sizeof one);
-	      (void)wr;
-	    }
+	  {
+	    int wfd = sh_shared_wake_fd >= 0 ? sh_shared_wake_fd : sh_event_fd;
+	    if (wfd >= 0)
+	      {
+		uint64_t one = 1;
+		ssize_t wr = write (wfd, &one, sizeof one);
+		(void)wr;
+	      }
+	  }
 	}
       sh_vpid_lock_release ();
       return 0;

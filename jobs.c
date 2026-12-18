@@ -2141,7 +2141,6 @@ pid_t
 Bash::make_child (char *command, int flags)
 {
   int async_p;
-  unsigned int forksleep;
   sigset_t set, oset, oset_copy;
   pid_t pid;
   PROCESS *child;
@@ -2171,7 +2170,6 @@ Bash::make_child (char *command, int flags)
   making_children ();
 
   async_p = (flags & FORK_ASYNC);
-  forksleep = 1;
 
   /* If default_buffered_input is active, we are reading a script.  If
      the command is asynchronous, we have already duplicated /dev/null
@@ -2214,29 +2212,9 @@ Bash::make_child (char *command, int flags)
 	}
     }
   else
-  while ((pid = fork ()) < 0 && errno == EAGAIN && forksleep < FORKSLEEP_MAX)
     {
-      /* bash-4.2 */
-      /* keep SIGTERM blocked until we reset the handler to SIG_IGN */
-      sh_sigprocmask (SIG_SETMASK, &oset_copy, (sigset_t *)NULL);
-      /* If we can't create any children, try to reap some dead ones. */
-      waitchld (-1, 0);
-
-      errno = EAGAIN;		/* restore errno */
-      sys_error ("fork: retry");
-
-      {
-	struct timespec fts;
-	fts.tv_sec = forksleep;
-	fts.tv_nsec = 0;
-	if (sh_poll_fd (-1, &fts, NULL) < 0)
-	  break;
-      }
-      forksleep <<= 1;
-
-      if (interrupt_state)
-	break;
-      sh_sigprocmask (SIG_SETMASK, &set, (sigset_t *)NULL);
+      errno = EINVAL;
+      pid = -1;
     }
 
   if (pid > 0 && pidfd < 0 && !(flags & FORK_CLONE))
@@ -2252,9 +2230,8 @@ Bash::make_child (char *command, int flags)
       errno = e;
     }
 
-  if (pid != 0)
-    if (interactive_shell)
-      set_signal_handler (SIGTERM, oterm);
+  if (interactive_shell)
+    set_signal_handler (SIGTERM, oterm);
 
   if (pid < 0)
     {
@@ -2271,75 +2248,7 @@ Bash::make_child (char *command, int flags)
       throw_to_top_level ();	/* Reset signals, etc. */
     }
 
-  if (pid == 0)
-    {
-      /* In the child.  Give this child the right process group, set the
-	 signals to the default state for a new process. */
-      pid_t mypid;
-
-      /* stage 7: a fork() from a clone thread is an ordinary forked shell
-	 child in a new process; it is not the clone any more (sh_exit ends
-	 the process via the inherited boundary, see clone_thread_main). */
-      if (sh_is_clone)
-	{
-	  sh_is_clone = 0;
-	  sh_clone_thread_active = 0;
-	  sh_cl = (struct sh_clone *)NULL;
-	  sh_vpid = 0;
-	  sh_done_fd = -1;
-	  sh_ready_fd = -1;
-	  sh_clone_exit_signal = 0;
-	  sh_root = this;
-	  sh_vpids = (struct sh_vpid_slot *)NULL;
-	  sh_nvpids = sh_vpids_cap = 0;
-	  sh_vpid_lock = 0;
-	  sh_vpid_base = 1;
-	  sh_vpid_next = 0;
-	  sh_vpid_init_done = 0;
-	  subshell_environment &= ~(SUBSHELL_COMSUB|SUBSHELL_PROCSUB|SUBSHELL_RESETTRAP);
-	  /* the clone thread physically blocks real signals; this forked
-	     child is an ordinary shell process with the top-level mask */
-	  pthread_sigmask (SIG_SETMASK, &top_level_mask, (sigset_t *)NULL);
-	}
-
-      subshell_environment |= SUBSHELL_IGNTRAP;
-
-      /* Stage 6: the child continues as this shell, so its process state is
-	 the instance's: the umask and rlimits the builtins changed live in
-	 members now (DESIGN.md 6, umask/rlimits rows). */
-      apply_instance_limits_in_child ();
-      reset_child_state_in_child ();
-
-      /* If this ends up being changed to modify or use `command' in the
-	 child process, go back and change callers who free `command' in
-	 the child process when this returns. */
-      mypid = getpid ();
-      sh_self_pid = mypid;
-
-      /* Close default_buffered_input if it's > 0.  We don't close it if it's
-	 0 because that's the file descriptor used when redirecting input,
-	 and it's wrong to close the file in that case. */
-      unset_bash_input (0);
-
-      CLRINTERRUPT;	/* XXX - children have their own interrupt state */
-
-      /* Restore top-level signal mask, including unblocking SIGTERM */
-      restore_sigmask ();
-  
-      if (pipeline_pgrp == 0)
-	pipeline_pgrp = shell_pgrp;
-
-
-      /* Don't set last_asynchronous_pid in the child */
-
-#if defined (RECYCLES_PIDS)
-      if (last_asynchronous_pid == mypid)
-	/* Avoid pid aliasing.  1 seems like a safe, unusual pid value. */
-	last_asynchronous_pid = 1;
-#endif
-    }
-  else
-    {
+  {
       /* In the parent.  Remember the pid of the child just created
 	 as the proper pgrp if this is the first child. */
 
@@ -3490,39 +3399,6 @@ Bash::sigchld_handler (int sig)
   SIGRETURN (n);
 }
 
-/* A forked child continues as this shell: it starts with no children of
-   its own, a fresh eventfd and epoll set (the parent's are shared file
-   descriptions and must not be used) and zero child CPU accounting. */
-void
-Bash::reset_child_state_in_child (void)
-{
-  int i;
-
-  for (i = 0; i < sh_nchildren; i++)
-    {
-      if (sh_children[i].pidfd >= 0)
-	close (sh_children[i].pidfd);
-      if (sh_children[i].done_fd >= 0)
-	close (sh_children[i].done_fd);
-    }
-  free (sh_children);
-  sh_children = (struct sh_child_entry *)NULL;
-  sh_nchildren = sh_children_cap = 0;
-  if (sh_child_epoll >= 0)
-    close (sh_child_epoll);
-  if (sh_event_fd >= 0)
-    close (sh_event_fd);
-  sh_child_epoll = epoll_create1 (EPOLL_CLOEXEC);
-  sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
-  sh_child_utime.tv_sec = sh_child_utime.tv_usec = 0;
-  sh_child_stime.tv_sec = sh_child_stime.tv_usec = 0;
-  {
-    int k;
-    for (k = 0; k < NSIG; k++)
-      sh_sig_pending[k] = 0;
-  }
-}
-
 /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): the instance's child
    list.  Every child is made by make_child, which records its pid and the
    pidfd (CLONE_PIDFD from spawn, pidfd_open(2) for a forked child) here and
@@ -3739,11 +3615,16 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
   int i, r, ready, any_pidfd;
   idtype_t idtype;
   id_t id;
-  struct timespec ts;
+  struct timespec ts, cts;
   long ut, st;
+
+  cts.tv_sec = 0;
+  cts.tv_nsec = 1000000;
 
   for (;;)
     {
+      if (sh_is_clone && sh_sig_pending_any)
+	sh_process_pending_signals ();
       if (wpid > 0)
 	{
 	  i = sh_child_index (wpid);
@@ -3784,7 +3665,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 		  pf[1].fd = sh_event_fd;
 		  pf[1].events = POLLIN;
 		  pf[1].revents = 0;
-		  r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, (const struct timespec *)NULL, (const sigset_t *)NULL);
+		  r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, sh_is_clone ? &cts : (const struct timespec *)NULL, (const sigset_t *)NULL);
 		  if (r < 0)
 		    return -1;
 		  if (pf[1].fd >= 0 && pf[1].revents)
@@ -3802,7 +3683,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 	      {
 		int st;
 		Bash *ch = cl->child;
-		pthread_join (cl->thread, (void **)NULL);
+		sh_clone_reap_thread (cl);
 		st = __atomic_load_n (&cl->status, __ATOMIC_ACQUIRE);
 		sh_children[i].cl = (struct sh_clone *)NULL;
 		sh_child_untrack (i);
@@ -3843,7 +3724,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 	      pf[1].fd = sh_event_fd;
 	      pf[1].events = POLLIN;
 	      pf[1].revents = 0;
-	      r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, (const struct timespec *)NULL, (const sigset_t *)NULL);
+	      r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, sh_is_clone ? &cts : (const struct timespec *)NULL, (const sigset_t *)NULL);
 	      if (r < 0)
 		return -1;
 	      if (pf[1].fd >= 0 && pf[1].revents)
@@ -3902,7 +3783,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 	      pf[1].fd = sh_event_fd;
 	      pf[1].events = POLLIN;
 	      pf[1].revents = 0;
-	      r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, (const struct timespec *)NULL, (const sigset_t *)NULL);
+	      r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, sh_is_clone ? &cts : (const struct timespec *)NULL, (const sigset_t *)NULL);
 	      if (r < 0)
 		return -1;
 	      if (pf[1].fd >= 0 && pf[1].revents)
@@ -3930,7 +3811,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 		  int st = __atomic_load_n (&cl->status, __ATOMIC_ACQUIRE);
 		  Bash *ch = cl->child;
 		  pid_t vp = cl->vpid;
-		  pthread_join (cl->thread, (void **)NULL);
+		  sh_clone_reap_thread (cl);
 		  sh_children[i].cl = (struct sh_clone *)NULL;
 		  sh_child_untrack (i);
 		  if (ch)

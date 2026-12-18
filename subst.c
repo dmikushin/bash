@@ -5985,41 +5985,26 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
     pipeline_pgrp = shell_pgrp;
   save_pipeline (1);
 
-  pid = make_child ((char *)NULL, FORK_ASYNC|FORK_PROCSUB);
-  if (pid == 0)
-    {
-#if 0
-      int old_interactive;
-
-      old_interactive = interactive;
+  {
+    struct sh_procsub_arg *arg = (struct sh_procsub_arg *)xmalloc (sizeof *arg);
+    arg->string = savestring (string);
+    arg->pathname = savestring (pathname);
+    arg->open_for_read_in_child = open_for_read_in_child;
+#if defined (HAVE_DEV_FD)
+    arg->parent_pipe_fd = parent_pipe_fd;
+    arg->child_pipe_fd = child_pipe_fd;
+#else
+    arg->parent_pipe_fd = -1;
+    arg->child_pipe_fd = -1;
 #endif
-      /* The currently-executing shell is not interactive */
-      interactive = 0;
-
-      reset_terminating_signals ();	/* XXX */
-      free_pushed_string_input ();
-      /* Cancel traps, in trap.c. */
-      restore_original_signals ();	/* XXX - what about special builtins? bash-4.2 */
-      subshell_environment &= ~SUBSHELL_IGNTRAP;
-      QUIT;	/* catch any interrupts we got post-fork */
-      setup_async_signals ();
-#if 0
-      if (open_for_read_in_child == 0 && old_interactive && (bash_input.type == st_stdin || bash_input.type == st_stream))
-	async_redirect_stdin ();
-#endif
-
-      subshell_environment |= SUBSHELL_COMSUB|SUBSHELL_PROCSUB|SUBSHELL_ASYNC;
-
-      /* We don't inherit the verbose option for command substitutions now, so
-	 let's try it for process substitutions. */
-      change_flag ('v', FLAG_OFF);
-
-      /* if we're expanding a redirection, we shouldn't have access to the
-	 temporary environment, but commands in the subshell should have
-	 access to their own temporary environment. */
-      if (expanding_redir)
-        flush_temporary_env ();
-    }
+    arg->fds = clone_fd_bitmap_copy (current_fds_to_close);
+    this->sh_clone_body = &Bash::procsub_clone_child_body;
+    this->sh_clone_body_arg = (void *)arg;
+    this->sh_clone_pending_arg = (void *)arg;
+    this->sh_clone_pending_arg_dispose = &Bash::dispose_procsub_arg;
+    this->sh_clone_pending_fds = arg->fds;
+    pid = make_child ((char *)NULL, FORK_ASYNC|FORK_PROCSUB|FORK_CLONE);
+  }
 
   set_sigchld_handler ();
   stop_making_children ();
@@ -6063,6 +6048,29 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
       return (pathname);
     }
 
+  return ((char *)NULL);
+}
+
+/* stage 7 (DESIGN.md 6.3): the process substitution child body,
+   run on the clone's thread as the clone's Bash object. */
+void
+Bash::procsub_clone_child_body (void *varg)
+{
+  struct sh_procsub_arg *arg = (struct sh_procsub_arg *)varg;
+  int fd, result, rc, function_value;
+
+  interactive = 0;
+  reset_terminating_signals ();	/* XXX */
+  free_pushed_string_input ();
+  restore_original_signals ();	/* XXX - what about special builtins? bash-4.2 */
+  subshell_environment &= ~SUBSHELL_IGNTRAP;
+  QUIT;
+  setup_async_signals ();
+  subshell_environment |= SUBSHELL_COMSUB|SUBSHELL_PROCSUB|SUBSHELL_ASYNC;
+  change_flag ('v', FLAG_OFF);
+  if (expanding_redir)
+    flush_temporary_env ();
+
   set_sigint_handler ();
 
   /* Clear out any existing list of process substitutions */
@@ -6082,22 +6090,22 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
      something to watch for. */
 
   if (pipeline_pgrp != shell_pgrp)
-    pipeline_pgrp = getpid ();
+    pipeline_pgrp = sh_self_pid;
 
 #if !defined (HAVE_DEV_FD)
   /* Open the named pipe in the child. */
-  fd = sh_openat (sh_cwd_fd, pathname, open_for_read_in_child ? O_RDONLY : O_WRONLY);
+  fd = sh_openat (sh_cwd_fd, arg->pathname, arg->open_for_read_in_child ? O_RDONLY : O_WRONLY);
   if (fd < 0)
     {
       /* Two separate strings for ease of translation. */
-      if (open_for_read_in_child)
-	sys_error (_("cannot open named pipe %s for reading"), pathname);
+      if (arg->open_for_read_in_child)
+	sys_error (_("cannot open named pipe %s for reading"), arg->pathname);
       else
-	sys_error (_("cannot open named pipe %s for writing"), pathname);
+	sys_error (_("cannot open named pipe %s for writing"), arg->pathname);
 
       sh_exit (127);
     }
-  if (open_for_read_in_child)
+  if (arg->open_for_read_in_child)
     {
       if (sh_unset_nodelay_mode (fd) < 0)
 	{
@@ -6106,38 +6114,38 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
 	}
     }
 #else /* HAVE_DEV_FD */
-  fd = child_pipe_fd;
+  fd = arg->child_pipe_fd;
 #endif /* HAVE_DEV_FD */
 
   /* Discard  buffered stdio output before replacing the underlying file
      descriptor. */
-  if (open_for_read_in_child == 0)
+  if (arg->open_for_read_in_child == 0)
     fpurge (sh_stdout);
 
-  if (sh_dup2 (fd, stdiofd[open_for_read_in_child ? 0 : 1]) < 0)
+  if (sh_dup2 (fd, stdiofd[arg->open_for_read_in_child ? 0 : 1]) < 0)
     {
-      sys_error (_("cannot duplicate named pipe %s as fd %d"), pathname,
-	open_for_read_in_child ? 0 : 1);
+      sys_error (_("cannot duplicate named pipe %s as fd %d"), arg->pathname,
+	arg->open_for_read_in_child ? 0 : 1);
       sh_exit (127);
     }
 
-  if (fd != (open_for_read_in_child ? 0 : 1))
+  if (fd != (arg->open_for_read_in_child ? 0 : 1))
     close (fd);
 
   /* Need to close any files that this process has open to pipes inherited
      from its parent. */
-  if (current_fds_to_close)
+  if (arg->fds)
     {
-      close_fd_bitmap (current_fds_to_close);
-      current_fds_to_close = (struct fd_bitmap *)NULL;
+      close_fd_bitmap (arg->fds);
+      arg->fds = (struct fd_bitmap *)NULL;
     }
 
 #if defined (HAVE_DEV_FD)
   /* Make sure we close the parent's end of the pipe and clear the slot
      in the fd list so it is not closed later, if reallocated by, for
      instance, pipe(2). */
-  close (parent_pipe_fd);
-  dev_fd_list[parent_pipe_fd] = 0;
+  close (arg->parent_pipe_fd);
+  dev_fd_list[arg->parent_pipe_fd] = 0;
 #endif /* HAVE_DEV_FD */
 
   /* subshells shouldn't have this flag, which controls using the temporary
@@ -6147,7 +6155,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
      parent. */
   expanding_redir = 0;
 
-  remove_quoted_escapes (string);
+  remove_quoted_escapes (arg->string);
 
   startup_state = 2;	/* see if we can avoid a fork */
   parse_and_execute_level = 0;
@@ -6175,13 +6183,13 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
   else
     {
       subshell_level++;
-      rc = parse_and_execute (string, "process substitution", (SEVAL_NONINT));
+      rc = parse_and_execute (arg->string, "process substitution", (SEVAL_NONINT));
       /* leave subshell level intact for any exit trap */
     }
 
 #if !defined (HAVE_DEV_FD)
   /* Make sure we close the named pipe in the child before we exit. */
-  close (open_for_read_in_child ? 0 : 1);
+  close (arg->open_for_read_in_child ? 0 : 1);
 #endif /* !HAVE_DEV_FD */
 
   last_command_exit_value = rc;
@@ -6189,7 +6197,9 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
   sh_exit (rc);
   /*NOTREACHED*/
 }
+
 #endif /* PROCESS_SUBSTITUTION */
+
 
 /***********************************/
 /*				   */
