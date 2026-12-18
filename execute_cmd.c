@@ -5826,7 +5826,7 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
   this->spawn_spec.close_fds = close_fds;
   this->spawn_spec.nclose = nclose;
   this->spawn_spec.chdir_fd = -1;
-  this->spawn_spec.umask_value = -1;
+  this->spawn_spec.umask_value = (int)sh_umask;
   this->spawn_spec.rlimits = (const struct sh_spawn_rlimit *)NULL;
   this->spawn_spec.nrlimits = 0;
   this->spawn_spec.sigmask = &top_level_mask;

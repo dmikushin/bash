@@ -693,6 +693,8 @@ Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruct
   if (r != 0)
     {
       fd = open (filename, flags|O_EXCL, mode);
+      if (fd >= 0)
+	fchmod (fd, (mode_t) mode & ~sh_umask);
       return ((fd < 0 && errno == EEXIST) ? NOCLOBBER_REDIRECT : fd);
     }
   fd = open (filename, flags, mode);
@@ -740,18 +742,29 @@ Bash::redir_open (char *filename, int flags, int mode, enum r_instruction ri)
     }
   else
     {
-      do
+      int excl;			/* O_CREAT: O_EXCL first, then fchmod (Q6) */
+
+      excl = (flags & O_CREAT) != 0;
+      for (;;)
 	{
-	  fd = open (filename, flags, mode);
+	  fd = open (filename, excl ? (flags | O_EXCL) : flags, mode);
 	  e = errno;
+	  if (fd < 0 && excl && e == EEXIST)
+	    {
+	      excl = 0;		/* exists: the plain open, as a create would */
+	      continue;
+	    }
+	  if (fd >= 0 && excl)
+	    fchmod (fd, (mode_t) mode & ~sh_umask);
 	  if (fd < 0 && e == EINTR)
 	    {
 	      QUIT;
 	      run_pending_traps ();
+	      continue;
 	    }
 	  errno = e;
+	  break;
 	}
-      while (fd < 0 && errno == EINTR);
 
 #if 0	/* reportedly no longer needed */
 #if defined (AFS)

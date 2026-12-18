@@ -122,14 +122,13 @@ Bash::umask_builtin (WORD_LIST *list)
 	    return (EXECUTION_FAILURE);
 	}
       umask_arg = (mode_t)umask_value;
-      umask (umask_arg);
+      sh_umask = umask_arg;
       if (print_symbolically)
 	print_symbolic_umask (umask_arg);
     }
   else				/* Display the UMASK for this user. */
     {
-      umask_arg = umask (022);
-      umask (umask_arg);
+      umask_arg = sh_umask;
 
       if (pflag)
 	printf ("umask%s ", (print_symbolically ? " -S" : ""));
@@ -360,8 +359,7 @@ Bash::symbolic_umask (WORD_LIST *list)
   int bits;
 
   /* Get the initial umask.  Don't change it yet. */
-  um = umask (022);
-  umask (um);
+  um = sh_umask;
 
   /* All work is done with the complement of the umask -- it's
      more intuitive and easier to deal with.  It is complemented

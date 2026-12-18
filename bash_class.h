@@ -1154,6 +1154,11 @@ public:
   WORD_LIST *rest_of_args = (WORD_LIST *)NULL;
   int posparam_count = 0;
   pid_t dollar_dollar_pid;
+  /* stage 6: the instance's umask (DESIGN.md 6, umask row; Q6).  Read at
+     startup from the process, then only the builtin changes it; the spawn
+     child applies it and files created here are fchmod'ed to it. */
+  mode_t sh_umask = 0;
+  void init_umask (void);
   int array_needs_making = 1;
   int shell_level = 0;
   int bash_source_fullpath = BASH_SOURCE_FULLPATH_DEFAULT;

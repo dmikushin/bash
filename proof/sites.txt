@@ -122,8 +122,6 @@ builtins/ulimit.c _ZN4Bash9get_limitEiPmS0_ getrlimit process identity/rlimits; 
 builtins/ulimit.c _ZN4Bash9set_limitEimi getrlimit process identity/rlimits; stage 6 ids / umask+rlimits row
 builtins/ulimit.c _ZN4Bash9set_limitEimi setrlimit process identity/rlimits; stage 6 ids / umask+rlimits row
 builtins/umask.c _ZN4Bash13umask_builtinEP9word_list printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/umask.c _ZN4Bash13umask_builtinEP9word_list umask process umask; stage 6 umask row (O_EXCL + fchmod)
-builtins/umask.c _ZN4Bash14symbolic_umaskEP9word_list umask process umask; stage 6 umask row (O_EXCL + fchmod)
 builtins/umask.c _ZN4Bash20print_symbolic_umaskEj printf process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/wait.c _ZN4Bash12set_waitlistEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash12wait_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
@@ -343,6 +341,7 @@ redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc stderr process stderr; 
 redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc stdout process stdout; stage 6 shadow stdio (instance FILE*)
 shell.c _ZN4Bash10exit_shellEi stderr process stderr; stage 6 shadow fds
 shell.c _ZN4Bash10exit_shellEi stdout process stdout; stage 6 shadow stdio (instance FILE*)
+shell.c _ZN4Bash10init_umaskEv umask process umask; stage 6 umask row (O_EXCL + fchmod)
 shell.c _ZN4Bash13subshell_exitEi stderr process stderr; stage 6 shadow fds
 shell.c _ZN4Bash13subshell_exitEi stdout process stdout; stage 6 shadow stdio (instance FILE*)
 shell.c _ZN4Bash14set_bash_inputEv stdin process stdin; stage 6 shadow fds

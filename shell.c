@@ -342,6 +342,7 @@ Bash::main (int argc, char **argv, char **env)
    int i;
   builtins_table_setup ();
   bash_set_signal_owner (this);
+  init_umask ();
   int code, old_errexit_flag;
 #if defined (RESTRICTED_SHELL)
   int saverst;
@@ -1924,3 +1925,16 @@ main (int argc, char **argv, char **env)
   return shell_instance.main (argc, argv, env);
 }
 #endif
+
+/* stage 6: the instance's umask (DESIGN.md 6, umask row).  The process umask
+   is the only place the kernel exposes the value; read it once here and put
+   it back unchanged.  From then on the builtin changes sh_umask alone. */
+void
+Bash::init_umask (void)
+{
+  mode_t m;
+
+  m = umask (0);
+  umask (m);
+  sh_umask = m;
+}

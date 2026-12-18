@@ -70,13 +70,13 @@
   "forbidden:tcsetattr": 1,
   "forbidden:ttyname": 1,
   "forbidden:tzset": 1,
-  "forbidden:umask": 5,
+  "forbidden:umask": 2,
   "forbidden:unlink": 5,
   "forbidden:waitpid": 1,
   "forbidden:wctomb": 3
  },
- "site_relocs": 888,
- "sites": 430,
+ "site_relocs": 885,
+ "sites": 429,
  "storage_relro": 87,
  "storage_writable": 8
 }
