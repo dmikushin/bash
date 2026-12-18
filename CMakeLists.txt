@@ -64,12 +64,18 @@ function(bash_proof_clone name base)
     target_compile_definitions(${name} PRIVATE ${_defs})
   endif()
   get_target_property(_opts ${base} COMPILE_OPTIONS)
+  if(NOT _opts)
+    set(_opts "")
+  endif()
   # The real target's flags, then -O0 without debug info: the later -O wins.
   target_compile_options(${name} PRIVATE ${_opts} -O0 -g0)
-  # bash_class.h, which every source includes, needs the generated builtin
-  # table header.
+  # Generated headers every source may include: bash_class.h includes the
+  # builtin table header, trap.c includes signames.h.
   if(TARGET bash-builtin-headers)
     add_dependencies(${name} bash-builtin-headers)
+  endif()
+  if(TARGET bash-generated-headers)
+    add_dependencies(${name} bash-generated-headers)
   endif()
   set_property(GLOBAL APPEND PROPERTY BASH_PROOF_TARGETS ${name})
 endfunction()

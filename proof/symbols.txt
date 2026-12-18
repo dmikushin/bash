@@ -22,7 +22,7 @@ __stack_chk_fail pure compiler stack-protector handler
 abort forbidden ends the host process; stage 6 exit row (ends the instance instead)
 access forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 alarm forbidden process signal state; stage 6 signals/blocking row
-arc4random pure kernel/thread RNG, thread-safe
+arc4random forbidden process-global RNG state; stage 6 (instance RNG)
 atoi pure no state shared between instances
 chdir forbidden process cwd; stage 6 cwd row (instance dirfd)
 clearerr_unlocked pure operates on the given FILE*
@@ -37,7 +37,7 @@ endpwent forbidden NSS, non-reentrant libc; stage 6 non-reentrant libc row
 environ forbidden process environment; stage 6 environment row
 execve child-only replaces the process; stage 5 spawn child (vfork child only)
 exit forbidden ends the host process; stage 6 exit row (ends the instance instead)
-faccessat instance-safe at-syscall on caller-owned dirfd; stage 6 cwd row
+faccessat forbidden at-syscall, but called with AT_FDCWD today (eaccess.c): resolves against the process cwd; stage 6 cwd row (instance dirfd)
 fchmod instance-safe syscall on caller-owned fd; stage 6 fd table row
 fclose pure operates on the given FILE*
 fcntl instance-safe syscall on caller-owned fd; stage 6 fd table row
@@ -55,7 +55,7 @@ freeaddrinfo pure no state shared between instances
 fstat instance-safe syscall on caller-owned fd; stage 6 fd table row
 fwrite pure operates on the given FILE*
 fwrite_unlocked pure operates on the given FILE*
-gai_strerror pure no state shared between instances
+gai_strerror pure returns static const messages; thread-safe
 getaddrinfo pure own result objects, thread-safe
 getcwd forbidden process cwd; stage 6 cwd row (logical PWD + dirfd)
 getdtablesize forbidden process fd table; stage 6 fd table row (virtual fd table)
@@ -77,7 +77,7 @@ iconv pure operates on the given handle
 iconv_close pure operates on the given handle
 iconv_open pure own handle, thread-safe
 imaxdiv pure no state shared between instances
-ioctl instance-safe syscall on caller-owned fd; stage 6 fd table row
+ioctl forbidden request decides: TIOCSPGRP/TCGETS/TIOCGWINSZ touch the shared terminal; FIONREAD is instance-safe; stage 6 terminal row
 isalnum pure ctype table of the calling thread's locale (uselocale), no shared state
 isalpha pure ctype table of the calling thread's locale (uselocale), no shared state
 isatty instance-safe syscall on caller-owned fd; stage 6 fd table row
@@ -102,17 +102,17 @@ localtime forbidden process TZ; stage 6 time zone row
 lseek instance-safe syscall on caller-owned fd; stage 6 fd table row
 lstat forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 malloc pure no state shared between instances
-mblen forbidden non-reentrant libc static state; stage 6 non-reentrant libc row
+mblen forbidden no mbstate_t argument: reads the thread locale conversion state; stage 6 locale row
 mbrlen pure explicit mbstate_t; thread locale
 mbrtowc pure explicit mbstate_t; thread locale
 mbsinit pure explicit mbstate_t
 mbsnrtowcs pure explicit mbstate_t; thread locale
 mbsrtowcs pure explicit mbstate_t; thread locale
-mbstowcs forbidden non-reentrant libc static state; stage 6 non-reentrant libc row
+mbstowcs forbidden no mbstate_t argument: uses the thread locale conversion state; stage 6 locale row
 memchr pure no state shared between instances
 memcmp pure no state shared between instances
 memcpy pure no state shared between instances
-memfd_create instance-safe creates the instance's own fd
+memfd_create instance-safe creates the instance's own fd (MFD_CLOEXEC missing today; stage 6 fd table row)
 memmove pure no state shared between instances
 memset pure no state shared between instances
 mkdtemp forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -123,7 +123,7 @@ nl_langinfo forbidden process locale/TZ; stage 6 locale / time zone row
 open forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 opendir forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 pathconf forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-pipe instance-safe creates the instance's own fds
+pipe instance-safe creates the instance's own fds (CLOEXEC missing today: pipe2 in stage 6 fd table row)
 printf forbidden process stdout; stage 6 shadow stdio (instance FILE*)
 pselect forbidden blocking point + signal state; stage 6 blocking/signals row
 putc_unlocked pure operates on the given FILE*
@@ -154,7 +154,7 @@ sigaddset pure operates on the given sigset_t
 sigdelset pure operates on the given sigset_t
 sigemptyset pure operates on the given sigset_t
 sigismember pure operates on the given sigset_t
-siglongjmp pure thread jmp_buf
+siglongjmp pure thread jmp_buf; with savemask!=0 restores the thread signal mask (runtime check d)
 sigprocmask forbidden process signal state; stage 6 signals/blocking row
 sleep forbidden blocking point; stage 6 blocking points row (ppoll on the eventfd)
 snprintf pure no state shared between instances
@@ -214,7 +214,7 @@ wcsnrtombs pure explicit mbstate_t; thread locale
 wcsrtombs pure explicit mbstate_t; thread locale
 wcswidth pure thread locale
 wctob pure thread locale
-wctomb forbidden non-reentrant libc static state; stage 6 non-reentrant libc row
+wctomb forbidden no mbstate_t argument: modifies the thread locale conversion state; stage 6 locale row
 wctype pure ctype table of the calling thread's locale (uselocale), no shared state
 wcwidth pure thread locale
 wmemchr pure no state shared between instances

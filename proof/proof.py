@@ -64,7 +64,7 @@ CATEGORIES = ("pure", "instance-safe", "child-only", "forbidden")
 
 # Sections that are writable for the static linker but read-only after
 # relocation (RELRO): a pointer table there is accepted only when listed.
-RELRO_PREFIXES = (".data.rel.ro", ".data.rel.local", ".data.rel")
+RELRO_PREFIXES = (".data.rel.ro",)
 
 
 class Object:
@@ -77,6 +77,9 @@ class Object:
             raise ValueError("%s: not an ELF64 little-endian object" % path)
         (e_shoff,) = struct.unpack_from("<Q", data, 0x28)
         e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3a)
+        if e_shnum == 0:
+            # Extended numbering: the real count is in section 0's sh_size.
+            (e_shnum,) = struct.unpack_from("<Q", data, e_shoff + 0x20)
         secs = []
         for i in range(e_shnum):
             off = e_shoff + i * e_shentsize
@@ -93,6 +96,8 @@ class Object:
         self.symbols = []     # defined and undefined, dicts
         self.relocs = []      # (target section index, offset, symbol name)
         # The symbol table first: relocation sections normally precede it.
+        if sum(1 for s in secs if s["type"] == SHT_SYMTAB) != 1:
+            raise ValueError("%s: expected exactly one .symtab" % path)
         for s in secs:
             if s["type"] == SHT_SYMTAB:
                 strsec = secs[s["link"]]
@@ -100,6 +105,8 @@ class Object:
                     o = s["offset"] + k * 24
                     st_name, st_info, st_other, st_shndx, st_value, st_size = \
                         struct.unpack_from("<IBBHQQ", data, o)
+                    if st_shndx == 0xFFFF:
+                        raise ValueError("%s: SHN_XINDEX symbols are not supported" % path)
                     self.symbols.append(dict(
                         name=_cstr(data, strsec["offset"] + st_name),
                         bind=st_info >> 4, type=st_info & 0xF,
@@ -124,7 +131,9 @@ class Object:
             return True
         if shndx >= len(self.sections):
             return False
-        return bool(self.sections[shndx]["flags"] & SHF_WRITE)
+        flags = self.sections[shndx]["flags"]
+        # A writable section that is not allocated is not part of the image.
+        return bool(flags & SHF_WRITE) and bool(flags & SHF_ALLOC)
 
 
 def _cstr(data, o):
@@ -190,6 +199,13 @@ def scan(build_dir, object_paths, symbols):
             if s["shndx"] != SHN_UNDEF and s["name"]:
                 defined.add(s["name"])
 
+    # A libc symbol classified in symbols.txt must not be defined by a shell
+    # object: such a definition would silently shadow the import in every
+    # object that references it and switch check (b) off for that name.
+    shadowing = sorted(name for name in defined if name in symbols)
+    for name in shadowing:
+        ctor_violations.append(("-", "bash defines %s, a symbol classified in symbols.txt" % name))
+
     storage = []          # (object, section, symbol)
     imports = set()
     forbidden_sites = collections.defaultdict(int)   # (object, function, symbol) -> reloc count
@@ -213,7 +229,7 @@ def scan(build_dir, object_paths, symbols):
                 ctor_violations.append((oid, "static initialiser %s" % s["name"]))
         # (c) constructors, destructors and exception tables
         for sec in secs:
-            if sec["type"] in CTOR_SECTION_TYPES:
+            if sec["type"] in CTOR_SECTION_TYPES and sec["size"] > 0:
                 ctor_violations.append((oid, "section %s (type %d)" % (sec["name"], sec["type"])))
             for pref in CTOR_SECTION_NAMES:
                 if sec["name"] == pref or sec["name"].startswith(pref + "."):
@@ -224,9 +240,13 @@ def scan(build_dir, object_paths, symbols):
         for s in o.symbols:
             if s["shndx"] not in (SHN_UNDEF, SHN_ABS, SHN_COMMON) and s["name"] and s["size"] > 0:
                 if s["type"] in (STT_FUNC, STT_OBJECT):
+                    # rank: a strong function first, a weak one, then data;
+                    # among equals the name decides (aliases are rare and the
+                    # allowlist is re-recorded if one appears).
+                    bind_rank = {0: 2, 1: 0, 2: 1}.get(s["bind"], 3)   # LOCAL 0, GLOBAL 1, WEAK 2
                     covering[s["shndx"]].append(
                         (s["value"], s["value"] + s["size"], s["name"],
-                         0 if s["type"] == STT_FUNC else 1))
+                         (0 if s["type"] == STT_FUNC else 1, bind_rank, s["name"])))
 
         # (b) imports and their sites
         for tgt, off, name in o.relocs:
@@ -251,21 +271,41 @@ def ratchet_counts(storage, forbidden_sites, symbols):
     """Counts the ratchet records: forbidden sites by category:symbol, and
     storage split into truly writable and RELRO pointer tables."""
     by_symbol = collections.Counter()
-    for (_, _, sym) in forbidden_sites:
+    for (_, _, sym), n in forbidden_sites.items():
         cat = symbols.get(sym, ("?", ""))[0]
-        by_symbol["%s:%s" % (cat, sym)] += 1
+        by_symbol["%s:%s" % (cat, sym)] += n
     relro = sum(1 for _, sec, _ in storage if sec.startswith(RELRO_PREFIXES))
     return {
         "storage_writable": len(storage) - relro,
         "storage_relro": relro,
         "sites": len(forbidden_sites),
+        "site_relocs": sum(forbidden_sites.values()),
         "by_symbol": dict(sorted(by_symbol.items())),
     }
 
 
-def record(proof_dir, storage, forbidden_sites, symbols):
-    """Write allowlists and ratchet from the current build (the recorded state)."""
-    old_storage = {(o, s): r for o, sec, s, r in read_lines(os.path.join(proof_dir, "storage.txt"), 4)}
+def record(proof_dir, storage, forbidden_sites, symbols, force_raise=False):
+    """Write allowlists and ratchet from the current build (the recorded state).
+
+    Refuses to raise a recorded count: the ratchet may only go down.  A
+    deliberate reclassification (a symbol moved to a stricter category, a
+    table that turned out not to be RELRO) is recorded with --force-raise
+    and reviewed as a diff of ratchet.json.
+    """
+    ratchet_path = os.path.join(proof_dir, "ratchet.json")
+    new_counts = ratchet_counts(storage, forbidden_sites, symbols)
+    if os.path.exists(ratchet_path) and not force_raise:
+        with open(ratchet_path) as f:
+            old = json.load(f)
+        grew = [k for k in ("storage_writable", "storage_relro", "sites", "site_relocs")
+                if new_counts[k] > old.get(k, 0)]
+        for k, v in new_counts["by_symbol"].items():
+            if v > old.get("by_symbol", {}).get(k, 0):
+                grew.append("%s %d -> %d" % (k, old.get("by_symbol", {}).get(k, 0), v))
+        if grew:
+            print("refusing to record: the ratchet may only go down; grew: %s" % ", ".join(grew))
+            return 1
+    old_storage = {(o, sec, s): r for o, sec, s, r in read_lines(os.path.join(proof_dir, "storage.txt"), 4)}
     old_sites = {(o, f, s): r for o, f, s, r in read_lines(os.path.join(proof_dir, "sites.txt"), 4)}
 
     def storage_reason(sec, sym):
@@ -279,7 +319,7 @@ def record(proof_dir, storage, forbidden_sites, symbols):
                 "# RELRO pointer tables are accepted only when listed here.  Entries may\n"
                 "# only be removed; proof.py --record rewrites this file from the build.\n")
         for oid, sec, sym in sorted(storage):
-            r = old_storage.get((oid, sym)) or storage_reason(sec, sym)
+            r = old_storage.get((oid, sec, sym)) or storage_reason(sec, sym)
             f.write("%s %s %s %s\n" % (oid, sec, sym, r))
     with open(os.path.join(proof_dir, "sites.txt"), "w") as f:
         f.write("# Forbidden-site allowlist for proof check (b): sites (object, enclosing\n"
@@ -302,6 +342,8 @@ def main():
     ap.add_argument("--proof-dir", default=os.path.dirname(os.path.abspath(__file__)))
     ap.add_argument("--record", action="store_true",
                     help="rewrite storage.txt, sites.txt and ratchet.json from this build")
+    ap.add_argument("--force-raise", action="store_true",
+                    help="with --record: allow a recorded count to grow (deliberate reclassification)")
     a = ap.parse_args()
 
     proof_dir = a.proof_dir
@@ -319,13 +361,15 @@ def main():
     storage, imports, forbidden_sites, ctor_violations = scan(a.build_dir, object_paths, symbols)
 
     if a.record:
-        record(proof_dir, storage, forbidden_sites, symbols)
+        rc = record(proof_dir, storage, forbidden_sites, symbols, a.force_raise)
+        if rc:
+            return rc
         counts = ratchet_counts(storage, forbidden_sites, symbols)
-        print("recorded: %d storage symbols, %d sites by %d symbols" % (
-            len(storage), counts["sites"], len(counts["by_symbol"])))
+        print("recorded: %d storage symbols, %d sites by %d symbols (%d relocations)" % (
+            len(storage), counts["sites"], len(counts["by_symbol"]), counts["site_relocs"]))
         return 0
 
-    allowed_storage = {(o, s): r for o, sec, s, r in read_lines(os.path.join(proof_dir, "storage.txt"), 4)}
+    allowed_storage = {(o, sec, s): r for o, sec, s, r in read_lines(os.path.join(proof_dir, "storage.txt"), 4)}
     allowed_sites = {(o, f, s): r for o, f, s, r in read_lines(os.path.join(proof_dir, "sites.txt"), 4)}
     with open(os.path.join(proof_dir, "ratchet.json")) as f:
         recorded = json.load(f)
@@ -333,8 +377,8 @@ def main():
     errors = []
 
     # (a)
-    storage_present = {(o, s) for o, sec, s in storage}
-    storage_hard = [(o, sec, s) for o, sec, s in storage if (o, s) not in allowed_storage]
+    storage_present = set(storage)
+    storage_hard = [(o, sec, s) for o, sec, s in storage if (o, sec, s) not in allowed_storage]
     for o, sec, s in sorted(storage_hard):
         errors.append("storage: %s: %s in %s is writable and not allowed" % (o, s, sec))
     stale_storage = [k for k in allowed_storage if k not in storage_present]
@@ -358,7 +402,7 @@ def main():
 
     # ratchet: recorded counts may not grow
     counts = ratchet_counts(storage, forbidden_sites, symbols)
-    for k in ("storage_writable", "storage_relro", "sites"):
+    for k in ("storage_writable", "storage_relro", "sites", "site_relocs"):
         if counts[k] > recorded.get(k, 0):
             errors.append("ratchet: %s grew %d -> %d" % (k, recorded.get(k, 0), counts[k]))
     rec_by = recorded.get("by_symbol", {})
@@ -378,7 +422,7 @@ def main():
         print("stale storage allowlist entries: %d (proof.py --record removes them)" % len(stale_storage))
     if stale_sites:
         print("stale site allowlist entries: %d (proof.py --record removes them)" % len(stale_sites))
-    lowered = [k for k in ("storage_writable", "storage_relro", "sites")
+    lowered = [k for k in ("storage_writable", "storage_relro", "sites", "site_relocs")
                if counts[k] < recorded.get(k, 0)]
     if lowered and not errors:
         print("ratchet can be lowered: %s (proof.py --record records it)" %

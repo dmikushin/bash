@@ -257,12 +257,14 @@ lib/glob/xmbsrtowcs.c _ZN4Bash10xwcsrtombsEPcPPKwmP11__mbstate_t __ctype_get_mb_
 lib/sh/anonfile.c _ZN4Bash10anonunlinkEPKc unlink non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/casemod.c _ZN4Bash10sh_modcaseEPKcPci __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/sh/casemod.c _ZN4Bash4cvalEPcii __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
+lib/sh/eaccess.c _ZN4Bash10sh_eaccessEPKci faccessat at-syscall, but called with AT_FDCWD today (eaccess.c): resolves against the process cwd; stage 6 cwd row (instance dirfd)
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci access non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setregid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setreuid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash7sh_statEPKcP4stat stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/getenv.c _ZN4Bash6getenvEPKc environ process environment; stage 6 environment row
 lib/sh/input_avail.c _ZN4Bash11input_availEi select blocking point + signal state; stage 6 blocking/signals row
+lib/sh/input_avail.c _ZN4Bash12nchars_availEii ioctl request decides: TIOCSPGRP/TCGETS/TIOCGWINSZ touch the shared terminal; FIONREAD is instance-safe; stage 6 terminal row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii pselect blocking point + signal state; stage 6 blocking/signals row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii sigprocmask process signal state; stage 6 signals/blocking row
 lib/sh/mbscasecmp.c _ZN4Bash10mbscasecmpEPKcS1_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
@@ -270,6 +272,7 @@ lib/sh/mbscmp.c _ZN4Bash6mbscmpEPKcS1_ __ctype_get_mb_cur_max process locale/TZ;
 lib/sh/mbsncmp.c _ZN4Bash7mbsncmpEPKcS1_m __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/sh/pathcanon.c _ZN4Bash11_path_isdirEPc stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/pathphys.c _ZN4Bash14_path_readlinkEPcS0_m readlink non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
+lib/sh/random.c _ZN4Bash13get_urandom32Ev arc4random process-global RNG state; stage 6 (instance RNG)
 lib/sh/random.c _ZN4Bash7genseedEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/random.c _ZN4Bash7genseedEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/shmbchar.c _ZN4Bash8mbstrlenEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row

@@ -15,10 +15,14 @@ them and never runs them.
 
 - **(a) storage** — no symbol in any `SHF_WRITE` section (`.data`, `.bss`,
   `.tdata`, `.tbss`, `COMMON`) of a shell object.  `.data.rel.ro*` and
-  `.data.rel.local*` are read-only after relocation (RELRO) and are allowed
-  only when listed in `storage.txt` with a reason: they are const pointer
-  tables whose relocations do not name instance state.  Today: 5 writable
-  symbols and 90 RELRO tables, all listed.
+  `.data.rel.ro*` is read-only after relocation (RELRO) and allowed only
+  when listed in `storage.txt` with a reason: const pointer tables whose
+  relocations do not name instance state.  `.data.rel.local*` is NOT RELRO
+  (it is writable at run time) and counts as writable storage, as do other
+  `.data`/`.bss` symbols.  Today: 8 writable symbols (five globals or
+  tables plus three `.data.rel.local` pointer tables) and 87 RELRO tables,
+  all listed; `sh_syntaxtab` is listed as mutable state (locale_setblanks()
+  rewrites it per locale).
 - **(b) imports** — every symbol imported from outside the shell's objects
   (undefined in one object, defined in none) must be classified in
   `symbols.txt` as `pure`, `instance-safe`, `child-only` or `forbidden`;
@@ -28,11 +32,13 @@ them and never runs them.
   `(object, enclosing function, symbol)`, in `sites.txt`.  Non-`*at` path
   functions are forbidden by classification, which is how check (c) of
   DESIGN §5 ("paths") is folded in.  Today: 205 imports classified (207 with the
-  newer-glibc spellings), 430 sites in the builder image and 431 on glibc
-  ≥ 2.38, where one more `wctomb` fallback compiles; `ratchet.json` holds
-  the larger figure (431) so both builds pass, and the builder prints that
-  it can be lowered. `symbols.txt` also classifies the newer-glibc
-  spellings (`__isoc23_strtol`, `arc4random`, `fnmatch`).
+  newer-glibc spellings): 432 sites in the builder image, 434 on glibc ≥ 2.38
+  (where more fallbacks compile: `wctomb` in smatch.c, `arc4random`);
+  `ratchet.json` holds the larger figure so both builds pass, and the
+  builder prints that it can be lowered.  `symbols.txt` also classifies the
+  newer-glibc spellings (`__isoc23_strtol`, `arc4random`, `fnmatch`).  A
+  name that is both classified and defined by a shell object fails the check
+  (shadowing); attribution prefers a strong function over a weak alias.
 - **(c) constructors** — no `.init_array`/`.fini_array`/`.preinit_array`,
   `.ctors`/`.dtors`/`.gcc_except_table` sections, no `_GLOBAL__sub_I_`
   initialisers, no `_ZGV*` guard variables, no `__cxa_*` or
@@ -40,32 +46,43 @@ them and never runs them.
 
 ## The ratchet
 
-`ratchet.json` records the counts (writable storage, RELRO storage, sites
-total and per `category:symbol`).  `proof.py` fails when a count grows, an
-import is unclassified, a storage symbol or a forbidden site is not
-allowlisted, or check (c) fires.  Everything else prints counts only.
+`ratchet.json` records the counts (writable storage, RELRO storage, sites,
+`site_relocs` and per `category:symbol`; `site_relocs` counts relocation
+entries, so a second call in an already-allowlisted function still grows
+the ratchet).  `proof.py` fails when a count grows, an import is
+unclassified, a storage symbol or a forbidden site is not allowlisted, a
+classified name is defined by a shell object, or check (c) fires.
+Everything else prints counts only.
 
 To lower the ratchet after a fix, run
 
     python3 proof/proof.py --build-dir <build> --objects-from <build>/proof-objects.txt --record
 
 which rewrites `storage.txt`, `sites.txt` (dropping stale entries; existing
-reasons are kept) and `ratchet.json` from the current objects.  Give new
-entries a reason by hand if the default does not fit.  Entries whose reason
+reasons are kept) and `ratchet.json` from the current objects.  `--record`
+refuses to raise a recorded count: the ratchet only goes down.  A
+deliberate reclassification (a symbol moved to a stricter category, a table
+that is not in fact RELRO) is recorded with `--record --force-raise` and
+reviewed as the diff of `ratchet.json`.  Give new entries a reason by hand
+if the default does not fit.  A new shell library target needs its
+`bash_proof_clone()` call: the proof covers the objects the clones compile,
+so a target without one would be silently outside the check.  Entries whose reason
 is in `symbols.txt` name the stage that removes the site.
 
 The canonical environment is the builder image (Ubuntu 22.04, gcc 12, glibc
 2.35), where `bun run build` runs ctest.  Other libc versions compile a
 slightly different source set (e.g. `lib/sh/strlcpy.c` on 2.35 only), so a
-local run can show one entry as stale; that is a note, not a failure.
+local run can show one entry as stale; that is a note, not a failure.  The
+proof imports are those of the `-O0` objects: `_FORTIFY_SOURCE` is inactive
+there, so `_chk` variants do not appear.
 
 ## Checks not active until the API (stages 5–8)
 
 - **(d) syscall audit** (seccomp-BPF around the bash test suite through the
   thin CLI; the vfork child exempt).  Needs the spawn child (stage 5) and
   the per-instance fd/cwd table (stage 6).  Today its work list is the
-  `forbidden` sites of (b): 71 symbols, 429 sites in the builder (430 on
-  glibc ≥ 2.38); the one `child-only` site is `execve`.
+  `forbidden` sites of (b): 74 symbols, 432 sites in the builder (434 on
+  glibc ≥ 2.38, 897 relocations); the one `child-only` site is `execve`.
 - **(e) host invariance** (harness checks its cwd, umask, rlimits, environ,
   signal dispositions/mask, open fds before and after every API call).  Needs
   `bash_run` that returns to the host (stage 8); today the shell ends the
