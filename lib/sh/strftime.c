@@ -63,7 +63,7 @@
  * Fixes from Tanaka Akira <akr@m17n.org>
  * December 2001
  */
-#include <config.h>
+#include "bash_class.h"
 
 #include <sys/types.h>
 
@@ -78,12 +78,14 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <langinfo.h>
+
+#include "lib/tz/tz.h"
 
 /* defaults: season to taste */
 #define SUNOS_EXT	1	/* stuff in SunOS strftime routine */
 #define VMS_EXT		1	/* include %v for VMS date format */
 #define HPUX_EXT	1	/* non-conflicting stuff in HP-UX date */
-#define POSIX_SEMANTICS	1	/* call tzset() if TZ changes */
 #define POSIX_2008	1	/* flag and fw for C, F, G, Y formats */
 
 #undef strchr	/* avoid AIX weirdness */
@@ -92,15 +94,12 @@
 extern int errno;
 #endif
 
-#ifdef HAVE_NL_LANGINFO
-#include <langinfo.h>
-#endif
-
-#if defined (SHELL)
-extern char *get_string_value (const char *);
-#endif
-
-extern void tzset(void);
+/* stage 6 (DESIGN.md 6, time zone row): the shell's own strftime, a member
+   on the instance's timezone_t (tz) and locale (loc).  Nothing here reads
+   the process time zone (tzset) or the thread's locale: in conversions use
+   mktime_z(tz, ...); locale names come from nl_langinfo_l(..., loc); %Z and
+   %z come from the struct tm produced by Bash::sh_localtime (tzcode fills
+   tm_zone and tm_gmtoff). */
 static int weeknumber(const struct tm *timeptr, int firstweekday);
 static int iso8601wknum(const struct tm *timeptr);
 
@@ -182,7 +181,7 @@ iso_8601_2000_year(char *buf, int year, size_t fw)
 /* days_a --- return the short name for the day of the week */
 
 static const char *
-days_a(int index)
+days_a(int index, locale_t loc)
 {
 #ifdef HAVE_NL_LANGINFO
 	static const nl_item data[] = {
@@ -195,7 +194,7 @@ days_a(int index)
 		ABDAY_7,
 	};
 
-	return nl_langinfo(data[index]);
+	return nl_langinfo_l(data[index], loc);
 #else
 	static const char *data[] = {
 		"Sun", "Mon", "Tue", "Wed",
@@ -209,7 +208,7 @@ days_a(int index)
 /* days_l --- return the long name for the day of the week */
 
 static const char *
-days_l(int index)
+days_l(int index, locale_t loc)
 {
 #ifdef HAVE_NL_LANGINFO
 	static const nl_item data[] = {
@@ -222,7 +221,7 @@ days_l(int index)
 		DAY_7,
 	};
 
-	return nl_langinfo(data[index]);
+	return nl_langinfo_l(data[index], loc);
 #else
 	static const char *data[] = {
 		"Sunday", "Monday", "Tuesday", "Wednesday",
@@ -236,7 +235,7 @@ days_l(int index)
 /* months_a --- return the short name for the month */
 
 static const char *
-months_a(int index)
+months_a(int index, locale_t loc)
 {
 #ifdef HAVE_NL_LANGINFO
 	static const nl_item data[] = {
@@ -254,7 +253,7 @@ months_a(int index)
 		ABMON_12,
 	};
 
-	return nl_langinfo(data[index]);
+	return nl_langinfo_l(data[index], loc);
 #else
 	static const char *data[] = {
 		"Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -268,7 +267,7 @@ months_a(int index)
 /* months_l --- return the short name for the month */
 
 static const char *
-months_l(int index)
+months_l(int index, locale_t loc)
 {
 #ifdef HAVE_NL_LANGINFO
 	static const nl_item data[] = {
@@ -286,7 +285,7 @@ months_l(int index)
 		MON_12,
 	};
 
-	return nl_langinfo(data[index]);
+	return nl_langinfo_l(data[index], loc);
 #else
 	static const char *data[] = {
 		"January", "February", "March", "April",
@@ -301,7 +300,7 @@ months_l(int index)
 /* days_a --- return am/pm string */
 
 static const char *
-ampm(int index)
+ampm(int index, locale_t loc)
 {
 #ifdef HAVE_NL_LANGINFO
 	static const nl_item data[] = {
@@ -309,7 +308,7 @@ ampm(int index)
 		PM_STR,
 	};
 
-	return nl_langinfo(data[index]);
+	return nl_langinfo_l(data[index], loc);
 #else
 	static const char *data[] = {
 		"AM", "PM",
@@ -322,7 +321,7 @@ ampm(int index)
 /* strftime --- produce formatted time */
 
 size_t
-strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
+Bash::sh_strftime (char *s, size_t maxsize, const char *format, const struct tm *timeptr, timezone_t tz, locale_t loc)
 {
 	char *endp = s + maxsize;
 	char *start = s;
@@ -330,12 +329,6 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 	long off;
 	int i, w, oerrno;
 	long y;
-	static short first = 1;
-#ifdef POSIX_SEMANTICS
-	static char *savetz = NULL;
-	static int savetzlen = 0;
-	char *tz;
-#endif /* POSIX_SEMANTICS */
 #ifndef HAVE_TM_ZONE
 #ifndef HAVE_TM_NAME
 #ifndef HAVE_TZNAME
@@ -362,45 +355,6 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 		return 0;
 
 	oerrno = errno;
-
-#ifndef POSIX_SEMANTICS
-	if (first) {
-		tzset();
-		first = 0;
-	}
-#else	/* POSIX_SEMANTICS */
-#if defined (SHELL)
-	tz = get_string_value ("TZ");
-#else
-	tz = getenv("TZ");
-#endif
-	if (first) {
-		if (tz != NULL) {
-			int tzlen = strlen(tz);
-
-			savetz = (char *) malloc(tzlen + 1);
-			if (savetz != NULL) {
-				savetzlen = tzlen + 1;
-				strcpy(savetz, tz);
-			}
-		}
-		tzset();
-		first = 0;
-	}
-	/* if we have a saved TZ, and it is different, recapture and reset */
-	if (tz && savetz && (tz[0] != savetz[0] || strcmp(tz, savetz) != 0)) {
-		i = strlen(tz) + 1;
-		if (i > savetzlen) {
-			savetz = (char *) realloc(savetz, i);
-			if (savetz) {
-				savetzlen = i;
-				strcpy(savetz, tz);
-			}
-		} else
-			strcpy(savetz, tz);
-		tzset();
-	}
-#endif	/* POSIX_SEMANTICS */
 
 	for (; *format && s < endp - 1; format++) {
 		tbuf[0] = '\0';
@@ -456,14 +410,14 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 			if (timeptr->tm_wday < 0 || timeptr->tm_wday > 6)
 				strcpy(tbuf, "?");
 			else
-				strcpy(tbuf, days_a(timeptr->tm_wday));
+				strcpy(tbuf, days_a(timeptr->tm_wday, loc));
 			break;
 
 		case 'A':	/* full weekday name */
 			if (timeptr->tm_wday < 0 || timeptr->tm_wday > 6)
 				strcpy(tbuf, "?");
 			else
-				strcpy(tbuf, days_l(timeptr->tm_wday));
+				strcpy(tbuf, days_l(timeptr->tm_wday, loc));
 			break;
 
 		case 'b':	/* abbreviated month name */
@@ -471,14 +425,14 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 			if (timeptr->tm_mon < 0 || timeptr->tm_mon > 11)
 				strcpy(tbuf, "?");
 			else
-				strcpy(tbuf, months_a(timeptr->tm_mon));
+				strcpy(tbuf, months_a(timeptr->tm_mon, loc));
 			break;
 
 		case 'B':	/* full month name */
 			if (timeptr->tm_mon < 0 || timeptr->tm_mon > 11)
 				strcpy(tbuf, "?");
 			else
-				strcpy(tbuf, months_l(timeptr->tm_mon));
+				strcpy(tbuf, months_l(timeptr->tm_mon, loc));
 			break;
 
 		case 'c':	/* appropriate date and time representation */
@@ -493,9 +447,9 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 			 * Per the ISO 2011 C standard, it is now this:
 			 */
 #ifdef HAVE_NL_LANGINFO
-			strftime(tbuf, sizeof tbuf, nl_langinfo(D_T_FMT), timeptr);
+			sh_strftime(tbuf, sizeof tbuf, nl_langinfo_l(D_T_FMT, loc), timeptr, tz, loc);
 #else
-			strftime(tbuf, sizeof tbuf, "%a %b %e %T %Y", timeptr);
+			sh_strftime(tbuf, sizeof tbuf, "%a %b %e %T %Y", timeptr, tz, loc);
 #endif
 			break;
 
@@ -521,7 +475,7 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 			break;
 
 		case 'D':	/* date as %m/%d/%y */
-			strftime(tbuf, sizeof tbuf, "%m/%d/%y", timeptr);
+			sh_strftime(tbuf, sizeof tbuf, "%m/%d/%y", timeptr, tz, loc);
 			break;
 
 		case 'e':	/* day of month, blank padded */
@@ -540,7 +494,7 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 			 * It must be at least 10.
 			 */
 			char m_d[10];
-			strftime(m_d, sizeof m_d, "-%m-%d", timeptr);
+			sh_strftime(m_d, sizeof m_d, "-%m-%d", timeptr, tz, loc);
 			size_t min_fw = 10;
 
 			if (pad != '\0' && fw > 0) {
@@ -554,7 +508,7 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 			iso_8601_2000_year(tbuf, timeptr->tm_year + 1900, fw);
 			strcat(tbuf, m_d);
 #else
-			strftime(tbuf, sizeof tbuf, "%Y-%m-%d", timeptr);
+			sh_strftime(tbuf, sizeof tbuf, "%Y-%m-%d", timeptr, tz, loc);
 #endif /* POSIX_2008 */
 		}
 			break;
@@ -639,29 +593,27 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 		case 'p':	/* am or pm based on 12-hour clock */
 			i = range(0, timeptr->tm_hour, 23);
 			if (i < 12)
-				strcpy(tbuf, ampm(0));
+				strcpy(tbuf, ampm(0, loc));
 			else
-				strcpy(tbuf, ampm(1));
+				strcpy(tbuf, ampm(1, loc));
 			break;
 
 		case 'r':	/* time as %I:%M:%S %p */
-			strftime(tbuf, sizeof tbuf, "%I:%M:%S %p", timeptr);
+			sh_strftime(tbuf, sizeof tbuf, "%I:%M:%S %p", timeptr, tz, loc);
 			break;
 
 		case 'R':	/* time as %H:%M */
-			strftime(tbuf, sizeof tbuf, "%H:%M", timeptr);
+			sh_strftime(tbuf, sizeof tbuf, "%H:%M", timeptr, tz, loc);
 			break;
 
-#if defined(HAVE_MKTIME)
 		case 's':	/* time as seconds since the Epoch */
 		{
 			struct tm non_const_timeptr;
 
 			non_const_timeptr = *timeptr;
-			sprintf(tbuf, "%ld", mktime(& non_const_timeptr));
+			sprintf(tbuf, "%ld", (long) mktime_z(tz, &non_const_timeptr));
 			break;
 		}
-#endif /* defined(HAVE_MKTIME) */
 
 		case 'S':	/* second, 00 - 60 */
 			i = range(0, timeptr->tm_sec, 60);
@@ -675,7 +627,7 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 
 		case 'T':	/* time as %H:%M:%S */
 		the_time:
-			strftime(tbuf, sizeof tbuf, "%H:%M:%S", timeptr);
+			sh_strftime(tbuf, sizeof tbuf, "%H:%M:%S", timeptr, tz, loc);
 			break;
 
 		case 'u':
@@ -709,15 +661,15 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 			 * Now, per the 2011 C standard, this is:
 			 */
 #ifdef HAVE_NL_LANGINFO
-			strftime(tbuf, sizeof tbuf, nl_langinfo(D_FMT), timeptr);
+			sh_strftime(tbuf, sizeof tbuf, nl_langinfo_l(D_FMT, loc), timeptr, tz, loc);
 #else
-			strftime(tbuf, sizeof tbuf, "%m/%d/%y", timeptr);
+			sh_strftime(tbuf, sizeof tbuf, "%m/%d/%y", timeptr, tz, loc);
 #endif
 			break;
 
 		case 'X':	/* appropriate time representation */
 #ifdef HAVE_NL_LANGINFO
-			strftime(tbuf, sizeof tbuf, nl_langinfo(T_FMT), timeptr);
+			sh_strftime(tbuf, sizeof tbuf, nl_langinfo_l(T_FMT, loc), timeptr, tz, loc);
 #else
 			goto the_time;
 #endif
@@ -839,7 +791,7 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 #ifdef HPUX_EXT
 		case 'N':	/* Emperor/Era name */
 #ifdef HAVE_NL_LANGINFO
-			strftime(tbuf, sizeof tbuf, nl_langinfo(ERA), timeptr);
+			sh_strftime(tbuf, sizeof tbuf, nl_langinfo_l(ERA, loc), timeptr, tz, loc);
 #else
 			/* this is essentially the same as the century */
 			goto century;	/* %C */
@@ -854,7 +806,7 @@ strftime(char *s, size_t maxsize, const char *format, const struct tm *timeptr)
 		case 'v':	/* date as dd-bbb-YYYY */
 			sprintf(tbuf, "%2d-%3.3s-%4ld",
 				range(1, timeptr->tm_mday, 31),
-				months_a(range(0, timeptr->tm_mon, 11)),
+				months_a(range(0, timeptr->tm_mon, 11), loc),
 				timeptr->tm_year + 1900L);
 			for (i = 3; i < 6; i++)
 				if (islower(tbuf[i]))

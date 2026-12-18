@@ -94,7 +94,6 @@ int qsort_var_comp (SHELL_VAR **, SHELL_VAR **);
 #define FV_SKIPINVISIBLE	0x02
 #define FV_NODYNAMIC		0x04
 
-extern char **environ;
 
 /* Variables used here and defined in other files. */
                               ;
@@ -4816,7 +4815,6 @@ do \
       { \
 	export_env_size += 16; \
 	export_env = strvec_resize (export_env, export_env_size); \
-	environ = export_env; \
       } \
     export_env[export_env_index++] = (do_alloc) ? savestring (envstr) : envstr; \
     export_env[export_env_index] = (char *)NULL; \
@@ -4937,7 +4935,6 @@ Bash::maybe_make_export_env (void)
 	{
 	  export_env_size = new_size;
 	  export_env = strvec_resize (export_env, export_env_size);
-	  environ = export_env;
 	}
       export_env[export_env_index = 0] = (char *)NULL;
 
@@ -5786,7 +5783,64 @@ sv_home (const char *name)
 #endif
 
 
-#if defined (HAVE_TZSET)
+/* stage 6 (DESIGN.md 6, time zone row): the instance's time zone is a
+   tzcode timezone_t built from the instance's TZ variable (the value
+   getenv -- Bash::getenv -- returns: the temporary variable, the exported
+   shell variable, or the launch environment; never the process environ).
+   Unset TZ means the system default zone (TZDEFAULT, /etc/localtime), ""
+   means UTC, as tzset did.  An invalid TZ falls back to UTC. */
+void
+Bash::update_tz (void)
+{
+  const char *name;
+  timezone_t tz;
+
+  name = getenv ("TZ");
+  tz = tzalloc (name);
+  if (tz == (timezone_t)0)
+    tz = tzalloc ("");
+  if (tz == (timezone_t)0)
+    return;			/* out of memory: keep the previous zone */
+  if (sh_tz)
+    tzfree (sh_tz);
+  sh_tz = tz;
+}
+
+void
+Bash::init_tz (void)
+{
+  sh_tz_utc = tzalloc ("");
+  update_tz ();
+}
+
+struct tm *
+Bash::sh_localtime (time_t t, struct tm *tm)
+{
+  if (sh_tz == (timezone_t)0 && sh_tz_utc == (timezone_t)0)
+    init_tz ();
+  if (sh_tz == (timezone_t)0)
+    update_tz ();
+  return (sh_tz ? localtime_rz (sh_tz, &t, tm) : (struct tm *)NULL);
+}
+
+time_t
+Bash::sh_mktime (struct tm *tm)
+{
+  if (sh_tz == (timezone_t)0 && sh_tz_utc == (timezone_t)0)
+    init_tz ();
+  if (sh_tz == (timezone_t)0)
+    update_tz ();
+  return (sh_tz ? mktime_z (sh_tz, tm) : (time_t)-1);
+}
+
+struct tm *
+Bash::sh_gmtime (time_t t, struct tm *tm)
+{
+  if (sh_tz == (timezone_t)0 && sh_tz_utc == (timezone_t)0)
+    init_tz ();
+  return (sh_tz_utc ? localtime_rz (sh_tz_utc, &t, tm) : (struct tm *)NULL);
+}
+
 void
 Bash::sv_tz (const char *name)
 {
@@ -5801,10 +5855,9 @@ Bash::sv_tz (const char *name)
   if (array_needs_making)
     {
       maybe_make_export_env ();  
-      tzset ();
+      update_tz ();
     }
 }
-#endif
 
 /* If the variable exists, then the value of it can be the number
    of times we actually ignore the EOF.  The default is small,

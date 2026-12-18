@@ -219,6 +219,7 @@ add_subdirectory(builtins)
 add_subdirectory(lib/glob)
 add_subdirectory(lib/sh)
 add_subdirectory(lib/tilde)
+add_subdirectory(lib/tz)
 
 # --- bash --------------------------------------------------------------------
 set(BASH_ARRAY_SOURCE array.c)
@@ -262,7 +263,7 @@ target_link_options(bash PRIVATE ${BASH_PROFILE_FLAGS})
 target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
 
 # The link order of the Makefile's LIBS: builtins, glob, sh, tilde, iconv, the local libraries, and what configure added.
-set(BASH_LINK bash-builtins bash-glob bash-sh bash-tilde)
+set(BASH_LINK bash-builtins bash-glob bash-sh bash-tilde bash-tz)
 # LIBICONV: lib/sh converts \u escapes with iconv.
 list(APPEND BASH_LINK ${LIBICONV})
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})

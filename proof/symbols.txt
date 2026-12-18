@@ -116,6 +116,7 @@ memcmp pure no state shared between instances
 memcpy pure no state shared between instances
 memfd_create instance-safe creates the instance's own fd (MFD_CLOEXEC missing today; stage 6 fd table row)
 memmove pure no state shared between instances
+mempcpy pure memcpy variant; no state shared between instances
 memset pure no state shared between instances
 mkdtemp forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 mkstemp forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -169,6 +170,7 @@ stderr forbidden process stderr; stage 6 shadow fds
 stdin forbidden process stdin; stage 6 shadow fds
 stdout forbidden process stdout; stage 6 shadow stdio (instance FILE*)
 strcasecmp pure thread locale collation
+strcat pure no state shared between instances
 strcasestr pure no state shared between instances
 strchr pure no state shared between instances
 strchrnul pure no state shared between instances
@@ -229,5 +231,6 @@ mkdirat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row
 fdopendir instance-safe binds a DIR* to the instance's own dirfd; stage 6 cwd row
 fchdir instance-safe the process about to be replaced by execve takes the instance directory; stage 6 cwd row
 newlocale instance-safe builds the instance's locale from its own variables; stage 6 locale row
+nl_langinfo_l instance-safe explicit locale handle (the instance's locale_t); stage 6 time zone row
 freelocale instance-safe releases the instance's previous locale; stage 6 locale row
 uselocale instance-safe installs the instance's locale on its own thread; stage 6 locale row

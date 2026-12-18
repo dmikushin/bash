@@ -51,6 +51,7 @@
 #include "lib/glob/glob.h"
 #include "lib/glob/strmatch.h"
 #include "lib/tilde/tilde.h"
+#include "lib/tz/tz.h"
 #include "pathnames.h"
 #include "version.h"
 #include "include/shtty.h"
@@ -1243,9 +1244,7 @@ public:
     { (char *)"POSIXLY_CORRECT", &Bash::sv_strict_posix },
   
   
-  #if defined (HAVE_TZSET)
     { (char *)"TZ", &Bash::sv_tz },
-  #endif
   
   
     { (char *)"ignoreeof", &Bash::sv_ignoreeof },
@@ -2777,6 +2776,17 @@ public:
   locale_t sh_locale = (locale_t)0;
   char *sh_setlocale (int category, const char *name);
   const char *sh_env_lookup (const char *name);
+  /* stage 6 (DESIGN.md 6, time zone row): the instance's time zone from its
+     TZ variable through tzcode's timezone_t (tzalloc/localtime_rz/mktime_z),
+     never the process TZ (no tzset); sh_tz_utc is the fixed UTC zone. */
+  timezone_t sh_tz = (timezone_t)0;
+  timezone_t sh_tz_utc = (timezone_t)0;
+  void init_tz (void);
+  void update_tz (void);
+  struct tm *sh_localtime (time_t t, struct tm *tm);
+  time_t sh_mktime (struct tm *tm);
+  struct tm *sh_gmtime (time_t t, struct tm *tm);
+  size_t sh_strftime (char *s, size_t maxsize, const char *format, const struct tm *timeptr, timezone_t tz, locale_t loc);
   int sh_puts (const char *s);
   int sh_putchar (int c);
   int sh_putchar_unlocked (int c);

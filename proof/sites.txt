@@ -24,9 +24,7 @@ builtins/mapfile.c _ZN4Bash15mapfile_builtinEP9word_list strerror non-reentrant 
 builtins/printf.c _ZN4Bash11convwidestrEPwi __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 builtins/printf.c _ZN4Bash13printf_erangeEPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/printf.c _ZN4Bash14printf_builtinEP9word_list __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-builtins/printf.c _ZN4Bash14printf_builtinEP9word_list localtime process TZ; stage 6 time zone row
 builtins/printf.c _ZN4Bash14printf_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/printf.c _ZN4Bash14printf_builtinEP9word_list strftime process TZ/locale; stage 6 time zone row
 builtins/read.c _ZN4Bash12read_builtinEP9word_list __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 builtins/read.c _ZN4Bash12read_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/read.c _ZN4Bash12read_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
@@ -237,10 +235,6 @@ trap.c _ZN4Bash17run_pending_trapsEv kill sends a process signal; stage 6 signal
 variables.c _ZN4Bash11get_bashpidEP8variable getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 variables.c _ZN4Bash13assign_randomEP8variablePclS2_ getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 variables.c _ZN4Bash17get_random_numberEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-variables.c _ZN4Bash21add_temp_array_to_envEPPcii environ process environment; stage 6 environment row
-variables.c _ZN4Bash21maybe_make_export_envEv environ process environment; stage 6 environment row
-variables.c _ZN4Bash29add_or_supercede_exported_varEPci environ process environment; stage 6 environment row
-variables.c _ZN4Bash5sv_tzEPKc tzset process TZ; stage 6 time zone row
 version.c _Z18show_shell_versioni printf process stdout; stage 6 shadow stdio (instance FILE*)
 version.c _Z18show_shell_versioni puts process stdout; stage 6 shadow stdio (instance FILE*)
 y.tab.c _ZN4Bash10shell_getcEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row

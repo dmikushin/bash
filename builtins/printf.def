@@ -588,7 +588,7 @@ Bash::printf_builtin (WORD_LIST *list)
 		int r;
 		intmax_t arg;
 		time_t secs;
-		struct tm *tm;
+		struct tm *tm, tmbuf;
 
 		modstart[1] = nextch;	/* restore char after left paren */
 		timefmt = (char *)xmalloc (strlen (fmt) + 3);
@@ -627,16 +627,14 @@ Bash::printf_builtin (WORD_LIST *list)
 		  secs = shell_start_time;	/* roughly $SECONDS */
 		else
 		  secs = arg;
-#if defined (HAVE_TZSET)
-		sv_tz ("TZ");		/* XXX -- just make sure */
-#endif
-		tm = localtime (&secs);
+		sv_tz ("TZ");		/* make sure the instance's TZ is current */
+		tm = sh_localtime (secs, &tmbuf);
 		if (tm == 0)
 		  {
 		    secs = 0;
-		    tm = localtime (&secs);
+		    tm = sh_localtime (secs, &tmbuf);
 		  }
-		n = tm ? strftime (timebuf, sizeof (timebuf), timefmt, tm) : 0;
+		n = tm ? sh_strftime (timebuf, sizeof (timebuf), timefmt, tm, sh_tz, sh_locale) : 0;
 		free (timefmt);
 		if (n == 0)
 		  timebuf[0] = '\0';

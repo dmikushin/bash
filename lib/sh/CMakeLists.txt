@@ -10,7 +10,7 @@ set(BASH_SH_SOURCES
   fpurge.c zgetline.c mbscmp.c mbsncmp.c uconvert.c ufuncs.c casemod.c
   input_avail.c mbscasecmp.c fnxform.c unicode.c shmbchar.c strvis.c
   strscpy.c anonfile.c
-  utf8.c random.c gettimeofday.c timers.c wcsnwidth.c)
+  utf8.c random.c gettimeofday.c timers.c wcsnwidth.c strftime.c)
 list(REMOVE_DUPLICATES BASH_LIBOBJS)
 foreach(_object IN LISTS BASH_LIBOBJS)
   list(APPEND BASH_SH_SOURCES ${_object}.c)

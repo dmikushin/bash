@@ -365,6 +365,7 @@ Bash::run_main (int argc, char **argv, char **env)
   init_ids ();
   init_umask ();
   init_rlimits ();
+  init_tz ();
   int code, old_errexit_flag;
 #if defined (RESTRICTED_SHELL)
   int saverst;
