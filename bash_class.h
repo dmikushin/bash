@@ -2737,6 +2737,12 @@ public:
   int redir_varassign (REDIRECT *redir, int fd);
   int redir_varvalue (REDIRECT *redir);
   int main (int argc, char **argv, char **env);
+  int run_main (int argc, char **argv, char **env);
+  /* stage 6: the instance's exit boundary (DESIGN.md 6 exit row).  sh_exit
+     ends the instance: longjmp here and main returns the status. */
+  procenv_t sh_exit_jmp;
+  int sh_exit_status = 0;
+  int sh_exit_armed = 0;
   int parse_long_options (char **argv, int arg_start, int arg_end);
   int parse_shell_options (char **argv, int arg_start, int arg_end);
   void exit_shell (int s);

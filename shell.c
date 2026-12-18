@@ -335,8 +335,25 @@ _cygwin32_check_tmp (void)
 int
 Bash::main (int argc, char **argv)
 #else /* !NO_MAIN_ENV_ARG */
+/* stage 6: the instance's exit boundary (DESIGN.md 6, exit row).  sh_exit
+   longjmps to sh_exit_jmp and main returns the status; the instance never
+   calls exit() itself on the exit path. */
 int
 Bash::main (int argc, char **argv, char **env)
+{
+  if (setjmp_nosigs (sh_exit_jmp) != 0)
+    {
+      sh_exit_armed = 0;
+      return (sh_exit_status);
+    }
+  sh_exit_armed = 1;
+  int r = run_main (argc, argv, env);
+  sh_exit_armed = 0;
+  return (r);
+}
+
+int
+Bash::run_main (int argc, char **argv, char **env)
 #endif /* !NO_MAIN_ENV_ARG */
 {
    int i;
@@ -910,7 +927,14 @@ Bash::exit_shell (int s)
 void
 Bash::sh_exit (int s)
 {
-
+  /* stage 6: end the instance, not the host process (DESIGN.md 6, exit
+     row): jump to the boundary installed in Bash::main, which returns s.
+     exit() remains only for an instance whose boundary is not armed. */
+  if (sh_exit_armed)
+    {
+      sh_exit_status = s;
+      sh_longjmp (sh_exit_jmp, 1);
+    }
   exit (s);
 }
 
