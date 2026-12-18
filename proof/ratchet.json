@@ -23,7 +23,7 @@
   "forbidden:getpwuid": 1,
   "forbidden:getresgid": 1,
   "forbidden:getresuid": 1,
-  "forbidden:getrlimit": 4,
+  "forbidden:getrlimit": 1,
   "forbidden:getrusage": 6,
   "forbidden:ioctl": 1,
   "forbidden:kill": 14,
@@ -54,7 +54,6 @@
   "forbidden:setresgid": 1,
   "forbidden:setresuid": 1,
   "forbidden:setreuid": 2,
-  "forbidden:setrlimit": 1,
   "forbidden:sigaction": 5,
   "forbidden:sigprocmask": 138,
   "forbidden:sleep": 2,
@@ -75,8 +74,8 @@
   "forbidden:waitpid": 1,
   "forbidden:wctomb": 3
  },
- "site_relocs": 885,
- "sites": 429,
+ "site_relocs": 881,
+ "sites": 426,
  "storage_relro": 87,
  "storage_writable": 8
 }

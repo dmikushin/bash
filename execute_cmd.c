@@ -5719,10 +5719,12 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
   REDIRECT *undo_list, *exec_undo;
   struct sh_spawn_result *res;
   struct sh_spawn_sig sigs[SH_SPAWN_MAX_SIGS];
+  struct sh_spawn_rlimit rlimits[SH_SPAWN_MAX_RLIMITS];
+  struct rlimit limit_tmp;
   char **args;
   char *p, *fname;
   int *close_fds;
-  int nclose, i, nsigs, pid, result;
+  int nclose, i, nsigs, nrlimits, pid, result;
 
   (void) cmdflags;
 
@@ -5817,6 +5819,18 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
     close_fds[nclose++] = default_buffered_input;
   add_unwind_protect (&Bash::xfree, close_fds);
 
+  /* stage 6: the instance's resource limits (DESIGN.md 6, umask/rlimits
+     row) go to the child as they stand in sh_rlimits. */
+  nrlimits = 0;
+  for (i = 0; i < RLIM_NLIMITS && i < SH_RLIMITS_MAX && nrlimits < SH_SPAWN_MAX_RLIMITS; i++)
+    if (sh_limit_get (i, &limit_tmp) == 0)
+      {
+	rlimits[nrlimits].resource = i;
+	rlimits[nrlimits].cur = limit_tmp.rlim_cur;
+	rlimits[nrlimits].max = limit_tmp.rlim_max;
+	nrlimits++;
+      }
+
   this->spawn_spec.path = command;
   this->spawn_spec.argv = (char *const *)args;
   this->spawn_spec.envp = (char *const *)export_env;
@@ -5827,8 +5841,8 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
   this->spawn_spec.nclose = nclose;
   this->spawn_spec.chdir_fd = -1;
   this->spawn_spec.umask_value = (int)sh_umask;
-  this->spawn_spec.rlimits = (const struct sh_spawn_rlimit *)NULL;
-  this->spawn_spec.nrlimits = 0;
+  this->spawn_spec.rlimits = rlimits;
+  this->spawn_spec.nrlimits = nrlimits;
   this->spawn_spec.sigmask = &top_level_mask;
   this->spawn_spec.sigs = sigs;
   this->spawn_spec.nsigs = nsigs;

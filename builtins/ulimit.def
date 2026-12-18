@@ -555,7 +555,7 @@ Bash::get_limit (int ind, RLIMTYPE *softlim, RLIMTYPE *hardlim)
   else
     {
 #if defined (HAVE_RESOURCE)
-      if (getrlimit (limits[ind].parameter, &limit) < 0)
+      if (sh_limit_get (limits[ind].parameter, &limit) < 0)
 	return -1;
       *softlim = limit.rlim_cur;
       *hardlim = limit.rlim_max;
@@ -614,22 +614,36 @@ Bash::set_limit (int ind, RLIMTYPE newlim, int mode)
   else
     {
 #if defined (HAVE_RESOURCE)
-      if (getrlimit (limits[ind].parameter, &limit) < 0)
-	return -1;
-#  if defined (HPUX9)
-      if (limits[ind].parameter == RLIMIT_FILESIZE)
-	newlim /= 512;				/* Ugh. */
-#  endif /* HPUX9 */
-      val = (current_user.euid != 0 && newlim == RLIM_INFINITY &&
-	       (mode & LIMIT_HARD) == 0 &&		/* XXX -- test */
-	       (limit.rlim_cur <= limit.rlim_max))
-		 ? limit.rlim_max : newlim;
-      if (mode & LIMIT_SOFT)
-	limit.rlim_cur = val;
-      if (mode & LIMIT_HARD)
-	limit.rlim_max = val;
-	  
-      return (setrlimit (limits[ind].parameter, &limit));
+      {
+	struct rlimit old;
+
+	if (sh_limit_get (limits[ind].parameter, &limit) < 0)
+	  return -1;
+	old = limit;
+	val = (current_user.euid != 0 && newlim == RLIM_INFINITY &&
+		 (mode & LIMIT_HARD) == 0 &&
+		 (limit.rlim_cur <= limit.rlim_max))
+		   ? limit.rlim_max : newlim;
+	if (mode & LIMIT_SOFT)
+	  limit.rlim_cur = val;
+	if (mode & LIMIT_HARD)
+	  limit.rlim_max = val;
+	/* the checks the kernel would make: a soft limit above the hard one
+	   is EINVAL, and raising the hard limit past its current value needs
+	   privilege (EPERM). */
+	if (limit.rlim_cur > limit.rlim_max)
+	  {
+	    errno = EINVAL;
+	    return -1;
+	  }
+	if (limit.rlim_max > old.rlim_max && current_user.euid != 0)
+	  {
+	    errno = EPERM;
+	    return -1;
+	  }
+	sh_rlimits[limits[ind].parameter] = limit;
+	return 0;
+      }
 #else
       errno = EINVAL;
       return -1;
@@ -643,10 +657,10 @@ Bash::getmaxvm (RLIMTYPE *softlim, RLIMTYPE *hardlim)
 #if defined (HAVE_RESOURCE)
   struct rlimit datalim, stacklim;
 
-  if (getrlimit (RLIMIT_DATA, &datalim) < 0)
+  if (sh_limit_get (RLIMIT_DATA, &datalim) < 0)
     return -1;
 
-  if (getrlimit (RLIMIT_STACK, &stacklim) < 0)
+  if (sh_limit_get (RLIMIT_STACK, &stacklim) < 0)
     return -1;
 
   /* Protect against overflow. */

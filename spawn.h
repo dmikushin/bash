@@ -20,7 +20,7 @@
 
 #define SH_SPAWN_MAX_FDS 64
 #define SH_SPAWN_MAX_SIGS 64
-#define SH_SPAWN_MAX_RLIMITS 8
+#define SH_SPAWN_MAX_RLIMITS 32
 #define SH_SPAWN_STACK_SIZE (64 * 1024)
 
 /* The step a failure was reported from (struct sh_spawn_result.step). */

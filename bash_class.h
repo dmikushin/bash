@@ -89,6 +89,12 @@
 #endif
 
 /* type definitions the class and its members use (moved out of the .c files) */
+#include <sys/resource.h>
+
+/* stage 6: the number of resource slots an instance keeps (DESIGN.md 6,
+   umask/rlimits row); RLIM_NLIMITS is 16 on Linux. */
+#define SH_RLIMITS_MAX 32
+
 class Bash;
 
 typedef struct {
@@ -1159,6 +1165,12 @@ public:
      child applies it and files created here are fchmod'ed to it. */
   mode_t sh_umask = 0;
   void init_umask (void);
+  /* stage 6: the instance's resource limits (DESIGN.md 6, umask/rlimits
+     row).  Read from the process once at startup; only the ulimit builtin
+     changes them; the spawn child materialises them. */
+  struct rlimit sh_rlimits[SH_RLIMITS_MAX] = {};
+  void init_rlimits (void);
+  int sh_limit_get (int resource, struct rlimit *out);
   int array_needs_making = 1;
   int shell_level = 0;
   int bash_source_fullpath = BASH_SOURCE_FULLPATH_DEFAULT;

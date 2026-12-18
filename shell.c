@@ -343,6 +343,7 @@ Bash::main (int argc, char **argv, char **env)
   builtins_table_setup ();
   bash_set_signal_owner (this);
   init_umask ();
+  init_rlimits ();
   int code, old_errexit_flag;
 #if defined (RESTRICTED_SHELL)
   int saverst;
@@ -1937,4 +1938,33 @@ Bash::init_umask (void)
   m = umask (0);
   umask (m);
   sh_umask = m;
+}
+
+/* stage 6: the instance's resource limits (DESIGN.md 6, umask/rlimits row).
+   The process's limits are the starting values; from then on the ulimit
+   builtin reads and writes sh_rlimits alone and the spawn child applies
+   them with prlimit64. */
+void
+Bash::init_rlimits (void)
+{
+  int r;
+
+  for (r = 0; r < SH_RLIMITS_MAX; r++)
+    if (getrlimit (r, &sh_rlimits[r]) < 0)
+      {
+	sh_rlimits[r].rlim_cur = RLIM_INFINITY;
+	sh_rlimits[r].rlim_max = RLIM_INFINITY;
+      }
+}
+
+int
+Bash::sh_limit_get (int resource, struct rlimit *out)
+{
+  if (resource < 0 || resource >= SH_RLIMITS_MAX || resource >= RLIM_NLIMITS)
+    {
+      errno = EINVAL;
+      return (-1);
+    }
+  *out = sh_rlimits[resource];
+  return (0);
 }
