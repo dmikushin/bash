@@ -1,0 +1,99 @@
+# Storage allowlist for proof check (a): symbols in SHF_WRITE sections
+# of bash objects that are allowed today.  object  section  symbol  reason
+# RELRO pointer tables are accepted only when listed here.  Entries may
+# only be removed; proof.py --record rewrites this file from the build.
+arrayfunc.c .data.rel.ro.local bash_badsub_errmsg RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro _ZL22bash_builtins_template RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local alias_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local arith_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local arith_for_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local bang_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local break_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local builtin_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local caller_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local case_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local cd_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local colon_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local command_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local conditional_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local continue_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local coproc_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local declare_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local dirs_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local disown_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local dot_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local echo_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local enable_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local eval_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local exec_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local exit_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local export_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local false_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local fg_percent_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local for_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local function_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local getopts_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local grouping_braces_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local hash_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local help_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local if_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local jobs_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local kill_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local let_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local local_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local logout_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local mapfile_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local popd_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local printf_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local pushd_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local pwd_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local read_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local readarray_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local readonly_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local return_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local select_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local set_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local shift_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local shopt_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local source_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local test_bracket_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local test_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local time_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local times_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local trap_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local true_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local type_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local typeset_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local ulimit_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local umask_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local unalias_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local unset_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local until_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local variable_help_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local wait_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/builtins.c .data.rel.ro.local while_doc RELRO const pointer table; read-only after relocation, no instance state
+builtins/set.c .data.rel.ro.local _ZL2on RELRO const pointer table; read-only after relocation, no instance state
+builtins/set.c .data.rel.ro.local _ZL3off RELRO const pointer table; read-only after relocation, no instance state
+builtins/shopt.c .data.rel.ro.local _ZL2on RELRO const pointer table; read-only after relocation, no instance state
+builtins/shopt.c .data.rel.ro.local _ZL3off RELRO const pointer table; read-only after relocation, no instance state
+error.c .data.rel.ro.local _ZL15cmd_error_table RELRO const pointer table; read-only after relocation, no instance state
+error.c .data.rel.ro.local the_current_maintainer RELRO const pointer table; read-only after relocation, no instance state
+execute_cmd.c .data.rel.ro.local _ZL7nullstr RELRO const pointer table; read-only after relocation, no instance state
+general.c .data.rel.ro.local bash_getcwd_errstr RELRO const pointer table; read-only after relocation, no instance state
+lib/glob/smatch.c .data.rel.local _ZL14posix_collsyms RELRO const pointer table; read-only after relocation, no instance state
+lib/glob/smatch.c .data.rel.local _ZL16posix_collwcsyms RELRO const pointer table; read-only after relocation, no instance state
+lib/glob/smatch.c .data.rel.ro.local _ZL11cclass_name RELRO const pointer table; read-only after relocation, no instance state
+lib/sh/fmtullong.c .data.rel.ro.local _ZL8all_digs RELRO const pointer table; read-only after relocation, no instance state
+lib/sh/fmtulong.c .data.rel.ro.local _ZL8all_digs RELRO const pointer table; read-only after relocation, no instance state
+lib/sh/fmtumax.c .data.rel.ro.local _ZL8all_digs RELRO const pointer table; read-only after relocation, no instance state
+locale.c .bss locale_utf8locale int read by lib/sh and lib/glob free functions (shmbutil.h macros); moves with the locale row (stage 6)
+pathexp.c .bss _ZL20g_pathexp_sort_owner owner pointer for the qsort comparator trampolines; qsort_r or per-call context in stage 7
+sig.c .bss _ZL17bash_signal_owner owner pointer for the signal-handler trampolines; instance-addressed delivery in stage 6b
+syntax.c .data sh_syntabsiz generated by mksyntax as non-const, never written; const/member once mksyntax emits const (stage 7)
+syntax.c .data sh_syntaxtab generated by mksyntax as non-const, never written; const/member once mksyntax emits const (stage 7)
+trap.c .data.rel.local signal_names RELRO const pointer table; read-only after relocation, no instance state
+version.c .data.rel.ro.local bash_copyright RELRO const pointer table; read-only after relocation, no instance state
+version.c .data.rel.ro.local bash_license RELRO const pointer table; read-only after relocation, no instance state
+version.c .data.rel.ro.local dist_version RELRO const pointer table; read-only after relocation, no instance state
+version.c .data.rel.ro.local release_status RELRO const pointer table; read-only after relocation, no instance state
+version.c .data.rel.ro.local sccs_version RELRO const pointer table; read-only after relocation, no instance state

@@ -24,3 +24,4 @@ target_include_directories(bash-sh PRIVATE
   "${PROJECT_SOURCE_DIR}/lib" "${PROJECT_SOURCE_DIR}/include" "${CMAKE_CURRENT_SOURCE_DIR}"
  )
 target_compile_options(bash-sh PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})
+bash_proof_clone(bash-proof-sh bash-sh)

@@ -84,6 +84,10 @@ target_compile_definitions(bash-builtins PRIVATE SHELL)
 target_include_directories(bash-builtins PRIVATE ${_includes})
 target_compile_options(bash-builtins PRIVATE ${BASH_PROFILE_FLAGS} ${STYLE_CFLAGS} ${LOCAL_CFLAGS} ${DEBUG})
 add_dependencies(bash-builtins bash-generated-headers)
+bash_proof_clone(bash-proof-builtins bash-builtins)
+if(TARGET bash-proof-builtins)
+  add_dependencies(bash-proof-builtins bash-generated-headers)
+endif()
 
 if(BASH_SEPARATE_HELPFILES)
   # gen-helpfiles writes one file per builtin from a table mkbuiltins makes

@@ -41,6 +41,39 @@ function(bash_cxx)
   endforeach()
 endfunction()
 
+# Stage-4 proof checks (proof/README.md): the shell's objects are checked for
+# writable storage, unclassified imports and constructors, against allowlists
+# that may only shrink.  Attribution needs no inlining, so the objects are
+# built again at -O0 as OBJECT libraries that are never linked; the check
+# itself is `bash-proof` in ctest.  bash_proof_clone() makes the -O0 twin of
+# an existing target from its sources and flags.
+option(BASH_PROOF_CHECKS "build the -O0 proof objects and run the proof checks in ctest" ON)
+function(bash_proof_clone name base)
+  if(NOT BASH_PROOF_CHECKS)
+    return()
+  endif()
+  get_target_property(_srcs ${base} SOURCES)
+  bash_cxx(${_srcs})
+  add_library(${name} OBJECT ${_srcs})
+  get_target_property(_incs ${base} INCLUDE_DIRECTORIES)
+  if(_incs)
+    target_include_directories(${name} PRIVATE ${_incs})
+  endif()
+  get_target_property(_defs ${base} COMPILE_DEFINITIONS)
+  if(_defs)
+    target_compile_definitions(${name} PRIVATE ${_defs})
+  endif()
+  get_target_property(_opts ${base} COMPILE_OPTIONS)
+  # The real target's flags, then -O0 without debug info: the later -O wins.
+  target_compile_options(${name} PRIVATE ${_opts} -O0 -g0)
+  # bash_class.h, which every source includes, needs the generated builtin
+  # table header.
+  if(TARGET bash-builtin-headers)
+    add_dependencies(${name} bash-builtin-headers)
+  endif()
+  set_property(GLOBAL APPEND PROPERTY BASH_PROOF_TARGETS ${name})
+endfunction()
+
 if(CMAKE_CROSSCOMPILING)
   message(FATAL_ERROR "bash builds and runs host tools (mksignames, mksyntax, mkbuiltins, "
     "psize.aux) while it builds; cross-compiling them needs a native toolchain, "
@@ -225,6 +258,10 @@ set(BASH_LINK bash-builtins bash-glob bash-sh bash-tilde)
 list(APPEND BASH_LINK ${LIBICONV})
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})
 target_link_libraries(bash PRIVATE ${BASH_LINK})
+bash_proof_clone(bash-proof-main bash)
+if(TARGET bash-proof-main)
+  add_dependencies(bash-proof-main bash-builtin-headers)
+endif()
 
 add_subdirectory(support)
 
@@ -262,6 +299,38 @@ if(BASH_TESTS)
       sh ${TESTSCRIPT}
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/tests")
   set_tests_properties(bash-tests PROPERTIES TIMEOUT 3600)
+endif()
+
+# --- the proof checks (DESIGN.md section 5, stage 4) -------------------------
+#
+# The -O0 proof objects of every shell library, and `bash-proof`: proof.py
+# over them against the allowlists in proof/ (storage, imports, constructors).
+# A separate test from bash-tests: it is fast and belongs to every build, not
+# only to the suite.  Built inside another project the objects have to be
+# asked for, as bash itself is (dario-agent: dario-bash depends on
+# bash-proof-objects).
+if(BASH_PROOF_CHECKS)
+  if(PROJECT_IS_TOP_LEVEL)
+    enable_testing()
+  endif()
+  get_property(_proof_targets GLOBAL PROPERTY BASH_PROOF_TARGETS)
+  add_custom_target(bash-proof-objects ALL)
+  set(_proof_lines "")
+  foreach(_t IN LISTS _proof_targets)
+    add_dependencies(bash-proof-objects ${_t})
+    string(APPEND _proof_lines "$<TARGET_OBJECTS:${_t}>\n")
+  endforeach()
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/proof-objects.txt" CONTENT "${_proof_lines}")
+  find_package(Python3 COMPONENTS Interpreter)
+  if(NOT Python3_Interpreter_FOUND)
+    message(FATAL_ERROR "BASH_PROOF_CHECKS=ON needs python3: the proof checker is proof/proof.py")
+  endif()
+  add_test(NAME bash-proof
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/proof/proof.py"
+      --build-dir "${CMAKE_CURRENT_BINARY_DIR}"
+      --objects-from "${CMAKE_CURRENT_BINARY_DIR}/proof-objects.txt"
+      --proof-dir "${PROJECT_SOURCE_DIR}/proof")
+  set_tests_properties(bash-proof PROPERTIES TIMEOUT 300)
 endif()
 
 # --- installation --------------------------------------------------------------
