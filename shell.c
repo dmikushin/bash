@@ -1996,3 +1996,18 @@ Bash::init_ids (void)
   sh_pid = getpid ();
   sh_ppid = getppid ();
 }
+
+/* stage 6: an exec that replaces this process — the no-fork last command of
+   -c/eval/( ), the exec builtin, a forked child that execs directly —
+   takes the instance's umask and rlimits first, the values the spawn child
+   gets from its spec.  If execve fails the shell is exiting anyway (no-fork
+   path) or keeps using the members, so nothing is restored. */
+void
+Bash::apply_instance_limits_before_exec (void)
+{
+  int r;
+
+  umask (sh_umask);
+  for (r = 0; r < RLIM_NLIMITS && r < SH_RLIMITS_MAX; r++)
+    setrlimit (r, &sh_rlimits[r]);
+}

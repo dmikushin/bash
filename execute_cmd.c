@@ -6352,6 +6352,7 @@ Bash::shell_execve (char *command, char **args, char **env)
   size_t larray;
 
   SETOSTYPE (0);		/* Some systems use for USG/POSIX semantics */
+  apply_instance_limits_before_exec ();
   execve (command, args, env);
   i = errno;			/* error from execve() */
   CHECK_TERMSIG;
