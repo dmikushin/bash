@@ -1936,12 +1936,48 @@ Bash::run_shopt_alist (void)
 }
 
 
+/* stage 6 (DESIGN.md 6, signals row): the CLI host's signal adapter.  The
+   bash library installs no handlers; this host installs one dispatcher for
+   its single instance and forwards each signal to the instance's state. */
+static void
+host_signal_dispatcher (int sig)
+{
+  bash_host_signal (sig);
+}
+static void
+host_signals_init (Bash *b)
+{
+  struct sigaction sa, act;
+  int sig;
+
+  bash_set_signal_owner (b);
+  for (sig = 1; sig < NSIG; sig++)
+    {
+      if (sig == SIGKILL || sig == SIGSTOP)
+	continue;
+      if (sigaction (sig, (const struct sigaction *)NULL, &sa) < 0)
+	continue;
+      b->sh_sig_handlers[sig] = sa.sa_handler;
+      /* no SIGCHLD handler: children are waited on by pidfd/epoll */
+      if (sig == SIGCHLD)
+	continue;
+      if (sig == SIGURG || sig == SIGWINCH || sig == SIGCONT)
+	continue;		/* default action is ignore */
+      memset (&act, 0, sizeof act);
+      act.sa_handler = host_signal_dispatcher;
+      sigemptyset (&act.sa_mask);
+      act.sa_flags = 0;
+      sigaction (sig, &act, (struct sigaction *)NULL);
+    }
+}
+
 /* The thin CLI: one Bash instance per process. */
 #if defined (NO_MAIN_ENV_ARG)
 int
 main (int argc, char **argv)
 {
   Bash shell_instance{};
+  host_signals_init (&shell_instance);
   return shell_instance.main (argc, argv);
 }
 #else
@@ -1949,6 +1985,7 @@ int
 main (int argc, char **argv, char **env)
 {
   Bash shell_instance{};
+  host_signals_init (&shell_instance);
   return shell_instance.main (argc, argv, env);
 }
 #endif
@@ -2017,8 +2054,155 @@ Bash::apply_instance_limits_in_child (void)
 void
 Bash::init_events (void)
 {
+  int i;
+  sigset_t ps;
+
   sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
   sh_child_epoll = epoll_create1 (EPOLL_CLOEXEC);
+  /* stage 6 (DESIGN.md 6, signals + SIGPIPE row): the instance's own
+     logical signal state, and its thread keeps SIGPIPE blocked (a write
+     that gets EPIPE raises a virtual SIGPIPE). */
+  sigemptyset (&sh_sigmask);
+  for (i = 0; i < NSIG; i++)
+    {
+      sh_sig_blocked[i] = 0;
+      sh_sig_pending[i] = 0;
+      if (sh_sig_handlers[i] == (SigHandler *)0)
+	sh_sig_handlers[i] = SIG_DFL;
+    }
+  sigemptyset (&ps);
+  sigaddset (&ps, SIGPIPE);
+  pthread_sigmask (SIG_BLOCK, &ps, (sigset_t *)NULL);
+}
+
+/* stage 6 (DESIGN.md 6, signals + SIGPIPE row): per-instance signal state.
+   The library installs no handlers; the CLI host forwards real signals to
+   host_signal_deliver (async context), which defers a signal in the
+   instance's logical mask and wakes the eventfd, or dispatches the
+   instance's handler table. */
+void
+Bash::sh_sig_update_blocked (void)
+{
+  int i;
+
+  for (i = 0; i < NSIG; i++)
+    sh_sig_blocked[i] = (sigismember (&sh_sigmask, i) == 1);
+}
+
+void
+Bash::host_signal_deliver (int sig)
+{
+  uint64_t one = 1;
+  ssize_t wr;
+
+  if (sig <= 0 || sig >= NSIG)
+    return;
+  if (sh_sig_blocked[sig])
+    {
+      sh_sig_pending[sig] = 1;
+      if (sh_event_fd >= 0)
+	{
+	  wr = write (sh_event_fd, &one, sizeof one);
+	  (void) wr;
+	}
+      return;
+    }
+  sh_dispatch_signal (sig);
+}
+
+void
+Bash::sh_dispatch_signal (int sig)
+{
+  SigHandler *h;
+
+  if (sig <= 0 || sig >= NSIG)
+    return;
+  h = sh_sig_handlers[sig];
+  if (h == SIG_IGN)
+    return;
+  if (h == SIG_DFL || h == (SigHandler *)0)
+    {
+      sh_default_signal (sig);
+      return;
+    }
+  h (sig);
+}
+
+void
+Bash::sh_default_signal (int sig)
+{
+  switch (sig)
+    {
+    case SIGCHLD:
+    case SIGURG:
+    case SIGWINCH:
+    case SIGCONT:
+      return;
+    }
+  kill_shell (sig);
+}
+
+void
+Bash::sh_raise (int sig)
+{
+  uint64_t one = 1;
+  ssize_t wr;
+
+  if (sig <= 0 || sig >= NSIG)
+    return;
+  if (sh_sig_blocked[sig])
+    {
+      sh_sig_pending[sig] = 1;
+      if (sh_event_fd >= 0)
+	{
+	  wr = write (sh_event_fd, &one, sizeof one);
+	  (void) wr;
+	}
+      return;
+    }
+  sh_dispatch_signal (sig);
+}
+
+int
+Bash::sh_sigprocmask (int operation, const sigset_t *newset, sigset_t *oldset)
+{
+  int i;
+
+  if (oldset)
+    *oldset = sh_sigmask;
+  if (newset)
+    {
+      switch (operation)
+	{
+	case SIG_BLOCK:
+	  for (i = 1; i < NSIG; i++)
+	    if (sigismember (newset, i))
+	      sigaddset (&sh_sigmask, i);
+	  break;
+	case SIG_UNBLOCK:
+	  for (i = 1; i < NSIG; i++)
+	    if (sigismember (newset, i))
+	      sigdelset (&sh_sigmask, i);
+	  break;
+	case SIG_SETMASK:
+	  sh_sigmask = *newset;
+	  break;
+	default:
+	  errno = EINVAL;
+	  return (-1);
+	}
+    }
+  sh_sig_update_blocked ();
+  if (newset)
+    {
+      for (i = 1; i < NSIG; i++)
+	if (!sh_sig_blocked[i] && sh_sig_pending[i])
+	  {
+	    sh_sig_pending[i] = 0;
+	    sh_dispatch_signal (i);
+	  }
+    }
+  return (0);
 }
 
 int
@@ -2239,6 +2423,7 @@ Bash::init_ids (void)
 {
   sh_pid = getpid ();
   sh_ppid = getppid ();
+  sh_self_pid = sh_pid;
 }
 
 /* stage 6: an exec that replaces this process — the no-fork last command of
@@ -2261,6 +2446,15 @@ Bash::apply_instance_limits_before_exec (void)
   umask (sh_umask);
   for (r = 0; r < RLIM_NLIMITS && r < SH_RLIMITS_MAX; r++)
     setrlimit (r, &sh_rlimits[r]);
+  /* stage 6 (DESIGN.md 6, SIGPIPE row): an exec'd program starts with
+     SIGPIPE unblocked and at its default (execve resets caught handlers);
+     the instance thread itself keeps SIGPIPE blocked. */
+  {
+    sigset_t ps;
+    sigemptyset (&ps);
+    sigaddset (&ps, SIGPIPE);
+    pthread_sigmask (SIG_UNBLOCK, &ps, (sigset_t *)NULL);
+  }
 }
 
 /* stage 6 (DESIGN.md 6, fd table row, shadow stdio, step a).  The instance's

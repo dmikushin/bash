@@ -287,6 +287,13 @@ Bash::sh_notbuiltin (const char *s)
 void
 Bash::sh_wrerror (void)
 {
+#if defined (SIGPIPE)
+  /* stage 6 (DESIGN.md 6, SIGPIPE row): the instance thread keeps SIGPIPE
+     blocked, so a write to a closed pipe fails with EPIPE; raise the
+     virtual SIGPIPE (default: the instance ends with 141). */
+  if (errno == EPIPE)
+    sh_raise (SIGPIPE);
+#endif
 #if defined (DONT_REPORT_BROKEN_PIPE_WRITE_ERRORS) && defined (EPIPE)
   if (errno != EPIPE)
 #endif /* DONT_REPORT_BROKEN_PIPE_WRITE_ERRORS && EPIPE */

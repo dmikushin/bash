@@ -299,7 +299,7 @@ Bash::parse_and_execute (char *string, const char *from_file, int flags)
 #if defined (HAVE_POSIX_SIGNALS)
   /* If we longjmp and are going to go on, use this to restore signal mask */
   sigemptyset ((sigset_t *)&pe_sigmask);
-  sigprocmask (SIG_BLOCK, (sigset_t *)NULL, (sigset_t *)&pe_sigmask);
+  sh_sigprocmask (SIG_BLOCK, (sigset_t *)NULL, (sigset_t *)&pe_sigmask);
 #endif
 
   /* Reset the line number if the caller wants us to.  If we don't reset the
@@ -406,7 +406,7 @@ Bash::parse_and_execute (char *string, const char *from_file, int flags)
 		  dispose_command (command);	/* pe_dispose does this */
 #endif
 #if defined (HAVE_POSIX_SIGNALS)
-		  sigprocmask (SIG_SETMASK, (sigset_t *)&pe_sigmask, (sigset_t *)NULL);
+		  sh_sigprocmask (SIG_SETMASK, (sigset_t *)&pe_sigmask, (sigset_t *)NULL);
 #endif
 		  continue;
 		}
@@ -610,7 +610,7 @@ Bash::parse_string (char *string, const char *from_file, int flags, COMMAND **cm
 #if defined (HAVE_POSIX_SIGNALS)
   /* If we longjmp and are going to go on, use this to restore signal mask */
   sigemptyset ((sigset_t *)&ps_sigmask);
-  sigprocmask (SIG_BLOCK, (sigset_t *)NULL, (sigset_t *)&ps_sigmask);
+  sh_sigprocmask (SIG_BLOCK, (sigset_t *)NULL, (sigset_t *)&ps_sigmask);
 #endif
 
   /* Reset the line number if the caller wants us to.  If we don't reset the
@@ -661,7 +661,7 @@ Bash::parse_string (char *string, const char *from_file, int flags, COMMAND **cm
 
 	    default:
 #if defined (HAVE_POSIX_SIGNALS)
-	      sigprocmask (SIG_SETMASK, (sigset_t *)&ps_sigmask, (sigset_t *)NULL);
+	      sh_sigprocmask (SIG_SETMASK, (sigset_t *)&ps_sigmask, (sigset_t *)NULL);
 #endif
 	      command_error ("parse_string", CMDERR_BADJUMP, code, 0);
 	      break;

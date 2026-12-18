@@ -6822,7 +6822,7 @@ Bash::command_substitute (char *string, int quoted, int flags)
       reset_signal_handlers ();
       if (ISINTERRUPT)
 	{
-	  kill (getpid (), SIGINT);
+	  sh_raise (SIGINT);
 	  CLRINTERRUPT;		/* if we're ignoring SIGINT somehow */
 	}	
       QUIT;	/* catch any interrupts we got post-fork */
@@ -7004,7 +7004,7 @@ Bash::command_substitute (char *string, int quoted, int flags)
 	 was terminated by a signal.  If that signal was SIGINT, then send
 	 SIGINT to ourselves.  This will break out of loops, for instance. */
       if (last_command_exit_value == (128 + SIGINT) && last_command_exit_signal == SIGINT)
-	kill (getpid (), SIGINT);
+	sh_raise (SIGINT);
 
       CHECK_TERMSIG;
 

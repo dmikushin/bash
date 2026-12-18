@@ -393,10 +393,10 @@ Bash::read_builtin (WORD_LIST *list)
 
 #if defined (SIGCHLD)
   sigemptyset (&chldset);
-  sigprocmask (SIG_BLOCK, (sigset_t *)0, &chldset);
+  sh_sigprocmask (SIG_BLOCK, (sigset_t *)0, &chldset);
   sigaddset (&chldset, SIGCHLD);
   sigemptyset (&prevset);
-  sigprocmask (SIG_SETMASK, (sigset_t *)0, &prevset);
+  sh_sigprocmask (SIG_SETMASK, (sigset_t *)0, &prevset);
 #endif
 
   begin_unwind_frame ((char *)"read_builtin");
@@ -455,7 +455,7 @@ Bash::read_builtin (WORD_LIST *list)
 	{
 	  reset_timeout ();
 #if defined (SIGCHLD)
-	  sigprocmask (SIG_SETMASK, &prevset, (sigset_t *)0);
+	  sh_sigprocmask (SIG_SETMASK, &prevset, (sigset_t *)0);
 #endif
 
 	  /* Tricky.  The top of the unwind-protect stack is the free of
@@ -563,7 +563,7 @@ Bash::read_builtin (WORD_LIST *list)
 
 #if defined (SIGCHLD)
       if (tmsec > 0 || tmusec > 0)
-	sigprocmask (SIG_SETMASK, &chldset, &prevset);
+	sh_sigprocmask (SIG_SETMASK, &chldset, &prevset);
 #endif
       if (unbuffered_read == 2)
 	retval = posixly_correct ? zreadintr (fd, &c, 1) : zreadn (fd, &c, nchars - nr);
@@ -573,7 +573,7 @@ Bash::read_builtin (WORD_LIST *list)
 	retval = posixly_correct ? zreadcintr (fd, &c) : zreadc (fd, &c);
 #if defined (SIGCHLD)
       if (tmsec > 0 || tmusec > 0)
-	sigprocmask (SIG_SETMASK, &prevset, (sigset_t *)0);
+	sh_sigprocmask (SIG_SETMASK, &prevset, (sigset_t *)0);
 #endif
 
       reading = 0;

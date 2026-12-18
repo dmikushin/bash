@@ -48,6 +48,10 @@
    pointers; the handlers themselves are Bash members. */
 static Bash *bash_signal_owner;
 void bash_set_signal_owner (Bash *b) { bash_signal_owner = b; }
+/* stage 6 (DESIGN.md 6, signals row): host dispatcher entry: forwards a
+   real signal to the one instance the CLI host owns (library installs no
+   handlers; an embedder calls bash_signal instead). */
+void bash_host_signal (int s) { if (bash_signal_owner) bash_signal_owner->host_signal_deliver (s); }
 void bash_tramp_termsig (int s) { bash_signal_owner->termsig_sighandler (s); }
 void bash_tramp_sigint (int s) { bash_signal_owner->sigint_sighandler (s); }
 void bash_tramp_sigterm (int s) { bash_signal_owner->sigterm_sighandler (s); }
@@ -224,9 +228,6 @@ void
 Bash::initialize_terminating_signals (void)
 {
    int i;
-#if defined (HAVE_POSIX_SIGNALS)
-  struct sigaction act, oact;
-#endif
 
   if (termsigs_initialized)
     return;
@@ -236,43 +237,33 @@ Bash::initialize_terminating_signals (void)
      this is possible in Posix.  Unfortunately, we have to call signal ()
      on non-Posix systems for each signal in terminating_signals. */
 #if defined (HAVE_POSIX_SIGNALS)
-  act.sa_handler = bash_tramp_termsig;
-  act.sa_flags = 0;
-  sigemptyset (&act.sa_mask);
-  sigemptyset (&oact.sa_mask);
-  for (i = 0; i < TERMSIGS_LENGTH; i++)
-    sigaddset (&act.sa_mask, XSIG (i));
+  /* stage 6 (DESIGN.md 6, signals row): no process sigaction; the
+     instance keeps the handler table and the host dispatches signals. */
   for (i = 0; i < TERMSIGS_LENGTH; i++)
     {
-      /* If we've already trapped it, don't do anything. */
       if (signal_is_trapped (XSIG (i)))
 	continue;
       if (signal_is_async_ignored (XSIG (i)))
 	continue;
 
-      sigaction (XSIG (i), &act, &oact);
-      XHANDLER(i) = oact.sa_handler;
-      XSAFLAGS(i) = oact.sa_flags;
+      XHANDLER(i) = set_signal_handler (XSIG (i), bash_tramp_termsig);
+      XSAFLAGS(i) = 0;
 
-#if 0
-      set_original_signal (XSIG(i), XHANDLER(i));	/* optimization */
-#else
-      set_original_signal (XSIG(i), act.sa_handler);	/* optimization */
-#endif
+      set_original_signal (XSIG(i), bash_tramp_termsig);
 
       /* Don't do anything with signals that are ignored at shell entry
 	 if the shell is not interactive. */
-      /* XXX - should we do this for interactive shells, too? */
       if (interactive_shell == 0 && XHANDLER (i) == SIG_IGN)
 	{
-	  sigaction (XSIG (i), &oact, &act);
+	  set_signal_handler (XSIG (i), SIG_IGN);
 	  set_signal_hard_ignored (XSIG (i));
 	}
 #if defined (SIGPROF) && !defined (_MINIX)
       if (XSIG (i) == SIGPROF && XHANDLER (i) != SIG_DFL && XHANDLER (i) != SIG_IGN)
-	sigaction (XSIG (i), &oact, (struct sigaction *)NULL);
+	set_signal_handler (XSIG (i), XHANDLER (i));
 #endif /* SIGPROF && !_MINIX */
     }
+
 #else /* !HAVE_POSIX_SIGNALS */
 
   for (i = 0; i < TERMSIGS_LENGTH; i++)
@@ -309,16 +300,19 @@ Bash::initialize_shell_signals (void)
     initialize_terminating_signals ();
 
   /* All shells use the signal mask they inherit, and pass it along
-     to child processes.  Children will never block SIGCHLD, though. */
-  sigemptyset (&top_level_mask);
-  sigprocmask (SIG_BLOCK, (sigset_t *)NULL, &top_level_mask);
+     to child processes.  Children will never block SIGCHLD; SIGPIPE stays
+     unblocked in children (the instance thread keeps it blocked itself, and
+     the vfork child sets it to SIG_DFL, DESIGN.md 6).  This is the
+     instance's logical mask: the process sigprocmask is never used. */
+  pthread_sigmask (SIG_BLOCK, (sigset_t *)NULL, &top_level_mask);
 #  if defined (SIGCHLD)
-  if (sigismember (&top_level_mask, SIGCHLD))
-    {
-      sigdelset (&top_level_mask, SIGCHLD);
-      sigprocmask (SIG_SETMASK, &top_level_mask, (sigset_t *)NULL);
-    }
+  sigdelset (&top_level_mask, SIGCHLD);
 #  endif
+#  if defined (SIGPIPE)
+  sigdelset (&top_level_mask, SIGPIPE);
+#  endif
+  sh_sigmask = top_level_mask;
+  sh_sig_update_blocked ();
 
   /* And, some signals that are specifically ignored by the shell. */
   set_signal_handler (SIGQUIT, SIG_IGN);
@@ -335,16 +329,10 @@ void
 Bash::reset_terminating_signals (void)
 {
    int i;
-#if defined (HAVE_POSIX_SIGNALS)
-  struct sigaction act;
-#endif
 
   if (termsigs_initialized == 0)
     return;
 
-#if defined (HAVE_POSIX_SIGNALS)
-  act.sa_flags = 0;
-  sigemptyset (&act.sa_mask);
   for (i = 0; i < TERMSIGS_LENGTH; i++)
     {
       /* Skip a signal if it's trapped or handled specially, because the
@@ -352,27 +340,13 @@ Bash::reset_terminating_signals (void)
       if (signal_is_trapped (XSIG (i)) || signal_is_special (XSIG (i)))
 	continue;
 
-      act.sa_handler = XHANDLER (i);
-      act.sa_flags = XSAFLAGS (i);
-      sigaction (XSIG (i), &act, (struct sigaction *) NULL);
+      set_signal_handler (XSIG (i), XHANDLER (i));
     }
-#else /* !HAVE_POSIX_SIGNALS */
-  for (i = 0; i < TERMSIGS_LENGTH; i++)
-    {
-      if (signal_is_trapped (XSIG (i)) || signal_is_special (XSIG (i)))
-	continue;
-
-      signal (XSIG (i), XHANDLER (i));
-    }
-#endif /* !HAVE_POSIX_SIGNALS */
 
   termsigs_initialized = 0;
 }
 #undef XHANDLER
 
-/* Run some of the cleanups that should be performed when we run
-   jump_to_top_level from a builtin command context.  XXX - might want to
-   also call reset_parser here. */
 void
 Bash::top_level_cleanup (void)
 {
@@ -472,7 +446,7 @@ Bash::jump_to_top_level (int value)
 void
 Bash::restore_sigmask (void)
 {
-  sigprocmask (SIG_SETMASK, &top_level_mask, (sigset_t *)NULL);
+  sh_sigprocmask (SIG_SETMASK, &top_level_mask, (sigset_t *)NULL);
 }
 
                                 
@@ -589,45 +563,9 @@ Bash::termsig_handler (int sig)
        void
 Bash::kill_shell (int sig)
 {
-  int i, core;
-  sigset_t mask;
-
-  /* We don't change the set of blocked signals. If a user starts the shell
-     with a terminating signal blocked, we won't get here (and if by some
-     magic chance we do, we'll exit below). What we do is to restore the
-     top-level signal mask, in case this is called from a terminating signal
-     handler context, in which case the signal is blocked. */
-  restore_sigmask ();
-
-  set_signal_handler (sig, SIG_DFL);
-
-  kill (getpid (), sig);
-
-  if (dollar_dollar_pid != 1)
-    sh_exit (128+sig);		/* just in case the kill fails? */
-
-  /* We get here only under extraordinarily rare circumstances. */
-
-  /* We are PID 1, and the kill above failed to kill the process. We assume
-     this means that we are running as an init process in a pid namespace
-     on Linux. In this case, we can't send ourselves a fatal signal, so we
-     determine whether or not we should have generated a core dump with the
-     kill call and attempt to trick the kernel into generating one if
-     necessary. */
-  sigprocmask (SIG_SETMASK, (sigset_t *)NULL, &mask);
-  for (i = core = 0; i < TERMSIGS_LENGTH; i++)
-    {
-      set_signal_handler (XSIG (i), SIG_DFL);
-      sigdelset (&mask, XSIG (i));
-      if (sig == XSIG (i))
-	core = XCOREDUMP (i);
-    }
-  sigprocmask (SIG_SETMASK, &mask, (sigset_t *)NULL);
-
-  if (core)
-    *((volatile unsigned long *) NULL) = 0xdead0000 + sig;	/* SIGSEGV */
-
-  sh_exit (128+sig);
+  /* stage 6 (DESIGN.md 6, signals row): kill_shell ends this instance with
+     128+sig; it sends no real signal and changes no process disposition. */
+  sh_exit (128 + sig);
 }
 #undef XSIG
 
@@ -691,7 +629,7 @@ Bash::sigpipe_handler (int sig)
 #if !defined (HAVE_POSIX_SIGNALS)
 
 /* Perform OPERATION on NEWSET, perhaps leaving information in OLDSET. */
-sigprocmask (int operation, int *newset, int *oldset)
+sh_sigprocmask (int operation, int *newset, int *oldset)
 {
   int old, newp;
 
@@ -731,34 +669,16 @@ sigprocmask (int operation, int *newset, int *oldset)
 SigHandler *
 Bash::set_signal_handler (int sig, SigHandler *handler)
 {
-  struct sigaction act, oact;
+  SigHandler *old;
 
-  act.sa_handler = handler;
-  act.sa_flags = 0;
-
-  /* XXX - bash-4.2 */
-  /* We don't want a child death to interrupt interruptible system calls, even
-     if we take the time to reap children */
-#if defined (SIGCHLD)
-  if (sig == SIGCHLD)
-    act.sa_flags |= SA_RESTART;		/* XXX */
-#endif
-  /* Let's see if we can keep SIGWINCH from interrupting interruptible system
-     calls, like openat (sh_cwd_fd, 2)/read(2)/write(2) */
-#if defined (SIGWINCH)
-  if (sig == SIGWINCH)
-    act.sa_flags |= SA_RESTART;		/* XXX */
-#endif
-  /* If we're installing a SIGTERM handler for interactive shells, we want
-     it to be as close to SIG_IGN as possible. */
-  if (sig == SIGTERM && handler == bash_tramp_sigterm)
-    act.sa_flags |= SA_RESTART;		/* XXX */
-
-  sigemptyset (&act.sa_mask);
-  sigemptyset (&oact.sa_mask);
-  if (sigaction (sig, &act, &oact) == 0)
-    return (oact.sa_handler);
-  else
+  /* stage 6 (DESIGN.md 6, signals row): the instance's handler table; the
+     host dispatcher installed by the CLI host consults it.  The library
+     installs no process handlers. */
+  if (sig <= 0 || sig >= NSIG)
     return (SIG_DFL);
+  old = sh_sig_handlers[sig];
+  sh_sig_handlers[sig] = handler;
+  return (old ? old : SIG_DFL);
 }
+
 #endif /* HAVE_POSIX_SIGNALS */

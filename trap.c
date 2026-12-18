@@ -461,7 +461,7 @@ Bash::run_pending_traps (void)
 	      if (trap_list[sig] == (char *)DEFAULT_SIG)
 		{
 		  internal_warning (_("run_pending_traps: signal handler is SIG_DFL, resending %d (%s) to myself"), sig, signal_name (sig));
-		  kill (getpid (), sig);
+		  sh_raise (sig);
 		}
 	    }
 	  else
@@ -577,11 +577,11 @@ Bash::trap_handler (int sig)
 
       /* Make sure we let the signal we just caught through */
       sigemptyset (&mask);
-      sigprocmask (SIG_SETMASK, (sigset_t *)NULL, &mask);
+      sh_sigprocmask (SIG_SETMASK, (sigset_t *)NULL, &mask);
       sigdelset (&mask, sig);
-      sigprocmask (SIG_SETMASK, &mask, (sigset_t *)NULL);
+      sh_sigprocmask (SIG_SETMASK, &mask, (sigset_t *)NULL);
 
-      kill (getpid (), sig);
+      sh_raise (sig);
 
       SIGRETURN (0);
     }
@@ -1631,12 +1631,12 @@ block_trapped_signals (sigset_t *maskp, sigset_t *omaskp)
   for (i = 1; i < NSIG; i++)
     if (sigmodes[i] & SIG_TRAPPED)
       sigaddset (maskp, i);
-  return (sigprocmask (SIG_BLOCK, maskp, omaskp));
+  return (sh_sigprocmask (SIG_BLOCK, maskp, omaskp));
 }
 
 int
 unblock_trapped_signals (sigset_t *maskp)
 {
-  return (sigprocmask (SIG_SETMASK, maskp, 0));
+  return (sh_sigprocmask (SIG_SETMASK, maskp, 0));
 }
 #endif

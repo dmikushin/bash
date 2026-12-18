@@ -97,8 +97,8 @@ iswlower pure ctype table of the calling thread's locale (uselocale), no shared 
 iswprint pure ctype table of the calling thread's locale (uselocale), no shared state
 iswupper pure ctype table of the calling thread's locale (uselocale), no shared state
 isxdigit pure ctype table of the calling thread's locale (uselocale), no shared state
-kill forbidden sends a process signal; stage 6 signals row (delivery to the instance)
-killpg forbidden sends a process signal; stage 6 signals row
+kill instance-safe signals an explicit pid: the instance's own children or a pid the script named (self-delivery goes through sh_raise); stage 6 signals row
+killpg instance-safe signals an explicit pid/pgrp: the instance's own children or a process group the script named; stage 6 signals row
 localeconv forbidden process locale/TZ; stage 6 locale / time zone row
 localtime forbidden process TZ; stage 6 time zone row
 lseek instance-safe syscall on caller-owned fd; stage 6 fd table row
@@ -153,7 +153,7 @@ setresuid forbidden process identity/rlimits; stage 6 ids / umask+rlimits row
 setreuid forbidden process identity/rlimits; stage 6 ids / umask+rlimits row
 setrlimit forbidden process identity/rlimits; stage 6 ids / umask+rlimits row
 setvbuf pure operates on the given FILE*
-sigaction forbidden process signal state; stage 6 signals/blocking row
+sigaction forbidden host only: the CLI host installs its single-instance signal dispatcher into the process; the bash library installs no handlers; stage 6 signals row
 sigaddset pure operates on the given sigset_t
 sigdelset pure operates on the given sigset_t
 sigemptyset pure operates on the given sigset_t
@@ -250,3 +250,4 @@ epoll_ctl instance-safe controls the instance's own epoll set and pidfds; stage 
 epoll_wait instance-safe waits on the instance's own epoll set (its children's pidfds); stage 6 children row
 waitid instance-safe waits on one of the instance's own children by pidfd or pid; stage 6 children row
 syscall instance-safe raw syscall wrapper (pidfd_open for the instance's own forked children); stage 6 children row
+pthread_sigmask instance-safe sets or reads the calling thread's signal mask (one thread per instance; SIGPIPE stays blocked); stage 6 signals row

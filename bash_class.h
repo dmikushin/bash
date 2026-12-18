@@ -2815,6 +2815,23 @@ public:
   int sh_children_cap = 0;
   int sh_child_epoll = -1;
   int sh_reaping = 0;
+  /* stage 6 (DESIGN.md 6, signals + SIGPIPE row): per-instance logical
+     signal state.  The library installs no handlers: the host hands
+     signals to host_signal_deliver, which records them or dispatches the
+     instance's handler table; sh_sigmask is the instance's logical mask
+     (no process sigprocmask). */
+  sigset_t sh_sigmask;
+  volatile sig_atomic_t sh_sig_blocked[NSIG];
+  volatile sig_atomic_t sh_sig_pending[NSIG];
+  SigHandler *sh_sig_handlers[NSIG];
+  int sh_in_signal_dispatch = 0;
+  pid_t sh_self_pid = 0;
+  int sh_sigprocmask (int operation, const sigset_t *newset, sigset_t *oldset);
+  void sh_sig_update_blocked (void);
+  void host_signal_deliver (int sig);
+  void sh_dispatch_signal (int sig);
+  void sh_default_signal (int sig);
+  void sh_raise (int sig);
   void reset_child_state_in_child (void);
   void sh_child_track (pid_t pid, int pidfd);
   void sh_child_untrack (int idx);

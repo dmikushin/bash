@@ -70,6 +70,7 @@
 #include "jobs.h"
 
 #include <sys/wait.h>
+#include <sys/eventfd.h>
 #include <sys/syscall.h>
 
 #ifndef SYS_pidfd_open
@@ -2150,7 +2151,7 @@ Bash::make_child (char *command, int flags)
   pidfd = -1;
 
   sigemptyset (&oset_copy);
-  sigprocmask (SIG_BLOCK, (sigset_t *)NULL, &oset_copy);
+  sh_sigprocmask (SIG_BLOCK, (sigset_t *)NULL, &oset_copy);
   sigaddset (&oset_copy, SIGTERM);
 
   /* Block SIGTERM here and unblock in child after fork resets the
@@ -2161,7 +2162,7 @@ Bash::make_child (char *command, int flags)
   sigaddset (&set, SIGTERM);
 
   sigemptyset (&oset);
-  sigprocmask (SIG_BLOCK, &set, &oset);
+  sh_sigprocmask (SIG_BLOCK, &set, &oset);
 
   /* Blocked in the parent, child will receive it after unblocking SIGTERM */
   if (interactive_shell)
@@ -2203,7 +2204,7 @@ Bash::make_child (char *command, int flags)
     {
       /* bash-4.2 */
       /* keep SIGTERM blocked until we reset the handler to SIG_IGN */
-      sigprocmask (SIG_SETMASK, &oset_copy, (sigset_t *)NULL);
+      sh_sigprocmask (SIG_SETMASK, &oset_copy, (sigset_t *)NULL);
       /* If we can't create any children, try to reap some dead ones. */
       waitchld (-1, 0);
 
@@ -2221,13 +2222,15 @@ Bash::make_child (char *command, int flags)
 
       if (interrupt_state)
 	break;
-      sigprocmask (SIG_SETMASK, &set, (sigset_t *)NULL);
+      sh_sigprocmask (SIG_SETMASK, &set, (sigset_t *)NULL);
     }
 
-  if (!(flags & FORK_SPAWN) && pid > 0)
+  if (pid > 0 && pidfd < 0)
     {
-      /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): a forked child's
-         pidfd for the instance epoll set; -1 (pid-only tracking) if the
+      /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): a pidfd for the
+         instance epoll set: the spawn child gets one from clone3, but the
+         clone fallback (when clone3 is not available) and a forked child
+         do not; pidfd_open(2) supplies it.  -1 (pid-only tracking) if the
          kernel lacks pidfd_open. */
       int e = errno;
       long fd = syscall (SYS_pidfd_open, pid, 0);
@@ -2272,6 +2275,7 @@ Bash::make_child (char *command, int flags)
 	 child process, go back and change callers who free `command' in
 	 the child process when this returns. */
       mypid = getpid ();
+      sh_self_pid = mypid;
 
       /* Close default_buffered_input if it's > 0.  We don't close it if it's
 	 0 because that's the file descriptor used when redirecting input,
@@ -2341,7 +2345,7 @@ Bash::make_child (char *command, int flags)
       /* Unblock SIGTERM, SIGINT, and SIGCHLD unless creating a pipeline, in
 	 which case SIGCHLD remains blocked until all commands in the pipeline
 	 have been created (execute_cmd.c:execute_pipeline()). */
-      sigprocmask (SIG_SETMASK, &oset, (sigset_t *)NULL);
+      sh_sigprocmask (SIG_SETMASK, &oset, (sigset_t *)NULL);
     }
 
   return (pid);
@@ -2588,7 +2592,7 @@ Bash::wait_sigint_handler (int sig)
 	    SIGRETURN (0);
 	}
       else /* wait_builtin but signal not trapped, treat as interrupt */
-	kill (getpid (), SIGINT);
+	sh_raise (SIGINT);
     }
 
   /* XXX - should this be interrupt_state?  If it is, the shell will act
@@ -2601,7 +2605,7 @@ Bash::wait_sigint_handler (int sig)
       restore_sigint_handler ();
       if (cur_sigint_handler == INVALID_SIGNAL_HANDLER)
 	set_sigint_handler ();		/* XXX - only do this in one place */
-      kill (getpid (), SIGINT);
+      sh_raise (SIGINT);
     }
 
   /* Otherwise effectively ignore the SIGINT and allow the running job to
@@ -2890,7 +2894,7 @@ itrace("wait_for: blocking wait for %d returns %d child = %p", (int)pid, r, chil
 	      if (old_sigint_handler == SIG_IGN)
 		restore_sigint_handler ();
 	      else
-		kill (getpid (), SIGINT);
+		sh_raise (SIGINT);
 	    }
 	}
 
@@ -3412,6 +3416,12 @@ Bash::kill_pid (pid_t pid, int sig, int group)
 
       UNBLOCK_CHILD (oset);
     }
+  else if (pid == sh_self_pid)
+    {
+      /* stage 6: signalling this instance's own shell is virtual */
+      sh_raise (sig);
+      result = EXECUTION_SUCCESS;
+    }
   else
     result = kill (pid, sig);
 
@@ -3453,10 +3463,15 @@ Bash::reset_child_state_in_child (void)
     close (sh_child_epoll);
   if (sh_event_fd >= 0)
     close (sh_event_fd);
-  sh_child_epoll = sh_event_fd = -1;
-  init_events ();
+  sh_child_epoll = epoll_create1 (EPOLL_CLOEXEC);
+  sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
   sh_child_utime.tv_sec = sh_child_utime.tv_usec = 0;
   sh_child_stime.tv_sec = sh_child_stime.tv_usec = 0;
+  {
+    int k;
+    for (k = 0; k < NSIG; k++)
+      sh_sig_pending[k] = 0;
+  }
 }
 
 /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): the instance's child
@@ -3618,7 +3633,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
   siginfo_t si;
   struct pollfd pf[2];
   struct epoll_event ev;
-  int i, r, ready;
+  int i, r, ready, any_pidfd;
   idtype_t idtype;
   id_t id;
   struct timespec ts;
@@ -3716,7 +3731,14 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 	  errno = ECHILD;
 	  return -1;
 	}
-      if (sh_child_epoll >= 0 && !(options & WNOHANG))
+      any_pidfd = 0;
+      for (i = 0; i < sh_nchildren; i++)
+	if (sh_children[i].pidfd >= 0)
+	  {
+	    any_pidfd = 1;
+	    break;
+	  }
+      if (sh_child_epoll >= 0 && any_pidfd && !(options & WNOHANG))
 	{
 	  r = epoll_wait (sh_child_epoll, &ev, 1, 0);
 	  if (r < 0)
@@ -3770,7 +3792,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 	goto got;
       if (options & WNOHANG)
 	return 0;
-      if (sh_child_epoll < 0)
+      if (sh_child_epoll < 0 || !any_pidfd)
 	{
 	  /* no pidfd/epoll: poll the instance's children briefly */
 	  ts.tv_sec = 0;
@@ -3831,11 +3853,13 @@ Bash::waitchld (pid_t wpid, int block)
   PROCESS *child;
   pid_t pid;
   int wstatus;
+  int reaped_any;
   int ind, sighandler_context;
 
   int call_set_current, last_stopped_job, job, children_exited, waitpid_flags;
 
   call_set_current = children_exited = 0;
+  reaped_any = 0;
   last_stopped_job = NO_JOB;
 
   /* We save this because we modify sigchld below */
@@ -3846,7 +3870,7 @@ Bash::waitchld (pid_t wpid, int block)
       /* There is no job control, so we are not notified about jobs
 	 stopping or continuing. */
       waitpid_flags = 0;
-      if (sigchld || block == 0)
+      if (sigchld || block == 0 || reaped_any)
 	waitpid_flags |= WNOHANG;
 
       /* Check for terminating signals and exit the shell if we receive one */
@@ -3862,10 +3886,11 @@ Bash::waitchld (pid_t wpid, int block)
 	  waitpid_flags |= WNOHANG;
 	}
 
-      pid = sh_reap_child (wpid, &wstatus, waitpid_flags);
+      pid = sh_reap_child (-1, &wstatus, waitpid_flags);
+      (void) wpid;
       status = wstatus;
       if (pid > 0)
-	waitpid_flags |= WNOHANG;
+	reaped_any = 1;
 
 #if 0
 if (wpid != -1 && block)

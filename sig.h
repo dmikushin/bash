@@ -88,10 +88,10 @@ do { \
   sigemptyset (&nvar); \
   sigaddset (&nvar, sig); \
   sigemptyset (&ovar); \
-  sigprocmask (SIG_BLOCK, &nvar, &ovar); \
+  sh_sigprocmask (SIG_BLOCK, &nvar, &ovar); \
 } while (0)
 
-#define UNBLOCK_SIGNAL(ovar) sigprocmask (SIG_SETMASK, &ovar, (sigset_t *) NULL)
+#define UNBLOCK_SIGNAL(ovar) sh_sigprocmask (SIG_SETMASK, &ovar, (sigset_t *) NULL)
 
 #if defined (HAVE_POSIX_SIGNALS)
 #  define BLOCK_CHILD(nvar, ovar) BLOCK_SIGNAL (SIGCHLD, nvar, ovar)
@@ -138,6 +138,7 @@ extern int unblock_trapped_signals (sigset_t *);
 class Bash;
 #endif
 extern void bash_set_signal_owner (Bash *);
+extern void bash_host_signal (int);
 extern void bash_tramp_termsig (int);
 extern void bash_tramp_sigint (int);
 extern void bash_tramp_sigterm (int);

@@ -109,7 +109,7 @@ Bash::nchars_avail (int fd, int nchars)
   chars_avail = 0;
 
 #if defined (HAVE_SELECT) || defined (HAVE_PSELECT)
-  sigprocmask (SIG_BLOCK, (sigset_t *)NULL, &set);
+  sh_sigprocmask (SIG_BLOCK, (sigset_t *)NULL, &set);
 #  ifdef SIGCHLD
   sigaddset (&set, SIGCHLD);
 #  endif

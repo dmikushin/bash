@@ -556,7 +556,7 @@ Bash::dispose_partial_redirects (void)
        void
 Bash::uw_restore_signal_mask (void *set)
 {
-  sigprocmask (SIG_SETMASK, (const sigset_t *)set, NULL);
+  sh_sigprocmask (SIG_SETMASK, (const sigset_t *)set, NULL);
 }
 
 #ifdef DEBUG
@@ -5802,12 +5802,34 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
 	}
       else if (signal_is_special (i))
 	ign = (original_signals[i] == SIG_IGN);
+      else if (sh_sig_handlers[i] == SIG_IGN)
+	ign = 1;		/* ignored at entry or with trap '': stays ignored */
       else
 	continue;		/* the child inherits it, as a forked child does */
       sigs[nsigs].signum = i;
       sigs[nsigs].ignore = ign;
       nsigs++;
     }
+#if defined (SIGPIPE)
+  /* stage 6 (DESIGN.md 6, SIGPIPE row): the instance thread blocks SIGPIPE;
+     the exec'd program starts with it unblocked and at its default. */
+  {
+    int have_pipe = 0;
+    for (i = 0; i < nsigs; i++)
+      if (sigs[i].signum == SIGPIPE)
+	{
+	  sigs[i].ignore = 0;
+	  have_pipe = 1;
+	  break;
+	}
+    if (!have_pipe && nsigs < SH_SPAWN_MAX_SIGS)
+      {
+	sigs[nsigs].signum = SIGPIPE;
+	sigs[nsigs].ignore = 0;
+	nsigs++;
+      }
+  }
+#endif
 
   /* The fds the forked child closed in itself (close_fd_bitmap) and the
      script input fd (unset_bash_input (0)). */

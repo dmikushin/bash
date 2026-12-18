@@ -57,6 +57,12 @@ Bash::zwrite (int fd, char *buf, size_t nb)
 	  if (++nt > 3)
 	    return (nb - n);
 	}
+      else if (errno == EPIPE)
+	{
+	  /* stage 6 (DESIGN.md 6, SIGPIPE row): virtual SIGPIPE on EPIPE */
+	  sh_raise (SIGPIPE);
+	  return -1;
+	}
       else if (errno != EINTR)
 	return -1;
     }
