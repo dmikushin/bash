@@ -236,7 +236,7 @@ set(BASH_SOURCES
   trap.c input.c unwind_prot.c pathexp.c sig.c test.c version.c
   alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
-  "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c)
+  "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c spawn.c)
 bash_cxx(${BASH_SOURCES})
 # bash_class.h (included by every bash source) includes builtins/builtext.h,
 # which mkbuiltins generates; make the generation an explicit ordering point so
@@ -337,6 +337,25 @@ if(BASH_PROOF_CHECKS)
       --objects-from "${CMAKE_CURRENT_BINARY_DIR}/proof-objects.txt"
       --proof-dir "${PROJECT_SOURCE_DIR}/proof")
   set_tests_properties(bash-proof PROPERTIES TIMEOUT 300)
+
+  # --- stage 5: the spawn child (DESIGN.md 6.2) -------------------------------
+  # The child is exercised directly (fd table with numbers that collide with
+  # their sources, failure report, cwd/umask/rlimits/signals), and the thin CLI
+  # runs a script of external commands under a fork-denying seccomp filter -
+  # proof check (d) of proof/README.md, as far as it stands at stage 5.
+  add_executable(bash-spawn-test spawn_test.cc spawn.c)
+  target_include_directories(bash-spawn-test PRIVATE "${PROJECT_SOURCE_DIR}")
+  add_test(NAME bash-spawn-test COMMAND $<TARGET_FILE:bash-spawn-test>)
+  set_tests_properties(bash-spawn-test PROPERTIES TIMEOUT 120)
+  bash_cxx(proof/spawn_audit.c)
+  add_executable(bash-spawn-audit proof/spawn_audit.c)
+  add_test(NAME bash-spawn-audit
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/proof/spawn_audit.py"
+      --helper $<TARGET_FILE:bash-spawn-audit> --bash $<TARGET_FILE:bash>)
+  set_tests_properties(bash-spawn-audit PROPERTIES TIMEOUT 120)
+  # Built when the proof objects are asked for (inside dario-agent's build the
+  # bash subdirectory is EXCLUDE_FROM_ALL and dario-bash depends on them).
+  add_dependencies(bash-proof-objects bash-spawn-test bash-spawn-audit)
 endif()
 
 # --- installation --------------------------------------------------------------

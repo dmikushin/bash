@@ -13,6 +13,7 @@
 #include "builtins/common.h"
 #include "jobs.h"
 #include "input.h"
+#include "spawn.h"
 #include "execute_cmd.h"
 #include "findcmd.h"
 #include "alias.h"
@@ -705,6 +706,8 @@ public:
   volatile int from_return_trap = 0;
   int lastpipe_opt = 0;
   struct fd_bitmap *current_fds_to_close = (struct fd_bitmap *)NULL;
+  struct sh_spawn_spec spawn_spec = {};
+  struct sh_spawn_result spawn_result = {};
   Coproc sh_coproc = { 0, NO_PID, -1, -1, 0, 0, 0, 0, 0 };
   cplist_t coproc_list = {0, 0, 0};
   int LINES, COLS, tabsize;
@@ -2035,6 +2038,9 @@ public:
   int execute_builtin_or_function (WORD_LIST *words, sh_builtin_func_t builtin, SHELL_VAR *var, REDIRECT *redirects, struct fd_bitmap *fds_to_close, int flags);
   void setup_async_signals (void);
   int execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command_line, int pipe_in, int pipe_out, int async, struct fd_bitmap *fds_to_close, int cmdflags);
+  int spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirects, char *command_line, struct fd_bitmap *fds_to_close, int cmdflags);
+  int shell_script_file (char *command);
+  int shell_exec_error (char *command, int i);
   char * getinterp (char *sample, int sample_len, int *endp);
   void initialize_subshell (void);
   int shell_execve (char *command, char **args, char **env);

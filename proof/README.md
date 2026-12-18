@@ -76,13 +76,32 @@ local run can show one entry as stale; that is a note, not a failure.  The
 proof imports are those of the `-O0` objects: `_FORTIFY_SOURCE` is inactive
 there, so `_chk` variants do not appear.
 
-## Checks not active until the API (stages 5–8)
+## Check (d): the spawn child (stage 5)
 
-- **(d) syscall audit** (seccomp-BPF around the bash test suite through the
-  thin CLI; the vfork child exempt).  Needs the spawn child (stage 5) and
-  the per-instance fd/cwd table (stage 6).  Today its work list is the
-  `forbidden` sites of (b): 74 symbols, 432 sites in the builder (434 on
-  glibc ≥ 2.38, 897 relocations); the one `child-only` site is `execve`.
+- **(d) syscall audit** — first part active: `bash-spawn-audit`
+  (`spawn_audit.py` + the `spawn_audit.c` helper) installs a seccomp-BPF
+  filter that answers fork/vfork/clone with EPERM, then execs the thin CLI
+  on a script of external commands (redirections, environment prefix, exit
+  statuses, a not-found command, a `#!` script).  The output must equal the
+  same script run without the filter and the exit status must be 0; a
+  subshell and a pipeline are the negative controls (they are still forked —
+  shell-code contexts, `make_child`, until stage 7 — and must fail under the
+  filter, which proves the filter live).  `bash-spawn-test` exercises the
+  child directly: an fd table whose sources collide with its targets (a
+  cycle), the closing of the unmapped numbers, the failure report
+  {step, errno} with the status the shell maps it to, and cwd, umask,
+  rlimits, the signal mask and dispositions; the caller's own cwd, umask,
+  rlimits and dispositions must be untouched.  The whole bash test suite
+  under the filter, with the child exempt by pidfd, and the per-instance
+  fd/cwd table are stage 6's.
+
+## Checks not active until the API (stages 6–8)
+
+- **(d) rest** (seccomp-BPF around the bash test suite through the thin CLI;
+  the vfork child exempt).  Needs the per-instance fd/cwd table (stage 6).
+  Today its work list is the `forbidden` sites of (b): 74 symbols, 432 sites
+  in the builder (434 on glibc ≥ 2.38, 896 relocations); the one
+  `child-only` site is `execve`.
 - **(e) host invariance** (harness checks its cwd, umask, rlimits, environ,
   signal dispositions/mask, open fds before and after every API call).  Needs
   `bash_run` that returns to the host (stage 8); today the shell ends the

@@ -210,6 +210,7 @@ struct procchain {
 #define FORK_ASYNC	0x1		/* background process */
 #define FORK_COMSUB	0x8		/* command substitution */
 #define FORK_PROCSUB	0x10		/* process substitution */
+#define FORK_SPAWN	0x20		/* the spawn child (DESIGN.md 6.2): make_child spawns instead of forking */
 
 /* System calls. */
 #if !defined (HAVE_UNISTD_H)

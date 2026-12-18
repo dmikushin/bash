@@ -39,7 +39,7 @@
   "forbidden:mktemp": 1,
   "forbidden:nanosleep": 1,
   "forbidden:nl_langinfo": 2,
-  "forbidden:open": 16,
+  "forbidden:open": 15,
   "forbidden:opendir": 2,
   "forbidden:pathconf": 2,
   "forbidden:printf": 112,
@@ -64,7 +64,7 @@
   "forbidden:stderr": 92,
   "forbidden:stdin": 12,
   "forbidden:stdout": 123,
-  "forbidden:strerror": 38,
+  "forbidden:strerror": 37,
   "forbidden:strftime": 1,
   "forbidden:strsignal": 1,
   "forbidden:tcgetattr": 1,
@@ -76,7 +76,7 @@
   "forbidden:waitpid": 1,
   "forbidden:wctomb": 3
  },
- "site_relocs": 898,
+ "site_relocs": 896,
  "sites": 434,
  "storage_relro": 87,
  "storage_writable": 8

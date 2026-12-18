@@ -93,6 +93,7 @@ extern int errno;
 #include <tilde/tilde.h>
 
 #include "input.h"
+#include "spawn.h"
 
 #if defined (ALIAS)
 #  include "alias.h"
@@ -5611,6 +5612,264 @@ Bash::setup_async_signals (void)
   set_signal_async_ignored (SIGQUIT);
 }
 
+
+/* Reading the first HASH_BANG_BUFSIZ bytes of a command file (shell_execve,
+   shell_script_file, shell_exec_error). */
+#define HASH_BANG_BUFSIZ	128
+
+#define READ_SAMPLE_BUF(file, buf, len) \
+  do \
+    { \
+      fd = open(file, O_RDONLY); \
+      if (fd >= 0) \
+	{ \
+	  len = read (fd, buf, HASH_BANG_BUFSIZ); \
+	  close (fd); \
+	} \
+      else \
+	len = -1; \
+    } \
+  while (0)
+      
+/* Does REDIRECTS set a variable ({fd}>file)?  A forked child sets that
+   variable in itself only, so such a command keeps the fork path (the
+   parent-side redirections of a spawn would set it in the shell). */
+static int
+redirects_with_varassign (REDIRECT *list)
+{
+  REDIRECT *r;
+
+  for (r = list; r; r = r->next)
+    if (r->rflags & REDIR_VARASSIGN)
+      return 1;
+  return 0;
+}
+
+/* Would the kernel refuse COMMAND with ENOEXEC and bash then run it as a
+   shell script?  shell_execve's ENOEXEC fallback decides this after
+   execve(); the spawn child must be told before spawning (DESIGN.md 6.2),
+   so the decision is made here from the first bytes of the file: an
+   executable text file without a `#!' line, or an empty file (which
+   shell_execve returns success for).  Such commands keep the fork path
+   until stage 7. */
+int
+Bash::shell_script_file (char *command)
+{
+  int n;
+  char sample[HASH_BANG_BUFSIZ];
+
+  n = sh_file_sample (command, sample, sizeof (sample) - 1);
+  if (n <= 0)
+    return (n == 0);		/* an empty file: ENOEXEC, then success */
+  sample[n] = '\0';
+  if (n > 1 && sample[0] == '#' && sample[1] == '!')
+    return 0;
+  if (check_binary_file (sample, n))
+    return 0;
+  return 1;
+}
+
+/* The name of a spawn child step, for its error message. */
+static const char *
+spawn_step_name (int step)
+{
+  switch (step)
+    {
+    case SH_SPAWN_STEP_CLONE: return "clone3";
+    case SH_SPAWN_STEP_FDTABLE: return "fd table";
+    case SH_SPAWN_STEP_CHDIR: return "fchdir";
+    case SH_SPAWN_STEP_UMASK: return "umask";
+    case SH_SPAWN_STEP_RLIMIT: return "prlimit";
+    case SH_SPAWN_STEP_SIGMASK: return "sigprocmask";
+    case SH_SPAWN_STEP_SIGACTION: return "sigaction";
+    case SH_SPAWN_STEP_PGID: return "setpgid";
+    case SH_SPAWN_STEP_EXEC: return "execve";
+    default: return "?";
+    }
+}
+
+/* Stage 5: execute an external command through the spawn child (DESIGN.md
+   6.2).  COMMAND is the pathname search_for_command() found, or NULL when the
+   command was not found and no command_not_found_handle is defined.
+
+   With one instance the child materialises the process's own state: cwd
+   ".", the fds as they are (the redirections are applied here, undoably, for
+   the duration of the spawn), the process umask and rlimits.  Each row of
+   DESIGN.md section 6 switches one item to the instance's value.
+
+   make_child() with FORK_SPAWN does the spawn and the parent-side job-table
+   bookkeeping around it (signal blocking, add_process, counters).  The
+   child is in the job table whether it exec'd or exited after a failed step,
+   so wait_for() collects its exit status, which is the one reported below.
+
+   Returns the result when no child is left for wait_for() (the not-found
+   row, EX_NOTFOUND, or a failure to redirect the command), otherwise
+   EXECUTION_SUCCESS: wait_for() then gives the command's status. */
+int
+Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirects,
+			      char *command_line, struct fd_bitmap *fds_to_close,
+			      int cmdflags)
+{
+  REDIRECT *undo_list, *exec_undo;
+  struct sh_spawn_result *res;
+  struct sh_spawn_sig sigs[SH_SPAWN_MAX_SIGS];
+  char **args;
+  char *p, *fname;
+  int *close_fds;
+  int nclose, i, nsigs, pid, result;
+
+  (void) cmdflags;
+
+  /* The forked child applied the redirections to itself.  The spawn child
+     gets the process's fds as they are, so the parent applies them here,
+     undoably, until the spawn is done or the child has exited. */
+  if (redirects && do_redirections (redirects, RX_ACTIVE|RX_UNDOABLE) != 0)
+    {
+      undo_partial_redirects ();
+      dispose_exec_redirects ();
+      last_command_exit_value = EXECUTION_FAILURE;
+      return (EXECUTION_FAILURE);
+    }
+  undo_list = redirection_undo_list;
+  redirection_undo_list = (REDIRECT *)NULL;
+  exec_undo = exec_redirection_undo_list;
+  exec_redirection_undo_list = (REDIRECT *)NULL;
+
+  args = (char **)NULL;
+  close_fds = (int *)NULL;
+  nclose = 0;
+  result = EXECUTION_SUCCESS;
+
+  if (command == 0)
+    {
+      /* No command_not_found_handle (the caller checked): the forked child
+         printed this and exited EX_NOTFOUND; print it here with the
+         redirections active, and spend no fork on a message. */
+      fname = printable_filename (words->word->word, 0);
+      internal_error ("%s: %s", fname, _("command not found"));
+      if (fname != words->word->word)
+	free (fname);
+      result = last_command_exit_value = EX_NOTFOUND;
+      goto restore;
+    }
+
+  args = strvec_from_word_list (words, 1, 0, (int *)NULL);
+
+  /* The dispositions the forked child would leave for the exec'd program.
+     restore_original_signals() puts a trapped or special signal back to what
+     the shell inherited (a signal ignored with trap '' stays ignored;
+     reset_terminating_signals() does the same for the terminating ones); a
+     signal neither trapped nor special the child does not touch, so it keeps
+     the disposition the shell has now: SIG_IGN stays across execve, a caught
+     handler becomes SIG_DFL at execve.  Computed here, where bash's tables
+     are; the child only applies it (DESIGN.md 6.2 step 5). */
+  nsigs = 0;
+  for (i = 1; i < NSIG && i < BASH_NSIG && nsigs < SH_SPAWN_MAX_SIGS; i++)
+    {
+      int ign;
+
+      if (i == 32 || i == 33 || i == SIGKILL || i == SIGSTOP)
+	continue;		/* not settable: reserved, or no action */
+      if (signal_is_trapped (i))
+	{
+	  if (signal_is_ignored (i))
+	    ign = 1;
+	  else if (original_signals[i] == IMPOSSIBLE_TRAP_HANDLER)
+	    ign = 0;		/* not yet known: the child's set is DFL */
+	  else
+	    ign = (original_signals[i] == SIG_IGN);
+	}
+      else if (signal_is_special (i))
+	ign = (original_signals[i] == SIG_IGN);
+      else
+	{
+	  /* learn the inherited disposition as a forked child sees it;
+	     get_original_signal() records it in original_signals (and marks
+	     an ignored signal as ignored on entry, as `trap` does) */
+	  get_original_signal (i);
+	  ign = (original_signals[i] == SIG_IGN);
+	}
+      sigs[nsigs].signum = i;
+      sigs[nsigs].ignore = ign;
+      nsigs++;
+    }
+
+  /* The fds the forked child closed in itself (close_fd_bitmap) and the
+     script input fd (unset_bash_input (0)). */
+  close_fds = (int *)xmalloc (sizeof (int) *
+			      ((fds_to_close ? fds_to_close->size : 0) + 2));
+  if (fds_to_close)
+    for (i = 0; i < fds_to_close->size; i++)
+      if (fds_to_close->bitmap[i])
+	close_fds[nclose++] = i;
+  if (default_buffered_input > 0)
+    close_fds[nclose++] = default_buffered_input;
+
+  this->spawn_spec.path = command;
+  this->spawn_spec.argv = (char *const *)args;
+  this->spawn_spec.envp = (char *const *)export_env;
+  this->spawn_spec.fds = (const struct sh_spawn_fd *)NULL;
+  this->spawn_spec.nfds = 0;
+  this->spawn_spec.moved = (int *)NULL;
+  this->spawn_spec.close_fds = close_fds;
+  this->spawn_spec.nclose = nclose;
+  this->spawn_spec.chdir_fd = -1;
+  this->spawn_spec.umask_value = -1;
+  this->spawn_spec.rlimits = (const struct sh_spawn_rlimit *)NULL;
+  this->spawn_spec.nrlimits = 0;
+  this->spawn_spec.sigmask = &top_level_mask;
+  this->spawn_spec.sigs = sigs;
+  this->spawn_spec.nsigs = nsigs;
+  this->spawn_spec.pgrp = 0;
+
+  /* make_child() reports a failure to create the child like a fork failure
+     and does not return then. */
+  pid = make_child (p = savestring (command_line), FORK_SPAWN);
+  (void) pid;
+  res = &this->spawn_result;
+
+  if (res->step == 0)
+    {
+      /* Stage 6 keeps the pidfd in the instance's epoll set; until then it
+         is of no use here. */
+      if (res->pidfd >= 0)
+	close (res->pidfd);
+      result = EXECUTION_SUCCESS;
+    }
+  else if (res->step == SH_SPAWN_STEP_EXEC && res->err != ENOEXEC)
+    {
+      /* The message goes where the command's stderr was redirected, as it
+         did from the forked child. */
+      result = shell_exec_error (command, res->err);
+    }
+  else if (res->step == SH_SPAWN_STEP_EXEC)
+    {
+      /* ENOEXEC for a file that looked like neither a script nor empty when
+         shell_script_file() looked: the file changed under us.  Reported as
+         shell_execve classifies a binary it cannot exec. */
+      errno = res->err;
+      sys_error ("%s: %s", command, _("cannot execute binary file"));
+      result = last_command_exit_value = EX_BINARY_FILE;
+    }
+  else
+    {
+      errno = res->err;
+      sys_error ("%s: %s", command, spawn_step_name (res->step));
+      result = last_command_exit_value = EX_NOEXEC;
+    }
+
+restore:
+  if (args)
+    strvec_dispose (args);
+  if (close_fds)
+    free (close_fds);
+  if (undo_list)
+    cleanup_redirects (undo_list);
+  if (exec_undo)
+    dispose_redirects (exec_undo);
+  return (result);
+}
+
 /* Execute a simple command that is hopefully defined in a disk file
    somewhere.
 
@@ -5694,6 +5953,23 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
      don't bother to fork, just directly exec the command. */
   if (nofork && pipe_in == NO_PIPE && pipe_out == NO_PIPE)
     pid = 0;
+  else if (pipe_in == NO_PIPE && pipe_out == NO_PIPE && async == 0 &&
+	   (command ? (!shell_script_file (command) &&
+		       !redirects_with_varassign (redirects))
+		    : (find_function (NOTFOUND_HOOK) == 0)))
+    {
+      /* Stage 5: an external command goes through the spawn child
+	 (DESIGN.md 6.2), not fork()+execve.  make_child keeps forking for
+	 shell code until stage 7: pipeline elements and asynchronous lists
+	 (forked before word expansion, see execute_simple_command), a
+	 command_not_found_handle function, the "#! "-less script fallback of
+	 shell_execve, and setting variable-assignment redirections
+	 ({fd}>file, whose variable the child sets). */
+      result = spawn_external_command (command, words, redirects,
+				       command_line, fds_to_close, cmdflags);
+      FREE (command);
+      return (result);
+    }
   else
     {
       fork_flags = async ? FORK_ASYNC : 0;
@@ -5959,22 +6235,84 @@ Bash::initialize_subshell (void)
 #  define SETOSTYPE(x)
 #endif
 
-#define HASH_BANG_BUFSIZ	128
+/* Report and classify an execve() failure other than ENOEXEC: the
+   diagnostics and the exit status shell_execve() gives.  shell_execve()
+   calls it for a forked child that could not exec; the parent of a spawn
+   child calls it for the errno the child reported, with the command's
+   redirections still in place.  The spawn child's exit status for the same
+   errno is computed in spawn.c to match (127 for ENOENT, 126 otherwise,
+   except that a `#!' file with a missing interpreter exits 126). */
+int
+Bash::shell_exec_error (char *command, int i)
+{
+  int sample_len;
+  char sample[HASH_BANG_BUFSIZ];
 
-#define READ_SAMPLE_BUF(file, buf, len) \
-  do \
-    { \
-      fd = open(file, O_RDONLY); \
-      if (fd >= 0) \
-	{ \
-	  len = read (fd, buf, HASH_BANG_BUFSIZ); \
-	  close (fd); \
-	} \
-      else \
-	len = -1; \
-    } \
-  while (0)
-      
+  /* make sure this is set correctly for file_error/report_error */
+  last_command_exit_value = (i == ENOENT) ?  EX_NOTFOUND : EX_NOEXEC; /* XXX Posix.2 says that exit status is 126 */
+  if (file_isdir (command))
+#if defined (EISDIR)
+    {
+      errno = EISDIR;
+      file_error (command);	/* "<command>: Is a directory", as internal_error gave */
+    }
+#else
+    internal_error (_("%s: is a directory"), command);
+#endif
+  else if (executable_file (command) == 0)
+    {
+      errno = i;
+      file_error (command);
+    }
+  /* errors not involving the path argument to execve. */
+  else if (i == E2BIG || i == ENOMEM)
+    {
+      errno = i;
+      file_error (command);
+    }
+  else
+    {
+      /* The file has the execute bits set, but the kernel refuses to
+	 run it for some reason.  See why. */
+#if defined (HAVE_HASH_BANG_EXEC)
+      sample_len = sh_file_sample (command, sample, HASH_BANG_BUFSIZ);
+      if (sample_len > 0)
+	sample[sample_len - 1] = '\0';
+      if (sample_len > 2 && sample[0] == '#' && sample[1] == '!')
+	{
+	  char *interp;
+	  size_t ilen;
+
+	  interp = getinterp (sample, sample_len, (int *)NULL);
+	  ilen = strlen (interp);
+	  errno = i;
+	  if (ilen > 0 && interp[ilen - 1] == '\r')
+	    {
+	      interp = (char *)xrealloc (interp, ilen + 2);
+	      interp[ilen - 1] = '^';
+	      interp[ilen] = 'M';
+	      interp[ilen + 1] = '\0';
+	    }
+	  sys_error ("%s: %s: %s", command, interp, _("bad interpreter"));
+	  FREE (interp);
+	  return (EX_NOEXEC);
+	}
+      else
+#endif
+      if (i == ENOENT)
+	{
+	  errno = i;
+	  internal_error (_("%s: cannot execute: required file not found"), command);
+	}
+      else
+	{
+	  errno = i;
+	  file_error (command);
+	}
+    }
+  return (last_command_exit_value);
+}
+
 /* Call execve (), handling interpreting shell scripts, and handling
    exec failures. */
 int
@@ -5993,68 +6331,7 @@ Bash::shell_execve (char *command, char **args, char **env)
   /* If we get to this point, then start checking out the file.
      Maybe it is something we can hack ourselves. */
   if (i != ENOEXEC)
-    {
-      /* make sure this is set correctly for file_error/report_error */
-      last_command_exit_value = (i == ENOENT) ?  EX_NOTFOUND : EX_NOEXEC; /* XXX Posix.2 says that exit status is 126 */
-      if (file_isdir (command))
-#if defined (EISDIR)
-	internal_error ("%s: %s", command, strerror (EISDIR));
-#else
-	internal_error (_("%s: is a directory"), command);
-#endif
-      else if (executable_file (command) == 0)
-	{
-	  errno = i;
-	  file_error (command);
-	}
-      /* errors not involving the path argument to execve. */
-      else if (i == E2BIG || i == ENOMEM)
-	{
-	  errno = i;
-	  file_error (command);
-	}
-      else
-	{
-	  /* The file has the execute bits set, but the kernel refuses to
-	     run it for some reason.  See why. */
-#if defined (HAVE_HASH_BANG_EXEC)
-	  READ_SAMPLE_BUF (command, sample, sample_len);
-	  if (sample_len > 0)
-	    sample[sample_len - 1] = '\0';
-	  if (sample_len > 2 && sample[0] == '#' && sample[1] == '!')
-	    {
-	      char *interp;
-	      size_t ilen;
-
-	      interp = getinterp (sample, sample_len, (int *)NULL);
-	      ilen = strlen (interp);
-	      errno = i;
-	      if (ilen > 0 && interp[ilen - 1] == '\r')
-		{
-		  interp = (char *)xrealloc (interp, ilen + 2);
-		  interp[ilen - 1] = '^';
-		  interp[ilen] = 'M';
-		  interp[ilen + 1] = '\0';
-		}
-	      sys_error ("%s: %s: %s", command, interp, _("bad interpreter"));
-	      FREE (interp);
-	      return (EX_NOEXEC);
-	    }
-	  else
-#endif
-	  if (i == ENOENT)
-	    {
-	      errno = i;
-	      internal_error (_("%s: cannot execute: required file not found"), command);
-	    }
-	  else
-	    {
-	      errno = i;
-	      file_error (command);
-	    }
-	}
-      return (last_command_exit_value);
-    }
+    return (shell_exec_error (command, i));
 
   /* This file is executable.
      If it begins with #!, then help out people with losing operating

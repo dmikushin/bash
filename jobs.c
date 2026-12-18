@@ -2184,6 +2184,21 @@ Bash::make_child (char *command, int flags)
     sync_buffered_stream (default_buffered_input);
 
   /* Create the child, handle severe errors.  Retry on EAGAIN. */
+  if (flags & FORK_SPAWN)
+    {
+      /* Stage 5: the spawn child (DESIGN.md 6.2) instead of fork(): the
+         caller (spawn_external_command) filled spawn_spec.  pid is the
+         child either way; spawn_result says whether it exec'd or which step
+         failed, the child having exited with the shell's status for it. */
+      if (sh_spawn (&spawn_spec, &spawn_result) != 0)
+	{
+	  errno = spawn_result.err;
+	  pid = -1;
+	}
+      else
+	pid = spawn_result.pid;
+    }
+  else
   while ((pid = fork ()) < 0 && errno == EAGAIN && forksleep < FORKSLEEP_MAX)
     {
       /* bash-4.2 */
