@@ -1,7 +1,6 @@
 {
  "by_symbol": {
   "child-only:execve": 1,
-  "forbidden:alarm": 2,
   "forbidden:dup2": 16,
   "forbidden:fork": 1,
   "forbidden:getcwd": 1,
@@ -19,13 +18,9 @@
   "forbidden:mkdtemp": 1,
   "forbidden:mkstemp": 1,
   "forbidden:mktemp": 1,
-  "forbidden:nanosleep": 1,
   "forbidden:pathconf": 2,
   "forbidden:printf": 1,
-  "forbidden:pselect": 3,
   "forbidden:puts": 4,
-  "forbidden:select": 1,
-  "forbidden:setitimer": 1,
   "forbidden:setregid": 2,
   "forbidden:setresgid": 1,
   "forbidden:setresuid": 1,
@@ -33,7 +28,6 @@
   "forbidden:setrlimit": 2,
   "forbidden:sigaction": 5,
   "forbidden:sigprocmask": 138,
-  "forbidden:sleep": 2,
   "forbidden:stderr": 1,
   "forbidden:stdin": 1,
   "forbidden:stdout": 1,
@@ -42,8 +36,8 @@
   "forbidden:umask": 4,
   "forbidden:wait4": 1
  },
- "site_relocs": 247,
- "sites": 135,
+ "site_relocs": 237,
+ "sites": 126,
  "storage_relro": 87,
  "storage_writable": 8
 }

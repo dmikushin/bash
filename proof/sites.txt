@@ -14,7 +14,6 @@ builtins/wait.c _ZN4Bash12set_waitlistEP9word_list sigprocmask process signal st
 builtins/wait.c _ZN4Bash12wait_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash13check_nonjobsEP9word_listP8procstat sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash14unset_waitlistEv sigprocmask process signal state; stage 6 signals/blocking row
-eval.c _ZN4Bash12read_commandEv alarm process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
 execute_cmd.c _ZN4Bash13restore_stdinEi dup2 process fd table; stage 6 fd table row (virtual fds)
 execute_cmd.c _ZN4Bash14coproc_disposeEP6coproc sigprocmask process signal state; stage 6 signals/blocking row
@@ -29,7 +28,6 @@ general.c _ZN4Bash22initialize_group_arrayEv getgroups process identity/rlimits;
 jobs.c _ZN4Bash10make_childEPci fork forks the process; stage 7 clones (instance copy on a thread)
 jobs.c _ZN4Bash10make_childEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash10make_childEPci sigprocmask process signal state; stage 6 signals/blocking row
-jobs.c _ZN4Bash10make_childEPci sleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
 jobs.c _ZN4Bash11procsub_addEP7process sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash12describe_pidEi sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash12wait_for_jobEiiP8procstat sigprocmask process signal state; stage 6 signals/blocking row
@@ -75,20 +73,14 @@ jobs.c _ZN4Bash8wait_forEii sigprocmask process signal state; stage 6 signals/bl
 jobs.c _ZN4Bash8waitchldEii wait4 waits on any child, also returns its rusage; stage 6 CPU accounting row (children/pidfd row removes -1)
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setregid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setreuid process identity/rlimits; stage 6 ids / umask+rlimits row
-lib/sh/input_avail.c _ZN4Bash11input_availEi select blocking point + signal state; stage 6 blocking/signals row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii ioctl request decides: TIOCSPGRP/TCGETS/TIOCGWINSZ touch the shared terminal; FIONREAD is instance-safe; stage 6 terminal row
-lib/sh/input_avail.c _ZN4Bash12nchars_availEii pselect blocking point + signal state; stage 6 blocking/signals row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii sigprocmask process signal state; stage 6 signals/blocking row
 lib/sh/shtty.c _ZN4Bash9ttgetattrEiP7termios tcgetattr terminal is a shared device; stage 6 terminal note (one instance per tty)
 lib/sh/shtty.c _ZN4Bash9ttsetattrEiP7termios tcsetattr terminal is a shared device; stage 6 terminal note (one instance per tty)
-lib/sh/timers.c _ZN4Bash14shtimer_selectEP8_shtimer pselect blocking point + signal state; stage 6 blocking/signals row
 lib/sh/tmpfile.c _ZN4Bash10get_tmpdirEi pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash10sh_mktmpfdEPKciPPc mkstemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash11sh_mktmpdirEPKci mkdtemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash12sh_mktmpnameEPKci mktemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/sh/ufuncs.c _ZN4Bash6falarmEjj setitimer process signal state; stage 6 signals/blocking row
-lib/sh/ufuncs.c _ZN4Bash6nsleepEjj nanosleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
-lib/sh/ufuncs.c _ZN4Bash6ssleepEjj pselect blocking point + signal state; stage 6 blocking/signals row
 redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc dup2 process fd table; stage 6 fd table row (virtual fds)
 shell.c _ZN4Bash10init_stdioEv stderr binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_stdioEv stdin binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
@@ -107,7 +99,6 @@ shell.c _ZN4Bash6uidgetEv getresgid process identity/rlimits; stage 6 ids / umas
 shell.c _ZN4Bash6uidgetEv getresuid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash8init_idsEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash8init_idsEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
-shell.c _ZN4Bash8run_mainEiPPcS1_ sleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
 sig.c _ZN4Bash10kill_shellEi getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 sig.c _ZN4Bash10kill_shellEi kill sends a process signal; stage 6 signals row (delivery to the instance)
 sig.c _ZN4Bash10kill_shellEi sigprocmask process signal state; stage 6 signals/blocking row

@@ -36,6 +36,7 @@
 #include "bashansi.h"
 #include <stdio.h>
 #include <signal.h>
+#include <sys/eventfd.h>
 #include <errno.h>
 #include "filecntl.h"
 #if defined (HAVE_PWD_H)
@@ -364,6 +365,7 @@ Bash::run_main (int argc, char **argv, char **env)
   init_umask ();
   init_rlimits ();
   init_tz ();
+  init_events ();
   int code, old_errexit_flag;
 #if defined (RESTRICTED_SHELL)
   int saverst;
@@ -399,7 +401,7 @@ Bash::run_main (int argc, char **argv, char **env)
 #endif /* __CYGWIN__ */
 
   /* Wait forever if we are debugging a login shell. */
-  while (debugging_login_shell) sleep (3);
+  while (debugging_login_shell) fsleep (3, 0);
 
   set_default_locale ();
 
@@ -2006,6 +2008,90 @@ Bash::apply_instance_limits_in_child (void)
   umask (sh_umask);
   for (r = 0; r < RLIM_NLIMITS && r < SH_RLIMITS_MAX; r++)
     setrlimit (r, &sh_rlimits[r]);
+}
+
+/* stage 6 (DESIGN.md 6, blocking points row): the instance eventfd and the
+   ppoll wrapper every blocking site uses.  The wait set is the site's fd
+   and the instance eventfd; a wakeup on the eventfd is drained and the wait
+   resumes until the fd is ready or the deadline expires. */
+void
+Bash::init_events (void)
+{
+  sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
+}
+
+int
+Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmask)
+{
+  struct pollfd pfd[2];
+  struct timespec deadline, now, rem;
+  int n, r, have_deadline, fd_idx;
+  uint64_t v;
+
+  have_deadline = 0;
+  if (timeout)
+    {
+      if (clock_gettime (CLOCK_MONOTONIC, &deadline) < 0)
+	return (-1);
+      deadline.tv_sec += timeout->tv_sec;
+      deadline.tv_nsec += timeout->tv_nsec;
+      if (deadline.tv_nsec >= 1000000000)
+	{
+	  deadline.tv_sec++;
+	  deadline.tv_nsec -= 1000000000;
+	}
+      have_deadline = 1;
+    }
+  for (;;)
+    {
+      n = 0;
+      fd_idx = -1;
+      if (fd >= 0)
+	{
+	  fd_idx = n;
+	  pfd[n].fd = fd;
+	  pfd[n].events = POLLIN | POLLPRI;
+	  pfd[n].revents = 0;
+	  n++;
+	}
+      if (sh_event_fd >= 0)
+	{
+	  pfd[n].fd = sh_event_fd;
+	  pfd[n].events = POLLIN;
+	  pfd[n].revents = 0;
+	  n++;
+	}
+      if (have_deadline)
+	{
+	  if (clock_gettime (CLOCK_MONOTONIC, &now) < 0)
+	    return (-1);
+	  rem.tv_sec = deadline.tv_sec - now.tv_sec;
+	  rem.tv_nsec = deadline.tv_nsec - now.tv_nsec;
+	  if (rem.tv_nsec < 0)
+	    {
+	      rem.tv_sec--;
+	      rem.tv_nsec += 1000000000;
+	    }
+	  if (rem.tv_sec < 0)
+	    {
+	      rem.tv_sec = 0;
+	      rem.tv_nsec = 0;
+	    }
+	}
+      r = ppoll (pfd, n, have_deadline ? &rem : (const struct timespec *)NULL, sigmask);
+      if (r < 0)
+	return (-1);
+      if (r == 0)
+	return (0);
+      if (fd_idx >= 0 && pfd[fd_idx].revents)
+	return (1);
+      /* only the instance eventfd woke the wait: drain it and wait again */
+      if (sh_event_fd >= 0 && pfd[n - 1].fd == sh_event_fd)
+	while (read (sh_event_fd, &v, sizeof v) > 0)
+	  ;
+      if (have_deadline && rem.tv_sec == 0 && rem.tv_nsec == 0)
+	return (0);
+    }
 }
 
 /* stage 6 (DESIGN.md 6, CPU accounting row).  Self CPU: the instance

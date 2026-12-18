@@ -83,6 +83,7 @@ Bash::getc_with_restart (FILE *stream)
 	  QUIT;
 	  run_pending_traps ();
 
+	  check_input_deadline (fileno (stream));
 	  local_bufused = read (fileno (stream), localbuf, sizeof(localbuf));
 	  if (local_bufused > 0)
 	    break;

@@ -2197,8 +2197,13 @@ Bash::make_child (char *command, int flags)
       errno = EAGAIN;		/* restore errno */
       sys_error ("fork: retry");
 
-      if (sleep (forksleep) != 0)
-	break;
+      {
+	struct timespec fts;
+	fts.tv_sec = forksleep;
+	fts.tv_nsec = 0;
+	if (sh_poll_fd (-1, &fts, NULL) < 0)
+	  break;
+      }
       forksleep <<= 1;
 
       if (interrupt_state)

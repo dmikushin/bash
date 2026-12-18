@@ -65,8 +65,7 @@ Bash::input_avail (int fd)
 {
   int result, chars_avail;
 #if defined(HAVE_SELECT)
-  fd_set readfds, exceptfds;
-  struct timeval timeout;
+  struct timespec timeout;
 #endif
 
   if (fd < 0)
@@ -75,13 +74,9 @@ Bash::input_avail (int fd)
   chars_avail = 0;
 
 #if defined (HAVE_SELECT)
-  FD_ZERO (&readfds);
-  FD_ZERO (&exceptfds);
-  FD_SET (fd, &readfds);
-  FD_SET (fd, &exceptfds);
   timeout.tv_sec = 0;
-  timeout.tv_usec = 0;
-  result = select (fd + 1, &readfds, (fd_set *)NULL, &exceptfds, &timeout);
+  timeout.tv_nsec = 0;
+  result = sh_poll_fd (fd, &timeout, NULL);
   return ((result <= 0) ? 0 : 1);
 #endif
 
@@ -103,8 +98,7 @@ Bash::nchars_avail (int fd, int nchars)
 {
   int result, chars_avail;
 #if defined (HAVE_PSELECT) || defined (HAVE_SELECT)
-  fd_set readfds, exceptfds;
-  sigset_t set, oset;
+  sigset_t set;
 #endif
 
   if (fd < 0 || nchars < 0)
@@ -114,31 +108,18 @@ Bash::nchars_avail (int fd, int nchars)
 
   chars_avail = 0;
 
-#if defined (HAVE_PSELECT) || defined (HAVE_SELECT)
-  FD_ZERO (&readfds);
-  FD_ZERO (&exceptfds);
-  FD_SET (fd, &readfds);
-  FD_SET (fd, &exceptfds);
-#endif
 #if defined (HAVE_SELECT) || defined (HAVE_PSELECT)
   sigprocmask (SIG_BLOCK, (sigset_t *)NULL, &set);
 #  ifdef SIGCHLD
   sigaddset (&set, SIGCHLD);
 #  endif
-  sigemptyset (&oset);
 #endif
 
   while (1)
     {
       result = 0;
-#if defined (HAVE_PSELECT)
-      /* XXX - use pselect(2) to block SIGCHLD atomically */
-      result = pselect (fd + 1, &readfds, (fd_set *)NULL, &exceptfds, (struct timespec *)NULL, &set);
-#elif defined (HAVE_SELECT)
-      sigprocmask (SIG_BLOCK, &set, &oset);
-      result = select (fd + 1, &readfds, (fd_set *)NULL, &exceptfds, (struct timeval *)NULL);
-      sigprocmask (SIG_BLOCK, &oset, (sigset_t *)NULL);
-#endif
+      /* ppoll with the thread's mask plus SIGCHLD blocked atomically */
+      result = sh_poll_fd (fd, (struct timespec *)NULL, &set);
       if (result < 0)
         return -1;
 

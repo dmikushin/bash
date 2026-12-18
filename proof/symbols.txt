@@ -243,3 +243,5 @@ getpwuid_r pure own result objects, thread-safe; stage 6 non-reentrant libc row
 ttyname_r instance-safe syscall on caller-owned fd, writes caller buffer; stage 6 non-reentrant libc row
 __isoc23_strtoul pure no state shared between instances
 strtoul pure no state shared between instances
+ppoll instance-safe waits on the caller's fds with the instance deadline, eventfd and signal mask; stage 6 blocking points row
+eventfd instance-safe creates the instance's own eventfd, close-on-exec; stage 6 blocking points row

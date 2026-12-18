@@ -51,8 +51,6 @@ extern int errno;
 #  define USEC_PER_SEC 1000000
 #endif
 
-extern unsigned int falarm (unsigned int, unsigned int);
-
                                       
 
        void
@@ -98,22 +96,14 @@ Bash::shtimer_dispose (sh_timer *t)
   free (t);
 }
 
-/* We keep the timer as an offset into the future from the time it's set. */
+/* We keep the timer as an absolute deadline, for every mode: no process
+   SIGALRM is used (stage 6 blocking points row). */
 void
 Bash::shtimer_set (sh_timer *t, time_t sec, long usec)
 {
   struct timeval now;
 
-  if (t->flags & SHTIMER_ALARM)
-    {
-      t->alrmflag = 0;		/* just paranoia */
-      t->old_handler = set_signal_handler (SIGALRM, t->alrm_handler);
-      t->flags |= SHTIMER_SIGSET;
-      falarm (t->tmout.tv_sec = sec, t->tmout.tv_usec = usec);
-      t->flags |= SHTIMER_ALRMSET;
-      return;
-    }
-
+  t->alrmflag = 0;
   if (gettimeofday (&now, 0) < 0)
     timerclear (&now);
 
@@ -131,19 +121,7 @@ Bash::shtimer_unset (sh_timer *t)
 {
   t->tmout.tv_sec = 0;
   t->tmout.tv_usec = 0;
-
-  if (t->flags & SHTIMER_ALARM)
-    {
-      t->alrmflag = 0;
-      if (t->flags & SHTIMER_ALRMSET)
-	falarm (0, 0);
-      if (t->old_handler && (t->flags & SHTIMER_SIGSET))
-	{
-	  set_signal_handler (SIGALRM, t->old_handler);
-	  t->flags &= ~SHTIMER_SIGSET;
-	  t->old_handler = 0;
-	}
-    }
+  t->alrmflag = 0;
 }
 
 void
@@ -165,10 +143,6 @@ Bash::shtimer_chktimeout (sh_timer *t)
   struct timeval now;
   int r;
 
-  /* Use the flag to avoid returning sigalrm_seen here */
-  if (t->flags & SHTIMER_ALARM)
-    return t->alrmflag;
-
   /* Could check a flag for this */
   if (t->tmout.tv_sec == 0 && t->tmout.tv_usec == 0)
     return 0;
@@ -185,13 +159,10 @@ Bash::shtimer_chktimeout (sh_timer *t)
 int
 Bash::shtimer_select (sh_timer *t)
 {
-  int r, nfd;
-  sigset_t blocked_sigs, prevmask;
+  int r;
+  sigset_t blocked_sigs;
   struct timeval now, tv;
-  fd_set readfds;
-#if defined (HAVE_PSELECT)
   struct timespec ts;
-#endif
 
   /* We don't want a SIGCHLD to interrupt this */
   sigemptyset (&blocked_sigs);
@@ -227,26 +198,10 @@ Bash::shtimer_select (sh_timer *t)
       tv.tv_sec--;
       tv.tv_usec += USEC_PER_SEC;
     }
-
-#if defined (HAVE_PSELECT)
   ts.tv_sec = tv.tv_sec;
   ts.tv_nsec = tv.tv_usec * 1000;
-#else
-  sigemptyset (&prevmask);
-#endif /* !HAVE_PSELECT */
 
-  nfd = (t->fd >= 0) ? t->fd + 1 : 0;
-  FD_ZERO (&readfds);
-  if (t->fd >= 0)
-    FD_SET (t->fd, &readfds);
-
-#if defined (HAVE_PSELECT)
-  r = pselect(nfd, &readfds, (fd_set *)0, (fd_set *)0, &ts, &blocked_sigs);
-#else
-  sigprocmask (SIG_SETMASK, &blocked_sigs, &prevmask);
-  r = select(nfd, &readfds, (fd_set *)0, (fd_set *)0, &tv);
-  sigprocmask (SIG_SETMASK, &prevmask, NULL);
-#endif
+  r = sh_poll_fd (t->fd, &ts, &blocked_sigs);
 
   if (r < 0)
     return r;		/* caller will handle */
@@ -262,5 +217,6 @@ Bash::shtimer_select (sh_timer *t)
 int
 Bash::shtimer_alrm (sh_timer *t)
 {
-  return 0;
+  /* posix-mode read timeouts use the same deadline select, not SIGALRM */
+  return (shtimer_select (t));
 }

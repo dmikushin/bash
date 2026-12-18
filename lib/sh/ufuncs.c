@@ -43,44 +43,6 @@ extern int errno;
 
 #include "error.h"
 
-/* A version of `alarm' using setitimer if it's available. */
-
-#if defined (HAVE_SETITIMER)
-unsigned int
-Bash::falarm (unsigned int secs, unsigned int usecs)
-{
-  struct itimerval it, oit;
-
-  it.it_interval.tv_sec = 0;
-  it.it_interval.tv_usec = 0;
-
-  it.it_value.tv_sec = secs;
-  it.it_value.tv_usec = usecs;
-
-  if (setitimer(ITIMER_REAL, &it, &oit) < 0)
-    return (-1);		/* XXX will be converted to unsigned */
-
-  /* Backwards compatibility with alarm(3) */
-  if (oit.it_value.tv_usec)
-    oit.it_value.tv_sec++;
-  return (oit.it_value.tv_sec);
-}
-#else
-int
-falarm (unsigned int secs, unsigned int usecs)
-{
-  if (secs == 0 && usecs == 0)
-    return (alarm (0));
-
-  if (secs == 0 || usecs >= 500000)
-    {
-      secs++;
-      usecs = 0;
-    }
-  return (alarm (secs));
-}
-#endif /* !HAVE_SETITIMER */
-
 /* A version of sleep using fractional seconds and select.  I'd like to use
    `usleep', but it's already taken */
 
@@ -88,67 +50,65 @@ falarm (unsigned int secs, unsigned int usecs)
        int
 Bash::nsleep (unsigned int sec, unsigned int usec)
 {
+  struct timespec deadline, now, rem;
   int r;
-  struct timespec req, rem;
 
-  req.tv_sec = sec;
-  req.tv_nsec = usec * 1000;
+  if (clock_gettime (CLOCK_MONOTONIC, &deadline) < 0)
+    return -1;
+  deadline.tv_sec += sec;
+  deadline.tv_nsec += usec * 1000;
+  if (deadline.tv_nsec >= 1000000000)
+    {
+      deadline.tv_sec++;
+      deadline.tv_nsec -= 1000000000;
+    }
 
   for (;;)
     {
       QUIT;
-      r = nanosleep (&req, &rem);
-      if (r == 0 || errno != EINTR)
-	return r;
-      req = rem;
+      if (clock_gettime (CLOCK_MONOTONIC, &now) < 0)
+	return -1;
+      rem.tv_sec = deadline.tv_sec - now.tv_sec;
+      rem.tv_nsec = deadline.tv_nsec - now.tv_nsec;
+      if (rem.tv_nsec < 0)
+	{
+	  rem.tv_sec--;
+	  rem.tv_nsec += 1000000000;
+	}
+      if (rem.tv_sec < 0)
+	return 0;
+      r = sh_poll_fd (-1, &rem, NULL);
+      if (r == 0)
+	{
+	  if (clock_gettime (CLOCK_MONOTONIC, &now) == 0 &&
+	      (now.tv_sec > deadline.tv_sec ||
+	       (now.tv_sec == deadline.tv_sec && now.tv_nsec >= deadline.tv_nsec)))
+	    return 0;
+	  continue;
+	}
+      if (r < 0 && errno != EINTR)
+	return -1;
     }
-  return r;
-}	
+}
 #endif
 
 #if defined (HAVE_TIMEVAL) && (defined (HAVE_SELECT) || defined (HAVE_PSELECT))
        int
 Bash::ssleep (unsigned int sec, unsigned int usec)
 {
-  int e, r;
+  int r;
   sigset_t blocked_sigs;
-#  if defined (HAVE_PSELECT)
   struct timespec ts;
-#  else
-  sigset_t prevmask;
-  struct timeval tv;
-#  endif
 
   sigemptyset (&blocked_sigs);
 #  if defined (SIGCHLD)
   sigaddset (&blocked_sigs, SIGCHLD);
 #  endif
 
-#  if defined (HAVE_PSELECT)
   ts.tv_sec = sec;
   ts.tv_nsec = usec * 1000;
-#  else
-  sigemptyset (&prevmask);
-  tv.tv_sec = sec;
-  tv.tv_usec = usec;
-#  endif /* !HAVE_PSELECT */
 
-  do
-    {
-#  if defined (HAVE_PSELECT)
-      r = pselect(0, (fd_set *)0, (fd_set *)0, (fd_set *)0, &ts, &blocked_sigs);
-#  else
-      sigprocmask (SIG_SETMASK, &blocked_sigs, &prevmask);
-      r = select(0, (fd_set *)0, (fd_set *)0, (fd_set *)0, &tv);
-      sigprocmask (SIG_SETMASK, &prevmask, NULL);
-#  endif
-      e = errno;
-      if (r < 0 && errno == EINTR)
-	return -1;		/* caller will handle XXX - QUIT;? */
-      errno = e;
-    }
-  while (r < 0 && errno == EINTR);
-
+  r = sh_poll_fd (-1, &ts, &blocked_sigs);
   return r;
 }
 #endif

@@ -68,6 +68,7 @@
 #include "include/shmbchar.h"
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -2555,7 +2556,6 @@ public:
   FILE * sh_mktmpfp (const char *nameroot, int flags, char **namep);
   char * sh_mktmpdir (const char *nameroot, int flags);
   int uconvert(const char *s, long *ip, long *up, char **ep);
-  unsigned int falarm (unsigned int secs, unsigned int usecs);
   int nsleep (unsigned int sec, unsigned int usec);
   int ssleep (unsigned int sec, unsigned int usec);
   int fsleep(unsigned int sec, unsigned int usec);
@@ -2794,6 +2794,16 @@ public:
   /* stage 6 (DESIGN.md 6, CPU accounting row): the instance's own thread
      CPU from /proc/thread-self/stat (CLOCK_THREAD_CPUTIME_ID fallback) and
      reaped children's times accumulated from wait4. */
+  /* stage 6 (DESIGN.md 6, blocking points row): the instance eventfd (the
+     signals row delivers into it), the one ppoll wrapper every blocking
+     site uses, and the interactive TMOUT input deadline (no SIGALRM). */
+  int sh_event_fd = -1;
+  void init_events (void);
+  int sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmask);
+  struct timespec sh_input_deadline = { 0, 0 };
+  int sh_input_tmout = 0;
+  void check_input_deadline (int fd);
+  void input_tmout_expired (void);
   struct timeval sh_child_utime = { 0, 0 };
   struct timeval sh_child_stime = { 0, 0 };
   void sh_self_cpu (struct timeval *ut, struct timeval *st);

@@ -227,8 +227,11 @@ Bash::pretty_print_loop (void)
   return (EXECUTION_SUCCESS);
 }
 
-       sighandler
-Bash::alrm_catcher(int i)
+/* stage 6 (DESIGN.md 6, blocking points row): TMOUT is an instance
+   deadline checked by the input wait (Bash::check_input_deadline), not a
+   process SIGALRM. */
+void
+Bash::input_tmout_expired (void)
 {
   char *msg;
 
@@ -237,7 +240,49 @@ Bash::alrm_catcher(int i)
 
   bash_logout ();	/* run ~/.bash_logout if this is a login shell */
   jump_to_top_level (EXITPROG);
+}
+
+       sighandler
+Bash::alrm_catcher(int i)
+{
+  input_tmout_expired ();
   SIGRETURN (0);
+}
+
+void
+Bash::check_input_deadline (int fd)
+{
+  if (sh_input_tmout == 0)
+    return;
+
+  for (;;)
+    {
+      struct timespec now, rem;
+      int r;
+
+      if (clock_gettime (CLOCK_MONOTONIC, &now) < 0)
+	return;
+      rem.tv_sec = sh_input_deadline.tv_sec - now.tv_sec;
+      rem.tv_nsec = sh_input_deadline.tv_nsec - now.tv_nsec;
+      if (rem.tv_nsec < 0)
+	{
+	  rem.tv_sec--;
+	  rem.tv_nsec += 1000000000;
+	}
+      if (rem.tv_sec < 0)
+	input_tmout_expired ();
+      r = sh_poll_fd (fd, &rem, NULL);
+      if (r > 0)
+	return;
+      if (r < 0 && errno == EINTR)
+	{
+	  QUIT;
+	  run_pending_traps ();
+	  continue;
+	}
+      if (r < 0)
+	return;
+    }
 }
 
 /* Call the YACC-generated parser and return the status of the parse.
@@ -280,7 +325,6 @@ Bash::read_command (void)
 {
   SHELL_VAR *tmout_var;
   int tmout_len, result;
-  SigHandler *old_alrm;
 
   set_current_prompt_level (1);
   global_command = (COMMAND *)NULL;
@@ -288,7 +332,6 @@ Bash::read_command (void)
   /* Only do timeouts if interactive. */
   tmout_var = (SHELL_VAR *)NULL;
   tmout_len = 0;
-  old_alrm = (SigHandler *)NULL;
 
   if (interactive)
     {
@@ -299,8 +342,11 @@ Bash::read_command (void)
 	  tmout_len = atoi (value_cell (tmout_var));
 	  if (tmout_len > 0)
 	    {
-	      old_alrm = set_signal_handler (SIGALRM, bash_tramp_alrm_catcher);
-	      alarm (tmout_len);
+	      if (clock_gettime (CLOCK_MONOTONIC, &sh_input_deadline) == 0)
+		{
+		  sh_input_deadline.tv_sec += tmout_len;
+		  sh_input_tmout = 1;
+		}
 	    }
 	}
     }
@@ -311,10 +357,7 @@ Bash::read_command (void)
   result = parse_command ();
 
   if (interactive && tmout_var && (tmout_len > 0))
-    {
-      alarm(0);
-      set_signal_handler (SIGALRM, old_alrm);
-    }
+    sh_input_tmout = 0;
 
   return (result);
 }
