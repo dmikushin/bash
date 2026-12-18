@@ -1170,6 +1170,7 @@ public:
      changes them; the spawn child materialises them. */
   struct rlimit sh_rlimits[SH_RLIMITS_MAX] = {};
   void init_rlimits (void);
+  void apply_instance_limits_in_child (void);
   int sh_limit_get (int resource, struct rlimit *out);
   int array_needs_making = 1;
   int shell_level = 0;

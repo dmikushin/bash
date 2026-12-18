@@ -1968,3 +1968,18 @@ Bash::sh_limit_get (int resource, struct rlimit *out)
   *out = sh_rlimits[resource];
   return (0);
 }
+
+/* stage 6: a forked child (subshell, pipeline element, command
+   substitution, a process substitution) continues as this shell instead of
+   exec'ing.  It was forked while the host process's umask and rlimits were
+   still the original ones, so add the instance's values here — these
+   calls run in the child only, never in the shell's own process. */
+void
+Bash::apply_instance_limits_in_child (void)
+{
+  int r;
+
+  umask (sh_umask);
+  for (r = 0; r < RLIM_NLIMITS && r < SH_RLIMITS_MAX; r++)
+    setrlimit (r, &sh_rlimits[r]);
+}

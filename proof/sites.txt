@@ -357,6 +357,8 @@ shell.c _ZN4Bash19parse_shell_optionsEPPcii exit ends the host process; stage 6 
 shell.c _ZN4Bash19parse_shell_optionsEPPcii stderr process stderr; stage 6 shadow fds
 shell.c _ZN4Bash21get_current_user_infoEv endpwent NSS, non-reentrant libc; stage 6 non-reentrant libc row
 shell.c _ZN4Bash21get_current_user_infoEv getpwuid NSS, non-reentrant libc; stage 6 non-reentrant libc row
+shell.c _ZN4Bash30apply_instance_limits_in_childEv setrlimit materialises the instance's rlimits in a forked child only; stage 6 umask/rlimits row (fork path; stage 7 clones)
+shell.c _ZN4Bash30apply_instance_limits_in_childEv umask materialises the instance's umask in a forked child only; stage 6 umask row (fork path; stage 7 clones)
 shell.c _ZN4Bash4mainEiPPcS1_ exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash4mainEiPPcS1_ sleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
 shell.c _ZN4Bash4mainEiPPcS1_ stderr process stderr; stage 6 shadow fds

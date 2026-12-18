@@ -2246,6 +2246,11 @@ Bash::make_child (char *command, int flags)
 
       subshell_environment |= SUBSHELL_IGNTRAP;
 
+      /* Stage 6: the child continues as this shell, so its process state is
+	 the instance's: the umask and rlimits the builtins changed live in
+	 members now (DESIGN.md 6, umask/rlimits rows). */
+      apply_instance_limits_in_child ();
+
       /* If this ends up being changed to modify or use `command' in the
 	 child process, go back and change callers who free `command' in
 	 the child process when this returns. */
