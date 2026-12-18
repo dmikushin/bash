@@ -692,7 +692,7 @@ Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruct
   flags &= ~O_TRUNC;
   if (r != 0)
     {
-      fd = open (filename, flags|O_EXCL, mode);
+      fd = open (filename, flags|O_EXCL, (mode_t) mode & ~sh_umask);
       if (fd >= 0)
 	fchmod (fd, (mode_t) mode & ~sh_umask);
       return ((fd < 0 && errno == EEXIST) ? NOCLOBBER_REDIRECT : fd);
@@ -747,14 +747,29 @@ Bash::redir_open (char *filename, int flags, int mode, enum r_instruction ri)
       excl = (flags & O_CREAT) != 0;
       for (;;)
 	{
-	  fd = open (filename, excl ? (flags | O_EXCL) : flags, mode);
+	  int create;
+
+	  /* The mode goes to open already masked by the instance's umask, so a
+	     created file is never wider than it should be (the kernel masks
+	     it further by the host's umask); fchmod below widens it back
+	     when the instance's umask is the more permissive one. */
+	  create = excl;
+	  if (!create)
+	    {
+	      struct stat st;
+	      /* an existing file keeps its mode; a missing one (or a dangling
+		 symlink, which O_EXCL refused above) is being created */
+	      create = (stat (filename, &st) < 0 && errno == ENOENT);
+	    }
+	  fd = open (filename, excl ? (flags | O_EXCL) : flags,
+		     (mode_t) mode & ~sh_umask);
 	  e = errno;
 	  if (fd < 0 && excl && e == EEXIST)
 	    {
 	      excl = 0;		/* exists: the plain open, as a create would */
 	      continue;
 	    }
-	  if (fd >= 0 && excl)
+	  if (fd >= 0 && create)
 	    fchmod (fd, (mode_t) mode & ~sh_umask);
 	  if (fd < 0 && e == EINTR)
 	    {

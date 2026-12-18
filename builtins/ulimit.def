@@ -636,7 +636,12 @@ Bash::set_limit (int ind, RLIMTYPE newlim, int mode)
 	    errno = EINVAL;
 	    return -1;
 	  }
-	if (limit.rlim_max > old.rlim_max && current_user.euid != 0)
+	/* raising a hard limit past its value needs CAP_SYS_RESOURCE, not
+	   euid == 0 (root in a user namespace has euid 0 and no such
+	   capability); the shell does not ask the kernel, so it refuses
+	   every raise: taking one it may not take would make every later
+	   spawn child fail in prlimit. */
+	if (limit.rlim_max > old.rlim_max)
 	  {
 	    errno = EPERM;
 	    return -1;

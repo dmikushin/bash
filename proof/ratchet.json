@@ -10,6 +10,7 @@
   "forbidden:dup2": 15,
   "forbidden:eaccess": 2,
   "forbidden:endpwent": 2,
+  "forbidden:environ": 3,
   "forbidden:exit": 31,
   "forbidden:faccessat": 1,
   "forbidden:fork": 1,
@@ -59,7 +60,7 @@
   "forbidden:sigprocmask": 138,
   "forbidden:sleep": 2,
   "forbidden:srandom": 1,
-  "forbidden:stat": 15,
+  "forbidden:stat": 16,
   "forbidden:stderr": 92,
   "forbidden:stdin": 12,
   "forbidden:stdout": 123,
@@ -75,8 +76,8 @@
   "forbidden:waitpid": 1,
   "forbidden:wctomb": 3
  },
- "site_relocs": 883,
- "sites": 428,
+ "site_relocs": 887,
+ "sites": 432,
  "storage_relro": 87,
  "storage_writable": 8
 }

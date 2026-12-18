@@ -67,7 +67,7 @@ Bash::getenv (const char *name)
       if (var && exported_p (var))
 	return (value_cell (var));
     }
-  else if (export_env)
+  else if (sh_launch_env)
     {
       int i;
       size_t len;
@@ -75,13 +75,14 @@ Bash::getenv (const char *name)
       /* In some cases, s5r3 invokes getenv() before main(); BSD systems
 	 using gprof also exhibit this behavior.  This means that
 	 shell_variables will be 0 when this is invoked.  Stage 6: the
-	 instance's own exported environment (DESIGN.md environment row)
-	 is the fallback, never the process's `environ'. */
+	 fallback is the environment the instance was created with
+	 (Bash::sh_launch_env, the envp main was given), never the process's
+	 `environ'. */
 
-      for (i = 0, len = strlen (name); export_env[i]; i++)
+      for (i = 0, len = strlen (name); sh_launch_env[i]; i++)
 	{
-	  if ((STREQN (export_env[i], name, len)) && (export_env[i][len] == '='))
-	    return (export_env[i] + len + 1);
+	  if ((STREQN (sh_launch_env[i], name, len)) && (sh_launch_env[i][len] == '='))
+	    return (sh_launch_env[i] + len + 1);
 	}
     }
 

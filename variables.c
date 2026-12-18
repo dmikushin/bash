@@ -94,6 +94,8 @@ int qsort_var_comp (SHELL_VAR **, SHELL_VAR **);
 #define FV_SKIPINVISIBLE	0x02
 #define FV_NODYNAMIC		0x04
 
+extern char **environ;
+
 /* Variables used here and defined in other files. */
                               ;
                                 ;
@@ -4814,6 +4816,7 @@ do \
       { \
 	export_env_size += 16; \
 	export_env = strvec_resize (export_env, export_env_size); \
+	environ = export_env; \
       } \
     export_env[export_env_index++] = (do_alloc) ? savestring (envstr) : envstr; \
     export_env[export_env_index] = (char *)NULL; \
@@ -4934,6 +4937,7 @@ Bash::maybe_make_export_env (void)
 	{
 	  export_env_size = new_size;
 	  export_env = strvec_resize (export_env, export_env_size);
+	  environ = export_env;
 	}
       export_env[export_env_index = 0] = (char *)NULL;
 

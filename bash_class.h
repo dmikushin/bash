@@ -1163,6 +1163,9 @@ public:
   /* stage 6: the instance's umask (DESIGN.md 6, umask row; Q6).  Read at
      startup from the process, then only the builtin changes it; the spawn
      child applies it and files created here are fchmod'ed to it. */
+  /* stage 6: the environment the instance was created with (argv envp),
+     before shell variables exist (getenv at startup, DESIGN.md 6). */
+  char **sh_launch_env = (char **)NULL;
   mode_t sh_umask = 0;
   void init_umask (void);
   /* stage 6: the instance's resource limits (DESIGN.md 6, umask/rlimits

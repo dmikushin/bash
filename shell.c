@@ -342,6 +342,7 @@ Bash::main (int argc, char **argv, char **env)
    int i;
   builtins_table_setup ();
   bash_set_signal_owner (this);
+  sh_launch_env = env;
   init_umask ();
   init_rlimits ();
   int code, old_errexit_flag;
@@ -1949,7 +1950,7 @@ Bash::init_rlimits (void)
 {
   int r;
 
-  for (r = 0; r < SH_RLIMITS_MAX; r++)
+  for (r = 0; r < SH_RLIMITS_MAX && r < RLIM_NLIMITS; r++)
     if (getrlimit (r, &sh_rlimits[r]) < 0)
       {
 	sh_rlimits[r].rlim_cur = RLIM_INFINITY;

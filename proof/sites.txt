@@ -327,6 +327,7 @@ print_cmd.c _ZN4Bash30xtrace_print_case_command_headEP8case_com stderr process s
 print_cmd.c _ZN4Bash32xtrace_print_select_command_headEP10select_com stderr process stderr; stage 6 shadow fds
 print_cmd.c _ZN4Bash7xprintfEPKcz stdout process stdout; stage 6 shadow stdio (instance FILE*)
 redir.c _ZN4Bash10redir_openEPcii13r_instruction open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
+redir.c _ZN4Bash10redir_openEPcii13r_instruction stat tells whether a redirection open is creating a file (fchmod); stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash14noclobber_openEPKcii13r_instruction open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash14noclobber_openEPKcii13r_instruction stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash17redirection_errorEP8redirectiPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
@@ -419,7 +420,10 @@ variables.c _ZN4Bash16print_assignmentEP8variable printf process stdout; stage 6
 variables.c _ZN4Bash16print_assignmentEP8variable putchar process stdout; stage 6 shadow stdio (instance FILE*)
 variables.c _ZN4Bash17get_random_numberEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 variables.c _ZN4Bash18print_var_functionEP8variable printf process stdout; stage 6 shadow stdio (instance FILE*)
+variables.c _ZN4Bash21add_temp_array_to_envEPPcii environ process environment; stage 6 environment row
+variables.c _ZN4Bash21maybe_make_export_envEv environ process environment; stage 6 environment row
 variables.c _ZN4Bash26initialize_shell_variablesEPPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
+variables.c _ZN4Bash29add_or_supercede_exported_varEPci environ process environment; stage 6 environment row
 variables.c _ZN4Bash5sv_tzEPKc tzset process TZ; stage 6 time zone row
 variables.c _ZN4Bash8set_ppidEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
 version.c _Z18show_shell_versioni printf process stdout; stage 6 shadow stdio (instance FILE*)
