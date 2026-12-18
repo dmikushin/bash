@@ -44,22 +44,19 @@
 #include "builtins/common.h"
 #include "builtins/builtext.h"
 
-/* Free-function trampolines: C APIs (signal, sigaction) need plain function
-   pointers; the handlers themselves are Bash members. */
-static Bash *bash_signal_owner;
-void bash_set_signal_owner (Bash *b) { bash_signal_owner = b; }
-/* stage 6 (DESIGN.md 6, signals row): host dispatcher entry: forwards a
-   real signal to the one instance the CLI host owns (library installs no
-   handlers; an embedder calls bash_signal instead). */
-void bash_host_signal (int s) { if (bash_signal_owner) bash_signal_owner->host_signal_deliver (s); }
-void bash_tramp_termsig (int s) { bash_signal_owner->termsig_sighandler (s); }
-void bash_tramp_sigint (int s) { bash_signal_owner->sigint_sighandler (s); }
-void bash_tramp_sigterm (int s) { bash_signal_owner->sigterm_sighandler (s); }
-void bash_tramp_trap (int s) { bash_signal_owner->trap_handler (s); }
-void bash_tramp_wait_sigint (int s) { bash_signal_owner->wait_sigint_handler (s); }
-void bash_tramp_alrm_catcher (int s) { bash_signal_owner->alrm_catcher (s); }
-void bash_tramp_sigalrm (int s) { bash_signal_owner->sigalrm (s); }
-void bash_tramp_sigchld (int s) { bash_signal_owner->sigchld_handler (s); }
+/* Free-function trampolines: stage 6 stored these as sentinel values in the
+   instance's handler table (set_signal_handler).  The library installs no
+   process handlers, and Bash::sh_dispatch_signal resolves each sentinel to
+   the member function directly (stage 7), so no process-wide owner pointer
+   exists and these are never invoked; they remain as sentinel addresses. */
+void bash_tramp_termsig (int s) { (void)s; }
+void bash_tramp_sigint (int s) { (void)s; }
+void bash_tramp_sigterm (int s) { (void)s; }
+void bash_tramp_trap (int s) { (void)s; }
+void bash_tramp_wait_sigint (int s) { (void)s; }
+void bash_tramp_alrm_catcher (int s) { (void)s; }
+void bash_tramp_sigalrm (int s) { (void)s; }
+void bash_tramp_sigchld (int s) { (void)s; }
 void bash_impossible_trap_handler (int s) { (void)s; }
 void bash_invalid_signal_handler_sentinel (void) {}
 
@@ -304,7 +301,10 @@ Bash::initialize_shell_signals (void)
      unblocked in children (the instance thread keeps it blocked itself, and
      the vfork child sets it to SIG_DFL, DESIGN.md 6).  This is the
      instance's logical mask: the process sigprocmask is never used. */
-  pthread_sigmask (SIG_BLOCK, (sigset_t *)NULL, &top_level_mask);
+  if (sh_has_api_mask)
+    top_level_mask = sh_api_mask;	/* the host thread's mask, captured by the API */
+  else
+    pthread_sigmask (SIG_BLOCK, (sigset_t *)NULL, &top_level_mask);
 #  if defined (SIGCHLD)
   sigdelset (&top_level_mask, SIGCHLD);
 #  endif

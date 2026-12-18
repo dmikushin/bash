@@ -650,7 +650,7 @@ locale_decpoint (void)
 }
 #endif
 
-int locale_utf8locale;
+/* stage 8: locale_utf8locale is a member of Bash (bash_class.h) */
 
 /* stage 6 (DESIGN.md 6, locale row): the instance's locale via
    newlocale/uselocale (the thread's locale; one thread per instance).  A

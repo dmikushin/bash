@@ -356,8 +356,8 @@ Bash::run_main (int argc, char **argv, char **env)
 #endif /* !NO_MAIN_ENV_ARG */
 {
    int i;
+  init_syntaxtab ();
   builtins_table_setup ();
-  bash_set_signal_owner (this);
   sh_launch_env = env;
   init_stdio ();
   init_cwd ();
@@ -1936,59 +1936,38 @@ Bash::run_shopt_alist (void)
 }
 
 
-/* stage 6 (DESIGN.md 6, signals row): the CLI host's signal adapter.  The
-   bash library installs no handlers; this host installs one dispatcher for
-   its single instance and forwards each signal to the instance's state. */
-static void
-host_signal_dispatcher (int sig)
+/* stage 8 (DESIGN.md 8, Q8): the instance's start-up view of the process's
+   signal dispositions.  The library installs no handlers; it only reads the
+   host's current dispositions so that signals ignored at entry stay ignored
+   and cannot be trapped, as in a process that exec'd bash.  The thin CLI
+   (cli.c) is the host that installs a dispatcher and forwards to
+   bash_session_signal. */
+void
+Bash::init_signal_dispositions (void)
 {
-  bash_host_signal (sig);
-}
-static void
-host_signals_init (Bash *b)
-{
-  struct sigaction sa, act;
+  struct sigaction sa;
   int sig;
 
-  bash_set_signal_owner (b);
   for (sig = 1; sig < NSIG; sig++)
     {
-      if (sig == SIGKILL || sig == SIGSTOP)
-	continue;
       if (sigaction (sig, (const struct sigaction *)NULL, &sa) < 0)
 	continue;
-      b->sh_sig_handlers[sig] = sa.sa_handler;
-      /* no SIGCHLD handler: children are waited on by pidfd/epoll */
-      if (sig == SIGCHLD)
-	continue;
-      if (sig == SIGURG || sig == SIGWINCH || sig == SIGCONT)
-	continue;		/* default action is ignore */
-      memset (&act, 0, sizeof act);
-      act.sa_handler = host_signal_dispatcher;
-      sigemptyset (&act.sa_mask);
-      act.sa_flags = 0;
-      sigaction (sig, &act, (struct sigaction *)NULL);
+      sh_sig_handlers[sig] = sa.sa_handler;
     }
 }
 
-/* The thin CLI: one Bash instance per process. */
-#if defined (NO_MAIN_ENV_ARG)
-int
-main (int argc, char **argv)
+/* stage 8: the syntax class table starts from the const template generated
+   by mksyntax (syntax.c); locale_setblanks then adapts it to the instance's
+   locale. */
+extern const int bash_syntabsiz_init;
+extern const int bash_syntaxtab_init[];
+
+void
+Bash::init_syntaxtab (void)
 {
-  Bash shell_instance{};
-  host_signals_init (&shell_instance);
-  return shell_instance.main (argc, argv);
+  sh_syntabsiz = bash_syntabsiz_init;
+  memcpy (sh_syntaxtab, bash_syntaxtab_init, sizeof sh_syntaxtab);
 }
-#else
-int
-main (int argc, char **argv, char **env)
-{
-  Bash shell_instance{};
-  host_signals_init (&shell_instance);
-  return shell_instance.main (argc, argv, env);
-}
-#endif
 
 /* stage 6: the instance's umask (DESIGN.md 6, umask row).  The process umask
    is the only place the kernel exposes the value; read it once here and put
@@ -1998,9 +1977,12 @@ Bash::init_umask (void)
 {
   mode_t m;
 
+  if (sh_umask_set)
+    return;
   m = umask (0);
   umask (m);
   sh_umask = m;
+  sh_umask_set = 1;
 }
 
 /* stage 6: the instance's resource limits (DESIGN.md 6, umask/rlimits row).
@@ -2012,6 +1994,9 @@ Bash::init_rlimits (void)
 {
   int r;
 
+  if (sh_rlimits_set)
+    return;
+  sh_rlimits_set = 1;
   for (r = 0; r < SH_RLIMITS_MAX && r < RLIM_NLIMITS; r++)
     if (getrlimit (r, &sh_rlimits[r]) < 0)
       {
@@ -2042,7 +2027,10 @@ Bash::init_events (void)
   int i;
   sigset_t ps;
 
-  sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
+  if (sh_api_wake_fd >= 0)
+    sh_event_fd = sh_api_wake_fd;	/* created by the API before the worker thread */
+  else
+    sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
   sh_private_event_fd = sh_event_fd;
   /* a high-numbered descriptor for the same eventfd, inherited by every
      clone (whose fd table is a copy) so cross-instance virtual signal
@@ -2258,7 +2246,7 @@ Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmas
     }
   for (;;)
     {
-      if (sh_is_clone && sh_sig_pending_any)
+      if ((sh_is_clone || sh_thread_fd_private) && sh_sig_pending_any)
 	{
 	  sh_process_pending_signals ();
 	  errno = EINTR;
@@ -2485,11 +2473,22 @@ Bash::sh_child_cputime_add (long ut, long st)
 void
 Bash::init_ids (void)
 {
-  sh_pid = getpid ();
-  sh_ppid = getppid ();
-  sh_self_pid = sh_pid;
+  /* stage 8 (DESIGN.md 8, Q7): $$ and $PPID are virtual ids above pid_max by
+     default (see bash_api.h), or the host's real ids when the config asks
+     for them (the thin CLI does). */
   if (sh_root == (Bash *)NULL)
     sh_root = this;
+  if (sh_pid_virtual)
+    sh_pid = sh_vpid_alloc ();
+  else
+    sh_pid = getpid ();
+  if (sh_ppid_virtual)
+    sh_ppid = sh_vpid_alloc ();
+  else
+    sh_ppid = getppid ();
+  sh_self_pid = sh_pid;
+  if (sh_pid_virtual)
+    sh_vpid_register (sh_pid, this);
 }
 
 /* stage 6: an exec that replaces this process — the no-fork last command of
@@ -2537,10 +2536,11 @@ Bash::init_stdio (void)
      collide; the process's 0/1/2 are never changed. */
   for (k = 0; k < 3; k++)
     {
-      fd = fcntl (k, F_DUPFD_CLOEXEC, SH_STDIO_SHADOW_BASE);
+      int src = (sh_stdio_lend[k] >= 0) ? sh_stdio_lend[k] : k;
+      fd = fcntl (src, F_DUPFD_CLOEXEC, SH_STDIO_SHADOW_BASE);
       if (fd < 0)
-	fd = fcntl (k, F_DUPFD_CLOEXEC, 3);
-      stdiofd[k] = (fd >= 0) ? fd : k;
+	fd = fcntl (src, F_DUPFD_CLOEXEC, 3);
+      stdiofd[k] = (fd >= 0) ? fd : src;
     }
   sh_stdin = fdopen (stdiofd[0], "r");
   sh_stdout = fdopen (stdiofd[1], "w");
@@ -2615,6 +2615,8 @@ Bash::vfd_of_fileno (FILE *f)
 void
 Bash::init_cwd (void)
 {
+  if (sh_cwd_fd >= 0)
+    return;			/* the API already opened the configured cwd */
   sh_cwd_fd = sh_openat (AT_FDCWD, ".", O_PATH | O_DIRECTORY | O_CLOEXEC);
 }
 

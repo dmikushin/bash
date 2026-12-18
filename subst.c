@@ -6715,7 +6715,6 @@ Bash::comsub_child_body (void *varg)
   int flags = arg->flags;
   int pflags = arg->pflags;
   int result, function_value, rc;
-
   /* Reset the signal handlers in the child, but don't free the
      trap strings.  Set a flag noting that we have to free the
      trap strings if we run trap to change a signal disposition. */
@@ -6750,7 +6749,6 @@ Bash::comsub_child_body (void *varg)
       sys_error ("%s", _("command_substitute: cannot duplicate pipe as fd 1"));
       sh_exit (EXECUTION_FAILURE);
     }
-
   /* If standard output is closed in the parent shell
      (such as after `exec >&-'), file descriptor 1 will be
      the lowest available file descriptor, and end up in
@@ -6924,7 +6922,6 @@ Bash::command_substitute (char *string, int quoted, int flags)
       sys_error ("%s", _("cannot make pipe for command substitution"));
       goto error_exit;
     }
-
 #ifdef __CYGWIN__
  /* Passing a pipe through std fds can cause hangs when talking to a
     non-cygwin child.  Move it.  */

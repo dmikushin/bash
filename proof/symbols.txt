@@ -135,6 +135,7 @@ putchar forbidden process stdout; stage 6 shadow stdio (instance FILE*)
 putchar_unlocked forbidden process stdout; stage 6 shadow stdio (instance FILE*)
 puts forbidden process stdout; stage 6 shadow stdio (instance FILE*)
 qsort pure caller comparator; comparators dispatch on the owner pointer
+qsort_r pure thread-safe sort with caller context; the comparators dispatch through the context (stage 8)
 read instance-safe syscall on caller-owned fd; stage 6 fd table row
 readdir pure operates on the given DIR*
 readlink forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)

@@ -153,6 +153,17 @@ struct sh_clone {
   Bash *child;			/* the clone's Bash object */
 };
 
+/* stage 8 (DESIGN.md 7, stage 8): a raw clone thread for an API session.
+   It carries its own fd table (no CLONE_FILES), like a stage 7 clone. */
+struct sh_api_thread {
+  int ctid;			/* child tid (CLONE_CHILD_SETTID/CLEARTID) */
+  void *tls;			/* glibc TLS block (_dl_allocate_tls) */
+  void *stack;			/* mmap'd stack (+ guard page) */
+  size_t stack_size;
+  int done_fd;			/* eventfd written by the thread when done */
+  volatile int finished;	/* set by the worker before it returns */
+};
+
 struct sh_vpid_slot {
   pid_t pid;
   Bash *inst;
@@ -2869,6 +2880,8 @@ public:
   FILE *sh_stdout = (FILE *)NULL;
   FILE *sh_stderr = (FILE *)NULL;
   int stdiofd[3] = {0, 1, 2};
+  /* stage 8: real fds lent as the shell's 0, 1, 2 (negative: the host's k) */
+  int sh_stdio_lend[3] = {0, 1, 2};
   void init_stdio (void);
   /* stage 6 (DESIGN.md 6, fd table row): the virtual fd table for the
      instance's standard fds.  stdiofd[k] is the real fd behind virtual k;
@@ -2892,6 +2905,14 @@ public:
      newlocale/uselocale (per thread), never the process setlocale. */
   locale_t sh_locale = (locale_t)0;
   locale_t sh_locale_c = (locale_t)0;
+  /* stage 8: per-instance copies of the two tables stage 4 still found as
+     process-wide writable storage: the multibyte-locale flag (read by the
+     shmbutil.h macros) and the syntax class table locale_setblanks rewrites */
+  int locale_utf8locale = 0;
+  size_t mbcharlen (char *s, size_t maxlen);
+  int sh_syntabsiz = 0;
+  int sh_syntaxtab[256] = {0};
+  void init_syntaxtab (void);
   char *sh_setlocale (int category, const char *name);
   const char *sh_env_lookup (const char *name);
   /* stage 6 (DESIGN.md 6, non-reentrant libc row): the reentrant forms,
@@ -2937,6 +2958,21 @@ public:
   volatile sig_atomic_t sh_sig_pending[NSIG];
   SigHandler *sh_sig_handlers[NSIG];
   int sh_in_signal_dispatch = 0;
+  /* stage 8 (DESIGN.md 7/8, Q7/Q8): the API session.  $$ and $PPID are
+     virtual ids above pid_max unless a config selects the real ones; the
+     worker thread has its own fd table; the host wakes it through the
+     eventfd created by the API before the thread starts. */
+  int sh_pid_virtual = 1;
+  int sh_ppid_virtual = 1;
+  int sh_api_wake_fd = -1;
+  sigset_t sh_api_mask;
+  int sh_has_api_mask = 0;
+  int sh_umask_set = 0;
+  int sh_rlimits_set = 0;
+  int sh_thread_fd_private = 0;
+  int sh_isolate_fds = 1;
+  void init_signal_dispositions (void);
+  void sh_session_shutdown (int wake_fd);
   pid_t sh_self_pid = 0;
   int sh_sigprocmask (int operation, const sigset_t *newset, sigset_t *oldset);
   void sh_sig_update_blocked (void);
@@ -2985,6 +3021,9 @@ public:
   SHELL_VAR * clone_shell_var (SHELL_VAR *v);
   struct sh_clone * sh_clone_make (void);
   void sh_clone_reap_thread (struct sh_clone *h);
+  int sh_thread_spawn (struct sh_api_thread *t, void (*fn) (void *), void *arg);
+  void sh_thread_join (struct sh_api_thread *t);
+  void sh_thread_glibc_tid_set (void);
   void *(*sh_dl_alloc_tls) (void *) = (void *(*)(void *))NULL;
   void (*sh_dl_free_tls) (void *, int) = (void (*)(void *, int))NULL;
   COMMAND *sh_clone_owned_command = (COMMAND *)NULL;

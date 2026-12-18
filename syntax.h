@@ -67,8 +67,8 @@
 #define CNAMESTART	0x8000	/* POSIX name start character ([_a-zA-Z]) */
 
 /* Defines for use by the rest of the shell. */
-extern int sh_syntaxtab[];
-extern int sh_syntabsiz;
+/* stage 8: sh_syntaxtab / sh_syntabsiz are Bash members (bash_class.h);
+   the const template they are copied from is generated in syntax.c */
 
 #define shellmeta(c)	(sh_syntaxtab[(unsigned char)(c)] & CSHMETA)
 #define shellbreak(c)	(sh_syntaxtab[(unsigned char)(c)] & CSHBRK)

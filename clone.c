@@ -197,16 +197,21 @@ Bash::sh_vpid_lock_release (void)
   __atomic_store_n (&r->sh_vpid_lock, 0, __ATOMIC_RELEASE);
 }
 
-/* pid_max comes from the kernel; virtual ids start above it so they can
-   never collide with a real pid (DESIGN.md Q7). */
-static void
-sh_vpid_init (Bash *r)
+/* stage 8 (DESIGN.md 8, Q7): virtual ids are allocated process-wide, above
+   the kernel's pid_max, so that the $$ / $PPID of different instances and
+   the clones of all of them never collide (the Q7 rationale: /tmp/x.$$
+   names a file per instance).  pid_max is read once; the next id is a
+   process-wide atomic counter. */
+static volatile long sh_vpid_global_base = 0;
+static volatile long sh_vpid_global_next = 0;
+static volatile int sh_vpid_global_lock = 0;
+
+static long
+sh_vpid_global_pid_max (void)
 {
   long pm = 4194304L;
   int fd;
 
-  if (r->sh_vpid_init_done)
-    return;
   fd = openat (AT_FDCWD, "/proc/sys/kernel/pid_max", O_RDONLY | O_CLOEXEC);
   if (fd >= 0)
     {
@@ -225,22 +230,30 @@ sh_vpid_init (Bash *r)
     }
   if (pm > 0x30000000L)
     pm = 0x30000000L;
-  r->sh_vpid_base = (pid_t)(pm + 1000);
-  r->sh_vpid_next = r->sh_vpid_base;
-  r->sh_vpid_init_done = 1;
+  return pm;
+}
+
+static void
+sh_vpid_global_init (void)
+{
+  if (__atomic_load_n (&sh_vpid_global_base, __ATOMIC_ACQUIRE))
+    return;
+  while (__atomic_exchange_n (&sh_vpid_global_lock, 1, __ATOMIC_ACQUIRE))
+    ;
+  if (!__atomic_load_n (&sh_vpid_global_base, __ATOMIC_ACQUIRE))
+    {
+      long base = sh_vpid_global_pid_max () + 1000;
+      __atomic_store_n (&sh_vpid_global_next, base, __ATOMIC_RELEASE);
+      __atomic_store_n (&sh_vpid_global_base, base, __ATOMIC_RELEASE);
+    }
+  __atomic_store_n (&sh_vpid_global_lock, 0, __ATOMIC_RELEASE);
 }
 
 pid_t
 Bash::sh_vpid_alloc (void)
 {
-  Bash *r = sh_vpid_root (this);
-  pid_t p;
-
-  sh_vpid_lock_acquire ();
-  sh_vpid_init (r);
-  p = r->sh_vpid_next++;
-  sh_vpid_lock_release ();
-  return p;
+  sh_vpid_global_init ();
+  return (pid_t) __atomic_fetch_add (&sh_vpid_global_next, 1, __ATOMIC_RELAXED);
 }
 
 void
@@ -303,12 +316,11 @@ Bash::sh_vpid_lookup (pid_t pid)
 static int
 sh_vpid_is_virtual (Bash *r, pid_t pid)
 {
-  r = sh_vpid_root (r);
+  (void)r;
+  sh_vpid_global_init ();
   if (pid <= 0)
     return 0;
-  if (r->sh_vpid_init_done && pid >= r->sh_vpid_base && pid < r->sh_vpid_next)
-    return 1;
-  return 0;
+  return ((long) pid >= __atomic_load_n (&sh_vpid_global_base, __ATOMIC_ACQUIRE));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1305,7 +1317,15 @@ Bash::clone_finish (int status)
 
   fflush (sh_stdout);
   fflush (sh_stderr);
-  fflush ((FILE *)NULL);	/* libc streams (printf in help -s, etc.) */
+  if (!sh_isolate_fds)
+    {
+      /* the CLI's fd layout (stage 7): libc streams the shell still writes
+	 through printf (version.c, help) flush here, as they did when
+	 fflush(NULL) ran; an isolated API instance does not touch the
+	 process-wide libc streams from a clone */
+      fflush (stdout);
+      fflush (stderr);
+    }
   if (sh_clone_exit_signal != 0)
     st = sh_clone_exit_signal & 0x7f;
   else
@@ -1333,14 +1353,8 @@ sh_clone_thread_body (void *arg)
   uintptr_t fsb;
   long tid;
 
-  /* glibc's struct pthread starts at the thread pointer; its tid field is
-     at offset 0x2d0 on x86-64 (glibc 2.35 and 2.41).  _dl_allocate_tls left
-     it 0; locks that record the owner by tid (gettext's rwlock) would think
-     the lock is recursively held by this thread and never release it. */
-  __asm__ __volatile__ ("movq %%fs:0, %0" : "=r" (fsb));
-  tid = syscall (SYS_gettid);
-  *(int *) ((char *)fsb + 0x2d0) = (int)tid;
-
+  (void)fsb; (void)tid;
+  c->sh_thread_glibc_tid_set ();
   c->clone_init_runtime ();
   c->clone_thread_main ();
 }
@@ -1554,6 +1568,163 @@ Bash::sh_clone_make (void)
   return h;
 }
 
+/* stage 8 (DESIGN.md 8): a raw clone thread with its own fd table (no
+   CLONE_FILES), used to run an API session's invocation.  Same thread
+   mechanics as a stage 7 clone: glibc TLS from _dl_allocate_tls, TCB self
+   pointers, guard page, futex join on CLONE_CHILD_CLEARTID. */
+void
+Bash::sh_thread_glibc_tid_set (void)
+{
+  uintptr_t fsb;
+  long tid;
+
+  /* glibc's struct pthread starts at the thread pointer; its tid field is
+     at offset 0x2d0 on x86-64 (glibc 2.35 and 2.41).  _dl_allocate_tls left
+     it 0; locks that record the owner by tid would think the lock is
+     recursively held by this thread and never release it. */
+  __asm__ __volatile__ ("movq %%fs:0, %0" : "=r" (fsb));
+  tid = syscall (SYS_gettid);
+  *(int *) ((char *)fsb + 0x2d0) = (int)tid;
+}
+
+int
+Bash::sh_thread_spawn (struct sh_api_thread *t, void (*fn) (void *), void *arg)
+{
+  long raw;
+  size_t sz, total;
+  void *stack, *tls;
+  unsigned long flags;
+
+  memset (t, 0, sizeof *t);
+  sh_clone_init_threads (this);
+  sz = 8 * 1024 * 1024;
+  total = sz + 4096;
+  raw = syscall (SYS_mmap, (void *)NULL, total, PROT_READ | PROT_WRITE,
+		 MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK, -1, 0);
+  if (raw < 0 && raw >= -4095)
+    {
+      errno = (int)(-raw);
+      return -1;
+    }
+  stack = (void *)raw;
+  syscall (SYS_mprotect, stack, 4096, PROT_NONE);
+  tls = sh_clone_alloc_tls (this);
+  if (tls == (void *)NULL)
+    {
+      syscall (SYS_munmap, stack, total);
+      errno = ENOMEM;
+      return -1;
+    }
+  t->stack = stack;
+  t->stack_size = total;
+  t->tls = tls;
+  t->done_fd = -1;
+  t->ctid = 0;
+  flags = CLONE_VM | CLONE_FS | CLONE_SIGHAND | CLONE_THREAD | CLONE_SYSVSEM |
+	  CLONE_SETTLS | CLONE_CHILD_SETTID | CLONE_CHILD_CLEARTID;
+  {
+    uintptr_t top = (uintptr_t)stack + total;
+    top &= ~(uintptr_t)15;
+    raw = sh_clone_thread_raw (flags, (void *)top, tls, fn, arg, &t->ctid);
+  }
+  if (raw < 0 && raw >= -4095)
+    {
+      int e = (int)(-raw);
+      syscall (SYS_munmap, stack, total);
+      if (sh_dl_free_tls)
+	sh_dl_free_tls (tls, 1);
+      memset (t, 0, sizeof *t);
+      errno = e;
+      return -1;
+    }
+  return 0;
+}
+
+void
+Bash::sh_thread_join (struct sh_api_thread *t)
+{
+  int tid;
+
+  /* wait for the worker's completion flag (it sets it just before returning;
+     the raw thread clears ctid on exit, which may be later) */
+  for (;;)
+    {
+      if (__atomic_load_n (&t->finished, __ATOMIC_ACQUIRE))
+	break;
+      syscall (SYS_futex, &t->finished, 0 /* FUTEX_WAIT */, 0,
+	       (const struct timespec *)NULL, (int *)NULL, 0);
+    }
+  for (;;)
+    {
+      tid = __atomic_load_n (&t->ctid, __ATOMIC_ACQUIRE);
+      if (tid == 0)
+	break;
+      syscall (SYS_futex, &t->ctid, FUTEX_WAIT, tid,
+	       (const struct timespec *)NULL, (int *)NULL, 0);
+    }
+  if (t->stack)
+    {
+      syscall (SYS_munmap, t->stack, t->stack_size);
+      t->stack = (void *)NULL;
+      t->stack_size = 0;
+    }
+  if (t->tls)
+    t->tls = (void *)NULL;
+}
+
+/* stage 8: close of a session signals its live clone jobs (a virtual SIGKILL
+   into each clone's pending set; the eventfd wakes a clone blocked in a
+   poll) and joins their threads.  WAKE_FD is an fd of the shared eventfd in
+   the caller's fd table (the worker's table is gone by now). */
+void
+Bash::sh_session_shutdown (int wake_fd)
+{
+  int i;
+  uint64_t one = 1;
+  ssize_t wr;
+
+  if (sh_children == (struct sh_child_entry *)NULL)
+    return;
+  for (i = 0; i < sh_nchildren; i++)
+    {
+      struct sh_clone *cl = sh_children[i].cl;
+      Bash *ch;
+
+      if (cl == (struct sh_clone *)NULL)
+	continue;
+      ch = cl->child;
+      if (ch)
+	{
+	  __atomic_store_n ((int *)&ch->sh_sig_pending[SIGKILL], 1, __ATOMIC_RELEASE);
+	  __atomic_store_n ((int *)&ch->sh_sig_pending_any, 1, __ATOMIC_RELEASE);
+	}
+      if (wake_fd >= 0)
+	{
+	  wr = write (wake_fd, &one, sizeof one);
+	  (void)wr;
+	}
+    }
+  for (i = 0; i < sh_nchildren; i++)
+    {
+      struct sh_clone *cl = sh_children[i].cl;
+      Bash *ch;
+
+      if (cl == (struct sh_clone *)NULL)
+	continue;
+      ch = cl->child;
+      sh_clone_reap_thread (cl);
+      if (ch)
+	{
+	  ch->clone_dispose ();
+	  ch->~Bash ();
+	  free (ch);
+	}
+      free (cl);
+      sh_children[i].cl = (struct sh_clone *)NULL;
+    }
+  sh_nchildren = 0;
+}
+
 void
 Bash::sh_clone_reap_thread (struct sh_clone *h)
 {
@@ -1586,7 +1757,8 @@ Bash::sh_magic_path (const char *path, char *buf, size_t bufsz)
 {
   const char *rest;
 
-  if (!sh_is_clone || !sh_clone_thread_active || path == (const char *)NULL)
+  if (!((sh_is_clone && sh_clone_thread_active) || sh_thread_fd_private) ||
+      path == (const char *)NULL)
     return path;
   if (strncmp (path, "/dev/fd/", 8) == 0)
     rest = path + 8;

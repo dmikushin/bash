@@ -854,27 +854,26 @@ Bash::globsort_buildarray (char **array, size_t len)
   return ret;
 }  
           
-static Bash *g_pathexp_sort_owner;
-static int qsort_globsort_namecmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_namecmp ((char **)(void *)a, (char **)(void *)b); }
-static int qsort_globsort_sizecmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_sizecmp ((struct globsort_t *)a, (struct globsort_t *)b); }
-static int qsort_globsort_timecmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_timecmp ((struct globsort_t *)a, (struct globsort_t *)b); }
-static int qsort_globsort_blockscmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_blockscmp ((struct globsort_t *)a, (struct globsort_t *)b); }
-static int qsort_globsort_numericcmp (const void *a, const void *b) { return g_pathexp_sort_owner->globsort_numericcmp ((struct globsort_t *)a, (struct globsort_t *)b); }
+/* stage 8: the comparators take the instance as qsort_r's context, so
+   concurrent instances sorting globs do not share an owner pointer. */
+static int qsort_globsort_namecmp (const void *a, const void *b, void *ctx) { return ((Bash *)ctx)->globsort_namecmp ((char **)(void *)a, (char **)(void *)b); }
+static int qsort_globsort_sizecmp (const void *a, const void *b, void *ctx) { return ((Bash *)ctx)->globsort_sizecmp ((struct globsort_t *)a, (struct globsort_t *)b); }
+static int qsort_globsort_timecmp (const void *a, const void *b, void *ctx) { return ((Bash *)ctx)->globsort_timecmp ((struct globsort_t *)a, (struct globsort_t *)b); }
+static int qsort_globsort_blockscmp (const void *a, const void *b, void *ctx) { return ((Bash *)ctx)->globsort_blockscmp ((struct globsort_t *)a, (struct globsort_t *)b); }
+static int qsort_globsort_numericcmp (const void *a, const void *b, void *ctx) { return ((Bash *)ctx)->globsort_numericcmp ((struct globsort_t *)a, (struct globsort_t *)b); }
 
 
               void
 Bash::globsort_sortbyname (char **results)
 {
-  g_pathexp_sort_owner = this;
-  qsort (results, strvec_len (results), sizeof (char *), qsort_globsort_namecmp);
+  qsort_r (results, strvec_len (results), sizeof (char *), qsort_globsort_namecmp, (void *)this);
 }
 
        void
 Bash::globsort_sortarray (struct globsort_t *garray, size_t len)
 {
   int t;
-  g_pathexp_sort_owner = this;
-  QSFUNC *sortfunc;
+  int (*sortfunc) (const void *, const void *, void *);
 
   t = (glob_sorttype < SORT_REVERSE) ? glob_sorttype : glob_sorttype - SORT_REVERSE;
 
@@ -899,7 +898,7 @@ Bash::globsort_sortarray (struct globsort_t *garray, size_t len)
       break;
     }
 
-  qsort (garray, len, sizeof (struct globsort_t), sortfunc);
+  qsort_r (garray, len, sizeof (struct globsort_t), sortfunc, (void *)this);
 }
 
        void

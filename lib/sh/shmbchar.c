@@ -114,6 +114,25 @@ Bash::mbsmbchar (const char *s)
   return 0;
 }
 
+/* stage 8: mbcharlen was a static inline function in include/shmbutil.h
+   reading the process-wide locale_utf8locale; it is a member now. */
+size_t
+Bash::mbcharlen (char *s, size_t maxlen)
+{
+  size_t l;
+  DECLARE_MBSTATE;
+
+  if (maxlen == 1 || is_basic (*s))
+    return 1;
+  else if (locale_utf8locale && UTF8_SINGLEBYTE (*s))
+    return (*s != 0);
+  else
+    l = mbrlen (s, maxlen, &state);
+  if (MB_INVALIDCH (l))
+    return (1);
+  return l;
+}
+
 int
 Bash::sh_mbsnlen(const char *src, size_t srclen, int maxlen)
 {

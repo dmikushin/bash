@@ -318,8 +318,10 @@ dump_lsyntax (FILE *fp)
 {
   int i;
 
-  fprintf (fp, "int sh_syntabsiz = %d;\n", SYNSIZE);
-  fprintf (fp, "int sh_syntaxtab[%d] = {\n", SYNSIZE);
+  /* stage 8: the table is per-instance state copied from this const
+     template (Bash::init_syntaxtab, bash_class.h) */
+  fprintf (fp, "extern const int bash_syntabsiz_init = %d;\n", SYNSIZE);
+  fprintf (fp, "extern const int bash_syntaxtab_init[%d] = {\n", SYNSIZE);
 
   for (i = 0; i < SYNSIZE; i++)
     {

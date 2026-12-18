@@ -6474,9 +6474,9 @@ Bash::shell_execve (char *command, char **args, char **env)
   char sample[HASH_BANG_BUFSIZ];
   size_t larray;
 
-  if (sh_is_clone)
+  if (sh_is_clone || sh_thread_fd_private)
     {
-      /* stage 7 (DESIGN.md 6.3): a clone thread cannot replace the host
+      /* stage 7/8 (DESIGN.md 6.3): a clone or API worker thread cannot replace the host
          process with execve().  The command runs in a spawn child (the
          same body every external command uses), the clone waits for it
          and ends with its status, i.e. the `exec' semantics. */

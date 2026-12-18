@@ -38,7 +38,7 @@ extern size_t mbstrlen (const char *);
 extern char *xstrchr (const char *, int);
 
 extern int locale_mb_cur_max;	/* XXX */
-extern int locale_utf8locale;	/* XXX */
+/* stage 8: locale_utf8locale is a Bash member (bash_class.h) */
 
 #ifndef MB_INVALIDCH
 #define MB_INVALIDCH(x)		((x) == (size_t)-1 || (x) == (size_t)-2)
@@ -562,24 +562,8 @@ extern int locale_utf8locale;	/* XXX */
 
 #endif /* HANDLE_MULTIBYTE */
 
-#if defined (HANDLE_MULTIBYTE)
-static inline size_t
-mbcharlen(char *s, size_t maxlen)
-{
-  size_t l;
-  DECLARE_MBSTATE;
-  
-  if (maxlen == 1 || is_basic (*s))
-    return 1;
-  else if (locale_utf8locale && UTF8_SINGLEBYTE (*s))
-    return (*s != 0);
-  else        
-    l = mbrlen (s, maxlen, &state);
-  if (MB_INVALIDCH (l))  
-    return (1);
-  return l;
-}
-#else  
+#if !defined (HANDLE_MULTIBYTE)
 #define mbcharlen(s, n)      (1)
-#endif /* HANDLE_MULTIBYTE */
+#endif /* !HANDLE_MULTIBYTE */
+/* stage 8: mbcharlen is a Bash member method (bash_class.h, lib/sh/shmbchar.c) */
 #endif /* _SH_MBUTIL_H_ */

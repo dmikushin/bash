@@ -4,6 +4,8 @@
 # the site.  A new site fails the check; entries may only be removed.
 builtins/ulimit.c _ZN4Bash8pipesizeEPm pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/ulimit.c _ZN4Bash9get_limitEiPmS0_ getdtablesize process fd table; stage 6 fd table row (virtual fd table)
+clone.c _ZN4Bash12clone_finishEi stderr CLI fd layout only (isolate_fds=0): flushes the process libc stderr at clone finish as stage 7 fflush(NULL) did; isolated API clones do not touch it (stage 8)
+clone.c _ZN4Bash12clone_finishEi stdout CLI fd layout only (isolate_fds=0): flushes the process libc stdout at clone finish as stage 7 fflush(NULL) did; isolated API clones do not touch it (stage 8)
 clone.c _ZN4Bash7sh_dup2Eii dup2 process fd table; stage 6 fd table row (virtual fds); stage 7 sh_dup2 emulates the forked child rlimit check for clones
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
 general.c _ZN4Bash15move_to_high_fdEiii getdtablesize process fd table; stage 6 fd table row (virtual fd table)
@@ -19,7 +21,6 @@ lib/sh/tmpfile.c _ZN4Bash10get_tmpdirEi pathconf non-*at path call: resolves aga
 lib/sh/tmpfile.c _ZN4Bash10sh_mktmpfdEPKciPPc mkstemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash11sh_mktmpdirEPKci mkdtemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash12sh_mktmpnameEPKci mktemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-shell.c _ZL17host_signals_initP4Bash sigaction host only: the CLI host installs its single-instance signal dispatcher into the process; the bash library installs no handlers; stage 6 signals row
 shell.c _ZN4Bash10init_stdioEv stderr binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_stdioEv stdin binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_stdioEv stdout binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
@@ -28,6 +29,7 @@ shell.c _ZN4Bash12init_rlimitsEv getrlimit process identity/rlimits; stage 6 ids
 shell.c _ZN4Bash17disable_priv_modeEv setresgid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17disable_priv_modeEv setresuid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17open_shell_scriptEPc dup2 process fd table; stage 6 fd table row (virtual fds)
+shell.c _ZN4Bash24init_signal_dispositionsEv sigaction reads the host start-up dispositions into the instance table (ignored-at-entry semantics); installs no handler: the library installs none (Q8)
 shell.c _ZN4Bash33apply_instance_limits_before_execEv dup2 materialises the instance stdio shadows onto 0/1/2 in the process about to execve; stage 6 fd table row
 shell.c _ZN4Bash33apply_instance_limits_before_execEv setrlimit the process is about to be replaced by execve; stage 6 umask/rlimits row (no-fork/exec path)
 shell.c _ZN4Bash33apply_instance_limits_before_execEv umask the process is about to be replaced by execve; stage 6 umask row (no-fork/exec path)

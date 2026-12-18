@@ -137,8 +137,6 @@ extern int unblock_trapped_signals (sigset_t *);
 #if defined (__cplusplus)
 class Bash;
 #endif
-extern void bash_set_signal_owner (Bash *);
-extern void bash_host_signal (int);
 extern void bash_tramp_termsig (int);
 extern void bash_tramp_sigint (int);
 extern void bash_tramp_sigterm (int);

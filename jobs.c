@@ -3623,7 +3623,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 
   for (;;)
     {
-      if (sh_is_clone && sh_sig_pending_any)
+      if ((sh_is_clone || sh_thread_fd_private) && sh_sig_pending_any)
 	sh_process_pending_signals ();
       if (wpid > 0)
 	{

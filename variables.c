@@ -5800,6 +5800,8 @@ Bash::update_tz (void)
 void
 Bash::init_tz (void)
 {
+  if (sh_tz_utc != (timezone_t)0)
+    return;
   sh_tz_utc = tzalloc ("");
   update_tz ();
 }

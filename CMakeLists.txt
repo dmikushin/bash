@@ -245,22 +245,36 @@ set_source_files_properties(spawn.c PROPERTIES COMPILE_OPTIONS "-fno-stack-prote
 # bash_class.h (included by every bash source) includes builtins/builtext.h,
 # which mkbuiltins generates; make the generation an explicit ordering point so
 # builds without a race (embedded add_subdirectory in particular) see it.
-foreach(_t bash bash-glob bash-sh bash-tilde bash-buildversion bash-builtins)
+foreach(_t bash-core bash-api bash-glob bash-sh bash-tilde bash-buildversion bash-builtins)
   if(TARGET ${_t})
     add_dependencies(${_t} bash-builtin-headers)
   endif()
 endforeach()
 
-add_executable(bash ${BASH_SOURCES})
-add_dependencies(bash bash-builtin-headers)
-add_dependencies(bash bash-generated-headers)
-target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
-target_include_directories(bash PRIVATE
+# stage 8 (DESIGN.md 8): the shell is a library, libbash.so, whose only
+# exported symbols are the C API of bash_api.h; the thin CLI (cli.c) is one
+# session through that API.  bash-core holds the shell objects the proof
+# checks (bash-proof-main clones them); api.c is the boundary layer.
+add_library(bash-core OBJECT ${BASH_SOURCES})
+add_dependencies(bash-core bash-builtin-headers bash-generated-headers)
+target_compile_definitions(bash-core PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
+target_include_directories(bash-core PRIVATE
   "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
   "${PROJECT_SOURCE_DIR}/lib")
-target_compile_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})
-target_link_options(bash PRIVATE ${BASH_PROFILE_FLAGS})
-target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
+target_compile_options(bash-core PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})
+set_target_properties(bash-core PROPERTIES POSITION_INDEPENDENT_CODE ON
+  CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
+
+bash_cxx(api.c)
+add_library(bash-api OBJECT api.c)
+add_dependencies(bash-api bash-builtin-headers bash-generated-headers)
+target_compile_definitions(bash-api PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
+target_include_directories(bash-api PRIVATE
+  "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
+  "${PROJECT_SOURCE_DIR}/lib")
+target_compile_options(bash-api PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})
+set_target_properties(bash-api PROPERTIES POSITION_INDEPENDENT_CODE ON
+  CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
 
 # The link order of the Makefile's LIBS: builtins, glob, sh, tilde, iconv, the local libraries, and what configure added.
 set(BASH_LINK bash-builtins bash-glob bash-sh bash-tilde bash-tz)
@@ -270,8 +284,32 @@ list(APPEND BASH_LINK Threads::Threads)
 # LIBICONV: lib/sh converts \u escapes with iconv.
 list(APPEND BASH_LINK ${LIBICONV})
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})
-target_link_libraries(bash PRIVATE ${BASH_LINK})
-bash_proof_clone(bash-proof-main bash)
+# the static shell libraries become part of the shared libbash
+set_target_properties(bash-builtins bash-glob bash-sh bash-tilde bash-tz
+  PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+set(BASH_API_MAP "${CMAKE_CURRENT_BINARY_DIR}/bashlib.map")
+file(GENERATE OUTPUT "${BASH_API_MAP}" CONTENT "{ global: bash_session_*; bash_config_init; local: *; };\n")
+add_library(bashlib SHARED $<TARGET_OBJECTS:bash-core> $<TARGET_OBJECTS:bash-api>)
+add_dependencies(bashlib bash-core bash-api)
+target_link_libraries(bashlib PRIVATE ${BASH_LINK})
+target_link_options(bashlib PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_LDFLAGS}
+  "LINKER:--version-script=${BASH_API_MAP}")
+set_property(TARGET bashlib APPEND PROPERTY LINK_DEPENDS "${BASH_API_MAP}")
+set_target_properties(bashlib PROPERTIES OUTPUT_NAME bash)
+
+# the thin CLI (stage 8): one session through the public API
+bash_cxx(cli.c)
+add_executable(bash cli.c)
+target_compile_definitions(bash PRIVATE ${BASH_SYSTEM_DEFINITIONS} SHELL)
+target_include_directories(bash PRIVATE
+  "${PROJECT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/include"
+  "${PROJECT_SOURCE_DIR}/lib")
+target_compile_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_CFLAGS} ${STYLE_CFLAGS} ${DEBUG})
+target_link_options(bash PRIVATE ${BASH_PROFILE_FLAGS} ${LOCAL_LDFLAGS})
+target_link_libraries(bash PRIVATE bashlib)
+
+bash_proof_clone(bash-proof-main bash-core)
 if(TARGET bash-proof-main)
   add_dependencies(bash-proof-main bash-builtin-headers)
 endif()
@@ -360,13 +398,31 @@ if(BASH_PROOF_CHECKS)
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/proof/spawn_audit.py"
       --helper $<TARGET_FILE:bash-spawn-audit> --bash $<TARGET_FILE:bash>)
   set_tests_properties(bash-spawn-audit PROPERTIES TIMEOUT 120)
+  # --- stage 8: the public API (C and C++), including N concurrent instances --
+  add_executable(bash-api-test api_test.c)
+  target_include_directories(bash-api-test PRIVATE "${PROJECT_SOURCE_DIR}")
+  target_link_libraries(bash-api-test PRIVATE bashlib Threads::Threads)
+  target_compile_options(bash-api-test PRIVATE -Wall -Wextra)
+  add_test(NAME bash-api-test COMMAND $<TARGET_FILE:bash-api-test>)
+  set_tests_properties(bash-api-test PROPERTIES TIMEOUT 120)
+
+  add_executable(bash-api-test-cpp api_test_cpp.cc)
+  target_include_directories(bash-api-test-cpp PRIVATE "${PROJECT_SOURCE_DIR}")
+  target_link_libraries(bash-api-test-cpp PRIVATE bashlib Threads::Threads)
+  target_compile_options(bash-api-test-cpp PRIVATE -Wall -Wextra)
+  add_test(NAME bash-api-test-cpp COMMAND $<TARGET_FILE:bash-api-test-cpp>)
+  set_tests_properties(bash-api-test-cpp PROPERTIES TIMEOUT 120)
+
   # Built when the proof objects are asked for (inside dario-agent's build the
   # bash subdirectory is EXCLUDE_FROM_ALL and dario-bash depends on them).
-  add_dependencies(bash-proof-objects bash-spawn-test bash-spawn-audit)
+  add_dependencies(bash-proof-objects bash-spawn-test bash-spawn-audit
+    bash-api-test bash-api-test-cpp)
 endif()
 
 # --- installation --------------------------------------------------------------
 install(TARGETS bash DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS bashlib LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+set_target_properties(bash PROPERTIES INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 install(FILES CHANGES COMPAT NEWS POSIX RBASH README doc/FAQ doc/INTRO
   DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES doc/bash.1 doc/bashbug.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)

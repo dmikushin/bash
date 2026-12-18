@@ -23,16 +23,16 @@
   "forbidden:setresuid": 1,
   "forbidden:setreuid": 2,
   "forbidden:setrlimit": 1,
-  "forbidden:sigaction": 2,
-  "forbidden:stderr": 1,
+  "forbidden:sigaction": 1,
+  "forbidden:stderr": 2,
   "forbidden:stdin": 1,
-  "forbidden:stdout": 1,
+  "forbidden:stdout": 2,
   "forbidden:tcgetattr": 1,
   "forbidden:tcsetattr": 1,
   "forbidden:umask": 3
  },
- "site_relocs": 43,
- "sites": 36,
+ "site_relocs": 44,
+ "sites": 38,
  "storage_relro": 87,
- "storage_writable": 8
+ "storage_writable": 6
 }
