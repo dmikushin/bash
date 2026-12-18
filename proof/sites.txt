@@ -262,7 +262,6 @@ lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci access non-*at path call: resolves
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setregid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setreuid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash7sh_statEPKcP4stat stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/sh/getenv.c _ZN4Bash6getenvEPKc environ process environment; stage 6 environment row
 lib/sh/input_avail.c _ZN4Bash11input_availEi select blocking point + signal state; stage 6 blocking/signals row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii ioctl request decides: TIOCSPGRP/TCGETS/TIOCGWINSZ touch the shared terminal; FIONREAD is instance-safe; stage 6 terminal row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii pselect blocking point + signal state; stage 6 blocking/signals row
@@ -422,10 +421,7 @@ variables.c _ZN4Bash16print_assignmentEP8variable printf process stdout; stage 6
 variables.c _ZN4Bash16print_assignmentEP8variable putchar process stdout; stage 6 shadow stdio (instance FILE*)
 variables.c _ZN4Bash17get_random_numberEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 variables.c _ZN4Bash18print_var_functionEP8variable printf process stdout; stage 6 shadow stdio (instance FILE*)
-variables.c _ZN4Bash21add_temp_array_to_envEPPcii environ process environment; stage 6 environment row
-variables.c _ZN4Bash21maybe_make_export_envEv environ process environment; stage 6 environment row
 variables.c _ZN4Bash26initialize_shell_variablesEPPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-variables.c _ZN4Bash29add_or_supercede_exported_varEPci environ process environment; stage 6 environment row
 variables.c _ZN4Bash5sv_tzEPKc tzset process TZ; stage 6 time zone row
 variables.c _ZN4Bash8set_ppidEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
 version.c _Z18show_shell_versioni printf process stdout; stage 6 shadow stdio (instance FILE*)

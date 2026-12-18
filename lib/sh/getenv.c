@@ -35,7 +35,6 @@
 extern int errno;
 #endif
 
-extern char **environ;
 
 /* We supply our own version of getenv () because we want library
    routines to get the changed values of exported variables. */
@@ -68,20 +67,21 @@ Bash::getenv (const char *name)
       if (var && exported_p (var))
 	return (value_cell (var));
     }
-  else if (environ)
+  else if (export_env)
     {
       int i;
       size_t len;
 
       /* In some cases, s5r3 invokes getenv() before main(); BSD systems
 	 using gprof also exhibit this behavior.  This means that
-	 shell_variables will be 0 when this is invoked.  We look up the
-	 variable in the real environment in that case. */
+	 shell_variables will be 0 when this is invoked.  Stage 6: the
+	 instance's own exported environment (DESIGN.md environment row)
+	 is the fallback, never the process's `environ'. */
 
-      for (i = 0, len = strlen (name); environ[i]; i++)
+      for (i = 0, len = strlen (name); export_env[i]; i++)
 	{
-	  if ((STREQN (environ[i], name, len)) && (environ[i][len] == '='))
-	    return (environ[i] + len + 1);
+	  if ((STREQN (export_env[i], name, len)) && (export_env[i][len] == '='))
+	    return (export_env[i] + len + 1);
 	}
     }
 

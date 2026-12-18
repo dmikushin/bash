@@ -10,7 +10,6 @@
   "forbidden:dup2": 15,
   "forbidden:eaccess": 2,
   "forbidden:endpwent": 2,
-  "forbidden:environ": 8,
   "forbidden:exit": 31,
   "forbidden:faccessat": 1,
   "forbidden:fork": 1,
@@ -76,8 +75,8 @@
   "forbidden:waitpid": 1,
   "forbidden:wctomb": 3
  },
- "site_relocs": 896,
- "sites": 434,
+ "site_relocs": 888,
+ "sites": 430,
  "storage_relro": 87,
  "storage_writable": 8
 }
