@@ -161,18 +161,14 @@ lib/tilde/tilde.c _ZN4Bash17tilde_expand_wordEPKc getpwnam NSS, non-reentrant li
 locale.c _ZN4Bash13locale_isutf8EPc nl_langinfo process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash14set_locale_varEPKcS1_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash14set_locale_varEPKcS1_ mblen non-reentrant libc static state; stage 6 non-reentrant libc row
-locale.c _ZN4Bash14set_locale_varEPKcS1_ setlocale process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash14set_locale_varEPKcS1_ strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 locale.c _ZN4Bash15locale_decpointEv localeconv process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash17reset_locale_varsEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash17reset_locale_varsEv mblen non-reentrant libc static state; stage 6 non-reentrant libc row
-locale.c _ZN4Bash17reset_locale_varsEv setlocale process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash18set_default_localeEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash18set_default_localeEv mblen non-reentrant libc static state; stage 6 non-reentrant libc row
-locale.c _ZN4Bash18set_default_localeEv setlocale process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash23set_default_locale_varsEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash23set_default_locale_varsEv mblen non-reentrant libc static state; stage 6 non-reentrant libc row
-locale.c _ZN4Bash23set_default_locale_varsEv setlocale process locale/TZ; stage 6 locale / time zone row
 make_cmd.c _ZN4Bash16make_redirectionE10REDIRECTEE13r_instructionS0_i abort ends the host process; stage 6 exit row (ends the instance instead)
 print_cmd.c _ZN4Bash24indirection_level_stringEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 redir.c _ZN4Bash17redirection_errorEP8redirectiPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row

@@ -40,7 +40,6 @@
   "forbidden:puts": 4,
   "forbidden:select": 1,
   "forbidden:setitimer": 1,
-  "forbidden:setlocale": 18,
   "forbidden:setregid": 2,
   "forbidden:setresgid": 1,
   "forbidden:setresuid": 1,
@@ -64,8 +63,8 @@
   "forbidden:waitpid": 1,
   "forbidden:wctomb": 3
  },
- "site_relocs": 420,
- "sites": 246,
+ "site_relocs": 402,
+ "sites": 242,
  "storage_relro": 87,
  "storage_writable": 8
 }

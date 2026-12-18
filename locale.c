@@ -80,7 +80,7 @@ void
 Bash::set_default_locale (void)
 {
 #if defined (HAVE_SETLOCALE)
-  default_locale = setlocale (LC_ALL, "");
+  default_locale = sh_setlocale (LC_ALL, "");
   if (default_locale)
     default_locale = savestring (default_locale);
 #else
@@ -110,7 +110,7 @@ Bash::set_default_locale_vars (void)
   val = get_string_value ("LC_CTYPE");
   if (val == 0 && lc_all && *lc_all)
     {
-      setlocale (LC_CTYPE, lc_all);
+      sh_setlocale (LC_CTYPE, lc_all);
       locale_mb_cur_max = MB_CUR_MAX;
       locale_utf8locale = locale_isutf8 (lc_all);
       locale_setblanks ();
@@ -128,25 +128,25 @@ Bash::set_default_locale_vars (void)
 #  if defined (LC_COLLATE)
   val = get_string_value ("LC_COLLATE");
   if (val == 0 && lc_all && *lc_all)
-    setlocale (LC_COLLATE, lc_all);
+    sh_setlocale (LC_COLLATE, lc_all);
 #  endif /* LC_COLLATE */
 
 #  if defined (LC_MESSAGES)
   val = get_string_value ("LC_MESSAGES");
   if (val == 0 && lc_all && *lc_all)
-    setlocale (LC_MESSAGES, lc_all);
+    sh_setlocale (LC_MESSAGES, lc_all);
 #  endif /* LC_MESSAGES */
 
 #  if defined (LC_NUMERIC)
   val = get_string_value ("LC_NUMERIC");
   if (val == 0 && lc_all && *lc_all)
-    setlocale (LC_NUMERIC, lc_all);
+    sh_setlocale (LC_NUMERIC, lc_all);
 #  endif /* LC_NUMERIC */
 
 #  if defined (LC_TIME)
   val = get_string_value ("LC_TIME");
   if (val == 0 && lc_all && *lc_all)
-    setlocale (LC_TIME, lc_all);
+    sh_setlocale (LC_TIME, lc_all);
 #  endif /* LC_TIME */
 
 #endif /* HAVE_SETLOCALE */
@@ -176,7 +176,7 @@ Bash::set_locale_var (const char *var, const char *value)
 	  lc_all[0] = '\0';
 	}
 #if defined (HAVE_SETLOCALE)
-      r = *lc_all ? ((x = setlocale (LC_ALL, lc_all)) != 0) : reset_locale_vars ();
+      r = *lc_all ? ((x = sh_setlocale (LC_ALL, lc_all)) != 0) : reset_locale_vars ();
       if (x == 0)
 	{
 	  if (errno == 0)
@@ -207,7 +207,7 @@ Bash::set_locale_var (const char *var, const char *value)
 #  if defined (LC_CTYPE)
       if (lc_all == 0 || *lc_all == '\0')
 	{
-	  x = setlocale (LC_CTYPE, get_locale_var ("LC_CTYPE"));
+	  x = sh_setlocale (LC_CTYPE, get_locale_var ("LC_CTYPE"));
 	  locale_mb_cur_max = MB_CUR_MAX;
 	  /* if setlocale() returns NULL, the locale is not changed */
 	  if (x)
@@ -226,28 +226,28 @@ Bash::set_locale_var (const char *var, const char *value)
     {
 #  if defined (LC_COLLATE)
       if (lc_all == 0 || *lc_all == '\0')
-	x = setlocale (LC_COLLATE, get_locale_var ("LC_COLLATE"));
+	x = sh_setlocale (LC_COLLATE, get_locale_var ("LC_COLLATE"));
 #  endif /* LC_COLLATE */
     }
   else if (var[3] == 'M' && var[4] == 'E')	/* LC_MESSAGES */
     {
 #  if defined (LC_MESSAGES)
       if (lc_all == 0 || *lc_all == '\0')
-	x = setlocale (LC_MESSAGES, get_locale_var ("LC_MESSAGES"));
+	x = sh_setlocale (LC_MESSAGES, get_locale_var ("LC_MESSAGES"));
 #  endif /* LC_MESSAGES */
     }
   else if (var[3] == 'N' && var[4] == 'U')	/* LC_NUMERIC */
     {
 #  if defined (LC_NUMERIC)
       if (lc_all == 0 || *lc_all == '\0')
-	x = setlocale (LC_NUMERIC, get_locale_var ("LC_NUMERIC"));
+	x = sh_setlocale (LC_NUMERIC, get_locale_var ("LC_NUMERIC"));
 #  endif /* LC_NUMERIC */
     }
   else if (var[3] == 'T' && var[4] == 'I')	/* LC_TIME */
     {
 #  if defined (LC_TIME)
       if (lc_all == 0 || *lc_all == '\0')
-	x = setlocale (LC_TIME, get_locale_var ("LC_TIME"));
+	x = sh_setlocale (LC_TIME, get_locale_var ("LC_TIME"));
 #  endif /* LC_TIME */
     }
 #endif /* HAVE_SETLOCALE */
@@ -330,33 +330,33 @@ Bash::reset_locale_vars (void)
 #if defined (HAVE_SETLOCALE)
   if (lang == 0 || *lang == '\0')
     maybe_make_export_env ();		/* trust that this will change environment for setlocale */
-  if (setlocale (LC_ALL, lang ? lang : "") == 0)
+  if (sh_setlocale (LC_ALL, lang ? lang : "") == 0)
     return 0;
 
   retval = 1;
   x = 0;
 #  if defined (LC_CTYPE)
-  x = setlocale (LC_CTYPE, get_locale_var ("LC_CTYPE"));
+  x = sh_setlocale (LC_CTYPE, get_locale_var ("LC_CTYPE"));
   if (x == 0)
     retval = 0;
 #  endif
 #  if defined (LC_COLLATE)
-  t = setlocale (LC_COLLATE, get_locale_var ("LC_COLLATE"));
+  t = sh_setlocale (LC_COLLATE, get_locale_var ("LC_COLLATE"));
   if (t == 0)
     retval = 0;
 #  endif
 #  if defined (LC_MESSAGES)
-  t = setlocale (LC_MESSAGES, get_locale_var ("LC_MESSAGES"));
+  t = sh_setlocale (LC_MESSAGES, get_locale_var ("LC_MESSAGES"));
   if (t == 0)
     retval = 0;
 #  endif
 #  if defined (LC_NUMERIC)
-  t = setlocale (LC_NUMERIC, get_locale_var ("LC_NUMERIC"));
+  t = sh_setlocale (LC_NUMERIC, get_locale_var ("LC_NUMERIC"));
   if (t == 0)
     retval = 0;
 #  endif
 #  if defined (LC_TIME)
-  t = setlocale (LC_TIME, get_locale_var ("LC_TIME"));
+  t = sh_setlocale (LC_TIME, get_locale_var ("LC_TIME"));
   if (t == 0)
     retval = 0;
 #  endif
@@ -587,3 +587,129 @@ locale_decpoint (void)
 #endif
 
 int locale_utf8locale;
+
+/* stage 6 (DESIGN.md 6, locale row): the instance's locale via
+   newlocale/uselocale (the thread's locale; one thread per instance).  A
+   small emulation of setlocale for the shell's uses: succeed/fail, and the
+   name kept for locale_isutf8 and error messages.  "" means the instance's
+   own LC_ALL / category / LANG values (from the shell variables, or from
+   the launch environment before they exist), never the host's environ. */
+const char *
+Bash::sh_env_lookup (const char *name)
+{
+  SHELL_VAR *v;
+
+  if (shell_variables)
+    {
+      v = find_variable ((char *)name);
+      if (v && value_cell (v) && *value_cell (v))
+	return (value_cell (v));
+    }
+  if (sh_launch_env)
+    {
+      int i;
+      size_t len = strlen (name);
+      for (i = 0; sh_launch_env[i]; i++)
+	if (STREQN (sh_launch_env[i], name, len) && sh_launch_env[i][len] == '=' && sh_launch_env[i][len + 1])
+	  return (sh_launch_env[i] + len + 1);
+    }
+  return ((const char *)NULL);
+}
+
+static const char *
+sh_locale_cat_var (int category)
+{
+  switch (category)
+    {
+#if defined (LC_CTYPE)
+    case LC_CTYPE: return "LC_CTYPE";
+#endif
+#if defined (LC_COLLATE)
+    case LC_COLLATE: return "LC_COLLATE";
+#endif
+#if defined (LC_MESSAGES)
+    case LC_MESSAGES: return "LC_MESSAGES";
+#endif
+#if defined (LC_NUMERIC)
+    case LC_NUMERIC: return "LC_NUMERIC";
+#endif
+#if defined (LC_TIME)
+    case LC_TIME: return "LC_TIME";
+#endif
+    default: return (const char *)NULL;
+    }
+}
+
+char *
+Bash::sh_setlocale (int category, const char *name)
+{
+  locale_t loc, base;
+  const char *use = name;
+  int mask;
+  const char *v;
+
+  if (name == (const char *)NULL)
+    return ((char *)NULL);
+  if (*name == '\0')
+    {
+      /* the instance's own defaults */
+      if (category != LC_ALL)
+	{
+	  const char *cv = sh_locale_cat_var (category);
+	  use = (cv && (v = sh_env_lookup ("LC_ALL"))) ? v : (const char *)NULL;
+	  if (use == NULL && cv)
+	    use = sh_env_lookup (cv);
+	  if (use == NULL)
+	    use = sh_env_lookup ("LANG");
+	}
+      else
+	{
+	  use = sh_env_lookup ("LC_ALL");
+	  if (use == NULL)
+	    use = sh_env_lookup ("LANG");
+	}
+      if (use == NULL || *use == '\0')
+	use = "C";
+    }
+
+  if (category == LC_ALL)
+    mask = LC_ALL_MASK;
+  else switch (category)
+    {
+#if defined (LC_CTYPE)
+    case LC_CTYPE: mask = LC_CTYPE_MASK; break;
+#endif
+#if defined (LC_COLLATE)
+    case LC_COLLATE: mask = LC_COLLATE_MASK; break;
+#endif
+#if defined (LC_MESSAGES)
+    case LC_MESSAGES: mask = LC_MESSAGES_MASK; break;
+#endif
+#if defined (LC_NUMERIC)
+    case LC_NUMERIC: mask = LC_NUMERIC_MASK; break;
+#endif
+#if defined (LC_TIME)
+    case LC_TIME: mask = LC_TIME_MASK; break;
+#endif
+    default:
+      errno = EINVAL;
+      return ((char *)NULL);
+    }
+
+  base = sh_locale;
+  if (base == (locale_t)0 && mask != LC_ALL_MASK)
+    base = newlocale (LC_ALL_MASK, "C", (locale_t)0);
+  loc = newlocale (mask, use, base);
+  if (loc == (locale_t)0)
+    {
+      if (base != (locale_t)0 && base != sh_locale)
+	freelocale (base);
+      return ((char *)NULL);
+    }
+  /* the previous locale object is kept (not freelocale'd): a locale built
+     on another base may share its data, and freeing it there was a crash;
+     locales change rarely, and stage 8's API can release them at destroy */
+  sh_locale = loc;
+  uselocale (loc);
+  return ((char *)use);
+}

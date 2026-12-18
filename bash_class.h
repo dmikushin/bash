@@ -2772,6 +2772,11 @@ public:
   DIR *sh_opendir (const char *name);
   char *sh_getcwd (char *buf, size_t size);
   int cd_into (const char *path);
+  /* stage 6 (DESIGN.md 6, locale row): the instance's locale through
+     newlocale/uselocale (per thread), never the process setlocale. */
+  locale_t sh_locale = (locale_t)0;
+  char *sh_setlocale (int category, const char *name);
+  const char *sh_env_lookup (const char *name);
   int sh_puts (const char *s);
   int sh_putchar (int c);
   int sh_putchar_unlocked (int c);
