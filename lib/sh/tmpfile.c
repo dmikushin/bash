@@ -233,7 +233,13 @@ Bash::sh_mktmpfd (const char *nameroot, int flags, char **namep)
      mkstemp has no O_CLOEXEC; the shell is single-threaded until stage 8's
      multi-instance API, so fcntl here cannot race a spawn. */
   if (fd >= 0)
-    fcntl (fd, F_SETFD, FD_CLOEXEC);
+    {
+      fcntl (fd, F_SETFD, FD_CLOEXEC);
+      /* stage 6 (DESIGN.md 6, umask row): the mode is the intended 0600
+         under the instance's umask, not the host's; mkstemp let the host
+         umask mask the kernel's 0600, fchmod restores the instance's. */
+      fchmod (fd, (mode_t) 0600 & ~sh_umask);
+    }
   if ((flags & MT_UNLINK) && tmpunlink (filename) < 0)
     {
       int e = errno;
@@ -272,6 +278,9 @@ Bash::sh_mktmpfd (const char *nameroot, int flags, char **namep)
       fd = openat (sh_cwd_fd, filename, BASEOPENFLAGS | ((flags & MT_READWRITE) ? O_RDWR : O_WRONLY), 0600);
     }
   while (fd < 0 && errno == EEXIST);
+
+  if (fd >= 0)
+    fchmod (fd, (mode_t) 0600 & ~sh_umask);	/* the instance's umask, not the host's */
 
   if ((flags & MT_UNLINK) && (tmpunlink (filename) < 0))
     {
@@ -339,6 +348,8 @@ Bash::sh_mktmpdir (const char *nameroot, int flags)
       free (filename);
       filename = NULL;
     }
+  else
+    fchmodat (sh_cwd_fd, dirname, (mode_t) 0700 & ~sh_umask, 0);
   return dirname;
 #else /* !USE_MKDTEMP */
   filename = (char *)NULL;
@@ -347,7 +358,10 @@ Bash::sh_mktmpdir (const char *nameroot, int flags)
       filename = sh_mktmpname (nameroot, flags);
       fd = mkdirat (sh_cwd_fd, filename, 0700);
       if (fd == 0)
-	break;
+	{
+	  fchmodat (sh_cwd_fd, filename, (mode_t) 0700 & ~sh_umask, 0);
+	  break;
+	}
       free (filename);
       filename = (char *)NULL;
     }

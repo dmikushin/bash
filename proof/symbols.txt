@@ -230,6 +230,7 @@ readlinkat instance-safe resolves relative to the instance's dirfd (stage 6 cwd 
 mkdirat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row)
 fdopendir instance-safe binds a DIR* to the instance's own dirfd; stage 6 cwd row
 fchdir instance-safe the process about to be replaced by execve takes the instance directory; stage 6 cwd row
+fchmodat instance-safe resolves relative to the instance's dirfd; stage 6 umask row
 newlocale instance-safe builds the instance's locale from its own variables; stage 6 locale row
 nl_langinfo_l instance-safe explicit locale handle (the instance's locale_t); stage 6 time zone row
 freelocale instance-safe releases the instance's previous locale; stage 6 locale row
