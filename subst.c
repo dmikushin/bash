@@ -6879,14 +6879,14 @@ Bash::command_substitute (char *string, int quoted, int flags)
 	 fildes[0].  This can happen for stdin and stderr as well,
 	 but stdout is more important -- it will cause no output
 	 to be generated from this command. */
-      if ((fildes[1] != fileno (sh_stdin)) &&
-	  (fildes[1] != fileno (sh_stdout)) &&
-	  (fildes[1] != fileno (sh_stderr)))
+      if ((fildes[1] != stdiofd[0]) &&
+	  (fildes[1] != stdiofd[1]) &&
+	  (fildes[1] != stdiofd[2]))
 	close (fildes[1]);
 
-      if ((fildes[0] != fileno (sh_stdin)) &&
-	  (fildes[0] != fileno (sh_stdout)) &&
-	  (fildes[0] != fileno (sh_stderr)))
+      if ((fildes[0] != stdiofd[0]) &&
+	  (fildes[0] != stdiofd[1]) &&
+	  (fildes[0] != stdiofd[2]))
 	close (fildes[0]);
 
 #ifdef __CYGWIN__

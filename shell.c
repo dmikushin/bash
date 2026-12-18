@@ -2071,3 +2071,37 @@ Bash::sh_putchar_unlocked (int c)
 {
   return (putc_unlocked (c, sh_stdout));
 }
+
+/* stage 6 (DESIGN.md 6, fd table row): virtual fds.  Virtual 0..2 are the
+   instance's standard fds, whose real fds live in stdiofd; every other
+   number is its own real fd. */
+int
+Bash::vfd_real (int vfd)
+{
+  if (vfd >= 0 && vfd < 3)
+    return (stdiofd[vfd]);
+  return (vfd);
+}
+
+int
+Bash::vfd_of_real (int real_fd)
+{
+  int v;
+
+  for (v = 0; v < 3; v++)
+    if (stdiofd[v] == real_fd)
+      return (v);
+  return (real_fd);
+}
+
+int
+Bash::vfd_of_fileno (FILE *f)
+{
+  if (f == sh_stdin)
+    return 0;
+  if (f == sh_stdout)
+    return 1;
+  if (f == sh_stderr)
+    return 2;
+  return (vfd_of_real (fileno (f)));
+}

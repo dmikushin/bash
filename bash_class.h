@@ -2751,6 +2751,14 @@ public:
   FILE *sh_stderr = (FILE *)NULL;
   int stdiofd[3] = {0, 1, 2};
   void init_stdio (void);
+  /* stage 6 (DESIGN.md 6, fd table row): the virtual fd table for the
+     instance's standard fds.  stdiofd[k] is the real fd behind virtual k;
+     vfd_real maps a virtual fd to its real one, vfd_of_real back, and
+     vfd_of_fileno gives the virtual fd a stdio stream stands for.  Outside
+     0..2 the virtual number is the real fd. */
+  int vfd_real (int vfd);
+  int vfd_of_real (int real_fd);
+  int vfd_of_fileno (FILE *f);
   int sh_puts (const char *s);
   int sh_putchar (int c);
   int sh_putchar_unlocked (int c);
