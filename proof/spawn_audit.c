@@ -25,6 +25,12 @@
   BPF_JUMP (BPF_JMP | BPF_JEQ | BPF_K, (nr), 0, 1), \
   BPF_STMT (BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA))
 
+/* clone(2) is the fork(3) call on x86-64 (glibc forks with clone(SIGCHLD);
+   the spawn child is clone3 and, where clone3 answers ENOSYS - the Docker
+   builder's seccomp profile - the raw clone(2) with CLONE_VM|CLONE_VFORK).
+   So clone is denied only when CLONE_VM is not set. */
+#define CLONE_VM_BIT 0x00000100
+
 int
 main (int argc, char **argv)
 {
@@ -35,7 +41,10 @@ main (int argc, char **argv)
     BPF_STMT (BPF_LD | BPF_W | BPF_ABS, offsetof (struct seccomp_data, nr)),
     DENY (__NR_fork),
     DENY (__NR_vfork),
-    DENY (__NR_clone),
+    BPF_JUMP (BPF_JMP | BPF_JEQ | BPF_K, __NR_clone, 0, 3),
+    BPF_STMT (BPF_LD | BPF_W | BPF_ABS, offsetof (struct seccomp_data, args)),
+    BPF_JUMP (BPF_JMP | BPF_JSET | BPF_K, CLONE_VM_BIT, 1, 0),
+    BPF_STMT (BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA)),
     BPF_STMT (BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
   };
   struct sock_fprog prog;

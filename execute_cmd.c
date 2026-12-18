@@ -5669,6 +5669,12 @@ Bash::shell_script_file (char *command)
   return 1;
 }
 
+void
+Bash::uw_dispose_strvec (void *array)
+{
+  strvec_dispose ((char **) array);
+}
+
 /* The name of a spawn child step, for its error message. */
 static const char *
 spawn_step_name (int step)
@@ -5735,6 +5741,14 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
   exec_undo = exec_redirection_undo_list;
   exec_redirection_undo_list = (REDIRECT *)NULL;
 
+  /* make_child() below can leave by longjmp (throw_to_top_level when no
+     child can be created): give the redirections back then too. */
+  begin_unwind_frame ((char *)"spawn_redirects");
+  if (undo_list)
+    add_unwind_protect (&Bash::uw_cleanup_redirects, undo_list);
+  if (exec_undo)
+    add_unwind_protect (&Bash::uw_dispose_redirects, exec_undo);
+
   args = (char **)NULL;
   close_fds = (int *)NULL;
   nclose = 0;
@@ -5754,15 +5768,18 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
     }
 
   args = strvec_from_word_list (words, 1, 0, (int *)NULL);
+  add_unwind_protect (&Bash::uw_dispose_strvec, args);
 
   /* The dispositions the forked child would leave for the exec'd program.
      restore_original_signals() puts a trapped or special signal back to what
      the shell inherited (a signal ignored with trap '' stays ignored;
-     reset_terminating_signals() does the same for the terminating ones); a
-     signal neither trapped nor special the child does not touch, so it keeps
-     the disposition the shell has now: SIG_IGN stays across execve, a caught
-     handler becomes SIG_DFL at execve.  Computed here, where bash's tables
-     are; the child only applies it (DESIGN.md 6.2 step 5). */
+     reset_terminating_signals() does the same for the terminating ones).
+     Any other signal the forked child does not touch, and neither does the
+     spawn child: without CLONE_SIGHAND it inherits a copy of the current
+     dispositions exactly as a fork would (SIG_IGN stays across execve, a
+     caught handler becomes SIG_DFL at execve).  So only trapped and special
+     signals are listed, computed here, where bash's tables are; the child
+     only applies them (DESIGN.md 6.2 step 5). */
   nsigs = 0;
   for (i = 1; i < NSIG && i < BASH_NSIG && nsigs < SH_SPAWN_MAX_SIGS; i++)
     {
@@ -5782,13 +5799,7 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
       else if (signal_is_special (i))
 	ign = (original_signals[i] == SIG_IGN);
       else
-	{
-	  /* learn the inherited disposition as a forked child sees it;
-	     get_original_signal() records it in original_signals (and marks
-	     an ignored signal as ignored on entry, as `trap` does) */
-	  get_original_signal (i);
-	  ign = (original_signals[i] == SIG_IGN);
-	}
+	continue;		/* the child inherits it, as a forked child does */
       sigs[nsigs].signum = i;
       sigs[nsigs].ignore = ign;
       nsigs++;
@@ -5804,6 +5815,7 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
 	close_fds[nclose++] = i;
   if (default_buffered_input > 0)
     close_fds[nclose++] = default_buffered_input;
+  add_unwind_protect (&Bash::xfree, close_fds);
 
   this->spawn_spec.path = command;
   this->spawn_spec.argv = (char *const *)args;
@@ -5845,8 +5857,10 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
   else if (res->step == SH_SPAWN_STEP_EXEC)
     {
       /* ENOEXEC for a file that looked like neither a script nor empty when
-         shell_script_file() looked: the file changed under us.  Reported as
-         shell_execve classifies a binary it cannot exec. */
+         shell_script_file() looked: the file changed under us.  Reported
+         like shell_execve's binary message ("<name>: command: cannot
+         execute binary file: <strerror>"), through sys_error, which adds
+         the errno text; without the "line N" prefix internal_error gives. */
       errno = res->err;
       sys_error ("%s: %s", command, _("cannot execute binary file"));
       result = last_command_exit_value = EX_BINARY_FILE;
@@ -5867,6 +5881,7 @@ restore:
     cleanup_redirects (undo_list);
   if (exec_undo)
     dispose_redirects (exec_undo);
+  discard_unwind_frame ((char *)"spawn_redirects");
   return (result);
 }
 

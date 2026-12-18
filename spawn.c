@@ -223,7 +223,10 @@ sh_spawn_child (void *arg)
 	      goto fail;
 	    }
 	}
-      /* the moved copies and everything above the table's top */
+      /* the moved copies and everything above the table's top.  On a
+         kernel without close_range (ENOSYS) the loop below closes
+         high..high+1023; an fd above that is left open then (the stage-5
+         caller has no table at all, so this is the unit test's path only). */
       r = sh_sys6 (SYS_close_range, high, 0xffffffffL, 0, 0, 0, 0);
       if (sh_sys_failed (r) && (int) -r == ENOSYS)
 	for (fd = high; fd < high + 1024; fd++)

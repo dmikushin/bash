@@ -2039,6 +2039,7 @@ public:
   void setup_async_signals (void);
   int execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command_line, int pipe_in, int pipe_out, int async, struct fd_bitmap *fds_to_close, int cmdflags);
   int spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirects, char *command_line, struct fd_bitmap *fds_to_close, int cmdflags);
+  void uw_dispose_strvec (void *array);
   int shell_script_file (char *command);
   int shell_exec_error (char *command, int i);
   char * getinterp (char *sample, int sample_len, int *endp);

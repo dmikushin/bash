@@ -24,6 +24,37 @@
 extern char **environ;
 
 static int failures;
+static char self_path[PATH_MAX];
+
+/* The child side of the fd-table test: this same binary, run under the
+   table (so no shell is involved; /bin/sh may be dash, whose redirections
+   take only single-digit fds).  Prints which of the probed numbers are open,
+   then what fds 21, 22 and 20 say. */
+static int
+child_fd_table (void)
+{
+  static const int probe[] = { 0, 1, 2, 3, 17, 19, 20, 21, 22, 23, 24, 25 };
+  static const int readfds[] = { 21, 22, 20 };
+  char out[512], buf[64];
+  int i, n = 0;
+  ssize_t r;
+
+  for (i = 0; i < (int) (sizeof probe / sizeof probe[0]); i++)
+    if (fcntl (probe[i], F_GETFD) != -1)
+      n += snprintf (out + n, sizeof out - (size_t) n, "open %d\n", probe[i]);
+  if (write (1, out, (size_t) n) < 0)
+    return 1;
+  for (i = 0; i < 3; i++)
+    {
+      /* rewind: two targets on one source share its offset, as dup'd fds
+         do in a shell */
+      lseek (readfds[i], 0, SEEK_SET);
+      r = read (readfds[i], buf, sizeof buf);
+      if (r > 0 && write (1, buf, (size_t) r) < 0)
+	return 1;
+    }
+  return 0;
+}
 
 static void
 check (int ok, const char *what)
@@ -58,6 +89,22 @@ read_all (int fd, char *buf, int size)
     n += r;
   buf[n] = '\0';
   return n;
+}
+
+/* Does the /proc/self/status line `key' have `bit' set in its hex mask? */
+static int
+status_has_bit (const char *buf, const char *key, unsigned long bit)
+{
+  const char *p = strstr (buf, key);
+  unsigned long v;
+
+  if (!p)
+    return 0;
+  p += strlen (key);
+  while (*p == ' ' || *p == '\t')
+    p++;
+  v = strtoul (p, NULL, 16);
+  return (v & bit) != 0;
 }
 
 /* Spawn, wait for the child, return its exit status (or -1). */
@@ -118,10 +165,9 @@ test_fd_table (const char *dir)
   fds[2].src = 22; fds[2].dst = 20;
   fds[3].src = p[1]; fds[3].dst = 1;
 
-  argv[0] = (char *) "/bin/sh";
-  argv[1] = (char *) "-c";
-  argv[2] = (char *) "for f in 0 1 2 3 19 20 21 22 23 24 25; do [ -e /proc/self/fd/$f ] && echo open $f; done; cat <&21; cat <&22; cat <&20";
-  argv[3] = NULL;
+  argv[0] = self_path;
+  argv[1] = (char *) "child-fd-table";
+  argv[2] = NULL;
   base_spec (&spec, argv);
   spec.fds = fds;
   spec.nfds = 4;
@@ -212,6 +258,7 @@ test_state (const char *dir)
   struct rlimit oldlim;
   sigset_t s, oldmask;
   int moved[2], p[2], dfd, st;
+  struct sigaction before_usr1, after_usr1;
   static char out[4096];
 
   /* environment and argv */
@@ -314,6 +361,7 @@ test_state (const char *dir)
 
   /* signal mask and dispositions: SIGUSR1 blocked in the child; ignored in
      the child; the parent's mask and dispositions untouched */
+  sigaction (SIGUSR1, NULL, &before_usr1);
   sigemptyset (&s);
   sigaddset (&s, SIGUSR1);
   argv[0] = (char *) "/bin/grep";
@@ -329,8 +377,8 @@ test_state (const char *dir)
   close (p[1]);
   read_all (p[0], buf, sizeof buf);
   close (p[0]);
-  /* SIGUSR1 = 10, bit 9: 0x200 */
-  check (st == 0 && strstr (buf, "SigBlk:\t0000000000000200") != NULL,
+  /* SIGUSR1 = 10, bit 9: 0x200 (other bits depend on the environment) */
+  check (st == 0 && status_has_bit (buf, "SigBlk:", 0x200UL),
 	 "signal mask applied in the child");
   sigprocmask (SIG_BLOCK, NULL, &oldmask);
   check (!sigismember (&oldmask, SIGUSR1), "parent signal mask untouched");
@@ -351,20 +399,114 @@ test_state (const char *dir)
   close (p[1]);
   read_all (p[0], buf, sizeof buf);
   close (p[0]);
-  check (st == 0 && strstr (buf, "SigIgn:\t0000000000000200") != NULL,
+  check (st == 0 && status_has_bit (buf, "SigIgn:", 0x200UL),
 	 "SIG_IGN applied in the child");
-  {
-    struct sigaction sa;
-    check (sigaction (SIGUSR1, NULL, &sa) == 0 && sa.sa_handler == SIG_DFL,
-	   "parent SIGUSR1 disposition untouched");
-  }
+  sigaction (SIGUSR1, NULL, &after_usr1);
+  check (after_usr1.sa_handler == before_usr1.sa_handler,
+	 "parent SIGUSR1 disposition untouched");
+}
+
+/* nfds == 0 (the process's fds as they are), the explicit close list, two
+   targets on one source (2>&1-style), and a #! file whose interpreter is
+   missing.  Output is captured by redirecting this process's stdout around
+   the spawn when the child has no fd table. */
+static void
+test_inherit_and_close (const char *dir)
+{
+  struct sh_spawn_spec spec;
+  struct sh_spawn_result res;
+  struct sh_spawn_fd fds[3];
+  char argv0[PATH_MAX], shebang[PATH_MAX], a[PATH_MAX], buf[4096];
+  char *argv[3];
+  int p[2], q[2], saved, moved[3], st, fd, close17;
+
+  argv[0] = argv0;
+  strcpy (argv0, self_path);
+  argv[1] = (char *) "child-fd-table";
+  argv[2] = NULL;
+
+  fd = open ("/dev/null", O_RDONLY);
+  check (fd >= 0 && dup2 (fd, 17) == 17, "place fd 17");
+  if (fd != 17)
+    close (fd);
+
+  /* nfds == 0: the child keeps the process's fds as they are */
+  check (pipe (q) == 0, "pipe q");
+  saved = dup (1);
+  dup2 (q[1], 1);
+  base_spec (&spec, argv);
+  st = run (&spec, &res);
+  dup2 (saved, 1); close (saved); close (q[1]);
+  read_all (q[0], buf, sizeof buf); close (q[0]);
+  check (st == 0 && strstr (buf, "open 1\n") != NULL &&
+	 strstr (buf, "open 17\n") != NULL,
+	 "nfds 0: the child inherits the process's fds");
+
+  /* explicit close list: fd 17 is closed in the child */
+  close17 = 17;
+  check (pipe (q) == 0, "pipe q");
+  saved = dup (1);
+  dup2 (q[1], 1);
+  base_spec (&spec, argv);
+  spec.close_fds = &close17;
+  spec.nclose = 1;
+  st = run (&spec, &res);
+  dup2 (saved, 1); close (saved); close (q[1]);
+  read_all (q[0], buf, sizeof buf); close (q[0]);
+  check (st == 0 && strstr (buf, "open 17\n") == NULL &&
+	 strstr (buf, "open 1\n") != NULL,
+	 "close_fds: the named fd is closed in the child");
+  close (17);
+
+  /* two targets on one source: both read the same file */
+  snprintf (a, sizeof a, "%s/a", dir);
+  fd = open (a, O_RDONLY);
+  check (fd >= 0 && dup2 (fd, 20) == 20, "place source 20");
+  if (fd != 20)
+    close (fd);
+  fds[0].src = 20; fds[0].dst = 21;
+  fds[1].src = 20; fds[1].dst = 22;
+  check (pipe (q) == 0, "pipe dup");
+  fds[2].src = q[1]; fds[2].dst = 1;
+  base_spec (&spec, argv);
+  spec.fds = fds; spec.nfds = 3; spec.moved = moved;
+  st = run (&spec, &res);
+  close (q[1]);
+  read_all (q[0], buf, sizeof buf); close (q[0]);
+  close (20);
+  check (st == 0 && strcmp (buf, "open 1\nopen 21\nopen 22\nA\nA\n") == 0,
+	 "two targets on one source");
+  if (strcmp (buf, "open 1\nopen 21\nopen 22\nA\nA\n") != 0)
+    fprintf (stderr, "  got: %s\n", buf);
+
+  /* a #! file whose interpreter does not exist: ENOENT, status 126 (what
+     shell_exec_error() returns for the same errno) */
+  snprintf (shebang, sizeof shebang, "%s/sb", dir);
+  check (write_file (shebang, "#!/nonexistent-interp-spawn-test\ntrue\n") == 0 &&
+	 chmod (shebang, 0700) == 0, "write shebang script");
+  argv[0] = shebang; argv[1] = NULL;
+  base_spec (&spec, argv);
+  st = run (&spec, &res);
+  check (st == 126 && res.step == SH_SPAWN_STEP_EXEC && res.err == ENOENT,
+	 "#! file with a missing interpreter: ENOENT reported as 126");
 }
 
 int
-main (void)
+main (int argc, char **argv)
 {
   char dir[] = "/tmp/bash-spawn-test-XXXXXX";
   char f1[PATH_MAX], f2[PATH_MAX];
+  ssize_t sl;
+
+  if (argc > 1 && strcmp (argv[1], "child-fd-table") == 0)
+    return child_fd_table ();
+  sl = readlink ("/proc/self/exe", self_path, sizeof self_path - 1);
+  if (sl <= 0)
+    {
+      perror ("readlink /proc/self/exe");
+      return 1;
+    }
+  self_path[sl] = '\0';
 
   if (!mkdtemp (dir))
     {
@@ -377,6 +519,7 @@ main (void)
   write_file (f2, "2");
 
   test_fd_table (dir);
+  test_inherit_and_close (dir);
   test_failures (dir);
   test_state (dir);
 

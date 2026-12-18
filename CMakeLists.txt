@@ -238,6 +238,9 @@ set(BASH_SOURCES
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
   "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c spawn.c)
 bash_cxx(${BASH_SOURCES})
+# spawn.c runs in the vfork child, which shares this thread's TLS and must not
+# call libc: a stack-protector canary would make it call __stack_chk_fail.
+set_source_files_properties(spawn.c PROPERTIES COMPILE_OPTIONS "-fno-stack-protector")
 # bash_class.h (included by every bash source) includes builtins/builtext.h,
 # which mkbuiltins generates; make the generation an explicit ordering point so
 # builds without a race (embedded add_subdirectory in particular) see it.
