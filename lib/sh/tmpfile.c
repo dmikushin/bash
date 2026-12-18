@@ -140,7 +140,7 @@ Bash::tmpunlink (const char *fn)
 {
   int r;
 
-  r = unlink (fn);
+  r = unlinkat (sh_cwd_fd, fn, 0);
   return r;
 }
 
@@ -193,9 +193,9 @@ Bash::sh_mktmpname (const char *nameroot, int flags)
       if (tmpnamelen > 0 && tmpnamelen < 32)		/* XXX */
 	filename[tdlen + 1 + tmpnamelen] = '\0';
 #  ifdef HAVE_LSTAT
-      r = lstat (filename, &sb);
+      r = fstatat (sh_cwd_fd, filename, &sb, AT_SYMLINK_NOFOLLOW);
 #  else
-      r = stat (filename, &sb);
+      r = fstatat (sh_cwd_fd, filename, &sb, 0);
 #  endif
       if (r < 0 && errno == ENOENT)
 	break;
@@ -269,7 +269,7 @@ Bash::sh_mktmpfd (const char *nameroot, int flags, char **namep)
       snprintf (filename, PATH_MAX, "%s/%s-%lu", tdir, lroot, filenum);
       if (tmpnamelen > 0 && tmpnamelen < 32)		/* XXX */
 	filename[tdlen + 1 + tmpnamelen] = '\0';
-      fd = open (filename, BASEOPENFLAGS | ((flags & MT_READWRITE) ? O_RDWR : O_WRONLY), 0600);
+      fd = openat (sh_cwd_fd, filename, BASEOPENFLAGS | ((flags & MT_READWRITE) ? O_RDWR : O_WRONLY), 0600);
     }
   while (fd < 0 && errno == EEXIST);
 
@@ -345,7 +345,7 @@ Bash::sh_mktmpdir (const char *nameroot, int flags)
   do
     {
       filename = sh_mktmpname (nameroot, flags);
-      fd = mkdir (filename, 0700);
+      fd = mkdirat (sh_cwd_fd, filename, 0700);
       if (fd == 0)
 	break;
       free (filename);

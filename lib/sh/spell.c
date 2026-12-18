@@ -112,7 +112,7 @@ Bash::mindist(const char *dir, char *guess, char *best)
   if (*dir == '\0')
     dir = ".";
 
-  if ((fd = opendir(dir)) == NULL)
+  if ((fd = sh_opendir (dir)) == NULL)
     return dist;
 
   while ((dp = readdir(fd)) != NULL)

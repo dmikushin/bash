@@ -120,6 +120,6 @@ Bash::anonunlink (const char *fn)
 {
   int r;
 
-  r = unlink (fn);
+  r = unlinkat (sh_cwd_fd, fn, 0);
   return r;
 }

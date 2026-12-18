@@ -584,7 +584,7 @@ Bash::async_redirect_stdin (void)
 {
   int fd;
 
-  fd = open ("/dev/null", O_RDONLY);
+  fd = openat (sh_cwd_fd, "/dev/null", O_RDONLY);
   if (fd > 0)
     {
       dup2 (fd, stdiofd[0]);
@@ -5620,7 +5620,7 @@ Bash::setup_async_signals (void)
 #define READ_SAMPLE_BUF(file, buf, len) \
   do \
     { \
-      fd = open(file, O_RDONLY); \
+      fd = openat (sh_cwd_fd, file, O_RDONLY); \
       if (fd >= 0) \
 	{ \
 	  len = read (fd, buf, HASH_BANG_BUFSIZ); \

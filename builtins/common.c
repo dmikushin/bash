@@ -586,9 +586,9 @@ Bash::get_working_directory (const char *for_whom)
   if (the_current_working_directory == 0)
     {
 #if defined (GETCWD_BROKEN)
-      the_current_working_directory = getcwd (0, PATH_MAX);
+      the_current_working_directory = sh_getcwd (0, PATH_MAX);
 #else
-      the_current_working_directory = getcwd (0, 0);
+      the_current_working_directory = sh_getcwd (0, 0);
 #endif
       if (the_current_working_directory == 0)
 	{

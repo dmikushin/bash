@@ -116,12 +116,12 @@ Bash::file_status (const char *name)
   int r;
 
   /* Determine whether this file exists or not. */
-  if (stat (name, &finfo) < 0)
+  if (fstatat (sh_cwd_fd, name, &finfo, 0) < 0)
 #if defined (__MVS__) && defined (S_ISEXTL)
     {
       /* Workaround for z/OS not supporting stat on external links */
       int old_errno = errno;
-      if (!(errno == ENOENT && lstat(name, &finfo) == 0 && S_ISEXTL(finfo.st_mode,finfo.st_genvalue)))
+      if (!(errno == ENOENT && fstatat (sh_cwd_fd, name, &finfo, AT_SYMLINK_NOFOLLOW) == 0 && S_ISEXTL(finfo.st_mode,finfo.st_genvalue)))
 	{
 	  errno = old_errno;	  /* lstat may reset errno */
 	  return (0);
@@ -143,9 +143,9 @@ Bash::file_status (const char *name)
      file access mechanisms into account.  eaccess uses the effective
      user and group IDs, not the real ones.  We could use sh_eaccess,
      but we don't want any special treatment for /dev/fd. */
-  if (exec_name_should_ignore (name) == 0 && eaccess (name, X_OK) == 0)
+  if (exec_name_should_ignore (name) == 0 && faccessat (sh_cwd_fd, name, X_OK, AT_EACCESS) == 0)
     r |= FS_EXECABLE;
-  if (eaccess (name, R_OK) == 0)
+  if (faccessat (sh_cwd_fd, name, R_OK, AT_EACCESS) == 0)
     r |= FS_READABLE;
 
   return r;
@@ -153,9 +153,9 @@ Bash::file_status (const char *name)
   /* We have to use access(2) to determine access because AFS does not
      support Unix file system semantics.  This may produce wrong
      answers for non-AFS files when ruid != euid.  I hate AFS. */
-  if (exec_name_should_ignore (name) == 0 && access (name, X_OK) == 0)
+  if (exec_name_should_ignore (name) == 0 && faccessat (sh_cwd_fd, name, X_OK, 0) == 0)
     r |= FS_EXECABLE;
-  if (access (name, R_OK) == 0)
+  if (faccessat (sh_cwd_fd, name, R_OK, 0) == 0)
     r |= FS_READABLE;
 
   return r;
@@ -469,7 +469,7 @@ Bash::user_command_matches (const char *name, int flags, int state)
 	  name_len = strlen (name);
 	  file_to_lose_on = (char *)NULL;
 	  dot_found_in_search = 0;
-	  if (stat (".", &dotinfo) < 0)
+	  if (fstatat (sh_cwd_fd, ".", &dotinfo, 0) < 0)
 	    dotinfo.st_dev = dotinfo.st_ino = 0;	/* so same_file won't match */
 	  path_list = path_value ("PATH", 0);
 	  path_index = 0;
@@ -642,7 +642,7 @@ Bash::find_user_command_in_path (const char *name, char *path_list, int flags, i
 
   file_to_lose_on = (char *)NULL;
   name_len = strlen (name);
-  if (stat (".", &dotinfo) < 0)
+  if (fstatat (sh_cwd_fd, ".", &dotinfo, 0) < 0)
     dotinfo.st_dev = dotinfo.st_ino = 0;
   path_index = 0;
 

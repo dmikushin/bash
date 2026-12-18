@@ -436,7 +436,7 @@ Bash::here_document_to_fd (WORD_DESC *redirectee, enum r_instruction ri)
   /* If we have a zero-length document, don't mess with a temp file */
   if (document_len == 0)
     {
-      fd = open ("/dev/null", O_RDONLY);
+      fd = openat (sh_cwd_fd, "/dev/null", O_RDONLY);
       r = errno;
       if (document != redirectee->word)
 	FREE (document);
@@ -536,7 +536,7 @@ use_tempfile:
   if (r)
     {
       close (fd);
-      unlink (filename);
+      unlinkat (sh_cwd_fd, filename, 0);
       free (filename);
       errno = r;
       return (-1);
@@ -545,12 +545,12 @@ use_tempfile:
   /* In an attempt to avoid races, we close the first fd only after opening
      the second. */
   /* Make the document really temporary.  Also make it the input. */
-  fd2 = open (filename, O_RDONLY|O_BINARY, 0600);
+  fd2 = openat (sh_cwd_fd, filename, O_RDONLY|O_BINARY, 0600);
 
   if (fd2 < 0)
     {
       r = errno;
-      unlink (filename);
+      unlinkat (sh_cwd_fd, filename, 0);
       free (filename);
       close (fd);
       errno = r;
@@ -564,7 +564,7 @@ use_tempfile:
       fstat (fd2, &st2) < 0 || S_ISREG (st2.st_mode) == 0 ||
       same_file (filename, filename, &st1, &st2) == 0)
     {
-      unlink (filename);
+      unlinkat (sh_cwd_fd, filename, 0);
       free (filename);
       close (fd);
       close (fd2);
@@ -574,7 +574,7 @@ use_tempfile:
 #endif
 
   close (fd);
-  if (unlink (filename) < 0)
+  if (unlinkat (sh_cwd_fd, filename, 0) < 0)
     {
       r = errno;
       close (fd2);
@@ -660,7 +660,7 @@ Bash::redir_special_open (int spec, char *filename, int flags, int mode, enum r_
       fd = netopen (filename);
 #else
       internal_warning (_("/dev/(tcp|udp)/host/port not supported without networking"));
-      fd = open (filename, flags, mode);
+      fd = openat (sh_cwd_fd, filename, flags, mode);
 #endif
       break;
 #endif /* NETWORK_REDIRECTIONS */
@@ -671,7 +671,7 @@ Bash::redir_special_open (int spec, char *filename, int flags, int mode, enum r_
       
 /* Open FILENAME with FLAGS in noclobber mode, hopefully avoiding most
    race conditions and avoiding the problem where the file is replaced
-   between the stat(2) and open(2). */
+   between the stat(2) and openat (sh_cwd_fd, 2). */
        int
 Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruction ri)
 {
@@ -680,7 +680,7 @@ Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruct
 
   /* If the file exists and is a regular file, return an error
      immediately. */
-  r = stat (filename, &finfo);
+  r = fstatat (sh_cwd_fd, filename, &finfo, 0);
   if (r == 0 && (S_ISREG (finfo.st_mode)))
     return (NOCLOBBER_REDIRECT);
 
@@ -692,12 +692,12 @@ Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruct
   flags &= ~O_TRUNC;
   if (r != 0)
     {
-      fd = open (filename, flags|O_EXCL, (mode_t) mode & ~sh_umask);
+      fd = openat (sh_cwd_fd, filename, flags|O_EXCL, (mode_t) mode & ~sh_umask);
       if (fd >= 0)
 	fchmod (fd, (mode_t) mode & ~sh_umask);
       return ((fd < 0 && errno == EEXIST) ? NOCLOBBER_REDIRECT : fd);
     }
-  fd = open (filename, flags, mode);
+  fd = openat (sh_cwd_fd, filename, flags, mode);
 
   /* If the open failed, return the file descriptor right away. */
   if (fd < 0)
@@ -759,9 +759,9 @@ Bash::redir_open (char *filename, int flags, int mode, enum r_instruction ri)
 	      struct stat st;
 	      /* an existing file keeps its mode; a missing one (or a dangling
 		 symlink, which O_EXCL refused above) is being created */
-	      create = (stat (filename, &st) < 0 && errno == ENOENT);
+	      create = (fstatat (sh_cwd_fd, filename, &st, 0) < 0 && errno == ENOENT);
 	    }
-	  fd = open (filename, excl ? (flags | O_EXCL) : flags,
+	  fd = openat (sh_cwd_fd, filename, excl ? (flags | O_EXCL) : flags,
 		     (mode_t) mode & ~sh_umask);
 	  e = errno;
 	  if (fd < 0 && excl && e == EEXIST)
@@ -785,7 +785,7 @@ Bash::redir_open (char *filename, int flags, int mode, enum r_instruction ri)
 #if defined (AFS)
       if ((fd < 0) && (errno == EACCES))
 	{
-	  fd = open (filename, flags & ~O_CREAT, mode);
+	  fd = openat (sh_cwd_fd, filename, flags & ~O_CREAT, mode);
 	  errno = EACCES;	/* restore errno */
 	}
 #endif /* AFS */

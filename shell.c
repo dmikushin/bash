@@ -320,7 +320,7 @@ _cygwin32_check_tmp (void)
 {
   struct stat sb;
 
-  if (stat ("/tmp", &sb) < 0)
+  if (fstatat (sh_cwd_fd, "/tmp", &sb, 0) < 0)
     internal_warning (_("could not find /tmp, please create!"));
   else
     {
@@ -1463,7 +1463,7 @@ Bash::open_shell_script (char *script_name)
 
   filename = savestring (script_name);
 
-  fd = open (filename, O_RDONLY);
+  fd = openat (sh_cwd_fd, filename, O_RDONLY);
   if ((fd < 0) && (errno == ENOENT) && (absolute_program (filename) == 0))
     {
       e = errno;
@@ -1474,7 +1474,7 @@ Bash::open_shell_script (char *script_name)
 	{
 	  free (filename);
 	  filename = path_filename;
-	  fd = open (filename, O_RDONLY);
+	  fd = openat (sh_cwd_fd, filename, O_RDONLY);
 	}
       else
 	errno = e;
@@ -2150,4 +2150,52 @@ Bash::refresh_cwd_fd (void)
 	close (sh_cwd_fd);
       sh_cwd_fd = fd;
     }
+}
+
+/* stage 6 (DESIGN.md 6, cwd row): directory listing and getcwd relative to
+   the instance's directory handle. */
+DIR *
+Bash::sh_opendir (const char *name)
+{
+  DIR *d;
+  int fd, e;
+
+  fd = openat (sh_cwd_fd, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+  if (fd < 0)
+    return ((DIR *)NULL);
+  d = fdopendir (fd);
+  if (d == NULL)
+    {
+      e = errno;
+      close (fd);
+      errno = e;
+    }
+  return d;
+}
+
+char *
+Bash::sh_getcwd (char *buf, size_t size)
+{
+  char link[64], path[PATH_MAX + 1];
+  ssize_t n;
+
+  if (sh_cwd_fd < 0)
+    {
+      errno = EBADF;
+      return ((char *)NULL);
+    }
+  sprintf (link, "/proc/self/fd/%d", sh_cwd_fd);
+  n = readlinkat (AT_FDCWD, link, path, PATH_MAX);
+  if (n < 0 || n == PATH_MAX)
+    return ((char *)NULL);
+  path[n] = '\0';
+  if (buf == 0)
+    return (savestring (path));
+  if (size == 0 || (size_t) n + 1 > size)
+    {
+      errno = ERANGE;
+      return ((char *)NULL);
+    }
+  strcpy (buf, path);
+  return (buf);
 }

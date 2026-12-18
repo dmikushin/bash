@@ -200,7 +200,7 @@ getrandom (void *buf, size_t len, unsigned int flags)
       oflags = O_RDONLY;
       if (flags & GRND_NONBLOCK)
 	oflags |= O_NONBLOCK;
-      urandfd = open ("/dev/urandom", oflags, 0);
+      urandfd = openat (sh_cwd_fd, "/dev/urandom", oflags, 0);
       if (urandfd >= 0)
 	SET_CLOSE_ON_EXEC (urandfd);
       else

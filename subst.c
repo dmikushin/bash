@@ -5544,7 +5544,7 @@ unlink_fifo (int i)
 {
   if ((fifo_list[i].proc == (pid_t)-1) || (fifo_list[i].proc > 0 && (kill(fifo_list[i].proc, 0) == -1)))
     {
-      unlink (fifo_list[i].file);
+      unlinkat (sh_cwd_fd, fifo_list[i].file, 0);
       free (fifo_list[i].file);
       fifo_list[i].file = (char *)NULL;
       fifo_list[i].proc = 0;
@@ -5563,7 +5563,7 @@ unlink_fifo_list (void)
     {
       if ((fifo_list[i].proc == (pid_t)-1) || (fifo_list[i].proc > 0 && (kill(fifo_list[i].proc, 0) == -1)))
 	{
-	  unlink (fifo_list[i].file);
+	  unlinkat (sh_cwd_fd, fifo_list[i].file, 0);
 	  free (fifo_list[i].file);
 	  fifo_list[i].file = (char *)NULL;
 	  fifo_list[i].proc = 0;
@@ -5605,7 +5605,7 @@ unlink_all_fifos (void)
     {
       fifo_list[i].proc = (pid_t)-1;
 #if defined (O_NONBLOCK)
-      fd = open (fifo_list[i].file, O_RDWR|O_NONBLOCK);
+      fd = openat (sh_cwd_fd, fifo_list[i].file, O_RDWR|O_NONBLOCK);
 #else
       fd = -1;
 #endif
@@ -6086,7 +6086,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
 
 #if !defined (HAVE_DEV_FD)
   /* Open the named pipe in the child. */
-  fd = open (pathname, open_for_read_in_child ? O_RDONLY : O_WRONLY);
+  fd = openat (sh_cwd_fd, pathname, open_for_read_in_child ? O_RDONLY : O_WRONLY);
   if (fd < 0)
     {
       /* Two separate strings for ease of translation. */

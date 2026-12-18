@@ -653,14 +653,14 @@ Bash::check_dev_tty (void)
   int tty_fd;
   char *tty;
 
-  tty_fd = open ("/dev/tty", O_RDWR|O_NONBLOCK);
+  tty_fd = openat (sh_cwd_fd, "/dev/tty", O_RDWR|O_NONBLOCK);
 
   if (tty_fd < 0)
     {
       tty = (char *)ttyname (fileno (sh_stdin));
       if (tty == 0)
 	return;
-      tty_fd = open (tty, O_RDWR|O_NONBLOCK);
+      tty_fd = openat (sh_cwd_fd, tty, O_RDWR|O_NONBLOCK);
     }
   if (tty_fd >= 0)
     close (tty_fd);
@@ -676,14 +676,14 @@ Bash::same_file (const char *path1, const char *path2, struct stat *stp1, struct
 
   if (stp1 == NULL)
     {
-      if (stat (path1, &st1) != 0)
+      if (fstatat (sh_cwd_fd, path1, &st1, 0) != 0)
 	return (0);
       stp1 = &st1;
     }
 
   if (stp2 == NULL)
     {
-      if (stat (path2, &st2) != 0)
+      if (fstatat (sh_cwd_fd, path2, &st2, 0) != 0)
 	return (0);
       stp2 = &st2;
     }
@@ -805,7 +805,7 @@ Bash::file_exists (const char *fn)
 {
   struct stat sb;
 
-  return (stat (fn, &sb) == 0);
+  return (fstatat (sh_cwd_fd, fn, &sb, 0) == 0);
 }
 
 int
@@ -813,7 +813,7 @@ Bash::file_isdir (const char *fn)
 {
   struct stat sb;
 
-  return ((stat (fn, &sb) == 0) && S_ISDIR (sb.st_mode));
+  return ((fstatat (sh_cwd_fd, fn, &sb, 0) == 0) && S_ISDIR (sb.st_mode));
 }
 
 int

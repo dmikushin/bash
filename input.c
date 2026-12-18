@@ -401,7 +401,7 @@ Bash::open_buffered_stream (char *file)
 {
   int fd;
 
-  fd = open (file, O_RDONLY);
+  fd = openat (sh_cwd_fd, file, O_RDONLY);
   return ((fd >= 0) ? fd_to_buffered_stream (fd) : (BUFFERED_STREAM *)NULL);
 }
 

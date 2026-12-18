@@ -2769,6 +2769,8 @@ public:
   int sh_cwd_fd = -1;
   void init_cwd (void);
   void refresh_cwd_fd (void);
+  DIR *sh_opendir (const char *name);
+  char *sh_getcwd (char *buf, size_t size);
   int sh_puts (const char *s);
   int sh_putchar (int c);
   int sh_putchar_unlocked (int c);

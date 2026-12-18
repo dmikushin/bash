@@ -37,7 +37,7 @@ endpwent forbidden NSS, non-reentrant libc; stage 6 non-reentrant libc row
 environ forbidden process environment; stage 6 environment row
 execve child-only replaces the process; stage 5 spawn child (vfork child only)
 exit forbidden ends the host process; stage 6 exit row (ends the instance instead)
-faccessat forbidden at-syscall, but called with AT_FDCWD today (eaccess.c): resolves against the process cwd; stage 6 cwd row (instance dirfd)
+faccessat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row)
 fchmod instance-safe syscall on caller-owned fd; stage 6 fd table row
 fclose pure operates on the given FILE*
 fcntl instance-safe syscall on caller-owned fd; stage 6 fd table row
@@ -222,3 +222,8 @@ wctype pure ctype table of the calling thread's locale (uselocale), no shared st
 wcwidth pure thread locale
 wmemchr pure no state shared between instances
 write instance-safe syscall on caller-owned fd; stage 6 fd table row
+fstatat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row)
+unlinkat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row)
+readlinkat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row)
+mkdirat instance-safe resolves relative to the instance's dirfd (stage 6 cwd row)
+fdopendir instance-safe binds a DIR* to the instance's own dirfd; stage 6 cwd row

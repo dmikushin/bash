@@ -6,18 +6,14 @@ builtins/cd.c _ZN4Bash10cd_builtinEP9word_list strerror non-reentrant libc stati
 builtins/cd.c _ZN4Bash19change_to_directoryEPcii chdir process cwd; stage 6 cwd row (instance dirfd)
 builtins/common.c _ZN4Bash10sh_wrerrorEv strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/common.c _ZN4Bash11sh_ttyerrorEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/common.c _ZN4Bash21get_working_directoryEPKc getcwd process cwd; stage 6 cwd row (logical PWD + dirfd)
 builtins/common.c _ZN4Bash21get_working_directoryEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/evalfile.c _ZN4Bash17evalfile_internalEPKci open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/evalstring.c _ZN4Bash12parse_stringEPcPKciPP7commandPS0_ sigprocmask process signal state; stage 6 signals/blocking row
-builtins/evalstring.c _ZN4Bash15open_redir_fileEP8redirectPPc open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/evalstring.c _ZN4Bash15open_redir_fileEP8redirectPPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/evalstring.c _ZN4Bash17parse_and_executeEPcPKci sigprocmask process signal state; stage 6 signals/blocking row
 builtins/exec.c _ZN4Bash12exec_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/hash.c _ZN4Bash12hash_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/help.c _ZN4Bash11wdispcolumnEiPcmii mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/help.c _ZN4Bash12show_manpageEPci strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/help.c _ZN4Bash13open_helpfileEPKc open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/help.c _ZN4Bash13open_helpfileEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/help.c _ZN4Bash25show_builtin_command_helpEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 builtins/help.c _ZN4Bash9show_descEPci strerror non-reentrant libc static state; stage 6 non-reentrant libc row
@@ -49,7 +45,6 @@ error.c _ZN4Bash17programming_errorEPKcz abort ends the host process; stage 6 ex
 error.c _ZN4Bash9sys_errorEPKcz strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 eval.c _ZN4Bash12read_commandEv alarm process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
-execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 execute_cmd.c _ZN4Bash12time_commandEP7commandiiiP9fd_bitmap getrusage process accounting; stage 6 CPU accounting row
 execute_cmd.c _ZN4Bash13restore_stdinEi dup2 process fd table; stage 6 fd table row (virtual fds)
@@ -59,7 +54,6 @@ execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap sigprocmask proces
 execute_cmd.c _ZN4Bash16execute_pipelineEP7commandiiiP9fd_bitmap sigprocmask process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash19execute_in_subshellEP7commandiiiP9fd_bitmap exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash20async_redirect_stdinEv dup2 process fd table; stage 6 fd table row (virtual fds)
-execute_cmd.c _ZN4Bash20async_redirect_stdinEv open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 execute_cmd.c _ZN4Bash20async_redirect_stdinEv strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 execute_cmd.c _ZN4Bash20execute_disk_commandEP9word_listP8redirectPciiiP9fd_bitmapi exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash20execute_null_commandEP8redirectiii exit ends the host process; stage 6 exit row (ends the instance instead)
@@ -67,19 +61,10 @@ execute_cmd.c _ZN4Bash22uw_restore_signal_maskEPv sigprocmask process signal sta
 execute_cmd.c _ZN4Bash36execute_subshell_builtin_or_functionEP9word_listP8redirectMS_FiS1_EP8variableiiiP9fd_bitmapi exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash7displenEPKc mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
 execute_cmd.c _ZN4Bash9do_pipingEii dup2 process fd table; stage 6 fd table row (virtual fds)
-findcmd.c _ZN4Bash11file_statusEPKc eaccess non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-findcmd.c _ZN4Bash11file_statusEPKc stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-findcmd.c _ZN4Bash20user_command_matchesEPKcii stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-findcmd.c _ZN4Bash25find_user_command_in_pathEPKcPciPi stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-general.c _ZN4Bash10file_isdirEPKc stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-general.c _ZN4Bash11file_existsEPKc stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-general.c _ZN4Bash13check_dev_ttyEv open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 general.c _ZN4Bash13check_dev_ttyEv ttyname non-reentrant libc static state; stage 6 non-reentrant libc row
 general.c _ZN4Bash15move_to_high_fdEiii dup2 process fd table; stage 6 fd table row (virtual fds)
 general.c _ZN4Bash15move_to_high_fdEiii getdtablesize process fd table; stage 6 fd table row (virtual fd table)
 general.c _ZN4Bash22initialize_group_arrayEv getgroups process identity/rlimits; stage 6 ids / umask+rlimits row
-general.c _ZN4Bash9same_fileEPKcS1_P4statS3_ stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-input.c _ZN4Bash20open_buffered_streamEPc open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 jobs.c _ZN4Bash10make_childEPci fork forks the process; stage 7 clones (instance copy on a thread)
 jobs.c _ZN4Bash10make_childEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash10make_childEPci sigprocmask process signal state; stage 6 signals/blocking row
@@ -130,25 +115,16 @@ jobs.c _ZN4Bash8wait_forEii kill sends a process signal; stage 6 signals row (de
 jobs.c _ZN4Bash8wait_forEii sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash8waitchldEii waitpid waits on any child; stage 6 children/pidfd row
 lib/glob/glob.c _ZN4Bash11glob_vectorEPcS0_i __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/glob/glob.c _ZN4Bash11glob_vectorEPcS0_i lstat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/glob/glob.c _ZN4Bash11glob_vectorEPcS0_i opendir non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/glob/glob.c _ZN4Bash12glob_testdirEPci lstat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/glob/glob.c _ZN4Bash12glob_testdirEPci stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/glob/glob.c _ZN4Bash14glob_pattern_pEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/glob/glob.c _ZN4Bash16dequote_pathnameEPc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/glob/glob.c _ZN4Bash17glob_dir_to_arrayEPcPS0_i stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/glob/smatch.c _ZN4Bash10is_wcclassEjPw __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/glob/smatch.c _ZN4Bash20_fnmatch_fallback_wcEww wctomb non-reentrant libc static state; stage 6 non-reentrant libc row (glibc >= 2.38 builds only)
 lib/glob/smatch.c _ZN4Bash9xstrmatchEPcS0_i __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/glob/xmbsrtowcs.c _ZN4Bash10xwcsrtombsEPcPPKwmP11__mbstate_t __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/anonfile.c _ZN4Bash10anonunlinkEPKc unlink non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/casemod.c _ZN4Bash10sh_modcaseEPKcPci __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/sh/casemod.c _ZN4Bash4cvalEPcii __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/eaccess.c _ZN4Bash10sh_eaccessEPKci faccessat at-syscall, but called with AT_FDCWD today (eaccess.c): resolves against the process cwd; stage 6 cwd row (instance dirfd)
-lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci access non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setregid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setreuid process identity/rlimits; stage 6 ids / umask+rlimits row
-lib/sh/eaccess.c _ZN4Bash7sh_statEPKcP4stat stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/input_avail.c _ZN4Bash11input_availEi select blocking point + signal state; stage 6 blocking/signals row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii ioctl request decides: TIOCSPGRP/TCGETS/TIOCGWINSZ touch the shared terminal; FIONREAD is instance-safe; stage 6 terminal row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii pselect blocking point + signal state; stage 6 blocking/signals row
@@ -156,8 +132,6 @@ lib/sh/input_avail.c _ZN4Bash12nchars_availEii sigprocmask process signal state;
 lib/sh/mbscasecmp.c _ZN4Bash10mbscasecmpEPKcS1_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/sh/mbscmp.c _ZN4Bash6mbscmpEPKcS1_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/sh/mbsncmp.c _ZN4Bash7mbsncmpEPKcS1_m __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/pathcanon.c _ZN4Bash11_path_isdirEPc stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/sh/pathphys.c _ZN4Bash14_path_readlinkEPcS0_m readlink non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/random.c _ZN4Bash13get_urandom32Ev arc4random process-global RNG state; stage 6 (instance RNG)
 lib/sh/random.c _ZN4Bash7genseedEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/random.c _ZN4Bash7genseedEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
@@ -169,7 +143,6 @@ lib/sh/shquote.c _ZN4Bash18sh_backslash_quoteEPcPKci __ctype_get_mb_cur_max proc
 lib/sh/shquote.c _ZN4Bash36sh_backslash_quote_for_double_quotesEPci __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/sh/shtty.c _ZN4Bash9ttgetattrEiP7termios tcgetattr terminal is a shared device; stage 6 terminal note (one instance per tty)
 lib/sh/shtty.c _ZN4Bash9ttsetattrEiP7termios tcsetattr terminal is a shared device; stage 6 terminal note (one instance per tty)
-lib/sh/spell.c _ZN4Bash7mindistEPKcPcS2_ opendir non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/strtrans.c _ZN4Bash18ansic_wshouldquoteEPKc mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
 lib/sh/timers.c _ZN4Bash14shtimer_selectEP8_shtimer pselect blocking point + signal state; stage 6 blocking/signals row
 lib/sh/tmpfile.c _ZN4Bash10get_tmpdirEi pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -178,7 +151,6 @@ lib/sh/tmpfile.c _ZN4Bash11sh_mktmpdirEPKci mkdtemp non-*at path call: resolves 
 lib/sh/tmpfile.c _ZN4Bash11sh_seedrandEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/tmpfile.c _ZN4Bash11sh_seedrandEv srandom process-global RNG state; stage 6 (instance RNG)
 lib/sh/tmpfile.c _ZN4Bash12sh_mktmpnameEPKci mktemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/sh/tmpfile.c _ZN4Bash9tmpunlinkEPKc unlink non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/ufuncs.c _ZN4Bash6falarmEjj setitimer process signal state; stage 6 signals/blocking row
 lib/sh/ufuncs.c _ZN4Bash6nsleepEjj nanosleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
 lib/sh/ufuncs.c _ZN4Bash6ssleepEjj pselect blocking point + signal state; stage 6 blocking/signals row
@@ -203,15 +175,8 @@ locale.c _ZN4Bash23set_default_locale_varsEv __ctype_get_mb_cur_max process loca
 locale.c _ZN4Bash23set_default_locale_varsEv mblen non-reentrant libc static state; stage 6 non-reentrant libc row
 locale.c _ZN4Bash23set_default_locale_varsEv setlocale process locale/TZ; stage 6 locale / time zone row
 make_cmd.c _ZN4Bash16make_redirectionE10REDIRECTEE13r_instructionS0_i abort ends the host process; stage 6 exit row (ends the instance instead)
-pathexp.c _ZN4Bash19globsort_buildarrayEPPcm stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 print_cmd.c _ZN4Bash24indirection_level_stringEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-redir.c _ZN4Bash10redir_openEPcii13r_instruction open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-redir.c _ZN4Bash10redir_openEPcii13r_instruction stat tells whether a redirection open is creating a file (fchmod); stage 6 cwd row (dirfd + *at)
-redir.c _ZN4Bash14noclobber_openEPKcii13r_instruction open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-redir.c _ZN4Bash14noclobber_openEPKcii13r_instruction stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash17redirection_errorEP8redirectiPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-redir.c _ZN4Bash19here_document_to_fdEP9word_desc13r_instruction open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-redir.c _ZN4Bash19here_document_to_fdEP9word_desc13r_instruction unlink non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc dup2 process fd table; stage 6 fd table row (virtual fds)
 shell.c _ZN4Bash10init_stdioEv stderr binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_stdioEv stdin binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
@@ -223,7 +188,6 @@ shell.c _ZN4Bash17disable_priv_modeEv setresgid process identity/rlimits; stage 
 shell.c _ZN4Bash17disable_priv_modeEv setresuid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17open_shell_scriptEPc dup2 process fd table; stage 6 fd table row (virtual fds)
 shell.c _ZN4Bash17open_shell_scriptEPc exit ends the host process; stage 6 exit row (ends the instance instead)
-shell.c _ZN4Bash17open_shell_scriptEPc open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 shell.c _ZN4Bash18parse_long_optionsEPPcii exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash19parse_shell_optionsEPPcii exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash21get_current_user_infoEv endpwent NSS, non-reentrant libc; stage 6 non-reentrant libc row
@@ -269,7 +233,6 @@ subst.c _ZN4Bash23string_list_dollar_starEP9word_listii __ctype_get_mb_cur_max p
 subst.c _ZN4Bash23verify_substring_valuesEP8variablePcS2_iPlS3_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 subst.c _ZN4Bash29parameter_brace_expand_lengthEPc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 subst.c _ZN4Bash6setifsEP8variable __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-test.c _ZN4Bash10unary_testEPcS0_i lstat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 trap.c _ZN4Bash10set_signalEiPKc sigprocmask process signal state; stage 6 signals/blocking row
 trap.c _ZN4Bash12trap_handlerEi getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 trap.c _ZN4Bash12trap_handlerEi kill sends a process signal; stage 6 signals row (delivery to the instance)

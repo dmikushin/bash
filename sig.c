@@ -744,7 +744,7 @@ Bash::set_signal_handler (int sig, SigHandler *handler)
     act.sa_flags |= SA_RESTART;		/* XXX */
 #endif
   /* Let's see if we can keep SIGWINCH from interrupting interruptible system
-     calls, like open(2)/read(2)/write(2) */
+     calls, like openat (sh_cwd_fd, 2)/read(2)/write(2) */
 #if defined (SIGWINCH)
   if (sig == SIGWINCH)
     act.sa_flags |= SA_RESTART;		/* XXX */

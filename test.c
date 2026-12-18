@@ -616,7 +616,7 @@ Bash::unary_test (char *op, char *arg, int flags)
       return (FALSE);
 #else
       return ((arg[0] != '\0') &&
-	      (lstat (arg, &stat_buf) == 0) && S_ISLNK (stat_buf.st_mode));
+	      (fstatat (sh_cwd_fd, arg, &stat_buf, AT_SYMLINK_NOFOLLOW) == 0) && S_ISLNK (stat_buf.st_mode));
 #endif /* S_IFLNK && HAVE_LSTAT */
 
     case 'u':			/* File is setuid? */
