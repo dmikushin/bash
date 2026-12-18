@@ -1042,14 +1042,14 @@ signal_is_trapped(int s)
 void
 fatal_error(const char *s, ...)
 {
-	fprintf(stderr, "array_test: fatal memory error\n");
+	fprintf(sh_stderr, "array_test: fatal memory error\n");
 	abort();
 }
 
 void
 programming_error(const char *s, ...)
 {
-	fprintf(stderr, "array_test: fatal programming error\n");
+	fprintf(sh_stderr, "array_test: fatal programming error\n");
 	abort();
 }
 
@@ -1124,7 +1124,7 @@ print_element(ARRAY_ELEMENT *ae)
 {
 	char	lbuf[INT_STRLEN_BOUND (intmax_t) + 1];
 
-	printf("array[%s] = %s\n",
+	fprintf (sh_stdout, "array[%s] = %s\n",
 		inttostr (element_index(ae), lbuf, sizeof (lbuf)),
 		element_value(ae));
 }
@@ -1132,7 +1132,7 @@ print_element(ARRAY_ELEMENT *ae)
 void
 print_array(ARRAY *a)
 {
-	printf("\n");
+	fprintf (sh_stdout, "\n");
 	array_walk(a, print_element, (void *)NULL);
 }
 
@@ -1152,12 +1152,12 @@ main(int c, char **v)
 	array_insert(a, 42, "forty-two");
 	print_array(a);
 	s = array_to_string (a, " ", 0);
-	printf("s = %s\n", s);
+	fprintf (sh_stdout, "s = %s\n", s);
 	copy_of_a = array_from_string(s, " ");
-	printf("copy_of_a:");
+	fprintf (sh_stdout, "copy_of_a:");
 	print_array(copy_of_a);
 	array_dispose(copy_of_a);
-	printf("\n");
+	fprintf (sh_stdout, "\n");
 	free(s);
 	ae = array_remove(a, 4);
 	array_dispose_element(ae);
@@ -1166,12 +1166,12 @@ main(int c, char **v)
 	array_insert(a, 16, "sixteen");
 	print_array(a);
 	s = array_to_string (a, " ", 0);
-	printf("s = %s\n", s);
+	fprintf (sh_stdout, "s = %s\n", s);
 	copy_of_a = array_from_string(s, " ");
-	printf("copy_of_a:");
+	fprintf (sh_stdout, "copy_of_a:");
 	print_array(copy_of_a);
 	array_dispose(copy_of_a);
-	printf("\n");
+	fprintf (sh_stdout, "\n");
 	free(s);
 	array_insert(a, 2, "two");
 	array_insert(a, 1029, "new one thousand twenty-nine");
@@ -1179,26 +1179,26 @@ main(int c, char **v)
 	array_insert(a, 134, "");
 	print_array(a);
 	s = array_to_string (a, ":", 0);
-	printf("s = %s\n", s);
+	fprintf (sh_stdout, "s = %s\n", s);
 	copy_of_a = array_from_string(s, ":");
-	printf("copy_of_a:");
+	fprintf (sh_stdout, "copy_of_a:");
 	print_array(copy_of_a);
 	array_dispose(copy_of_a);
-	printf("\n");
+	fprintf (sh_stdout, "\n");
 	free(s);
 	new_a = array_copy(a);
 	print_array(new_a);
 	s = array_to_string (new_a, ":", 0);
-	printf("s = %s\n", s);
+	fprintf (sh_stdout, "s = %s\n", s);
 	copy_of_a = array_from_string(s, ":");
 	free(s);
-	printf("copy_of_a:");
+	fprintf (sh_stdout, "copy_of_a:");
 	print_array(copy_of_a);
 	array_shift(copy_of_a, 2, AS_DISPOSE);
-	printf("copy_of_a shifted by two:");
+	fprintf (sh_stdout, "copy_of_a shifted by two:");
 	print_array(copy_of_a);
 	ae = array_shift(copy_of_a, 2, 0);
-	printf("copy_of_a shifted by two:");
+	fprintf (sh_stdout, "copy_of_a shifted by two:");
 	print_array(copy_of_a);
 	for ( ; ae; ) {
 		aew = element_forw(ae);
@@ -1206,13 +1206,13 @@ main(int c, char **v)
 		ae = aew;
 	}
 	array_rshift(copy_of_a, 1, (char *)0);
-	printf("copy_of_a rshift by 1:");
+	fprintf (sh_stdout, "copy_of_a rshift by 1:");
 	print_array(copy_of_a);
 	array_rshift(copy_of_a, 2, "new element zero");
-	printf("copy_of_a rshift again by 2 with new element zero:");
+	fprintf (sh_stdout, "copy_of_a rshift again by 2 with new element zero:");
 	print_array(copy_of_a);
 	s = array_to_assign(copy_of_a, 0);
-	printf("copy_of_a=%s\n", s);
+	fprintf (sh_stdout, "copy_of_a=%s\n", s);
 	free(s);
 	ae = array_shift(copy_of_a, array_num_elements(copy_of_a), 0);
 	for ( ; ae; ) {
@@ -1221,7 +1221,7 @@ main(int c, char **v)
 		ae = aew;
 	}
 	array_dispose(copy_of_a);
-	printf("\n");
+	fprintf (sh_stdout, "\n");
 	array_dispose(a);
 	array_dispose(new_a);
 }

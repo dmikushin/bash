@@ -46,7 +46,7 @@
 #include "builtins/common.h"
 
 #if !HAVE_DECL_PRINTF
-extern int printf (const char *, ...);	/* Yuck.  Double yuck. */
+extern int fprintf (sh_stdout, const char *, ...);	/* Yuck.  Double yuck. */
 #endif
 
                        
@@ -109,7 +109,7 @@ void debug_print_cond_command (COND_COM *);
                    
                     
 
-#define CHECK_XTRACE_FP	xtrace_fp = (xtrace_fp ? xtrace_fp : stderr)
+#define CHECK_XTRACE_FP	xtrace_fp = (xtrace_fp ? xtrace_fp : sh_stderr)
 
 /* shell expansion characters: used in print_redirection_list */
 #define EXPCHAR(c) ((c) == '{' || (c) == '~' || (c) == '$' || (c) == '`')
@@ -141,7 +141,7 @@ void
 Bash::print_command (COMMAND *command)
 {
   command_string_index = 0;
-  printf ("%s", make_command_string (command));
+  fprintf (sh_stdout, "%s", make_command_string (command));
 }
 
 /* Make a string which is the printed representation of the command
@@ -414,7 +414,7 @@ Bash::xtrace_set (int fd, FILE *fp)
 void
 Bash::xtrace_init (void)
 {
-  xtrace_set (-1, stderr);
+  xtrace_set (-1, sh_stderr);
 }
 
 void
@@ -429,7 +429,7 @@ Bash::xtrace_reset (void)
     close (xtrace_fd);
 
   xtrace_fd = -1;
-  xtrace_fp = stderr;
+  xtrace_fp = sh_stderr;
 }
 
 void
@@ -936,19 +936,19 @@ debug_print_word_list (char *s, WORD_LIST *list, char *sep)
   WORD_LIST *w;
 
   if (s)
-    fprintf (stderr, "%s: ", s);
+    fprintf (sh_stderr, "%s: ", s);
   for (w = list; w; w = w->next)
-    fprintf (stderr, "%s%s", w->word->word, w->next ? sep : "");
-  fprintf (stderr, "\n");
+    fprintf (sh_stderr, "%s%s", w->word->word, w->next ? sep : "");
+  fprintf (sh_stderr, "\n");
 }
 
 void
 debug_print_cond_command (COND_COM *cond)
 {
-  fprintf (stderr, "DEBUG: ");
+  fprintf (sh_stderr, "DEBUG: ");
   command_string_index = 0;
   print_cond_command (cond);
-  fprintf (stderr, "%s\n", the_printed_command);
+  fprintf (sh_stderr, "%s\n", the_printed_command);
 }
 #endif
 
@@ -1643,6 +1643,6 @@ Bash::xprintf (const char *format, ...)
 
   va_start (args, format);
 
-  vfprintf (stdout, format, args);
+  vfprintf (sh_stdout, format, args);
   va_end (args);
 }

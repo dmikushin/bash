@@ -373,7 +373,7 @@ Bash::show_all_var_attributes (int v, int nodefs)
     {
       /* There is no equivalent `declare -'. */
       if (variable_context && var->context == variable_context && STREQ (var->name, "-"))
-	printf ("local -\n");
+	fprintf (sh_stdout, "local -\n");
       else  
 	show_var_attributes (var, READONLY_OR_EXPORT, nodefs);
       if (any_failed = sh_chkwrite (any_failed))
@@ -400,7 +400,7 @@ Bash::show_local_var_attributes (int v, int nodefs)
     {
       /* There is no equivalent `declare -'. */
       if (STREQ (var->name, "-"))
-	printf ("local -\n");
+	fprintf (sh_stdout, "local -\n");
       else  
 	show_var_attributes (var, READONLY_OR_EXPORT, nodefs);
       if (any_failed = sh_chkwrite (any_failed))
@@ -493,22 +493,22 @@ Bash::show_var_attributes (SHELL_VAR *var, int pattr, int nodefs)
      reused as input to recreate the current state. */
   if (function_p (var) && nodefs == 0 && (pattr == 0 || posixly_correct == 0))
     {
-      printf ("%s\n", named_function_string (var->name, function_cell (var), FUNC_MULTILINE|FUNC_EXTERNAL));
+      fprintf (sh_stdout, "%s\n", named_function_string (var->name, function_cell (var), FUNC_MULTILINE|FUNC_EXTERNAL));
       nodefs++;
       if (pattr == 0 && i == 1 && flags[0] == 'f')
 	return 0;		/* don't print `declare -f name' */
     }
 
   if (pattr == 0 || posixly_correct == 0)
-    printf ("declare -%s ", i ? flags : "-");
+    fprintf (sh_stdout, "declare -%s ", i ? flags : "-");
   else if (i)
-    printf ("%s -%s ", this_command_name, flags);
+    fprintf (sh_stdout, "%s -%s ", this_command_name, flags);
   else
-    printf ("%s ", this_command_name);
+    fprintf (sh_stdout, "%s ", this_command_name);
 
 #if defined (ARRAY_VARS)
   if (invisible_p (var) && (array_p (var) || assoc_p (var)))
-    printf ("%s\n", var->name);
+    fprintf (sh_stdout, "%s\n", var->name);
   else if (array_p (var))
     print_array_assignment (var, 0);
   else if (assoc_p (var))
@@ -518,18 +518,18 @@ Bash::show_var_attributes (SHELL_VAR *var, int pattr, int nodefs)
   /* force `readonly' and `export' to not print out function definitions
      when in POSIX mode. */
   if (nodefs || (function_p (var) && pattr != 0 && posixly_correct))
-    printf ("%s\n", var->name);
+    fprintf (sh_stdout, "%s\n", var->name);
   else if (function_p (var))
-    printf ("%s\n", named_function_string (var->name, function_cell (var), FUNC_MULTILINE|FUNC_EXTERNAL));
+    fprintf (sh_stdout, "%s\n", named_function_string (var->name, function_cell (var), FUNC_MULTILINE|FUNC_EXTERNAL));
   else if (invisible_p (var) || var_isset (var) == 0)
-    printf ("%s\n", var->name);
+    fprintf (sh_stdout, "%s\n", var->name);
   else
     {
       if (ansic_shouldquote (value_cell (var)))
 	x = ansic_quote (value_cell (var), 0, (int *)0);
       else
 	x = sh_double_quote (value_cell (var));
-      printf ("%s=%s\n", var->name, x);
+      fprintf (sh_stdout, "%s=%s\n", var->name, x);
       free (x);
     }
   return (0);
@@ -562,7 +562,7 @@ Bash::show_localname_attributes (char *name, int nodefs)
     {
       /* There is no equivalent `declare -'. */
       if (STREQ (var->name, "-"))
-	printf ("local -\n");
+	fprintf (sh_stdout, "local -\n");
       else
 	show_var_attributes (var, READONLY_OR_EXPORT, nodefs);
       return (0);

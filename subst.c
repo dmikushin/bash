@@ -397,155 +397,155 @@ dump_word_flags (int flags)
   int f;
 
   f = flags;
-  fprintf (stderr, "%d -> ", f);
+  fprintf (sh_stderr, "%d -> ", f);
   if (f & W_ARRAYIND)
     {
       f &= ~W_ARRAYIND;
-      fprintf (stderr, "W_ARRAYIND%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ARRAYIND%s", f ? "|" : "");
     }
   if (f & W_ASSIGNASSOC)
     {
       f &= ~W_ASSIGNASSOC;
-      fprintf (stderr, "W_ASSIGNASSOC%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ASSIGNASSOC%s", f ? "|" : "");
     }
   if (f & W_ASSIGNARRAY)
     {
       f &= ~W_ASSIGNARRAY;
-      fprintf (stderr, "W_ASSIGNARRAY%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ASSIGNARRAY%s", f ? "|" : "");
     }
   if (f & W_SAWQUOTEDNULL)
     {
       f &= ~W_SAWQUOTEDNULL;
-      fprintf (stderr, "W_SAWQUOTEDNULL%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_SAWQUOTEDNULL%s", f ? "|" : "");
     }
   if (f & W_NOPROCSUB)
     {
       f &= ~W_NOPROCSUB;
-      fprintf (stderr, "W_NOPROCSUB%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_NOPROCSUB%s", f ? "|" : "");
     }
   if (f & W_DQUOTE)
     {
       f &= ~W_DQUOTE;
-      fprintf (stderr, "W_DQUOTE%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_DQUOTE%s", f ? "|" : "");
     }
   if (f & W_HASQUOTEDNULL)
     {
       f &= ~W_HASQUOTEDNULL;
-      fprintf (stderr, "W_HASQUOTEDNULL%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_HASQUOTEDNULL%s", f ? "|" : "");
     }
   if (f & W_ASSIGNARG)
     {
       f &= ~W_ASSIGNARG;
-      fprintf (stderr, "W_ASSIGNARG%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ASSIGNARG%s", f ? "|" : "");
     }
   if (f & W_ASSNBLTIN)
     {
       f &= ~W_ASSNBLTIN;
-      fprintf (stderr, "W_ASSNBLTIN%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ASSNBLTIN%s", f ? "|" : "");
     }
   if (f & W_ASSNGLOBAL)
     {
       f &= ~W_ASSNGLOBAL;
-      fprintf (stderr, "W_ASSNGLOBAL%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ASSNGLOBAL%s", f ? "|" : "");
     }
   if (f & W_COMPASSIGN)
     {
       f &= ~W_COMPASSIGN;
-      fprintf (stderr, "W_COMPASSIGN%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_COMPASSIGN%s", f ? "|" : "");
     }
   if (f & W_EXPANDRHS)
     {
       f &= ~W_EXPANDRHS;
-      fprintf (stderr, "W_EXPANDRHS%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_EXPANDRHS%s", f ? "|" : "");
     }
   if (f & W_NOTILDE)
     {
       f &= ~W_NOTILDE;
-      fprintf (stderr, "W_NOTILDE%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_NOTILDE%s", f ? "|" : "");
     }
   if (f & W_ASSIGNRHS)
     {
       f &= ~W_ASSIGNRHS;
-      fprintf (stderr, "W_ASSIGNRHS%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ASSIGNRHS%s", f ? "|" : "");
     }
   if (f & W_NOASSNTILDE)
     {
       f &= ~W_NOASSNTILDE;
-      fprintf (stderr, "W_NOASSNTILDE%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_NOASSNTILDE%s", f ? "|" : "");
     }
   if (f & W_NOCOMSUB)
     {
       f &= ~W_NOCOMSUB;
-      fprintf (stderr, "W_NOCOMSUB%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_NOCOMSUB%s", f ? "|" : "");
     }
   if (f & W_ARRAYREF)
     {
       f &= ~W_ARRAYREF;
-      fprintf (stderr, "W_ARRAYREF%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ARRAYREF%s", f ? "|" : "");
     }
   if (f & W_DOLLARAT)
     {
       f &= ~W_DOLLARAT;
-      fprintf (stderr, "W_DOLLARAT%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_DOLLARAT%s", f ? "|" : "");
     }
   if (f & W_TILDEEXP)
     {
       f &= ~W_TILDEEXP;
-      fprintf (stderr, "W_TILDEEXP%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_TILDEEXP%s", f ? "|" : "");
     }
   if (f & W_NOSPLIT2)
     {
       f &= ~W_NOSPLIT2;
-      fprintf (stderr, "W_NOSPLIT2%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_NOSPLIT2%s", f ? "|" : "");
     }
   if (f & W_NOSPLIT)
     {
       f &= ~W_NOSPLIT;
-      fprintf (stderr, "W_NOSPLIT%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_NOSPLIT%s", f ? "|" : "");
     }
   if (f & W_NOBRACE)
     {
       f &= ~W_NOBRACE;
-      fprintf (stderr, "W_NOBRACE%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_NOBRACE%s", f ? "|" : "");
     }
   if (f & W_NOGLOB)
     {
       f &= ~W_NOGLOB;
-      fprintf (stderr, "W_NOGLOB%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_NOGLOB%s", f ? "|" : "");
     }
   if (f & W_SPLITSPACE)
     {
       f &= ~W_SPLITSPACE;
-      fprintf (stderr, "W_SPLITSPACE%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_SPLITSPACE%s", f ? "|" : "");
     }
   if (f & W_ASSIGNMENT)
     {
       f &= ~W_ASSIGNMENT;
-      fprintf (stderr, "W_ASSIGNMENT%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_ASSIGNMENT%s", f ? "|" : "");
     }
   if (f & W_QUOTED)
     {
       f &= ~W_QUOTED;
-      fprintf (stderr, "W_QUOTED%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_QUOTED%s", f ? "|" : "");
     }
   if (f & W_HASDOLLAR)
     {
       f &= ~W_HASDOLLAR;
-      fprintf (stderr, "W_HASDOLLAR%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_HASDOLLAR%s", f ? "|" : "");
     }
   if (f & W_CHKLOCAL)
     {
       f &= ~W_CHKLOCAL;
-      fprintf (stderr, "W_CHKLOCAL%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_CHKLOCAL%s", f ? "|" : "");
     }
   if (f & W_FORCELOCAL)
     {
       f &= ~W_FORCELOCAL;
-      fprintf (stderr, "W_FORCELOCAL%s", f ? "|" : "");
+      fprintf (sh_stderr, "W_FORCELOCAL%s", f ? "|" : "");
     }
 
-  fprintf (stderr, "\n");
-  fflush (stderr);
+  fprintf (sh_stderr, "\n");
+  fflush (sh_stderr);
 }
 #endif
 
@@ -5897,15 +5897,15 @@ print_dev_fd_list (void)
 {
    int i;
 
-  fprintf (stderr, "pid %ld: dev_fd_list:", (long)getpid ());
-  fflush (stderr);
+  fprintf (sh_stderr, "pid %ld: dev_fd_list:", (long)getpid ());
+  fflush (sh_stderr);
 
   for (i = 0; i < totfds; i++)
     {
       if (dev_fd_list[i])
-	fprintf (stderr, " %d", i);
+	fprintf (sh_stderr, " %d", i);
     }
-  fprintf (stderr, "\n");
+  fprintf (sh_stderr, "\n");
 }
 #endif /* NOTDEF */
 
@@ -6112,7 +6112,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
   /* Discard  buffered stdio output before replacing the underlying file
      descriptor. */
   if (open_for_read_in_child == 0)
-    fpurge (stdout);
+    fpurge (sh_stdout);
 
   if (dup2 (fd, open_for_read_in_child ? 0 : 1) < 0)
     {
@@ -6590,8 +6590,8 @@ Bash::function_substitute (char *string, int quoted, int flags)
 
   if (valsub == 0)
     {
-      fflush (stdout);
-      fpurge (stdout);
+      fflush (sh_stdout);
+      fpurge (sh_stdout);
 
       stdout_valid = sh_validfd (1);
       saveout = stdout_valid ? move_to_high_fd (1, 1, -1) : -1;
@@ -6605,8 +6605,8 @@ Bash::function_substitute (char *string, int quoted, int flags)
 	  exp_jump_to_top_level (DISCARD);
 	}
 #ifdef __CYGWIN__
-      freopen (NULL, "w", stdout);
-      sh_setlinebuf (stdout);
+      freopen (NULL, "w", sh_stdout);
+      sh_setlinebuf (sh_stdout);
 #endif
     }
   else
@@ -6865,7 +6865,7 @@ Bash::command_substitute (char *string, int quoted, int flags)
 
       /* Discard  buffered stdio output before replacing the underlying file
 	 descriptor. */
-      fpurge (stdout);
+      fpurge (sh_stdout);
 
       if (dup2 (fildes[1], 1) < 0)
 	{
@@ -6879,21 +6879,21 @@ Bash::command_substitute (char *string, int quoted, int flags)
 	 fildes[0].  This can happen for stdin and stderr as well,
 	 but stdout is more important -- it will cause no output
 	 to be generated from this command. */
-      if ((fildes[1] != fileno (stdin)) &&
-	  (fildes[1] != fileno (stdout)) &&
-	  (fildes[1] != fileno (stderr)))
+      if ((fildes[1] != fileno (sh_stdin)) &&
+	  (fildes[1] != fileno (sh_stdout)) &&
+	  (fildes[1] != fileno (sh_stderr)))
 	close (fildes[1]);
 
-      if ((fildes[0] != fileno (stdin)) &&
-	  (fildes[0] != fileno (stdout)) &&
-	  (fildes[0] != fileno (stderr)))
+      if ((fildes[0] != fileno (sh_stdin)) &&
+	  (fildes[0] != fileno (sh_stdout)) &&
+	  (fildes[0] != fileno (sh_stderr)))
 	close (fildes[0]);
 
 #ifdef __CYGWIN__
       /* Let stdio know the fd may have changed from text to binary mode, and
 	 make sure to preserve stdout line buffering. */
-      freopen (NULL, "w", stdout);
-      sh_setlinebuf (stdout);
+      freopen (NULL, "w", sh_stdout);
+      sh_setlinebuf (sh_stdout);
 #endif /* __CYGWIN__ */
 
       /* This is a subshell environment. */

@@ -82,13 +82,13 @@ Bash::builtin_error_prolog (void)
   char *name;
 
   name = get_name_for_error ();
-  fprintf (stderr, "%s: ", name);
+  fprintf (sh_stderr, "%s: ", name);
 
   if (interactive_shell == 0)
-    fprintf (stderr, _("line %d: "), executing_line_number ());
+    fprintf (sh_stderr, _("line %d: "), executing_line_number ());
 
   if (this_command_name && *this_command_name)
-    fprintf (stderr, "%s: ", this_command_name);
+    fprintf (sh_stderr, "%s: ", this_command_name);
 }
 
 void
@@ -100,9 +100,9 @@ Bash::builtin_error (const char *format, ...)
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
+  vfprintf (sh_stderr, format, args);
   va_end (args);
-  fprintf (stderr, "\n");
+  fprintf (sh_stderr, "\n");
 }
 
 void
@@ -111,13 +111,13 @@ Bash::builtin_warning (const char *format, ...)
   va_list args;
 
   builtin_error_prolog ();
-  fprintf (stderr, _("warning: "));
+  fprintf (sh_stderr, _("warning: "));
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
+  vfprintf (sh_stderr, format, args);
   va_end (args);
-  fprintf (stderr, "\n");
+  fprintf (sh_stderr, "\n");
 }
 
 /* Print a usage summary for the currently-executing builtin command. */
@@ -125,9 +125,9 @@ void
 Bash::builtin_usage (void)
 {
   if (this_command_name && *this_command_name)
-    fprintf (stderr, _("%s: usage: "), this_command_name);
-  fprintf (stderr, "%s\n", _(current_builtin->short_doc));
-  fflush (stderr);
+    fprintf (sh_stderr, _("%s: usage: "), this_command_name);
+  fprintf (sh_stderr, "%s\n", _(current_builtin->short_doc));
+  fflush (sh_stderr);
 }
 
 /* Return if LIST is NULL else barf and jump to top_level.  Used by some
@@ -306,13 +306,13 @@ int
 Bash::sh_chkwrite (int s)
 {
   QUIT;
-  fflush (stdout);
+  fflush (sh_stdout);
   QUIT;
-  if (ferror (stdout))
+  if (ferror (sh_stdout))
     {
       sh_wrerror ();
-      fpurge (stdout);
-      clearerr (stdout);
+      fpurge (sh_stdout);
+      clearerr (sh_stdout);
       return (EXECUTION_FAILURE);
     }
   return (s);
@@ -592,7 +592,7 @@ Bash::get_working_directory (const char *for_whom)
 #endif
       if (the_current_working_directory == 0)
 	{
-	  fprintf (stderr, "%s: %s: %s: %s\n",
+	  fprintf (sh_stderr, "%s: %s: %s: %s\n",
   	   (for_whom && *for_whom) ? for_whom : get_name_for_error (),
 	   _("error retrieving current directory"),
 	   _(bash_getcwd_errstr),
@@ -750,24 +750,24 @@ Bash::display_signal_list (WORD_LIST *list, int forcecols)
 		 are displayed without the `SIG' prefix. */
 	      if (STREQN (name, "SIG", 3))
 		name += 3;
-	      printf ("%s%s", name, (i == NSIG - 1) ? "" : " ");
+	      fprintf (sh_stdout, "%s%s", name, (i == NSIG - 1) ? "" : " ");
 	    }
 	  else
 	    {
-	      printf ("%2d) %s", i, name);
+	      fprintf (sh_stdout, "%2d) %s", i, name);
 
 	      if (++column < 5)
-		printf ("\t");
+		fprintf (sh_stdout, "\t");
 	      else
 		{
-		  printf ("\n");
+		  fprintf (sh_stdout, "\n");
 		  column = 0;
 		}
 	    }
 	}
 
       if ((posixly_correct && !forcecols) || column != 0)
-	printf ("\n");
+	fprintf (sh_stdout, "\n");
       return result;
     }
 
@@ -797,7 +797,7 @@ Bash::display_signal_list (WORD_LIST *list, int forcecols)
 	    }
 	  /* POSIX.2 says that `kill -l signum' prints the signal name without
 	     the `SIG' prefix. */
-	  printf ("%s\n", (this_shell_builtin == &Bash::kill_builtin && signum > 0) ? name + 3 : name);
+	  fprintf (sh_stdout, "%s\n", (this_shell_builtin == &Bash::kill_builtin && signum > 0) ? name + 3 : name);
 	}
       else
 	{
@@ -812,7 +812,7 @@ Bash::display_signal_list (WORD_LIST *list, int forcecols)
 	      list = list->next;
 	      continue;
 	    }
-	  printf ("%d\n", signum);
+	  fprintf (sh_stdout, "%d\n", signum);
 	}
       list = list->next;
     }
@@ -913,7 +913,7 @@ Bash::initialize_shell_builtins (void)
 void
 builtin_help (void)
 {
-  printf ("%s: %s\n", this_command_name, _("help not available in this version"));
+  fprintf (sh_stdout, "%s: %s\n", this_command_name, _("help not available in this version"));
 }
 #endif
 

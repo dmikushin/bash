@@ -141,7 +141,7 @@ Bash::hash_builtin (WORD_LIST *list)
       opt = print_hashed_commands (list_portably);
       if (opt == 0 && posixly_correct == 0 &&
 	    (list_portably == 0 || shell_compatibility_level <= 50))
-	printf (_("%s: hash table empty\n"), this_command_name);
+	fprintf (sh_stdout, _("%s: hash table empty\n"), this_command_name);
 
       return (sh_chkwrite (EXECUTION_SUCCESS));
     }
@@ -206,7 +206,7 @@ Bash::hash_builtin (WORD_LIST *list)
 	opt = EXECUTION_FAILURE;
     }
 
-  fflush (stdout);
+  fflush (sh_stdout);
   return (opt);
 }
 
@@ -238,7 +238,7 @@ Bash::add_hashed_command (char *w, int quiet)
        int
 Bash::print_hash_info (BUCKET_CONTENTS *item)
 {
-  printf ("%4d\t%s\n", item->times_found, pathdata(item)->path);
+  fprintf (sh_stdout, "%4d\t%s\n", item->times_found, pathdata(item)->path);
   return 0;
 }
 
@@ -249,7 +249,7 @@ Bash::print_portable_hash_info (BUCKET_CONTENTS *item)
 
   fp = printable_filename (pathdata(item)->path, 1);
   fn = printable_filename (item->key, 1);
-  printf ("builtin hash -p %s %s\n", fp, fn);
+  fprintf (sh_stdout, "builtin hash -p %s %s\n", fp, fn);
   if (fp != pathdata(item)->path)
     free (fp);
   if (fn != item->key)
@@ -264,7 +264,7 @@ Bash::print_hashed_commands (int fmt)
     return (0);
 
   if (fmt == 0)
-    printf (_("hits\tcommand\n"));
+    fprintf (sh_stdout, _("hits\tcommand\n"));
   hash_walk (hashed_filenames, fmt ? &Bash::print_portable_hash_info : &Bash::print_hash_info);
   return (1);
 }
@@ -289,12 +289,12 @@ Bash::list_hashed_filename_targets (WORD_LIST *list, int fmt)
 	  continue;
 	}
       if (fmt)
-	printf ("builtin hash -p %s %s\n", target, l->word->word);
+	fprintf (sh_stdout, "builtin hash -p %s %s\n", target, l->word->word);
       else
 	{
 	  if (multiple)
-	    printf ("%s\t", l->word->word);
-	  printf ("%s\n", target);
+	    fprintf (sh_stdout, "%s\t", l->word->word);
+	  fprintf (sh_stdout, "%s\n", target);
 	}
       free (target);
     }

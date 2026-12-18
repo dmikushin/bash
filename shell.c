@@ -360,6 +360,7 @@ Bash::run_main (int argc, char **argv, char **env)
   builtins_table_setup ();
   bash_set_signal_owner (this);
   sh_launch_env = env;
+  init_stdio ();
   init_ids ();
   init_umask ();
   init_rlimits ();
@@ -427,7 +428,7 @@ Bash::run_main (int argc, char **argv, char **env)
     arg_index = argc;
   command_execution_string = shell_script_filename = NULL;
   want_pending_command = locally_skip_execution = read_from_stdin = 0;
-  default_input = stdin;
+  default_input = sh_stdin;
   default_buffered_input = -1;
 
   /* Fix for the `infinite process creation' bug when running shell scripts
@@ -460,7 +461,7 @@ Bash::run_main (int argc, char **argv, char **env)
   
   if (want_initial_help)
     {
-      show_shell_usage (stdout, 1);
+      show_shell_usage (sh_stdout, 1);
       exit (EXECUTION_SUCCESS);
     }
 
@@ -526,8 +527,8 @@ Bash::run_main (int argc, char **argv, char **env)
        wordexp_only == 0 &&		/* No --wordexp and ... */
        ((arg_index == argc) ||		/*   no remaining args or... */
 	read_from_stdin) &&		/*   -s flag with args, and */
-       isatty (fileno (stdin)) &&	/* Input is a terminal and */
-       isatty (fileno (stderr))))	/* error output is a terminal. */
+       isatty (fileno (sh_stdin)) &&	/* Input is a terminal and */
+       isatty (fileno (sh_stderr))))	/* error output is a terminal. */
     init_interactive ();
   else
     init_noninteractive ();
@@ -714,7 +715,7 @@ Bash::run_main (int argc, char **argv, char **env)
     {
       /* In this mode, bash is reading a script from stdin, which is a
 	 pipe or redirected file. */
-      default_buffered_input = fileno (stdin);	/* == 0 */
+      default_buffered_input = fileno (sh_stdin);	/* == 0 */
       read_from_stdin = 1;
     }
   else if (top_level_arg_index == argc)		/* arg index before startup files */
@@ -787,7 +788,7 @@ Bash::parse_long_options (char **argv, int arg_start, int arg_end)
 	  if (longarg)
 	    {
 	      report_error (_("%s: invalid option"), argv[arg_index]);
-	      show_shell_usage (stderr, 0);
+	      show_shell_usage (sh_stderr, 0);
 	      exit (EX_BADUSAGE);
 	    }
 	  break;		/* No such argument.  Maybe flag arg. */
@@ -876,7 +877,7 @@ Bash::parse_shell_options (char **argv, int arg_start, int arg_end)
 	      if (change_flag (arg_character, on_or_off) == FLAG_ERROR)
 		{
 		  report_error (_("%c%c: invalid option"), on_or_off, arg_character);
-		  show_shell_usage (stderr, 0);
+		  show_shell_usage (sh_stderr, 0);
 		  exit (EX_BADUSAGE);
 		}
 	    }
@@ -893,8 +894,8 @@ Bash::parse_shell_options (char **argv, int arg_start, int arg_end)
 void
 Bash::exit_shell (int s)
 {
-  fflush (stdout);		/* XXX */
-  fflush (stderr);
+  fflush (sh_stdout);		/* XXX */
+  fflush (sh_stderr);
 
   /* Clean up the terminal if we are in a state where it's been modified. */
   if (read_tty_modified ())
@@ -944,8 +945,8 @@ Bash::sh_exit (int s)
 void
 Bash::subshell_exit (int s)
 {
-  fflush (stdout);
-  fflush (stderr);
+  fflush (sh_stdout);
+  fflush (sh_stderr);
 
   /* Do trap[0] if defined.  Allow it to override the exit status
      passed to us. */
@@ -1055,9 +1056,9 @@ Bash::run_startup_files (void)
       /* If we were run by sshd or we think we were run by rshd, execute
 	 ~/.bashrc if we are a top-level shell. */
 #if 1	/* TAG:bash-5.3 */
-      if ((run_by_ssh || isnetconn (fileno (stdin))) && shell_level < 2)
+      if ((run_by_ssh || isnetconn (fileno (sh_stdin))) && shell_level < 2)
 #else
-      if (isnetconn (fileno (stdin) && shell_level < 2)
+      if (isnetconn (fileno (sh_stdin) && shell_level < 2)
 #endif
 	{
 	  ssh_reading_startup_files = 1;
@@ -1289,7 +1290,7 @@ run_wordexp (char *words)
 	return (126);
       if (global_command == 0)
 	{
-	  printf ("0\n0\n");
+	  fprintf (sh_stdout, "0\n0\n");
 	  return (0);
 	}
       if (global_command->type != cm_simple)
@@ -1307,7 +1308,7 @@ run_wordexp (char *words)
 
   if (result == 0)
     {
-      printf ("0\n0\n");
+      fprintf (sh_stdout, "0\n0\n");
       return (0);
     }
 
@@ -1318,11 +1319,11 @@ run_wordexp (char *words)
       nw++;
       nb += strlen (wl->word->word);
     }
-  printf ("%u\n%u\n", nw, nb);
+  fprintf (sh_stdout, "%u\n%u\n", nw, nb);
   /* Print each word on a separate line.  This will have to be changed when
      the interface to glibc is completed. */
   for (wl = result; wl; wl = wl->next)
-    printf ("%s\n", wl->word->word);
+    fprintf (sh_stdout, "%s\n", wl->word->word);
 
   return (0);
 }
@@ -1598,7 +1599,7 @@ Bash::set_bash_input (void)
   if (interactive == 0)
     sh_unset_nodelay_mode (default_buffered_input);
   else
-    sh_unset_nodelay_mode (fileno (stdin));
+    sh_unset_nodelay_mode (fileno (sh_stdin));
 
   if (interactive == 0)
     {
@@ -1735,8 +1736,8 @@ Bash::shell_initialize (void)
   /* Line buffer output for stderr and stdout. */
   if (shell_initialized == 0)
     {
-      sh_setlinebuf (stderr);
-      sh_setlinebuf (stdout);
+      sh_setlinebuf (sh_stderr);
+      sh_setlinebuf (sh_stdout);
     }
 
   /* Sort the array of shell builtins so that the binary search in
@@ -2034,4 +2035,39 @@ Bash::apply_instance_limits_before_exec (void)
   umask (sh_umask);
   for (r = 0; r < RLIM_NLIMITS && r < SH_RLIMITS_MAX; r++)
     setrlimit (r, &sh_rlimits[r]);
+}
+
+/* stage 6 (DESIGN.md 6, fd table row, shadow stdio, step a).  The instance's
+   stdio members begin as the process's own streams and fds 0/1/2; the
+   macro rewrite of the shell's sources routes stdout/stdin/stderr and the
+   printf/putchar/puts family through them. */
+void
+Bash::init_stdio (void)
+{
+  sh_stdin = stdin;
+  sh_stdout = stdout;
+  sh_stderr = stderr;
+  stdiofd[0] = 0;
+  stdiofd[1] = 1;
+  stdiofd[2] = 2;
+}
+
+int
+Bash::sh_puts (const char *s)
+{
+  if (fputs (s, sh_stdout) == EOF)
+    return (EOF);
+  return ((fputc ('\n', sh_stdout) == EOF) ? EOF : 1);
+}
+
+int
+Bash::sh_putchar (int c)
+{
+  return (fputc (c, sh_stdout));
+}
+
+int
+Bash::sh_putchar_unlocked (int c)
+{
+  return (putc_unlocked (c, sh_stdout));
 }

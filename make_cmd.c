@@ -580,7 +580,7 @@ Bash::make_here_document (REDIRECT *temp, int lineno)
       /* If set -v is in effect, echo the line read.  read_secondary_line/
 	 read_a_line leaves the newline at the end, so don't print another. */
       if (echo_input_at_read)
-	fprintf (stderr, "%s", line);
+	fprintf (sh_stderr, "%s", line);
 
       if (kill_leading && *line)
 	{

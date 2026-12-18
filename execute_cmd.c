@@ -569,13 +569,13 @@ open_files (void)
 
   fd_table_size = getdtablesize ();
 
-  fprintf (stderr, "pid %ld open files:", (long)getpid ());
+  fprintf (sh_stderr, "pid %ld open files:", (long)getpid ());
   for (i = 3; i < fd_table_size; i++)
     {
       if ((f = fcntl (i, F_GETFD, 0)) != -1)
-	fprintf (stderr, " %d (%s)", i, f ? "close" : "open");
+	fprintf (sh_stderr, " %d (%s)", i, f ? "close" : "open");
     }
-  fprintf (stderr, "\n");
+  fprintf (sh_stderr, "\n");
 }
 #endif
 
@@ -1539,7 +1539,7 @@ Bash::time_command (COMMAND *command, int asynchronous, int pipe_in, int pipe_ou
     }
 
   if (time_format && *time_format)
-    print_formatted_time (stderr, time_format, rs, rsf, us, usf, ss, ssf, cpu);
+    print_formatted_time (sh_stderr, time_format, rs, rsf, us, usf, ss, ssf, cpu);
 
   if (code)
     sh_longjmp (top_level, code);
@@ -2511,8 +2511,8 @@ Bash::execute_coproc (COMMAND *command, int pipe_in, int pipe_out, struct fd_bit
       UNBLOCK_SIGNAL (oset);
       estat = execute_in_subshell (command, 1, wpipe[0], rpipe[1], fds_to_close);
 
-      fflush (stdout);
-      fflush (stderr);
+      fflush (sh_stdout);
+      fflush (sh_stderr);
 
       exit (estat);
     }
@@ -3286,7 +3286,7 @@ Bash::print_index_and_element (int len, int ind, WORD_LIST *list)
     ;
   if (l == 0)		/* don't think this can happen */
     return (0);
-  fprintf (stderr, "%*d%s%s", len, ind, RP_SPACE, l->word->word);
+  fprintf (sh_stderr, "%*d%s%s", len, ind, RP_SPACE, l->word->word);
   return (displen (l->word->word));
 }
 
@@ -3297,12 +3297,12 @@ Bash::indent (int from, int to)
     {
       if ((to / tabsize) > (from / tabsize))
 	{
-	  putc ('\t', stderr);
+	  putc ('\t', sh_stderr);
 	  from += tabsize - from % tabsize;
 	}
       else
 	{
-	  putc (' ', stderr);
+	  putc (' ', sh_stderr);
 	  from++;
 	}
     }
@@ -3316,7 +3316,7 @@ Bash::print_select_list (WORD_LIST *list, int list_len, int max_elem_len, int in
 
   if (list == 0)
     {
-      putc ('\n', stderr);
+      putc ('\n', sh_stderr);
       return;
     }
 
@@ -3350,7 +3350,7 @@ Bash::print_select_list (WORD_LIST *list, int list_len, int max_elem_len, int in
 	  indent (pos + elem_len, pos + max_elem_len);
 	  pos += max_elem_len;
 	}
-      putc ('\n', stderr);
+      putc ('\n', sh_stderr);
     }
 }
 
@@ -3392,8 +3392,8 @@ Bash::select_query (WORD_LIST *list, int list_len, char *prompt, int print_menu)
     {
       if (print_menu)
 	print_select_list (list, list_len, max_elem_len, indices_len);
-      fprintf (stderr, "%s", prompt);
-      fflush (stderr);
+      fprintf (sh_stderr, "%s", prompt);
+      fflush (sh_stderr);
       QUIT;
 
       oe = executing_builtin;
@@ -3402,7 +3402,7 @@ Bash::select_query (WORD_LIST *list, int list_len, char *prompt, int print_menu)
       executing_builtin = oe;
       if (r != EXECUTION_SUCCESS)
 	{
-	  putchar ('\n');
+	  sh_putchar ('\n');
 	  return ((char *)NULL);
 	}
       repl_string = get_string_value ("REPLY");
@@ -5427,7 +5427,7 @@ Bash::execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirect
       else
 	{
 	  r = execute_builtin (builtin, words, flags, 1);
-	  fflush (stdout);
+	  fflush (sh_stdout);
 	  if (r == EX_USAGE)
 	    r = EX_BADUSAGE;
 	  /* XXX - experimental */
@@ -5447,7 +5447,7 @@ Bash::execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirect
       if (async)
 	optimize_shell_function (function_cell (var));
       r = execute_function (var, words, flags, fds_to_close, async, 1);
-      fflush (stdout);
+      fflush (sh_stdout);
       subshell_exit (r);
     }
 }
@@ -5525,10 +5525,10 @@ Bash::execute_builtin_or_function (WORD_LIST *words,
     result = execute_function (var, words, flags, fds_to_close, 0, 0);
 
   /* We do this before undoing the effects of any redirections. */
-  fflush (stdout);
-  fpurge (stdout);
-  if (ferror (stdout))
-    clearerr (stdout);  
+  fflush (sh_stdout);
+  fpurge (sh_stdout);
+  if (ferror (sh_stdout))
+    clearerr (sh_stdout);  
 
   if (has_exec_redirects && redirection_undo_list)
     {
@@ -6544,7 +6544,7 @@ Bash::do_piping (int pipe_in, int pipe_out)
 	close (pipe_in);
 #ifdef __CYGWIN__
       /* Let stdio know the fd may have changed from text to binary mode. */
-      freopen (NULL, "r", stdin);
+      freopen (NULL, "r", sh_stdin);
 #endif /* __CYGWIN__ */
     }
   if (pipe_out != NO_PIPE)
@@ -6564,8 +6564,8 @@ Bash::do_piping (int pipe_in, int pipe_out)
 #ifdef __CYGWIN__
       /* Let stdio know the fd may have changed from text to binary mode, and
 	 make sure to preserve stdout line buffering. */
-      freopen (NULL, "w", stdout);
-      sh_setlinebuf (stdout);
+      freopen (NULL, "w", sh_stdout);
+      sh_setlinebuf (sh_stdout);
 #endif /* __CYGWIN__ */
     }
 }

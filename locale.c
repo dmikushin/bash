@@ -474,12 +474,12 @@ Bash::locale_expand (const char *string, int start, int end, int lineno, size_t 
 	  t = mk_msgstr (temp, &foundnl);
 	  t2 = (char *)(foundnl ? "\"\"\n" : "");
 
-	  printf ("#: %s:%d\nmsgid %s%s\nmsgstr \"\"\n",
+	  fprintf (sh_stdout, "#: %s:%d\nmsgid %s%s\nmsgstr \"\"\n",
 			yy_input_name (), lineno, t2, t);
 	  free (t);
 	}
       else
-	printf ("\"%s\"\n", temp);
+	fprintf (sh_stdout, "\"%s\"\n", temp);
 
       if (lenp)
 	*lenp = tlen;

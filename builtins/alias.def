@@ -228,8 +228,8 @@ Bash::print_alias (alias_t *alias, int flags)
 
   value = sh_single_quote (alias->value);
   if (flags & AL_REUSABLE)
-    printf ("alias %s", (alias->name && alias->name[0] == '-') ? "-- " : "");
-  printf ("%s=%s\n", alias->name, value);
+    fprintf (sh_stdout, "alias %s", (alias->name && alias->name[0] == '-') ? "-- " : "");
+  fprintf (sh_stdout, "%s=%s\n", alias->name, value);
   free (value);
 
   return (sh_chkwrite (EXECUTION_SUCCESS));

@@ -1022,15 +1022,15 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	  /* Make sure there is no pending output before we change the state
 	     of the underlying file descriptor, since the builtins use stdio
 	     for output. */
-	  if (redirector == 1 && fileno (stdout) == redirector)
+	  if (redirector == 1 && fileno (sh_stdout) == redirector)
 	    {
-	      fflush (stdout);
-	      fpurge (stdout);
+	      fflush (sh_stdout);
+	      fpurge (sh_stdout);
 	    }
-	  else if (redirector == 2 && fileno (stderr) == redirector)
+	  else if (redirector == 2 && fileno (sh_stderr) == redirector)
 	    {
-	      fflush (stderr);
-	      fpurge (stderr);
+	      fflush (sh_stderr);
+	      fpurge (sh_stderr);
 	    }
 
 	  if (redirect->rflags & REDIR_VARASSIGN)

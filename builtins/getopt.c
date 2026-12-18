@@ -107,8 +107,8 @@
    ARGV-element, is returned in `sh_optarg'. */
 
 /* 1003.2 specifies the format of this message.  */
-#define BADOPT(x)  fprintf (stderr, _("%s: illegal option -- %c\n"), argv[0], x)
-#define NEEDARG(x) fprintf (stderr, _("%s: option requires an argument -- %c\n"), argv[0], x)
+#define BADOPT(x)  fprintf (sh_stderr, _("%s: illegal option -- %c\n"), argv[0], x)
+#define NEEDARG(x) fprintf (sh_stderr, _("%s: option requires an argument -- %c\n"), argv[0], x)
 
 int
 Bash::sh_getopt (int argc, char *const *argv, const char *optstring)
@@ -307,37 +307,37 @@ main (int argc, char **argv)
 	case '8':
 	case '9':
 	  if (digit_sh_optind != 0 && digit_sh_optind != this_option_sh_optind)
-	    printf ("digits occur in two different argv-elements.\n");
+	    fprintf (sh_stdout, "digits occur in two different argv-elements.\n");
 	  digit_sh_optind = this_option_sh_optind;
-	  printf ("option %c\n", c);
+	  fprintf (sh_stdout, "option %c\n", c);
 	  break;
 
 	case 'a':
-	  printf ("option a\n");
+	  fprintf (sh_stdout, "option a\n");
 	  break;
 
 	case 'b':
-	  printf ("option b\n");
+	  fprintf (sh_stdout, "option b\n");
 	  break;
 
 	case 'c':
-	  printf ("option c with value `%s'\n", sh_optarg);
+	  fprintf (sh_stdout, "option c with value `%s'\n", sh_optarg);
 	  break;
 
 	case '?':
 	  break;
 
 	default:
-	  printf ("?? sh_getopt returned character code 0%o ??\n", c);
+	  fprintf (sh_stdout, "?? sh_getopt returned character code 0%o ??\n", c);
 	}
     }
 
   if (sh_optind < argc)
     {
-      printf ("non-option ARGV-elements: ");
+      fprintf (sh_stdout, "non-option ARGV-elements: ");
       while (sh_optind < argc)
-	printf ("%s ", argv[sh_optind++]);
-      printf ("\n");
+	fprintf (sh_stdout, "%s ", argv[sh_optind++]);
+      fprintf (sh_stdout, "\n");
     }
 
   exit (0);

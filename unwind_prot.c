@@ -331,7 +331,7 @@ print_unwind_protect_tags (void)
   while (elt)
     {
       if (elt->head.cleanup == 0)
-        fprintf(stderr, "tag: %s\n", (char *)elt->arg.v);
+        fprintf(sh_stderr, "tag: %s\n", (char *)elt->arg.v);
       elt = elt->head.next;
     }
 }

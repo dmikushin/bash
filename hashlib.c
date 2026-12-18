@@ -420,7 +420,7 @@ hash_pstats (HASH_TABLE *table, char *name)
   if (name == 0)
     name = "unknown hash table";
 
-  fprintf (stderr, "%s: %d buckets; %d items\n", name, table->nbuckets, table->nentries);
+  fprintf (sh_stderr, "%s: %d buckets; %d items\n", name, table->nbuckets, table->nentries);
 
   /* Print out a count of how many strings hashed to each bucket, so we can
      see how even the distribution is. */
@@ -428,11 +428,11 @@ hash_pstats (HASH_TABLE *table, char *name)
     {
       bc = hash_items (slot, table);
 
-      fprintf (stderr, "\tslot %3d: ", slot);
+      fprintf (sh_stderr, "\tslot %3d: ", slot);
       for (bcount = 0; bc; bc = bc->next)
 	bcount++;
 
-      fprintf (stderr, "%d\n", bcount);
+      fprintf (sh_stderr, "%d\n", bcount);
     }
 }
 #endif
@@ -491,7 +491,7 @@ main (int c, char **v)
   for (;;)
     {
       char *temp_string;
-      if (fgets (string, sizeof (string), stdin) == 0)
+      if (fgets (string, sizeof (string), sh_stdin) == 0)
 	break;
       if (!*string)
 	break;
@@ -499,7 +499,7 @@ main (int c, char **v)
       tt = hash_insert (temp_string, table, 0);
       if (tt->times_found)
 	{
-	  fprintf (stderr, "You have already added item `%s'\n", string);
+	  fprintf (sh_stderr, "You have already added item `%s'\n", string);
 	  free (temp_string);
 	}
       else

@@ -136,7 +136,7 @@ $END
 #if !defined (RLIMTYPE)
 #  define RLIMTYPE long
 #  define string_to_rlimtype(s, ep) strtol(s, ep, 10)
-#  define print_rlimtype(num, nl) printf ("%ld%s", num, nl ? "\n" : "")
+#  define print_rlimtype(num, nl) fprintf (sh_stdout, "%ld%s", num, nl ? "\n" : "")
 #endif
 
 /* Alternate names */
@@ -783,14 +783,14 @@ Bash::printone (int limind, RLIMTYPE curlim, int pdesc)
       else
         sprintf (unitstr, "(-%c) ", limits[limind].option);
 
-      printf ("%-20s %20s", limits[limind].description, unitstr);
+      fprintf (sh_stdout, "%-20s %20s", limits[limind].description, unitstr);
     }
   if (curlim == RLIM_INFINITY)
-    puts ("unlimited");
+    sh_puts ("unlimited");
   else if (curlim == RLIM_SAVED_MAX)
-    puts ("hard");
+    sh_puts ("hard");
   else if (curlim == RLIM_SAVED_CUR)
-    puts ("soft");
+    sh_puts ("soft");
   else
     print_rlimtype ((curlim / factor), 1);
 }

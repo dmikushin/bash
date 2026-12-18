@@ -58,8 +58,8 @@ Bash::exit_builtin (WORD_LIST *list)
 
   if (interactive)
     {
-      fprintf (stderr, login_shell ? _("logout\n") : "exit\n");
-      fflush (stderr);
+      fprintf (sh_stderr, login_shell ? _("logout\n") : "exit\n");
+      fflush (sh_stderr);
     }
 
   return (exit_or_logout (list));
@@ -112,9 +112,9 @@ Bash::exit_or_logout (WORD_LIST *list)
 	  stopmsg = JRUNNING;
 
       if (stopmsg == JSTOPPED)
-	fprintf (stderr, _("There are stopped jobs.\n"));
+	fprintf (sh_stderr, _("There are stopped jobs.\n"));
       else if (stopmsg == JRUNNING)
-	fprintf (stderr, _("There are running jobs.\n"));
+	fprintf (sh_stderr, _("There are running jobs.\n"));
 
       if (stopmsg && check_jobs_at_exit)
         list_all_jobs (JLIST_STANDARD);

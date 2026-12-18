@@ -538,8 +538,8 @@ Bash::read_builtin (WORD_LIST *list)
 #endif
   if (prompt)
     {
-      fprintf (stderr, "%s", prompt);
-      fflush (stderr);
+      fprintf (sh_stderr, "%s", prompt);
+      fflush (sh_stderr);
     }
 
   ps2 = 0;
@@ -552,8 +552,8 @@ Bash::read_builtin (WORD_LIST *list)
 	{
 	  if (ps2 == 0)
 	    ps2 = get_string_value ("PS2");
-	  fprintf (stderr, "%s", ps2 ? ps2 : "");
-	  fflush (stderr);
+	  fprintf (sh_stderr, "%s", ps2 ? ps2 : "");
+	  fflush (sh_stderr);
 	  print_ps2 = 0;
 	}
 

@@ -133,9 +133,9 @@ Bash::help_builtin (WORD_LIST *list)
 
   if (glob_pattern_p (list->word->word) == 1)
     {
-      printf ("%s", P_("Shell commands matching keyword `", "Shell commands matching keywords `", (list->next ? 2 : 1)));
+      fprintf (sh_stdout, "%s", P_("Shell commands matching keyword `", "Shell commands matching keywords `", (list->next ? 2 : 1)));
       print_word_list (list, (char *)", ");
-      printf ("%s", _("'\n\n"));
+      fprintf (sh_stdout, "%s", _("'\n\n"));
     }
 
   for (match_found = 0, pattern = (char *)""; list; list = list->next)
@@ -172,7 +172,7 @@ Bash::help_builtin (WORD_LIST *list)
 		      continue;
 		    }
 
-	          printf ("%s: %s\n", name, _(shell_builtins[i].short_doc));
+	          fprintf (sh_stdout, "%s: %s\n", name, _(shell_builtins[i].short_doc));
 
 	          if (sflag == 0)
 		    show_longdoc (i);
@@ -202,7 +202,7 @@ Bash::builtin_help (void)
     return;
 
   ind = current_builtin - shell_builtins;
-  printf ("%s: %s\n", this_command_name, _(shell_builtins[ind].short_doc));
+  fprintf (sh_stdout, "%s: %s\n", this_command_name, _(shell_builtins[ind].short_doc));
   show_longdoc (ind);  
 }
 
@@ -242,7 +242,7 @@ Bash::show_longdoc (int i)
     }
   else if (doc)
     for (j = 0; doc[j]; j++)
-      printf ("%*s%s\n", BASE_INDENT, " ", _(doc[j]));
+      fprintf (sh_stdout, "%*s%s\n", BASE_INDENT, " ", _(doc[j]));
 }
 
        void
@@ -273,13 +273,13 @@ Bash::show_desc (char *name, int i)
   else
     line = doc ? doc[0] : (char *)NULL;
 
-  printf ("%s - ", name);
+  fprintf (sh_stdout, "%s - ", name);
   /* Don't assume LINE ends with a newline. */
   for (j = 0; line && line[j] && line[j] != '\n'; j++)
-    putchar (line[j]);
-  putchar ('\n');
+    sh_putchar (line[j]);
+  sh_putchar ('\n');
   
-  fflush (stdout);
+  fflush (sh_stdout);
 
   if (usefile)
     free (line);
@@ -316,55 +316,55 @@ Bash::show_manpage (char *name, int i)
     line = doc ? _(doc[0]) : (char *)NULL;
 
   /* NAME */
-  printf ("NAME\n");
-  printf ("%*s%s - ", BASE_INDENT, " ", name);
+  fprintf (sh_stdout, "NAME\n");
+  fprintf (sh_stdout, "%*s%s - ", BASE_INDENT, " ", name);
   for (j = 0; line && line[j]; j++)
     {
-      putchar (line[j]);
+      sh_putchar (line[j]);
       if (line[j] == '\n')
 	break;
     }
   /* If the line doesn't end with a newline, add one. */
   if (line[j] != '\n')
-    putchar ('\n');
-  printf ("\n");
+    sh_putchar ('\n');
+  fprintf (sh_stdout, "\n");
 
   /* SYNOPSIS */
-  printf ("SYNOPSIS\n");
-  printf ("%*s%s\n\n", BASE_INDENT, " ", _(shell_builtins[i].short_doc));
+  fprintf (sh_stdout, "SYNOPSIS\n");
+  fprintf (sh_stdout, "%*s%s\n\n", BASE_INDENT, " ", _(shell_builtins[i].short_doc));
 
   /* DESCRIPTION */
-  printf ("DESCRIPTION\n");
+  fprintf (sh_stdout, "DESCRIPTION\n");
   if (usefile == 0)
     {
       for (j = 0; doc[j]; j++)
-        printf ("%*s%s\n", BASE_INDENT, " ", _(doc[j]));
+        fprintf (sh_stdout, "%*s%s\n", BASE_INDENT, " ", _(doc[j]));
     }
   else
     {
       for (j = 0; line && line[j]; j++)
 	{
-	  putchar (line[j]);
+	  sh_putchar (line[j]);
 	  if (line[j] == '\n')
-	    printf ("%*s", BASE_INDENT, " ");
+	    fprintf (sh_stdout, "%*s", BASE_INDENT, " ");
 	}
     }
-  putchar ('\n');
+  sh_putchar ('\n');
 
   /* SEE ALSO */
-  printf ("SEE ALSO\n");
-  printf ("%*sbash(1)\n\n", BASE_INDENT, " ");
+  fprintf (sh_stdout, "SEE ALSO\n");
+  fprintf (sh_stdout, "%*sbash(1)\n\n", BASE_INDENT, " ");
 
   /* IMPLEMENTATION */
-  printf ("IMPLEMENTATION\n");
-  printf ("%*s", BASE_INDENT, " ");
+  fprintf (sh_stdout, "IMPLEMENTATION\n");
+  fprintf (sh_stdout, "%*s", BASE_INDENT, " ");
   show_shell_version (0);
-  printf ("%*s", BASE_INDENT, " ");
-  printf ("%s\n", _(bash_copyright));
-  printf ("%*s", BASE_INDENT, " ");
-  printf ("%s\n", _(bash_license));
+  fprintf (sh_stdout, "%*s", BASE_INDENT, " ");
+  fprintf (sh_stdout, "%s\n", _(bash_copyright));
+  fprintf (sh_stdout, "%*s", BASE_INDENT, " ");
+  fprintf (sh_stdout, "%s\n", _(bash_license));
 
-  fflush (stdout);
+  fflush (sh_stdout);
   if (usefile)
     free (line);
 }
@@ -383,17 +383,17 @@ Bash::dispcolumn (int i, char *buf, size_t bufsize, int width, int height)
   strncpy (buf + 1, helpdoc, width - 2);
   buf[width - 2] = '>';		/* indicate truncation */
   buf[width - 1] = '\0';
-  printf ("%s", buf);
+  fprintf (sh_stdout, "%s", buf);
   if (((i << 1) >= num_shell_builtins) || (i+height >= num_shell_builtins))
     {
-      printf ("\n");
+      fprintf (sh_stdout, "\n");
       return;
     }
 
   dispcols = strlen (buf);
   /* two spaces */
   for (j = dispcols; j < width; j++)
-    putc (' ', stdout);
+    putc (' ', sh_stdout);
 
   /* second column */
   helpdoc = _(shell_builtins[i+height].short_doc);
@@ -403,7 +403,7 @@ Bash::dispcolumn (int i, char *buf, size_t bufsize, int width, int height)
   buf[width - 3] = '>';		/* indicate truncation */
   buf[width - 2] = '\0';
 
-  printf ("%s\n", buf);
+  fprintf (sh_stdout, "%s\n", buf);
 }
 
 #if defined (HANDLE_MULTIBYTE)
@@ -453,17 +453,17 @@ Bash::wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
       wcstr[dispchars+1] = L'\0';
     }
 
-  printf ("%ls", wcstr);
+  fprintf (sh_stdout, "%ls", wcstr);
   if (((i << 1) >= num_shell_builtins) || (i+height >= num_shell_builtins))
     {
-      printf ("\n");
+      fprintf (sh_stdout, "\n");
       free (wcstr);
       return;
     }
 
   /* at least one space */
   for (j = dispcols; j < width; j++)
-    putc (' ', stdout);
+    putc (' ', sh_stdout);
 
   /* second column */
   helpdoc = _(shell_builtins[i+height].short_doc);
@@ -471,7 +471,7 @@ Bash::wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
   if (slen == -1)
     {
       /* for now */
-      printf ("%c%s\n", (shell_builtins[i+height].flags & BUILTIN_ENABLED) ? ' ' : '*', helpdoc);
+      fprintf (sh_stdout, "%c%s\n", (shell_builtins[i+height].flags & BUILTIN_ENABLED) ? ' ' : '*', helpdoc);
       free (wcstr);
       return;
     }
@@ -502,7 +502,7 @@ Bash::wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
       wcstr[dispchars] = L'\0';
     }
 
-  printf ("%ls\n", wcstr);
+  fprintf (sh_stdout, "%ls\n", wcstr);
 
   free (wcstr);
 }
@@ -515,7 +515,7 @@ Bash::show_builtin_command_help (void)
   int height, width;
   char *t, blurb[128];
 
-  printf (
+  fprintf (sh_stdout, 
 _("These shell commands are defined internally.  Type `help' to see this list.\n\
 Type `help name' to find out more about the function `name'.\n\
 Use `info bash' to find out more about the shell in general.\n\

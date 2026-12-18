@@ -74,9 +74,9 @@ Bash::error_prolog (int print_lineno)
   line = (print_lineno && interactive_shell == 0) ? executing_line_number () : -1;
 
   if (line > 0)
-    fprintf (stderr, "%s:%s%d: ", ename, gnu_error_format ? "" : _(" line "), line);
+    fprintf (sh_stderr, "%s:%s%d: ", ename, gnu_error_format ? "" : _(" line "), line);
   else
-    fprintf (stderr, "%s: ", ename);
+    fprintf (sh_stderr, "%s: ", ename);
 }
 
 /* Return the name of the shell or the shell script for error reporting. */
@@ -130,17 +130,17 @@ Bash::programming_error (const char *format, ...)
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
   va_end (args);
 
 
 #if 0
-  fprintf (stderr, "Report this to %s\n", the_current_maintainer);
+  fprintf (sh_stderr, "Report this to %s\n", the_current_maintainer);
 #endif
 
-  fprintf (stderr, _("Aborting..."));
-  fflush (stderr);
+  fprintf (sh_stderr, _("Aborting..."));
+  fflush (sh_stderr);
 
   abort ();
 }
@@ -158,8 +158,8 @@ Bash::report_error (const char *format, ...)
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
 
   va_end (args);
   if (exit_immediately_on_error)
@@ -179,8 +179,8 @@ Bash::fatal_error (const char *format, ...)
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
 
   va_end (args);
   sh_exit (2);
@@ -195,8 +195,8 @@ Bash::internal_error (const char *format, ...)
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
 
   va_end (args);
 }
@@ -207,12 +207,12 @@ Bash::internal_warning (const char *format, ...)
   va_list args;
 
   error_prolog (1);
-  fprintf (stderr, _("warning: "));
+  fprintf (sh_stderr, _("warning: "));
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
 
   va_end (args);
 }
@@ -224,12 +224,12 @@ Bash::internal_inform (const char *format, ...)
 
   error_prolog (1);
   /* TRANSLATORS: this is a prefix for informational messages. */
-  fprintf (stderr, _("INFORM: "));
+  fprintf (sh_stderr, _("INFORM: "));
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
 
   va_end (args);
 }
@@ -241,12 +241,12 @@ Bash::internal_debug (const char *format, ...)
   va_list args;
 
   error_prolog (1);
-  fprintf (stderr, _("DEBUG warning: "));
+  fprintf (sh_stderr, _("DEBUG warning: "));
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
 
   va_end (args);
 #else
@@ -265,8 +265,8 @@ Bash::sys_error (const char *format, ...)
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, ": %s\n", strerror (e));
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, ": %s\n", strerror (e));
 
   va_end (args);
 }
@@ -289,18 +289,18 @@ Bash::parser_error (int lineno, const char *format, ...)
   iname = yy_input_name ();
 
   if (interactive)
-    fprintf (stderr, "%s: ", ename);
+    fprintf (sh_stderr, "%s: ", ename);
   else if (interactive_shell)
-    fprintf (stderr, "%s: %s:%s%d: ", ename, iname, gnu_error_format ? "" : _(" line "), lineno);
+    fprintf (sh_stderr, "%s: %s:%s%d: ", ename, iname, gnu_error_format ? "" : _(" line "), lineno);
   else if (STREQ (ename, iname))
-    fprintf (stderr, "%s:%s%d: ", ename, gnu_error_format ? "" : _(" line "), lineno);
+    fprintf (sh_stderr, "%s:%s%d: ", ename, gnu_error_format ? "" : _(" line "), lineno);
   else
-    fprintf (stderr, "%s: %s:%s%d: ", ename, iname, gnu_error_format ? "" : _(" line "), lineno);
+    fprintf (sh_stderr, "%s: %s:%s%d: ", ename, iname, gnu_error_format ? "" : _(" line "), lineno);
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
 
   va_end (args);
 
@@ -343,16 +343,16 @@ itrace (const char *format, ...)
 {
   va_list args;
 
-  fprintf(stderr, "TRACE: pid %ld: ", (long)getpid());
+  fprintf(sh_stderr, "TRACE: pid %ld: ", (long)getpid());
 
   va_start (args, format);
 
-  vfprintf (stderr, format, args);
-  fprintf (stderr, "\n");
+  vfprintf (sh_stderr, format, args);
+  fprintf (sh_stderr, "\n");
 
   va_end (args);
 
-  fflush(stderr);
+  fflush(sh_stderr);
 }
 
 /* A trace function for silent debugging -- doesn't require a control
@@ -367,7 +367,7 @@ trace (const char *format, ...)
     tracefp = fopen("/tmp/bash-trace.log", "a+");
 
   if (tracefp == NULL)
-    tracefp = stderr;
+    tracefp = sh_stderr;
   else
     fcntl (fileno (tracefp), F_SETFD, 1);     /* close-on-exec */
 

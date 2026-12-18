@@ -500,13 +500,13 @@ Bash::dirs_builtin (WORD_LIST *list)
       if (temp == 0)
 	temp = savestring (_("<no current directory>"));
       if (vflag & 2)
-	printf ("%2d  %s", 0, DIRSTACK_FORMAT (temp));
+	fprintf (sh_stdout, "%2d  %s", 0, DIRSTACK_FORMAT (temp));
       else
-	printf ("%s", DIRSTACK_FORMAT (temp));
+	fprintf (sh_stdout, "%s", DIRSTACK_FORMAT (temp));
       free (temp);
       if (index_flag)
 	{
-	  putchar ('\n');
+	  sh_putchar ('\n');
 	  return (sh_chkwrite (EXECUTION_SUCCESS));
 	}
     }
@@ -519,19 +519,19 @@ Bash::dirs_builtin (WORD_LIST *list)
   if (index_flag)
     {
       if (vflag & 2)
-	printf ("%2d  %s", directory_list_offset - desired_index,
+	fprintf (sh_stdout, "%2d  %s", directory_list_offset - desired_index,
 			   DIRSTACK_ENTRY (desired_index));
       else
-	printf ("%s", DIRSTACK_ENTRY (desired_index));
+	fprintf (sh_stdout, "%s", DIRSTACK_ENTRY (desired_index));
     }
   else
     for (i = directory_list_offset - 1; i >= 0; i--)
       if (vflag >= 2)
-	printf ("\n%2d  %s", directory_list_offset - (int)i, DIRSTACK_ENTRY (i));
+	fprintf (sh_stdout, "\n%2d  %s", directory_list_offset - (int)i, DIRSTACK_ENTRY (i));
       else
-	printf ("%s%s", (vflag & 1) ? "\n" : " ", DIRSTACK_ENTRY (i));
+	fprintf (sh_stdout, "%s%s", (vflag & 1) ? "\n" : " ", DIRSTACK_ENTRY (i));
 
-  putchar ('\n');
+  sh_putchar ('\n');
 
   return (sh_chkwrite (EXECUTION_SUCCESS));
 }

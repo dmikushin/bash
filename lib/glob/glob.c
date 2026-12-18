@@ -1144,7 +1144,7 @@ Bash::glob_filename (char *pathname, int flags)
       fn = glob_dirscan (pathname, '/');
 #if DEBUG_MATCHING
       if (fn != filename)
-	fprintf (stderr, "glob_filename: glob_dirscan: fn (%s) != filename (%s)\n", fn ? fn : "(null)", filename);
+	fprintf (sh_stderr, "glob_filename: glob_dirscan: fn (%s) != filename (%s)\n", fn ? fn : "(null)", filename);
 #endif
       filename = fn;
     }
@@ -1569,12 +1569,12 @@ main (argc, argv)
     {
       char **value = glob_filename (argv[i], 0);
       if (value == NULL)
-	puts ("Out of memory.");
+	sh_puts ("Out of memory.");
       else if (value == &glob_error_return)
 	perror (argv[i]);
       else
 	for (i = 0; value[i] != NULL; i++)
-	  puts (value[i]);
+	  sh_puts (value[i]);
     }
 
   exit (0);

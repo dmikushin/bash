@@ -1827,7 +1827,7 @@ Bash::describe_pid (pid_t pid)
   job = find_job (pid, 0, NULL);
 
   if (job != NO_JOB)
-    fprintf (stderr, "[%d] %ld\n", job + 1, (long)pid);
+    fprintf (sh_stderr, "[%d] %ld\n", job + 1, (long)pid);
   else
     programming_error (_("describe_pid: %ld: no such pid"), (long)pid);
 
@@ -2105,14 +2105,14 @@ Bash::pretty_print_job (int job_index, int format, FILE *stream)
 Bash::print_job (JOB *job, int format, int state, int job_index)
 {
   if (state == -1 || (JOB_STATE)state == job->state)
-    pretty_print_job (job_index, format, stdout);
+    pretty_print_job (job_index, format, sh_stdout);
   return (0);
 }
 
 void
 Bash::list_one_job (JOB *job, int format, int ignore, int job_index)
 {
-  pretty_print_job (job_index, format, stdout);
+  pretty_print_job (job_index, format, sh_stdout);
   cleanup_dead_jobs ();
 }
 
@@ -3982,8 +3982,8 @@ Bash::notify_of_job_status (int wanted)
 		  signal_is_trapped (termsig) == 0)
 		{
 		  /* Don't print `0' for a line number. */
-		  fprintf (stderr, _("%s: line %d: "), get_name_for_error (), (line_number == 0) ? 1 : line_number);
-		  pretty_print_job (job, JLIST_NONINTERACTIVE, stderr);
+		  fprintf (sh_stderr, _("%s: line %d: "), get_name_for_error (), (line_number == 0) ? 1 : line_number);
+		  pretty_print_job (job, JLIST_NONINTERACTIVE, sh_stderr);
 		}
 	      else if (IS_FOREGROUND (job))
 		{
@@ -3995,14 +3995,14 @@ Bash::notify_of_job_status (int wanted)
 #endif
 		    {
 #if 0
-		      fprintf (stderr, "%s", j_strsignal (termsig));
+		      fprintf (sh_stderr, "%s", j_strsignal (termsig));
 
 		      if (WIFCORED (s))
-			fprintf (stderr, _(" (core dumped)"));
+			fprintf (sh_stderr, _(" (core dumped)"));
 
-		      fprintf (stderr, "\n");
+		      fprintf (sh_stderr, "\n");
 #else
-		      print_pipeline (jobs[job]->pipe, job, JLIST_STANDARD, stderr);
+		      print_pipeline (jobs[job]->pipe, job, JLIST_STANDARD, sh_stderr);
 #endif
 		    }
 		  /* foreground jobs that exit cleanly or due to a signal we
@@ -4020,12 +4020,12 @@ internal_debug("notify_of_job_status: catch-all setting J_NOTIFIED on job %d (%d
 	      break;
 
 	    case JSTOPPED:
-	      fprintf (stderr, "\n");
+	      fprintf (sh_stderr, "\n");
 	      if (dir == 0)
 		dir = current_working_directory ();
-	      pretty_print_job (job, JLIST_STANDARD, stderr);
+	      pretty_print_job (job, JLIST_STANDARD, sh_stderr);
 	      if (dir && (strcmp (dir, jobs[job]->wd) != 0))
-		fprintf (stderr,
+		fprintf (sh_stderr,
 			 _("(wd now: %s)\n"), polite_directory_format (dir));
 	      jobs[job]->flags |= J_NOTIFIED;
 	      break;

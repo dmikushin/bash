@@ -75,14 +75,14 @@ Bash::times_builtin (WORD_LIST *list)
   getrusage (RUSAGE_SELF, &self);
   getrusage (RUSAGE_CHILDREN, &kids);	/* terminated child processes */
 
-  print_timeval (stdout, &self.ru_utime);
-  putchar (' ');
-  print_timeval (stdout, &self.ru_stime);
-  putchar ('\n');
-  print_timeval (stdout, &kids.ru_utime);
-  putchar (' ');
-  print_timeval (stdout, &kids.ru_stime);
-  putchar ('\n');
+  print_timeval (sh_stdout, &self.ru_utime);
+  sh_putchar (' ');
+  print_timeval (sh_stdout, &self.ru_stime);
+  sh_putchar ('\n');
+  print_timeval (sh_stdout, &kids.ru_utime);
+  sh_putchar (' ');
+  print_timeval (sh_stdout, &kids.ru_stime);
+  sh_putchar ('\n');
 
 #else
 #  if defined (HAVE_TIMES)
@@ -97,14 +97,14 @@ Bash::times_builtin (WORD_LIST *list)
 
   times (&t);
 
-  print_clock_t (stdout, t.tms_utime);
-  putchar (' ');
-  print_clock_t (stdout, t.tms_stime);
-  putchar ('\n');
-  print_clock_t (stdout, t.tms_cutime);
-  putchar (' ');
-  print_clock_t (stdout, t.tms_cstime);
-  putchar ('\n');
+  print_clock_t (sh_stdout, t.tms_utime);
+  sh_putchar (' ');
+  print_clock_t (sh_stdout, t.tms_stime);
+  sh_putchar ('\n');
+  print_clock_t (sh_stdout, t.tms_cutime);
+  sh_putchar (' ');
+  print_clock_t (sh_stdout, t.tms_cstime);
+  sh_putchar ('\n');
 
 #  else /* !HAVE_TIMES */
 
@@ -112,7 +112,7 @@ Bash::times_builtin (WORD_LIST *list)
 
   if (no_options (list))
     return (EX_USAGE);
-  printf ("0.00 0.00\n0.00 0.00\n");
+  fprintf (sh_stdout, "0.00 0.00\n0.00 0.00\n");
 
 #  endif /* HAVE_TIMES */
 #endif /* !HAVE_TIMES */

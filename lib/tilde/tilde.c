@@ -422,8 +422,8 @@ main (int argc, char **argv)
 
   while (!done)
     {
-      printf ("~expand: ");
-      fflush (stdout);
+      fprintf (sh_stdout, "~expand: ");
+      fflush (sh_stdout);
 
       if (!gets (line))
 	strcpy (line, "done");
@@ -437,7 +437,7 @@ main (int argc, char **argv)
 	}
 
       result = tilde_expand (line);
-      printf ("  --> %s\n", result);
+      fprintf (sh_stdout, "  --> %s\n", result);
       free (result);
     }
   exit (0);
@@ -474,7 +474,7 @@ xrealloc (void *pointer, int bytes)
 static void
 memory_error_and_abort (void)
 {
-  fprintf (stderr, "readline: out of virtual memory\n");
+  fprintf (sh_stderr, "readline: out of virtual memory\n");
   abort ();
 }
 

@@ -218,7 +218,7 @@ Bash::strlist_print (STRINGLIST *sl, const char *prefix)
   if (sl == 0)
     return;
   for (i = 0; i < sl->list_len; i++)
-    printf ("%s%s\n", prefix ? prefix : "", sl->list[i]);
+    fprintf (sh_stdout, "%s%s\n", prefix ? prefix : "", sl->list[i]);
 }
 
 void

@@ -218,7 +218,7 @@ Bash::print_rlimtype (RLIMTYPE n, int addnl)
       while ((n /= 10) != 0);
     }
 
-  printf ("%s%s", p, addnl ? "\n" : "");
+  fprintf (sh_stdout, "%s%s", p, addnl ? "\n" : "");
 }
 #endif /* RLIMTYPE */
 
@@ -657,7 +657,7 @@ Bash::check_dev_tty (void)
 
   if (tty_fd < 0)
     {
-      tty = (char *)ttyname (fileno (stdin));
+      tty = (char *)ttyname (fileno (sh_stdin));
       if (tty == 0)
 	return;
       tty_fd = open (tty, O_RDWR|O_NONBLOCK);
@@ -720,7 +720,7 @@ Bash::move_to_high_fd (int fd, int check_new, int maxfd)
 
   if (nfds > 3 && fd != nfds && (script_fd = dup2 (fd, nfds)) != -1)
     {
-      if (check_new == 0 || fd != fileno (stderr))	/* don't close stderr */
+      if (check_new == 0 || fd != fileno (sh_stderr))	/* don't close stderr */
 	close (fd);
       return (script_fd);
     }

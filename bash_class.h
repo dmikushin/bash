@@ -2740,6 +2740,20 @@ public:
   int run_main (int argc, char **argv, char **env);
   /* stage 6: the instance's exit boundary (DESIGN.md 6 exit row).  sh_exit
      ends the instance: longjmp here and main returns the status. */
+  /* stage 6 (DESIGN.md 6, fd table row, shadow stdio): the instance's stdio
+     streams and the real fds behind virtual 0/1/2.  Step (a): the members
+     route every stdout/stdin/stderr/printf/putchar/puts reference of the
+     shell through them; init_stdio attaches them to the process's 0/1/2.
+     Private CLOEXEC shadow fds and redirection follow when redir.c is
+     rewritten. */
+  FILE *sh_stdin = (FILE *)NULL;
+  FILE *sh_stdout = (FILE *)NULL;
+  FILE *sh_stderr = (FILE *)NULL;
+  int stdiofd[3] = {0, 1, 2};
+  void init_stdio (void);
+  int sh_puts (const char *s);
+  int sh_putchar (int c);
+  int sh_putchar_unlocked (int c);
   procenv_t sh_exit_jmp;
   int sh_exit_status = 0;
   int sh_exit_armed = 0;

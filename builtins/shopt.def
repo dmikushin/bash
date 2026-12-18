@@ -384,9 +384,9 @@ Bash::toggle_shopts (int mode, WORD_LIST *list, int quiet)
 Bash::print_shopt (char *name, int val, int flags)
 {
   if (flags & PFLAG)
-    printf ("shopt %s %s\n", val ? "-s" : "-u", name);
+    fprintf (sh_stdout, "shopt %s %s\n", val ? "-s" : "-u", name);
   else
-    printf (OPTFMT, name, val ? on : off);
+    fprintf (sh_stdout, OPTFMT, name, val ? on : off);
 }
 
 /* List the values of all or any of the `shopt' options.  Returns 0 if
@@ -468,9 +468,9 @@ Bash::list_shopt_o_options (WORD_LIST *list, int flags)
       if ((flags & QFLAG) == 0)
 	{
 	  if (flags & PFLAG)
-	    printf ("set %co %s\n", val ? '-' : '+', l->word->word);
+	    fprintf (sh_stdout, "set %co %s\n", val ? '-' : '+', l->word->word);
 	  else
-	    printf (OPTFMT, l->word->word, val ? on : off);
+	    fprintf (sh_stdout, OPTFMT, l->word->word, val ? on : off);
 	}
     }
   return (sh_chkwrite (rval));

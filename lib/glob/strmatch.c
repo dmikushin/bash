@@ -61,12 +61,12 @@ main (c, v)
 
   if (strmatch (pat, string, 0) == 0)
     {
-      printf ("%s matches %s\n", string, pat);
+      fprintf (sh_stdout, "%s matches %s\n", string, pat);
       exit (0);
     }
   else
     {
-      printf ("%s does not match %s\n", string, pat);
+      fprintf (sh_stdout, "%s does not match %s\n", string, pat);
       exit (1);
     }
 }

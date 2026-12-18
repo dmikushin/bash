@@ -226,13 +226,13 @@ Bash::describe_command (char *command, int dflags)
   if (((dflags & CDESC_FORCE_PATH) == 0) && expand_aliases && (alias = find_alias (command)))
     {
       if (dflags & CDESC_TYPE)
-	puts ("alias");
+	sh_puts ("alias");
       else if (dflags & CDESC_SHORTDESC)
-	printf (_("%s is aliased to `%s'\n"), command, alias->value);
+	fprintf (sh_stdout, _("%s is aliased to `%s'\n"), command, alias->value);
       else if (dflags & CDESC_REUSABLE)
 	{
 	  x = sh_single_quote (alias->value);
-	  printf ("alias %s=%s\n", command, x);
+	  fprintf (sh_stdout, "alias %s=%s\n", command, x);
 	  free (x);
 	}
 
@@ -247,11 +247,11 @@ Bash::describe_command (char *command, int dflags)
   if (((dflags & CDESC_FORCE_PATH) == 0) && (i = find_reserved_word (command)) >= 0)
     {
       if (dflags & CDESC_TYPE)
-	puts ("keyword");
+	sh_puts ("keyword");
       else if (dflags & CDESC_SHORTDESC)
-	printf (_("%s is a shell keyword\n"), command);
+	fprintf (sh_stdout, _("%s is a shell keyword\n"), command);
       else if (dflags & CDESC_REUSABLE)
-	printf ("%s\n", command);
+	fprintf (sh_stdout, "%s\n", command);
 
       found = 1;
 
@@ -265,11 +265,11 @@ Bash::describe_command (char *command, int dflags)
   if (posixly_correct && (dflags & CDESC_FORCE_PATH) == 0 && find_shell_builtin (command) != 0 && (current_builtin->flags & SPECIAL_BUILTIN))
     {
       if (dflags & CDESC_TYPE)
-	puts ("builtin"); 
+	sh_puts ("builtin"); 
       else if (dflags & CDESC_SHORTDESC)
-	printf (_("%s is a special shell builtin\n"), command);
+	fprintf (sh_stdout, _("%s is a special shell builtin\n"), command);
       else if (dflags & CDESC_REUSABLE)
-	printf ("%s\n", command);
+	fprintf (sh_stdout, "%s\n", command);
 
       skipbuiltin = found = 1;
 
@@ -281,20 +281,20 @@ Bash::describe_command (char *command, int dflags)
   if (((dflags & (CDESC_FORCE_PATH|CDESC_NOFUNCS)) == 0) && (func = find_function (command)))
     {
       if (dflags & CDESC_TYPE)
-	puts ("function");
+	sh_puts ("function");
       else if (dflags & CDESC_SHORTDESC)
 	{
 	  char *result;
 
-	  printf (_("%s is a function\n"), command);
+	  fprintf (sh_stdout, _("%s is a function\n"), command);
 
 	  /* We're blowing away THE_PRINTED_COMMAND here... */
 
 	  result = named_function_string (command, function_cell (func), FUNC_MULTILINE|FUNC_EXTERNAL);
-	  printf ("%s\n", result);
+	  fprintf (sh_stdout, "%s\n", result);
 	}
       else if (dflags & CDESC_REUSABLE)
-	printf ("%s\n", command);
+	fprintf (sh_stdout, "%s\n", command);
 
       found = 1;
 
@@ -307,16 +307,16 @@ Bash::describe_command (char *command, int dflags)
   if (skipbuiltin == 0 && ((dflags & CDESC_FORCE_PATH) == 0) && find_shell_builtin (command))
     {
       if (dflags & CDESC_TYPE)
-	puts ("builtin");
+	sh_puts ("builtin");
       else if (dflags & CDESC_SHORTDESC)
 	{
 	  if (posixly_correct && (current_builtin->flags & SPECIAL_BUILTIN))
-	    printf (_("%s is a special shell builtin\n"), command);
+	    fprintf (sh_stdout, _("%s is a special shell builtin\n"), command);
 	  else
-	    printf (_("%s is a shell builtin\n"), command);
+	    fprintf (sh_stdout, _("%s is a shell builtin\n"), command);
 	}
       else if (dflags & CDESC_REUSABLE)
-	printf ("%s\n", command);
+	fprintf (sh_stdout, "%s\n", command);
 
       found = 1;
 
@@ -333,11 +333,11 @@ Bash::describe_command (char *command, int dflags)
       if (f & FS_EXECABLE)
 	{
 	  if (dflags & CDESC_TYPE)
-	    puts ("file");
+	    sh_puts ("file");
 	  else if (dflags & CDESC_SHORTDESC)
-	    printf (_("%s is %s\n"), command, command);
+	    fprintf (sh_stdout, _("%s is %s\n"), command, command);
 	  else if (dflags & (CDESC_REUSABLE|CDESC_PATH_ONLY))
-	    printf ("%s\n", command);
+	    fprintf (sh_stdout, "%s\n", command);
 
 	  /* There's no use looking in the hash table or in $PATH,
 	     because they're not consulted when an absolute program
@@ -353,11 +353,11 @@ Bash::describe_command (char *command, int dflags)
       if (full_path = phash_search (command))
 	{
 	  if (dflags & CDESC_TYPE)
-	    puts ("file");
+	    sh_puts ("file");
 	  else if (dflags & CDESC_SHORTDESC)
-	    printf (_("%s is hashed (%s)\n"), command, full_path);
+	    fprintf (sh_stdout, _("%s is hashed (%s)\n"), command, full_path);
 	  else if (dflags & (CDESC_REUSABLE|CDESC_PATH_ONLY))
-	    printf ("%s\n", full_path);
+	    fprintf (sh_stdout, "%s\n", full_path);
 
 	  free (full_path);
 	  if (all == 0)
@@ -420,11 +420,11 @@ Bash::describe_command (char *command, int dflags)
       found = 1;
 
       if (dflags & CDESC_TYPE)
-	puts ("file");
+	sh_puts ("file");
       else if (dflags & CDESC_SHORTDESC)
-	printf (_("%s is %s\n"), command, full_path);
+	fprintf (sh_stdout, _("%s is %s\n"), command, full_path);
       else if (dflags & (CDESC_REUSABLE|CDESC_PATH_ONLY))
-	printf ("%s\n", full_path);
+	fprintf (sh_stdout, "%s\n", full_path);
 
       free (full_path);
       full_path = (char *)NULL;

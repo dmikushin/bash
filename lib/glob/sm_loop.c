@@ -64,8 +64,8 @@ Bash::GMATCH (CHAR *string, CHAR *se, CHAR *pattern, CHAR *pe, struct STRUCT *en
     return FNM_NOMATCH;
 
 #if DEBUG_MATCHING
-fprintf(stderr, "gmatch: string = %s; se = %s\n", string, se);
-fprintf(stderr, "gmatch: pattern = %s; pe = %s\n", pattern, pe);
+fprintf(sh_stderr, "gmatch: string = %s; se = %s\n", string, se);
+fprintf(sh_stderr, "gmatch: pattern = %s; pe = %s\n", pattern, pe);
 #endif
 
   while (p < pe)
@@ -805,10 +805,10 @@ Bash::EXTMATCH (INT xc, CHAR *s, CHAR *se, CHAR *p, CHAR *pe, int flags)
   int m1, m2, xflags;		/* xflags = flags passed to recursive matches */
 
 #if DEBUG_MATCHING
-fprintf(stderr, "extmatch: xc = %c\n", xc);
-fprintf(stderr, "extmatch: s = %s; se = %s\n", s, se);
-fprintf(stderr, "extmatch: p = %s; pe = %s\n", p, pe);
-fprintf(stderr, "extmatch: flags = %d\n", flags);
+fprintf(sh_stderr, "extmatch: xc = %c\n", xc);
+fprintf(sh_stderr, "extmatch: s = %s; se = %s\n", s, se);
+fprintf(sh_stderr, "extmatch: p = %s; pe = %s\n", p, pe);
+fprintf(sh_stderr, "extmatch: flags = %d\n", flags);
 #endif
 
   prest = PATSCAN (p + (*p == L('(')), pe, 0, flags); /* ) */

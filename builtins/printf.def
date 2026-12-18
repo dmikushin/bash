@@ -124,13 +124,13 @@ $END
 	} \
       else \
 	{ \
-	  if (ferror (stdout) == 0) \
-	    fflush (stdout); \
+	  if (ferror (sh_stdout) == 0) \
+	    fflush (sh_stdout); \
 	  QUIT; \
-	  if (ferror (stdout)) \
+	  if (ferror (sh_stdout)) \
 	    { \
 	      sh_wrerror (); \
-	      clearerr (stdout); \
+	      clearerr (sh_stdout); \
 	      retval = EXECUTION_FAILURE; \
 	    } \
 	} \
@@ -146,7 +146,7 @@ $END
    if (vflag) \
       vbadd (b, 1); \
     else \
-      putchar (c); \
+      sh_putchar (c); \
     QUIT; \
   } while (0)
 
@@ -154,17 +154,17 @@ $END
   do { \
     int nw; \
     if (vflag == 0) \
-      clearerr (stdout); \
+      clearerr (sh_stdout); \
     errno = 0; \
     if (have_fieldwidth && have_precision) \
-      nw = vflag ? vbprintf (f, fieldwidth, precision, func) : printf (f, fieldwidth, precision, func); \
+      nw = vflag ? vbprintf (f, fieldwidth, precision, func) : fprintf (sh_stdout, f, fieldwidth, precision, func); \
     else if (have_fieldwidth) \
-      nw = vflag ? vbprintf (f, fieldwidth, func) : printf (f, fieldwidth, func); \
+      nw = vflag ? vbprintf (f, fieldwidth, func) : fprintf (sh_stdout, f, fieldwidth, func); \
     else if (have_precision) \
-      nw = vflag ? vbprintf (f, precision, func) : printf (f, precision, func); \
+      nw = vflag ? vbprintf (f, precision, func) : fprintf (sh_stdout, f, precision, func); \
     else \
-      nw = vflag ? vbprintf (f, func) : printf (f, func); \
-    if (nw < 0 || (vflag == 0 && ferror (stdout))) \
+      nw = vflag ? vbprintf (f, func) : fprintf (sh_stdout, f, func); \
+    if (nw < 0 || (vflag == 0 && ferror (sh_stdout))) \
       { \
 	QUIT; \
 	builtin_error ("%s", strerror (errno)); \
@@ -816,7 +816,7 @@ Bash::printf_builtin (WORD_LIST *list)
 	  modstart[1] = nextch;
 	}
 
-      if (vflag == 0 && ferror (stdout))
+      if (vflag == 0 && ferror (sh_stdout))
 	{
 	  /* PRETURN will print error message. */
 	  PRETURN (EXECUTION_FAILURE);
@@ -951,7 +951,7 @@ Bash::printstr (char *fmt, char *string, size_t len, int fieldwidth, int precisi
   for (; padlen < 0; padlen++)
     PC (' ');
 
-  return ((vflag == 0 && ferror (stdout)) ? -1 : 0);
+  return ((vflag == 0 && ferror (sh_stdout)) ? -1 : 0);
 }
 
 #if defined (HANDLE_MULTIBYTE)
@@ -1045,7 +1045,7 @@ Bash::printwidestr (char *fmt, wchar_t *wstring, size_t len, int fieldwidth, int
     PC (' ');
 
   free (string);
-  return ((vflag == 0 && ferror (stdout)) ? -1 : 0);
+  return ((vflag == 0 && ferror (sh_stdout)) ? -1 : 0);
 }
 #endif
   

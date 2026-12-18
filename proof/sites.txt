@@ -2,75 +2,24 @@
 # function, imported symbol) allowed today.  The reason is the symbol's
 # entry in symbols.txt: why it is forbidden and the stage that removes
 # the site.  A new site fails the check; entries may only be removed.
-arrayfunc.c _ZN4Bash22print_array_assignmentEP8variablei printf process stdout; stage 6 shadow stdio (instance FILE*)
-arrayfunc.c _ZN4Bash22print_assoc_assignmentEP8variablei printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/alias.c _ZN4Bash11print_aliasEP5aliasi printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/caller.c _ZN4Bash14caller_builtinEP9word_list printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/cd.c _ZN4Bash10cd_builtinEP9word_list puts process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/cd.c _ZN4Bash10cd_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/cd.c _ZN4Bash11pwd_builtinEP9word_list puts process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/cd.c _ZN4Bash19change_to_directoryEPcii chdir process cwd; stage 6 cwd row (instance dirfd)
 builtins/common.c _ZN4Bash10sh_wrerrorEv strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/common.c _ZN4Bash11sh_chkwriteEi stdout process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/common.c _ZN4Bash11sh_ttyerrorEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/common.c _ZN4Bash13builtin_errorEPKcz stderr process stderr; stage 6 shadow fds
-builtins/common.c _ZN4Bash13builtin_usageEv stderr process stderr; stage 6 shadow fds
-builtins/common.c _ZN4Bash15builtin_warningEPKcz stderr process stderr; stage 6 shadow fds
-builtins/common.c _ZN4Bash19display_signal_listEP9word_listi printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/common.c _ZN4Bash19display_signal_listEP9word_listi putchar process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/common.c _ZN4Bash19display_signal_listEP9word_listi puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/common.c _ZN4Bash20builtin_error_prologEv stderr process stderr; stage 6 shadow fds
 builtins/common.c _ZN4Bash21get_working_directoryEPKc getcwd process cwd; stage 6 cwd row (logical PWD + dirfd)
-builtins/common.c _ZN4Bash21get_working_directoryEPKc stderr process stderr; stage 6 shadow fds
 builtins/common.c _ZN4Bash21get_working_directoryEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/declare.c _ZN4Bash16declare_internalEP9word_listi printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/declare.c _ZN4Bash16declare_internalEP9word_listi puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/echo.c _ZN4Bash12echo_builtinEP9word_list printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/echo.c _ZN4Bash12echo_builtinEP9word_list putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/echo.c _ZN4Bash12echo_builtinEP9word_list stdout process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/enable.c _ZN4Bash18list_some_builtinsEi printf process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/evalfile.c _ZN4Bash17evalfile_internalEPKci open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/evalstring.c _ZN4Bash12parse_stringEPcPKciPP7commandPS0_ sigprocmask process signal state; stage 6 signals/blocking row
 builtins/evalstring.c _ZN4Bash15open_redir_fileEP8redirectPPc open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/evalstring.c _ZN4Bash15open_redir_fileEP8redirectPPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/evalstring.c _ZN4Bash17parse_and_executeEPcPKci sigprocmask process signal state; stage 6 signals/blocking row
 builtins/exec.c _ZN4Bash12exec_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/exit.c _ZN4Bash12exit_builtinEP9word_list stderr process stderr; stage 6 shadow fds
-builtins/exit.c _ZN4Bash14exit_or_logoutEP9word_list stderr process stderr; stage 6 shadow fds
-builtins/getopt.c _ZN4Bash9sh_getoptEiPKPcPKc stderr process stderr; stage 6 shadow fds
-builtins/hash.c _ZN4Bash12hash_builtinEP9word_list printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/hash.c _ZN4Bash12hash_builtinEP9word_list stdout process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/hash.c _ZN4Bash12hash_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/hash.c _ZN4Bash15print_hash_infoEP15bucket_contents printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/hash.c _ZN4Bash21print_hashed_commandsEi puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/hash.c _ZN4Bash24print_portable_hash_infoEP15bucket_contents printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/hash.c _ZN4Bash28list_hashed_filename_targetsEP9word_listi printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/hash.c _ZN4Bash28list_hashed_filename_targetsEP9word_listi puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash10dispcolumnEiPcmii printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash10dispcolumnEiPcmii putchar process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash10dispcolumnEiPcmii puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash10dispcolumnEiPcmii stdout process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/help.c _ZN4Bash11wdispcolumnEiPcmii mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/help.c _ZN4Bash11wdispcolumnEiPcmii printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash11wdispcolumnEiPcmii putchar process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash11wdispcolumnEiPcmii stdout process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12builtin_helpEv printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12help_builtinEP9word_list printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12help_builtinEP9word_list puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12show_longdocEi printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12show_manpageEPci printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12show_manpageEPci putchar process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12show_manpageEPci putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12show_manpageEPci puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash12show_manpageEPci stdout process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/help.c _ZN4Bash12show_manpageEPci strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/help.c _ZN4Bash13open_helpfileEPKc open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/help.c _ZN4Bash13open_helpfileEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/help.c _ZN4Bash25show_builtin_command_helpEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-builtins/help.c _ZN4Bash25show_builtin_command_helpEv puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash9show_descEPci printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash9show_descEPci putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/help.c _ZN4Bash9show_descEPci stdout process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/help.c _ZN4Bash9show_descEPci strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/jobs.c _ZN4Bash12jobs_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/jobs.c _ZN4Bash14disown_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
@@ -78,81 +27,36 @@ builtins/kill.c _ZN4Bash10kill_errorEii strerror non-reentrant libc static state
 builtins/kill.c _ZN4Bash12kill_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/mapfile.c _ZN4Bash15mapfile_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/printf.c _ZN4Bash11convwidestrEPwi __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-builtins/printf.c _ZN4Bash12printwidestrEPcPwmii putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/printf.c _ZN4Bash12printwidestrEPcPwmii stdout process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/printf.c _ZN4Bash13printf_erangeEPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/printf.c _ZN4Bash14printf_builtinEP9word_list __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 builtins/printf.c _ZN4Bash14printf_builtinEP9word_list localtime process TZ; stage 6 time zone row
-builtins/printf.c _ZN4Bash14printf_builtinEP9word_list printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/printf.c _ZN4Bash14printf_builtinEP9word_list putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/printf.c _ZN4Bash14printf_builtinEP9word_list stdout process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/printf.c _ZN4Bash14printf_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/printf.c _ZN4Bash14printf_builtinEP9word_list strftime process TZ/locale; stage 6 time zone row
-builtins/printf.c _ZN4Bash8printstrEPcS0_mii putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/printf.c _ZN4Bash8printstrEPcS0_mii stdout process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/pushd.c _ZN4Bash12dirs_builtinEP9word_list printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/pushd.c _ZN4Bash12dirs_builtinEP9word_list putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/read.c _ZN4Bash12read_builtinEP9word_list __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 builtins/read.c _ZN4Bash12read_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
-builtins/read.c _ZN4Bash12read_builtinEP9word_list stderr process stderr; stage 6 shadow fds
 builtins/read.c _ZN4Bash12read_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/set.c _ZN4Bash20print_minus_o_optionEPcii printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/setattr.c _ZN4Bash19show_var_attributesEP8variableii printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/setattr.c _ZN4Bash19show_var_attributesEP8variableii puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/setattr.c _ZN4Bash23show_all_var_attributesEii puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/setattr.c _ZN4Bash25show_local_var_attributesEii puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/setattr.c _ZN4Bash25show_localname_attributesEPci puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/shopt.c _ZN4Bash11print_shoptEPcii printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/shopt.c _ZN4Bash20list_shopt_o_optionsEP9word_listi printf process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/times.c _ZN4Bash13times_builtinEP9word_list getrusage process accounting; stage 6 CPU accounting row
-builtins/times.c _ZN4Bash13times_builtinEP9word_list putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/times.c _ZN4Bash13times_builtinEP9word_list stdout process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/trap.c _ZN4Bash13display_trapsEP9word_listi puts process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/trap.c _ZN4Bash8showtrapEii printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/type.c _ZN4Bash16describe_commandEPci printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/type.c _ZN4Bash16describe_commandEPci puts process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/ulimit.c _ZN4Bash15ulimit_internalEiPcii strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/ulimit.c _ZN4Bash16print_all_limitsEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/ulimit.c _ZN4Bash8pipesizeEPm pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-builtins/ulimit.c _ZN4Bash8printoneEimi printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/ulimit.c _ZN4Bash8printoneEimi puts process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/ulimit.c _ZN4Bash9get_limitEiPmS0_ getdtablesize process fd table; stage 6 fd table row (virtual fd table)
-builtins/umask.c _ZN4Bash13umask_builtinEP9word_list printf process stdout; stage 6 shadow stdio (instance FILE*)
-builtins/umask.c _ZN4Bash20print_symbolic_umaskEj printf process stdout; stage 6 shadow stdio (instance FILE*)
 builtins/wait.c _ZN4Bash12set_waitlistEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash12wait_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash13check_nonjobsEP9word_listP8procstat sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash14unset_waitlistEv sigprocmask process signal state; stage 6 signals/blocking row
 error.c _ZN4Bash10file_errorEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-error.c _ZN4Bash11fatal_errorEPKcz stderr process stderr; stage 6 shadow fds
-error.c _ZN4Bash12error_prologEi stderr process stderr; stage 6 shadow fds
-error.c _ZN4Bash12parser_errorEiPKcz stderr process stderr; stage 6 shadow fds
-error.c _ZN4Bash12report_errorEPKcz stderr process stderr; stage 6 shadow fds
-error.c _ZN4Bash14internal_errorEPKcz stderr process stderr; stage 6 shadow fds
-error.c _ZN4Bash15internal_informEPKcz stderr process stderr; stage 6 shadow fds
-error.c _ZN4Bash16internal_warningEPKcz stderr process stderr; stage 6 shadow fds
 error.c _ZN4Bash17programming_errorEPKcz abort ends the host process; stage 6 exit row (ends the instance instead)
-error.c _ZN4Bash17programming_errorEPKcz stderr process stderr; stage 6 shadow fds
-error.c _ZN4Bash9sys_errorEPKcz stderr process stderr; stage 6 shadow fds
 error.c _ZN4Bash9sys_errorEPKcz strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 eval.c _ZN4Bash12read_commandEv alarm process signal state; stage 6 signals/blocking row
-eval.c _ZN4Bash17pretty_print_loopEv putchar process stdout; stage 6 shadow stdio (instance FILE*)
-eval.c _ZN4Bash17pretty_print_loopEv puts process stdout; stage 6 shadow stdio (instance FILE*)
-execute_cmd.c _ZN4Bash12select_queryEP9word_listiPci putchar_unlocked process stdout; stage 6 shadow stdio (instance FILE*)
-execute_cmd.c _ZN4Bash12select_queryEP9word_listiPci stderr process stderr; stage 6 shadow fds
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 execute_cmd.c _ZN4Bash12time_commandEP7commandiiiP9fd_bitmap getrusage process accounting; stage 6 CPU accounting row
-execute_cmd.c _ZN4Bash12time_commandEP7commandiiiP9fd_bitmap stderr process stderr; stage 6 shadow fds
 execute_cmd.c _ZN4Bash13restore_stdinEi dup2 process fd table; stage 6 fd table row (virtual fds)
 execute_cmd.c _ZN4Bash14coproc_disposeEP6coproc sigprocmask process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap sigprocmask process signal state; stage 6 signals/blocking row
-execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap stderr process stderr; stage 6 shadow fds
-execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap stdout process stdout; stage 6 shadow stdio (instance FILE*)
 execute_cmd.c _ZN4Bash16execute_pipelineEP7commandiiiP9fd_bitmap sigprocmask process signal state; stage 6 signals/blocking row
-execute_cmd.c _ZN4Bash17print_select_listEP9word_listiii stderr process stderr; stage 6 shadow fds
 execute_cmd.c _ZN4Bash19execute_in_subshellEP7commandiiiP9fd_bitmap exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash20async_redirect_stdinEv dup2 process fd table; stage 6 fd table row (virtual fds)
 execute_cmd.c _ZN4Bash20async_redirect_stdinEv open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -160,11 +64,7 @@ execute_cmd.c _ZN4Bash20async_redirect_stdinEv strerror non-reentrant libc stati
 execute_cmd.c _ZN4Bash20execute_disk_commandEP9word_listP8redirectPciiiP9fd_bitmapi exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash20execute_null_commandEP8redirectiii exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash22uw_restore_signal_maskEPv sigprocmask process signal state; stage 6 signals/blocking row
-execute_cmd.c _ZN4Bash23print_index_and_elementEiiP9word_list stderr process stderr; stage 6 shadow fds
-execute_cmd.c _ZN4Bash27execute_builtin_or_functionEP9word_listMS_FiS1_EP8variableP8redirectP9fd_bitmapi stdout process stdout; stage 6 shadow stdio (instance FILE*)
 execute_cmd.c _ZN4Bash36execute_subshell_builtin_or_functionEP9word_listP8redirectMS_FiS1_EP8variableiiiP9fd_bitmapi exit ends the host process; stage 6 exit row (ends the instance instead)
-execute_cmd.c _ZN4Bash36execute_subshell_builtin_or_functionEP9word_listP8redirectMS_FiS1_EP8variableiiiP9fd_bitmapi stdout process stdout; stage 6 shadow stdio (instance FILE*)
-execute_cmd.c _ZN4Bash6indentEii stderr process stderr; stage 6 shadow fds
 execute_cmd.c _ZN4Bash7displenEPKc mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
 execute_cmd.c _ZN4Bash9do_pipingEii dup2 process fd table; stage 6 fd table row (virtual fds)
 findcmd.c _ZN4Bash11file_statusEPKc eaccess non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -174,12 +74,9 @@ findcmd.c _ZN4Bash25find_user_command_in_pathEPKcPciPi stat non-*at path call: r
 general.c _ZN4Bash10file_isdirEPKc stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 general.c _ZN4Bash11file_existsEPKc stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 general.c _ZN4Bash13check_dev_ttyEv open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-general.c _ZN4Bash13check_dev_ttyEv stdin process stdin; stage 6 shadow fds
 general.c _ZN4Bash13check_dev_ttyEv ttyname non-reentrant libc static state; stage 6 non-reentrant libc row
-general.c _ZN4Bash14print_rlimtypeEmi printf process stdout; stage 6 shadow stdio (instance FILE*)
 general.c _ZN4Bash15move_to_high_fdEiii dup2 process fd table; stage 6 fd table row (virtual fds)
 general.c _ZN4Bash15move_to_high_fdEiii getdtablesize process fd table; stage 6 fd table row (virtual fd table)
-general.c _ZN4Bash15move_to_high_fdEiii stderr process stderr; stage 6 shadow fds
 general.c _ZN4Bash22initialize_group_arrayEv getgroups process identity/rlimits; stage 6 ids / umask+rlimits row
 general.c _ZN4Bash9same_fileEPKcS1_P4statS3_ stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 input.c _ZN4Bash20open_buffered_streamEPc open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -190,8 +87,6 @@ jobs.c _ZN4Bash10make_childEPci sleep blocking point; stage 6 blocking points ro
 jobs.c _ZN4Bash11j_strsignalEi strsignal non-reentrant libc static state; stage 6 non-reentrant libc row
 jobs.c _ZN4Bash11procsub_addEP7process sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash12describe_pidEi sigprocmask process signal state; stage 6 signals/blocking row
-jobs.c _ZN4Bash12describe_pidEi stderr process stderr; stage 6 shadow fds
-jobs.c _ZN4Bash12list_one_jobEP3jobiii stdout process stdout; stage 6 shadow stdio (instance FILE*)
 jobs.c _ZN4Bash12wait_for_jobEiiP8procstat sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash13map_over_jobsEMS_FiP3jobiiiEii sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash13procsub_clearEv sigprocmask process signal state; stage 6 signals/blocking row
@@ -218,7 +113,6 @@ jobs.c _ZN4Bash19wait_for_single_pidEii sigprocmask process signal state; stage 
 jobs.c _ZN4Bash19wait_sigint_handlerEi getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash19wait_sigint_handlerEi kill sends a process signal; stage 6 signals row (delivery to the instance)
 jobs.c _ZN4Bash20cleanup_the_pipelineEv sigprocmask process signal state; stage 6 signals/blocking row
-jobs.c _ZN4Bash20notify_of_job_statusEi stderr process stderr; stage 6 shadow fds
 jobs.c _ZN4Bash20retrieve_proc_statusEii sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash21mark_all_jobs_as_deadEv sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash24most_recent_job_in_stateEi9JOB_STATE sigprocmask process signal state; stage 6 signals/blocking row
@@ -235,7 +129,6 @@ jobs.c _ZN4Bash8wait_forEii getpid process identity/rlimits; stage 6 ids / umask
 jobs.c _ZN4Bash8wait_forEii kill sends a process signal; stage 6 signals row (delivery to the instance)
 jobs.c _ZN4Bash8wait_forEii sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash8waitchldEii waitpid waits on any child; stage 6 children/pidfd row
-jobs.c _ZN4Bash9print_jobEP3jobiii stdout process stdout; stage 6 shadow stdio (instance FILE*)
 lib/glob/glob.c _ZN4Bash11glob_vectorEPcS0_i __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/glob/glob.c _ZN4Bash11glob_vectorEPcS0_i lstat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/glob/glob.c _ZN4Bash11glob_vectorEPcS0_i opendir non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -277,7 +170,6 @@ lib/sh/shquote.c _ZN4Bash36sh_backslash_quote_for_double_quotesEPci __ctype_get_
 lib/sh/shtty.c _ZN4Bash9ttgetattrEiP7termios tcgetattr terminal is a shared device; stage 6 terminal note (one instance per tty)
 lib/sh/shtty.c _ZN4Bash9ttsetattrEiP7termios tcsetattr terminal is a shared device; stage 6 terminal note (one instance per tty)
 lib/sh/spell.c _ZN4Bash7mindistEPKcPcS2_ opendir non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/sh/stringlist.c _ZN4Bash13strlist_printEP16_list_of_stringsPKc printf process stdout; stage 6 shadow stdio (instance FILE*)
 lib/sh/strtrans.c _ZN4Bash18ansic_wshouldquoteEPKc mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
 lib/sh/timers.c _ZN4Bash14shtimer_selectEP8_shtimer pselect blocking point + signal state; stage 6 blocking/signals row
 lib/sh/tmpfile.c _ZN4Bash10get_tmpdirEi pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -295,7 +187,6 @@ lib/sh/unicode.c _ZN4Bash8u32cconvEmPc wctomb non-reentrant libc static state; s
 lib/sh/utf8.c _ZN4Bash13utf8_mbstrlenEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/tilde/tilde.c _ZN4Bash17tilde_expand_wordEPKc endpwent NSS, non-reentrant libc; stage 6 non-reentrant libc row
 lib/tilde/tilde.c _ZN4Bash17tilde_expand_wordEPKc getpwnam NSS, non-reentrant libc; stage 6 non-reentrant libc row
-locale.c _ZN4Bash13locale_expandEPKciiiPm printf process stdout; stage 6 shadow stdio (instance FILE*)
 locale.c _ZN4Bash13locale_isutf8EPc nl_langinfo process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash14set_locale_varEPKcS1_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 locale.c _ZN4Bash14set_locale_varEPKcS1_ mblen non-reentrant libc static state; stage 6 non-reentrant libc row
@@ -312,20 +203,8 @@ locale.c _ZN4Bash23set_default_locale_varsEv __ctype_get_mb_cur_max process loca
 locale.c _ZN4Bash23set_default_locale_varsEv mblen non-reentrant libc static state; stage 6 non-reentrant libc row
 locale.c _ZN4Bash23set_default_locale_varsEv setlocale process locale/TZ; stage 6 locale / time zone row
 make_cmd.c _ZN4Bash16make_redirectionE10REDIRECTEE13r_instructionS0_i abort ends the host process; stage 6 exit row (ends the instance instead)
-make_cmd.c _ZN4Bash18make_here_documentEP8redirecti stderr process stderr; stage 6 shadow fds
 pathexp.c _ZN4Bash19globsort_buildarrayEPPcm stat non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-print_cmd.c _ZN4Bash11xtrace_initEv stderr process stderr; stage 6 shadow fds
-print_cmd.c _ZN4Bash12xtrace_resetEv stderr process stderr; stage 6 shadow fds
-print_cmd.c _ZN4Bash13print_commandEP7command printf process stdout; stage 6 shadow stdio (instance FILE*)
-print_cmd.c _ZN4Bash22xtrace_print_arith_cmdEP9word_list stderr process stderr; stage 6 shadow fds
-print_cmd.c _ZN4Bash22xtrace_print_cond_termEiiP9word_descPcS2_ stderr process stderr; stage 6 shadow fds
-print_cmd.c _ZN4Bash22xtrace_print_word_listEP9word_listi stderr process stderr; stage 6 shadow fds
-print_cmd.c _ZN4Bash23xtrace_print_assignmentEPcS0_ii stderr process stderr; stage 6 shadow fds
 print_cmd.c _ZN4Bash24indirection_level_stringEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-print_cmd.c _ZN4Bash29xtrace_print_for_command_headEP7for_com stderr process stderr; stage 6 shadow fds
-print_cmd.c _ZN4Bash30xtrace_print_case_command_headEP8case_com stderr process stderr; stage 6 shadow fds
-print_cmd.c _ZN4Bash32xtrace_print_select_command_headEP10select_com stderr process stderr; stage 6 shadow fds
-print_cmd.c _ZN4Bash7xprintfEPKcz stdout process stdout; stage 6 shadow stdio (instance FILE*)
 redir.c _ZN4Bash10redir_openEPcii13r_instruction open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash10redir_openEPcii13r_instruction stat tells whether a redirection open is creating a file (fchmod); stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash14noclobber_openEPKcii13r_instruction open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
@@ -334,28 +213,19 @@ redir.c _ZN4Bash17redirection_errorEP8redirectiPc strerror non-reentrant libc st
 redir.c _ZN4Bash19here_document_to_fdEP9word_desc13r_instruction open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash19here_document_to_fdEP9word_desc13r_instruction unlink non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc dup2 process fd table; stage 6 fd table row (virtual fds)
-redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc stderr process stderr; stage 6 shadow fds
-redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc stdout process stdout; stage 6 shadow stdio (instance FILE*)
-shell.c _ZN4Bash10exit_shellEi stderr process stderr; stage 6 shadow fds
-shell.c _ZN4Bash10exit_shellEi stdout process stdout; stage 6 shadow stdio (instance FILE*)
+shell.c _ZN4Bash10init_stdioEv stderr binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
+shell.c _ZN4Bash10init_stdioEv stdin binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
+shell.c _ZN4Bash10init_stdioEv stdout binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_umaskEv umask process umask; stage 6 umask row (O_EXCL + fchmod)
 shell.c _ZN4Bash12init_rlimitsEv getrlimit process identity/rlimits; stage 6 ids / umask+rlimits row
-shell.c _ZN4Bash13subshell_exitEi stderr process stderr; stage 6 shadow fds
-shell.c _ZN4Bash13subshell_exitEi stdout process stdout; stage 6 shadow stdio (instance FILE*)
-shell.c _ZN4Bash14set_bash_inputEv stdin process stdin; stage 6 shadow fds
 shell.c _ZN4Bash15run_shopt_alistEv exit ends the host process; stage 6 exit row (ends the instance instead)
-shell.c _ZN4Bash16shell_initializeEv stderr process stderr; stage 6 shadow fds
-shell.c _ZN4Bash16shell_initializeEv stdout process stdout; stage 6 shadow stdio (instance FILE*)
 shell.c _ZN4Bash17disable_priv_modeEv setresgid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17disable_priv_modeEv setresuid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17open_shell_scriptEPc dup2 process fd table; stage 6 fd table row (virtual fds)
 shell.c _ZN4Bash17open_shell_scriptEPc exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash17open_shell_scriptEPc open non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-shell.c _ZN4Bash17run_startup_filesEv stdin process stdin; stage 6 shadow fds
 shell.c _ZN4Bash18parse_long_optionsEPPcii exit ends the host process; stage 6 exit row (ends the instance instead)
-shell.c _ZN4Bash18parse_long_optionsEPPcii stderr process stderr; stage 6 shadow fds
 shell.c _ZN4Bash19parse_shell_optionsEPPcii exit ends the host process; stage 6 exit row (ends the instance instead)
-shell.c _ZN4Bash19parse_shell_optionsEPPcii stderr process stderr; stage 6 shadow fds
 shell.c _ZN4Bash21get_current_user_infoEv endpwent NSS, non-reentrant libc; stage 6 non-reentrant libc row
 shell.c _ZN4Bash21get_current_user_infoEv getpwuid NSS, non-reentrant libc; stage 6 non-reentrant libc row
 shell.c _ZN4Bash30apply_instance_limits_in_childEv setrlimit materialises the instance's rlimits in a forked child only; stage 6 umask/rlimits row (fork path; stage 7 clones)
@@ -369,17 +239,12 @@ shell.c _ZN4Bash8init_idsEv getpid process identity/rlimits; stage 6 ids / umask
 shell.c _ZN4Bash8init_idsEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash8run_mainEiPPcS1_ exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash8run_mainEiPPcS1_ sleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
-shell.c _ZN4Bash8run_mainEiPPcS1_ stderr process stderr; stage 6 shadow fds
-shell.c _ZN4Bash8run_mainEiPPcS1_ stdin process stdin; stage 6 shadow fds
-shell.c _ZN4Bash8run_mainEiPPcS1_ stdout process stdout; stage 6 shadow stdio (instance FILE*)
 sig.c _ZN4Bash10kill_shellEi exit ends the host process; stage 6 exit row (ends the instance instead)
 sig.c _ZN4Bash10kill_shellEi getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 sig.c _ZN4Bash10kill_shellEi kill sends a process signal; stage 6 signals row (delivery to the instance)
 sig.c _ZN4Bash10kill_shellEi sigprocmask process signal state; stage 6 signals/blocking row
 sig.c _ZN4Bash15restore_sigmaskEv sigprocmask process signal state; stage 6 signals/blocking row
 sig.c _ZN4Bash18set_signal_handlerEiPFviE sigaction process signal state; stage 6 signals/blocking row
-sig.c _ZN4Bash18throw_to_top_levelEv stderr process stderr; stage 6 shadow fds
-sig.c _ZN4Bash18throw_to_top_levelEv stdout process stdout; stage 6 shadow stdio (instance FILE*)
 sig.c _ZN4Bash24initialize_shell_signalsEv sigprocmask process signal state; stage 6 signals/blocking row
 sig.c _ZN4Bash25reset_terminating_signalsEv sigaction process signal state; stage 6 signals/blocking row
 sig.c _ZN4Bash30initialize_terminating_signalsEv sigaction process signal state; stage 6 signals/blocking row
@@ -390,16 +255,11 @@ subst.c _ZN4Bash18command_substituteEPcii exit ends the host process; stage 6 ex
 subst.c _ZN4Bash18command_substituteEPcii getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 subst.c _ZN4Bash18command_substituteEPcii kill sends a process signal; stage 6 signals row (delivery to the instance)
 subst.c _ZN4Bash18command_substituteEPcii sigprocmask process signal state; stage 6 signals/blocking row
-subst.c _ZN4Bash18command_substituteEPcii stderr process stderr; stage 6 shadow fds
-subst.c _ZN4Bash18command_substituteEPcii stdin process stdin; stage 6 shadow fds
-subst.c _ZN4Bash18command_substituteEPcii stdout process stdout; stage 6 shadow stdio (instance FILE*)
 subst.c _ZN4Bash18process_substituteEPci dup2 process fd table; stage 6 fd table row (virtual fds)
 subst.c _ZN4Bash18process_substituteEPci exit ends the host process; stage 6 exit row (ends the instance instead)
 subst.c _ZN4Bash18process_substituteEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-subst.c _ZN4Bash18process_substituteEPci stdout process stdout; stage 6 shadow stdio (instance FILE*)
 subst.c _ZN4Bash19function_substituteEPcii dup2 process fd table; stage 6 fd table row (virtual fds)
 subst.c _ZN4Bash19function_substituteEPcii sigprocmask process signal state; stage 6 signals/blocking row
-subst.c _ZN4Bash19function_substituteEPcii stdout process stdout; stage 6 shadow stdio (instance FILE*)
 subst.c _ZN4Bash21string_list_dollar_atEP9word_listii __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 subst.c _ZN4Bash22array_length_referenceEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 subst.c _ZN4Bash23string_extract_verbatimEPKcmPmPci __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
@@ -417,22 +277,11 @@ trap.c _ZN4Bash17run_pending_trapsEv getpid process identity/rlimits; stage 6 id
 trap.c _ZN4Bash17run_pending_trapsEv kill sends a process signal; stage 6 signals row (delivery to the instance)
 variables.c _ZN4Bash11get_bashpidEP8variable getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 variables.c _ZN4Bash13assign_randomEP8variablePclS2_ getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-variables.c _ZN4Bash15print_func_listEPP8variable printf process stdout; stage 6 shadow stdio (instance FILE*)
-variables.c _ZN4Bash15print_func_listEPP8variable putchar process stdout; stage 6 shadow stdio (instance FILE*)
-variables.c _ZN4Bash15print_var_valueEP8variablei printf process stdout; stage 6 shadow stdio (instance FILE*)
-variables.c _ZN4Bash16print_assignmentEP8variable printf process stdout; stage 6 shadow stdio (instance FILE*)
-variables.c _ZN4Bash16print_assignmentEP8variable putchar process stdout; stage 6 shadow stdio (instance FILE*)
 variables.c _ZN4Bash17get_random_numberEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-variables.c _ZN4Bash18print_var_functionEP8variable printf process stdout; stage 6 shadow stdio (instance FILE*)
 variables.c _ZN4Bash21add_temp_array_to_envEPPcii environ process environment; stage 6 environment row
 variables.c _ZN4Bash21maybe_make_export_envEv environ process environment; stage 6 environment row
 variables.c _ZN4Bash29add_or_supercede_exported_varEPci environ process environment; stage 6 environment row
 variables.c _ZN4Bash5sv_tzEPKc tzset process TZ; stage 6 time zone row
 version.c _Z18show_shell_versioni printf process stdout; stage 6 shadow stdio (instance FILE*)
 version.c _Z18show_shell_versioni puts process stdout; stage 6 shadow stdio (instance FILE*)
-y.tab.c _ZN4Bash10shell_getcEi stderr process stderr; stage 6 shadow fds
-y.tab.c _ZN4Bash10shell_getcEi stdin process stdin; stage 6 shadow fds
 y.tab.c _ZN4Bash10shell_getcEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-y.tab.c _ZN4Bash11read_a_lineEi stdin process stdin; stage 6 shadow fds
-y.tab.c _ZN4Bash12print_promptEv stderr process stderr; stage 6 shadow fds
-y.tab.c _ZN4Bash16handle_ignoreeofEi stderr process stderr; stage 6 shadow fds

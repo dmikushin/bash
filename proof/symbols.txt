@@ -49,7 +49,9 @@ fnmatch pure thread locale; caller pattern
 fork forbidden forks the process; stage 7 clones (instance copy on a thread)
 fprintf pure operates on the given FILE*
 fputc pure operates on the given FILE*
+fputc_unlocked pure operates on the given FILE* (unlocked-io.h macro of fputc; stage 6 shadow stdio)
 fputs pure operates on the given FILE*
+fputs_unlocked pure operates on the given FILE* (unlocked-io.h macro of fputs; stage 6 shadow stdio)
 free pure no state shared between instances
 freeaddrinfo pure no state shared between instances
 fstat instance-safe syscall on caller-owned fd; stage 6 fd table row

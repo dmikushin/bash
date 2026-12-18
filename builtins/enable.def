@@ -168,10 +168,10 @@ Bash::list_some_builtins (int filter)
 	continue;
 
       if ((filter & ENABLED) && (shell_builtins[i].flags & BUILTIN_ENABLED))
-	printf ("enable %s\n", shell_builtins[i].name);
+	fprintf (sh_stdout, "enable %s\n", shell_builtins[i].name);
       else if ((filter & DISABLED) &&
 	       ((shell_builtins[i].flags & BUILTIN_ENABLED) == 0))
-	printf ("enable -n %s\n", shell_builtins[i].name);
+	fprintf (sh_stdout, "enable -n %s\n", shell_builtins[i].name);
     }
 }
 

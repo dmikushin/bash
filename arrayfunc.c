@@ -1243,10 +1243,10 @@ Bash::print_array_assignment (SHELL_VAR *var, int quoted)
   vstr = array_to_assign (array_cell (var), quoted);
 
   if (vstr == 0)
-    printf ("%s=%s\n", var->name, quoted ? "'()'" : "()");
+    fprintf (sh_stdout, "%s=%s\n", var->name, quoted ? "'()'" : "()");
   else
     {
-      printf ("%s=%s\n", var->name, vstr);
+      fprintf (sh_stdout, "%s=%s\n", var->name, vstr);
       free (vstr);
     }
 }
@@ -1261,10 +1261,10 @@ Bash::print_assoc_assignment (SHELL_VAR *var, int quoted)
   vstr = assoc_to_assign (assoc_cell (var), quoted);
 
   if (vstr == 0)
-    printf ("%s=%s\n", var->name, quoted ? "'()'" : "()");
+    fprintf (sh_stdout, "%s=%s\n", var->name, quoted ? "'()'" : "()");
   else
     {
-      printf ("%s=%s\n", var->name, vstr);
+      fprintf (sh_stdout, "%s=%s\n", var->name, vstr);
       free (vstr);
     }
 }

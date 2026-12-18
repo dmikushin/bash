@@ -209,12 +209,12 @@ Bash::pretty_print_loop (void)
 	  posixly_correct = 1;			/* print posix-conformant */
 	  if (current_command && (command_to_print = make_command_string (current_command)))
 	    {
-	      printf ("%s\n", command_to_print);	/* for now */
+	      fprintf (sh_stdout, "%s\n", command_to_print);	/* for now */
 	      last_was_newline = 0;
 	    }
 	  else if (last_was_newline == 0)
 	    {
-	       printf ("\n");
+	       fprintf (sh_stdout, "\n");
 	       last_was_newline = 1;
 	    }
 	  posixly_correct = global_posix_mode;

@@ -996,9 +996,9 @@ Bash::print_func_list (SHELL_VAR **list)
 
   for (i = 0; list && (var = list[i]); i++)
     {
-      printf ("%s ", var->name);
+      fprintf (sh_stdout, "%s ", var->name);
       print_var_function (var);
-      printf ("\n");
+      fprintf (sh_stdout, "\n");
     }
 }
       
@@ -1013,9 +1013,9 @@ Bash::print_assignment (SHELL_VAR *var)
 
   if (function_p (var))
     {
-      printf ("%s", var->name);
+      fprintf (sh_stdout, "%s", var->name);
       print_var_function (var);
-      printf ("\n");
+      fprintf (sh_stdout, "\n");
     }
 #if defined (ARRAY_VARS)
   else if (array_p (var))
@@ -1025,9 +1025,9 @@ Bash::print_assignment (SHELL_VAR *var)
 #endif /* ARRAY_VARS */
   else
     {
-      printf ("%s=", var->name);
+      fprintf (sh_stdout, "%s=", var->name);
       print_var_value (var, 1);
-      printf ("\n");
+      fprintf (sh_stdout, "\n");
     }
 }
 
@@ -1046,17 +1046,17 @@ Bash::print_var_value (SHELL_VAR *var, int quote)
   if (quote && posixly_correct == 0 && ansic_shouldquote (value_cell (var)))
     {
       t = ansic_quote (value_cell (var), 0, (int *)0);
-      printf ("%s", t);
+      fprintf (sh_stdout, "%s", t);
       free (t);
     }
   else if (quote && sh_contains_shell_metas (value_cell (var)))
     {
       t = sh_single_quote (value_cell (var));
-      printf ("%s", t);
+      fprintf (sh_stdout, "%s", t);
       free (t);
     }
   else
-    printf ("%s", value_cell (var));
+    fprintf (sh_stdout, "%s", value_cell (var));
 }
 
 /* Print the function cell of VAR, a shell variable.  Do not
@@ -1069,7 +1069,7 @@ Bash::print_var_function (SHELL_VAR *var)
   if (function_p (var) && var_isset (var))
     {
       x = named_function_string ((char *)NULL, function_cell(var), FUNC_MULTILINE|FUNC_EXTERNAL);
-      printf ("%s", x);
+      fprintf (sh_stdout, "%s", x);
     }
 }
 

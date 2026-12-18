@@ -131,11 +131,11 @@ Bash::umask_builtin (WORD_LIST *list)
       umask_arg = sh_umask;
 
       if (pflag)
-	printf ("umask%s ", (print_symbolically ? " -S" : ""));
+	fprintf (sh_stdout, "umask%s ", (print_symbolically ? " -S" : ""));
       if (print_symbolically)
 	print_symbolic_umask (umask_arg);
       else
-	printf ("%04lo\n", (unsigned long)umask_arg);
+	fprintf (sh_stdout, "%04lo\n", (unsigned long)umask_arg);
     }
 
   return (sh_chkwrite (EXECUTION_SUCCESS));
@@ -176,7 +176,7 @@ Bash::print_symbolic_umask (mode_t um)
     obits[i++] = 'x';
   obits[i] = '\0';
 
-  printf ("u=%s,g=%s,o=%s\n", ubits, gbits, obits);
+  fprintf (sh_stdout, "u=%s,g=%s,o=%s\n", ubits, gbits, obits);
 }
 
               mode_t

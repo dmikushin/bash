@@ -72,7 +72,7 @@ int
 Bash::caller_builtin (WORD_LIST *list)
 {
 #if !defined (ARRAY_VARS)
-  printf ("1 NULL\n");
+  fprintf (sh_stdout, "1 NULL\n");
   return (EXECUTION_FAILURE);
 #else
   SHELL_VAR *funcname_v, *bash_source_v, *bash_lineno_v;
@@ -101,7 +101,7 @@ Bash::caller_builtin (WORD_LIST *list)
     {
       lineno_s = array_reference (bash_lineno_a, 0);
       source_s = array_reference (bash_source_a, 1);
-      printf("%s %s\n", lineno_s ? lineno_s : "NULL", source_s ? source_s : "NULL");
+      fprintf (sh_stdout, "%s %s\n", lineno_s ? lineno_s : "NULL", source_s ? source_s : "NULL");
       return (EXECUTION_SUCCESS);
     }
   
@@ -117,7 +117,7 @@ Bash::caller_builtin (WORD_LIST *list)
       if (lineno_s == NULL|| source_s == NULL || funcname_s == NULL)
 	return (EXECUTION_FAILURE);
 
-      printf("%s %s %s\n", lineno_s, funcname_s, source_s);
+      fprintf (sh_stdout, "%s %s %s\n", lineno_s, funcname_s, source_s);
     }
   else
     {

@@ -508,15 +508,15 @@ Bash::declare_internal (WORD_LIST *list, int local_var)
 		    {
 		      shell_fn = find_function_def (name_cell (var));
 		      if (shell_fn)
-			printf ("%s %d %s\n", name_cell (var), shell_fn->line, shell_fn->source_file);
+			fprintf (sh_stdout, "%s %d %s\n", name_cell (var), shell_fn->line, shell_fn->source_file);
 		      else
-			printf ("%s\n", name_cell (var));
+			fprintf (sh_stdout, "%s\n", name_cell (var));
 		    }
 		  else
 #endif /* DEBUGGER */
 		    {	
 		      t = nodefs ? name_cell (var) : named_function_string (name, function_cell (var), FUNC_MULTILINE|FUNC_EXTERNAL);
-		      printf ("%s\n", t);
+		      fprintf (sh_stdout, "%s\n", t);
 		      any_failed = sh_chkwrite (any_failed);
 		    }
 		}

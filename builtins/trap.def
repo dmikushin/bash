@@ -303,16 +303,16 @@ Bash::showtrap (int i, int show_default)
   /* Make sure that signals whose names are unknown (for whatever reason)
      are printed as signal numbers. */
   if (STREQN (sn, "SIGJUNK", 7) || STREQN (sn, "unknown", 7))
-    printf ("trap -- %s %d\n", t ? t : "''", i);
+    fprintf (sh_stdout, "trap -- %s %d\n", t ? t : "''", i);
   else if (posixly_correct)
     {
       if (STREQN (sn, "SIG", 3))
-	printf ("trap -- %s %s\n", t ? t : "''", sn+3);
+	fprintf (sh_stdout, "trap -- %s %s\n", t ? t : "''", sn+3);
       else
-	printf ("trap -- %s %s\n", t ? t : "''", sn);
+	fprintf (sh_stdout, "trap -- %s %s\n", t ? t : "''", sn);
     }
   else
-    printf ("trap -- %s %s\n", t ? t : "''", sn);
+    fprintf (sh_stdout, "trap -- %s %s\n", t ? t : "''", sn);
 
   if (free_t)
     FREE (t);
@@ -353,7 +353,7 @@ Bash::display_traps (WORD_LIST *list, int flags)
 	    continue;
 	  else if (t == (char *)IGNORE_SIG)
 	    t = (char *)"";
-	  printf ("%s\n", t);
+	  fprintf (sh_stdout, "%s\n", t);
 	}
       else
 	showtrap (i, show_all);

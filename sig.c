@@ -449,9 +449,9 @@ Bash::throw_to_top_level (void)
 
   if (interactive && print_newline)
     {
-      fflush (stdout);
-      fprintf (stderr, "\n");
-      fflush (stderr);
+      fflush (sh_stdout);
+      fprintf (sh_stderr, "\n");
+      fflush (sh_stderr);
     }
 
   /* An interrupted `wait' command in a script does not exit the script. */

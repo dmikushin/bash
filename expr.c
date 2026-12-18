@@ -1668,9 +1668,9 @@ main (int argc, char **argv)
     {
       v = evalexp (argv[i], 0, &expok);
       if (expok == 0)
-	fprintf (stderr, _("%s: expression error\n"), argv[i]);
+	fprintf (sh_stderr, _("%s: expression error\n"), argv[i]);
       else
-	printf ("'%s' -> %ld\n", argv[i], v);
+	fprintf (sh_stdout, "'%s' -> %ld\n", argv[i], v);
     }
   exit (0);
 }
@@ -1679,9 +1679,9 @@ int
 builtin_error (format, arg1, arg2, arg3, arg4, arg5)
      char *format;
 {
-  fprintf (stderr, "expr: ");
-  fprintf (stderr, format, arg1, arg2, arg3, arg4, arg5);
-  fprintf (stderr, "\n");
+  fprintf (sh_stderr, "expr: ");
+  fprintf (sh_stderr, format, arg1, arg2, arg3, arg4, arg5);
+  fprintf (sh_stderr, "\n");
   return 0;
 }
 

@@ -95,7 +95,7 @@ dump_result (a)
   int i;
 
   for (i = 0; a[i]; i++)
-    printf ("dump_result: a[%d] = -%s-\n", i, a[i]);
+    fprintf (sh_stdout, "dump_result: a[%d] = -%s-\n", i, a[i]);
 }
 #endif
 
@@ -890,8 +890,8 @@ xrealloc(void *p, size_t n)
 int
 internal_error (char *format, char *arg1, char *arg2)
 {
-  fprintf (stderr, format, arg1, arg2);
-  fprintf (stderr, "\n");
+  fprintf (sh_stderr, format, arg1, arg2);
+  fprintf (sh_stderr, "\n");
 }
       
 main (int c, char **v)
@@ -903,9 +903,9 @@ main (int c, char **v)
       char **result;
       int i;
 
-      fprintf (stderr, "brace_expand> ");
+      fprintf (sh_stderr, "brace_expand> ");
 
-      if ((!fgets (example, 256, stdin)) ||
+      if ((!fgets (example, 256, sh_stdin)) ||
 	  (strncmp (example, "quit", 4) == 0))
 	break;
 
@@ -915,7 +915,7 @@ main (int c, char **v)
       result = brace_expand (example);
 
       for (i = 0; result[i]; i++)
-	printf ("%s\n", result[i]);
+	fprintf (sh_stdout, "%s\n", result[i]);
 
       strvec_dispose (result);
     }

@@ -1552,10 +1552,10 @@ do {                                            \
 do {                                                                      \
   if (yydebug)                                                            \
     {                                                                     \
-      YYFPRINTF (stderr, "%s ", Title);                                   \
-      yy_symbol_print (stderr,                                            \
+      YYFPRINTF (sh_stderr, "%s ", Title);                                   \
+      yy_symbol_print (sh_stderr,                                            \
                   Kind, Value); \
-      YYFPRINTF (stderr, "\n");                                           \
+      YYFPRINTF (sh_stderr, "\n");                                           \
     }                                                                     \
 } while (0)
 
@@ -1601,13 +1601,13 @@ yy_symbol_print (FILE *yyo,
 static void
 yy_stack_print (yy_state_t *yybottom, yy_state_t *yytop)
 {
-  YYFPRINTF (stderr, "Stack now");
+  YYFPRINTF (sh_stderr, "Stack now");
   for (; yybottom <= yytop; yybottom++)
     {
       int yybot = *yybottom;
-      YYFPRINTF (stderr, " %d", yybot);
+      YYFPRINTF (sh_stderr, " %d", yybot);
     }
-  YYFPRINTF (stderr, "\n");
+  YYFPRINTF (sh_stderr, "\n");
 }
 
 # define YY_STACK_PRINT(Bottom, Top)                            \
@@ -1628,16 +1628,16 @@ yy_reduce_print (yy_state_t *yyssp, YYSTYPE *yyvsp,
   int yylno = yyrline[yyrule];
   int yynrhs = yyr2[yyrule];
   int yyi;
-  YYFPRINTF (stderr, "Reducing stack by rule %d (line %d):\n",
+  YYFPRINTF (sh_stderr, "Reducing stack by rule %d (line %d):\n",
              yyrule - 1, yylno);
   /* The symbols being reduced.  */
   for (yyi = 0; yyi < yynrhs; yyi++)
     {
-      YYFPRINTF (stderr, "   $%d = ", yyi + 1);
-      yy_symbol_print (stderr,
+      YYFPRINTF (sh_stderr, "   $%d = ", yyi + 1);
+      yy_symbol_print (sh_stderr,
                        YY_ACCESSING_SYMBOL (+yyssp[yyi + 1 - yynrhs]),
                        &yyvsp[(yyi + 1) - (yynrhs)]);
-      YYFPRINTF (stderr, "\n");
+      YYFPRINTF (sh_stderr, "\n");
     }
 }
 
@@ -1753,7 +1753,7 @@ Bash::yyparse (void)
      Keep to zero when no symbol should be popped.  */
   int yylen = 0;
 
-  YYDPRINTF ((stderr, "Starting parse\n"));
+  YYDPRINTF ((sh_stderr, "Starting parse\n"));
 
   yychar = YYEMPTY; /* Cause a token to be read.  */
 
@@ -1773,7 +1773,7 @@ yynewstate:
 | yysetstate -- set current state (the top of the stack) to yystate.  |
 `--------------------------------------------------------------------*/
 yysetstate:
-  YYDPRINTF ((stderr, "Entering state %d\n", yystate));
+  YYDPRINTF ((sh_stderr, "Entering state %d\n", yystate));
   YY_ASSERT (0 <= yystate && yystate < YYNSTATES);
   YY_IGNORE_USELESS_CAST_BEGIN
   *yyssp = YY_CAST (yy_state_t, yystate);
@@ -1834,7 +1834,7 @@ yysetstate:
       yyvsp = yyvs + yysize - 1;
 
       YY_IGNORE_USELESS_CAST_BEGIN
-      YYDPRINTF ((stderr, "Stack size increased to %ld\n",
+      YYDPRINTF ((sh_stderr, "Stack size increased to %ld\n",
                   YY_CAST (long, yystacksize)));
       YY_IGNORE_USELESS_CAST_END
 
@@ -1867,7 +1867,7 @@ yybackup:
   /* YYCHAR is either empty, or end-of-input, or a valid lookahead.  */
   if (yychar == YYEMPTY)
     {
-      YYDPRINTF ((stderr, "Reading a token\n"));
+      YYDPRINTF ((sh_stderr, "Reading a token\n"));
       yychar = yylex ();
     }
 
@@ -1875,7 +1875,7 @@ yybackup:
     {
       yychar = YYEOF;
       yytoken = YYSYMBOL_YYEOF;
-      YYDPRINTF ((stderr, "Now at end of input.\n"));
+      YYDPRINTF ((sh_stderr, "Now at end of input.\n"));
     }
   else if (yychar == YYerror)
     {
@@ -3856,8 +3856,8 @@ debug_parser (int i)
 {
 #if YYDEBUG != 0
   yydebug = i;
-  yyoutstream = stdout;
-  yyerrstream = stderr;
+  yyoutstream = sh_stdout;
+  yyerrstream = sh_stderr;
 #endif
 }
 #endif
@@ -3954,7 +3954,7 @@ input_file_descriptor (void)
       return (bash_input.location.buffered_fd);
     case st_stdin:
     default:
-      return (fileno (stdin));
+      return (fileno (sh_stdin));
     }
 }
 #endif
@@ -4429,7 +4429,7 @@ Bash::read_a_line (int remove_quoted_newline)
       if (c == EOF)
 	{
 	  if (interactive && bash_input.type == st_stream)
-	    clearerr (stdin);
+	    clearerr (sh_stdin);
 	  if (indx == 0)
 	    {
 	      /* if we use shell_getc, that increments line_number on eof */
@@ -4719,7 +4719,7 @@ Bash::shell_getc (int remove_quoted_newline)
 	print_prompt ();
 
       if (bash_input.type == st_stream)
-	clearerr (stdin);
+	clearerr (sh_stdin);
 
       while (1)
 	{
@@ -4776,14 +4776,14 @@ Bash::shell_getc (int remove_quoted_newline)
 	  if (c == EOF)
 	    {
 	      if (interactive && bash_input.type == st_stream)
-		clearerr (stdin);
+		clearerr (sh_stdin);
 
 	      if (i == 0)
 		shell_input_line_terminator = EOF;
 
 	      if (bash_input.type == st_bstream && fd_berror (default_buffered_input))
 		shell_input_line_terminator = READERR;
-	      else if (interactive_shell == 0 && bash_input.type == st_stream && ferror (stdin))
+	      else if (interactive_shell == 0 && bash_input.type == st_stream && ferror (sh_stdin))
 		shell_input_line_terminator = READERR;
 
 	      /* We want to make read errors cancel execution of any partial
@@ -4829,7 +4829,7 @@ Bash::shell_getc (int remove_quoted_newline)
 				       (shell_input_line_terminator != EOF &&
 				        shell_input_line_terminator != READERR)) &&
 				     shell_eof_token == 0)
-	    fprintf (stderr, "%s\n", shell_input_line);
+	    fprintf (sh_stderr, "%s\n", shell_input_line);
 	}
       else
 	{
@@ -6301,85 +6301,85 @@ dump_tflags (int flags)
   int f;
 
   f = flags;
-  fprintf (stderr, "%d -> ", f);
+  fprintf (sh_stderr, "%d -> ", f);
   if (f & LEX_WASDOL)
     {
       f &= ~LEX_WASDOL;
-      fprintf (stderr, "LEX_WASDOL%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_WASDOL%s", f ? "|" : "");
     }
   if (f & LEX_CKCOMMENT)
     {
       f &= ~LEX_CKCOMMENT;
-      fprintf (stderr, "LEX_CKCOMMENT%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_CKCOMMENT%s", f ? "|" : "");
     }
   if (f & LEX_INCOMMENT)
     {
       f &= ~LEX_INCOMMENT;
-      fprintf (stderr, "LEX_INCOMMENT%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_INCOMMENT%s", f ? "|" : "");
     }
   if (f & LEX_PASSNEXT)
     {
       f &= ~LEX_PASSNEXT;
-      fprintf (stderr, "LEX_PASSNEXT%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_PASSNEXT%s", f ? "|" : "");
     }
   if (f & LEX_RESWDOK)
     {
       f &= ~LEX_RESWDOK;
-      fprintf (stderr, "LEX_RESWDOK%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_RESWDOK%s", f ? "|" : "");
     }
   if (f & LEX_CKCASE)
     {
       f &= ~LEX_CKCASE;
-      fprintf (stderr, "LEX_CKCASE%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_CKCASE%s", f ? "|" : "");
     }
   if (f & LEX_CKESAC)
     {
       f &= ~LEX_CKESAC;
-      fprintf (stderr, "LEX_CKESAC%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_CKESAC%s", f ? "|" : "");
     }
   if (f & LEX_INCASE)
     {
       f &= ~LEX_INCASE;
-      fprintf (stderr, "LEX_INCASE%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_INCASE%s", f ? "|" : "");
     }
   if (f & LEX_CASEWD)
     {
       f &= ~LEX_CASEWD;
-      fprintf (stderr, "LEX_CASEWD%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_CASEWD%s", f ? "|" : "");
     }
   if (f & LEX_PATLIST)
     {
       f &= ~LEX_PATLIST;
-      fprintf (stderr, "LEX_PATLIST%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_PATLIST%s", f ? "|" : "");
     }
   if (f & LEX_INHEREDOC)
     {
       f &= ~LEX_INHEREDOC;
-      fprintf (stderr, "LEX_INHEREDOC%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_INHEREDOC%s", f ? "|" : "");
     }
   if (f & LEX_HEREDELIM)
     {
       f &= ~LEX_HEREDELIM;
-      fprintf (stderr, "LEX_HEREDELIM%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_HEREDELIM%s", f ? "|" : "");
     }
   if (f & LEX_STRIPDOC)
     {
       f &= ~LEX_STRIPDOC;
-      fprintf (stderr, "LEX_WASDOL%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_WASDOL%s", f ? "|" : "");
     }
   if (f & LEX_QUOTEDDOC)
     {
       f &= ~LEX_QUOTEDDOC;
-      fprintf (stderr, "LEX_QUOTEDDOC%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_QUOTEDDOC%s", f ? "|" : "");
     }
   if (f & LEX_INWORD)
     {
       f &= ~LEX_INWORD;
-      fprintf (stderr, "LEX_INWORD%s", f ? "|" : "");
+      fprintf (sh_stderr, "LEX_INWORD%s", f ? "|" : "");
     }
 
-  fprintf (stderr, "\n");
-  fflush (stderr);
+  fprintf (sh_stderr, "\n");
+  fflush (sh_stderr);
 }
 
 static void
@@ -6388,145 +6388,145 @@ dump_pflags (int flags)
   int f;
 
   f = flags;
-  fprintf (stderr, "%d -> ", f);
+  fprintf (sh_stderr, "%d -> ", f);
   if (f & PST_CASEPAT)
     {
       f &= ~PST_CASEPAT;
-      fprintf (stderr, "PST_CASEPAT%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_CASEPAT%s", f ? "|" : "");
     }
   if (f & PST_ALEXPNEXT)
     {
       f &= ~PST_ALEXPNEXT;
-      fprintf (stderr, "PST_ALEXPNEXT%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_ALEXPNEXT%s", f ? "|" : "");
     }
   if (f & PST_ALLOWOPNBRC)
     {
       f &= ~PST_ALLOWOPNBRC;
-      fprintf (stderr, "PST_ALLOWOPNBRC%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_ALLOWOPNBRC%s", f ? "|" : "");
     }
   if (f & PST_NEEDCLOSBRC)
     {
       f &= ~PST_NEEDCLOSBRC;
-      fprintf (stderr, "PST_NEEDCLOSBRC%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_NEEDCLOSBRC%s", f ? "|" : "");
     }
   if (f & PST_DBLPAREN)
     {
       f &= ~PST_DBLPAREN;
-      fprintf (stderr, "PST_DBLPAREN%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_DBLPAREN%s", f ? "|" : "");
     }
   if (f & PST_SUBSHELL)
     {
       f &= ~PST_SUBSHELL;
-      fprintf (stderr, "PST_SUBSHELL%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_SUBSHELL%s", f ? "|" : "");
     }
   if (f & PST_CMDSUBST)
     {
       f &= ~PST_CMDSUBST;
-      fprintf (stderr, "PST_CMDSUBST%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_CMDSUBST%s", f ? "|" : "");
     }
   if (f & PST_FUNSUBST)
     {
       f &= ~PST_FUNSUBST;
-      fprintf (stderr, "PST_FUNSUBST%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_FUNSUBST%s", f ? "|" : "");
     }
   if (f & PST_CASESTMT)
     {
       f &= ~PST_CASESTMT;
-      fprintf (stderr, "PST_CASESTMT%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_CASESTMT%s", f ? "|" : "");
     }
   if (f & PST_CONDCMD)
     {
       f &= ~PST_CONDCMD;
-      fprintf (stderr, "PST_CONDCMD%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_CONDCMD%s", f ? "|" : "");
     }
   if (f & PST_CONDEXPR)
     {
       f &= ~PST_CONDEXPR;
-      fprintf (stderr, "PST_CONDEXPR%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_CONDEXPR%s", f ? "|" : "");
     }
   if (f & PST_ARITHFOR)
     {
       f &= ~PST_ARITHFOR;
-      fprintf (stderr, "PST_ARITHFOR%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_ARITHFOR%s", f ? "|" : "");
     }
   if (f & PST_ALEXPAND)
     {
       f &= ~PST_ALEXPAND;
-      fprintf (stderr, "PST_ALEXPAND%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_ALEXPAND%s", f ? "|" : "");
     }
   if (f & PST_EXTPAT)
     {
       f &= ~PST_EXTPAT;
-      fprintf (stderr, "PST_EXTPAT%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_EXTPAT%s", f ? "|" : "");
     }
   if (f & PST_COMPASSIGN)
     {
       f &= ~PST_COMPASSIGN;
-      fprintf (stderr, "PST_COMPASSIGN%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_COMPASSIGN%s", f ? "|" : "");
     }
   if (f & PST_ASSIGNOK)
     {
       f &= ~PST_ASSIGNOK;
-      fprintf (stderr, "PST_ASSIGNOK%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_ASSIGNOK%s", f ? "|" : "");
     }
   if (f & PST_EOFTOKEN)
     {
       f &= ~PST_EOFTOKEN;
-      fprintf (stderr, "PST_EOFTOKEN%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_EOFTOKEN%s", f ? "|" : "");
     }
   if (f & PST_REGEXP)
     {
       f &= ~PST_REGEXP;
-      fprintf (stderr, "PST_REGEXP%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_REGEXP%s", f ? "|" : "");
     }
   if (f & PST_HEREDOC)
     {
       f &= ~PST_HEREDOC;
-      fprintf (stderr, "PST_HEREDOC%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_HEREDOC%s", f ? "|" : "");
     }
   if (f & PST_REPARSE)
     {
       f &= ~PST_REPARSE;
-      fprintf (stderr, "PST_REPARSE%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_REPARSE%s", f ? "|" : "");
     }
   if (f & PST_REDIRLIST)
     {
       f &= ~PST_REDIRLIST;
-      fprintf (stderr, "PST_REDIRLIST%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_REDIRLIST%s", f ? "|" : "");
     }
   if (f & PST_COMMENT)
     {
       f &= ~PST_COMMENT;
-      fprintf (stderr, "PST_COMMENT%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_COMMENT%s", f ? "|" : "");
     }
   if (f & PST_ENDALIAS)
     {
       f &= ~PST_ENDALIAS;
-      fprintf (stderr, "PST_ENDALIAS%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_ENDALIAS%s", f ? "|" : "");
     }
   if (f & PST_NOEXPAND)
     {
       f &= ~PST_NOEXPAND;
-      fprintf (stderr, "PST_NOEXPAND%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_NOEXPAND%s", f ? "|" : "");
     }
   if (f & PST_NOERROR)
     {
       f &= ~PST_NOERROR;
-      fprintf (stderr, "PST_NOERROR%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_NOERROR%s", f ? "|" : "");
     }
   if (f & PST_STRING)
     {
       f &= ~PST_STRING;
-      fprintf (stderr, "PST_STRING%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_STRING%s", f ? "|" : "");
     }
   if (f & PST_CMDBLTIN)
     {
       f &= ~PST_CMDBLTIN;
-      fprintf (stderr, "PST_CMDBLTIN%s", f ? "|" : "");
+      fprintf (sh_stderr, "PST_CMDBLTIN%s", f ? "|" : "");
     }
 
-  fprintf (stderr, "\n");
-  fflush (stderr);
+  fprintf (sh_stderr, "\n");
+  fflush (sh_stderr);
 }
 #endif
 
@@ -8103,8 +8103,8 @@ Bash::set_current_prompt_level (int x)
        void
 Bash::print_prompt (void)
 {
-  fprintf (stderr, "%s", current_decoded_prompt);
-  fflush (stderr);
+  fprintf (sh_stderr, "%s", current_decoded_prompt);
+  fflush (sh_stderr);
 }
 
 
@@ -8387,7 +8387,7 @@ Bash::handle_ignoreeof (int reset_prompt)
 {
   if (eof_encountered < eof_encountered_limit)
     {
-      fprintf (stderr, _("Use \"%s\" to leave the shell.\n"),
+      fprintf (sh_stderr, _("Use \"%s\" to leave the shell.\n"),
 	       login_shell ? "logout" : "exit");
       eof_encountered++;
       /* Reset the parsing state. */

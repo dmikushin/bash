@@ -224,9 +224,9 @@ Bash::minus_o_option_value (char *name)
 Bash::print_minus_o_option (char *name, int value, int pflag)
 {
   if (pflag == 0)
-    printf (MINUS_O_FORMAT, name, value ? on : off);
+    fprintf (sh_stdout, MINUS_O_FORMAT, name, value ? on : off);
   else
-    printf ("set %co %s\n", value ? '-' : '+', name);
+    fprintf (sh_stdout, "set %co %s\n", value ? '-' : '+', name);
 }
 
 void
