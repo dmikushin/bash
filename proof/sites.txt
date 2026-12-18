@@ -4,11 +4,9 @@
 # the site.  A new site fails the check; entries may only be removed.
 builtins/ulimit.c _ZN4Bash8pipesizeEPm pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/ulimit.c _ZN4Bash9get_limitEiPmS0_ getdtablesize process fd table; stage 6 fd table row (virtual fd table)
+clone.c _ZN4Bash17clone_thread_mainEv _exit ends the forked shell child process (a fork from a clone thread), never a clone thread; stage 7 clones
+clone.c _ZN4Bash7sh_dup2Eii dup2 process fd table; stage 6 fd table row (virtual fds); stage 7 sh_dup2 emulates the forked child rlimit check for clones
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
-execute_cmd.c _ZN4Bash13restore_stdinEi dup2 process fd table; stage 6 fd table row (virtual fds)
-execute_cmd.c _ZN4Bash20async_redirect_stdinEv dup2 process fd table; stage 6 fd table row (virtual fds)
-execute_cmd.c _ZN4Bash9do_pipingEii dup2 process fd table; stage 6 fd table row (virtual fds)
-general.c _ZN4Bash15move_to_high_fdEiii dup2 process fd table; stage 6 fd table row (virtual fds)
 general.c _ZN4Bash15move_to_high_fdEiii getdtablesize process fd table; stage 6 fd table row (virtual fd table)
 general.c _ZN4Bash22initialize_group_arrayEv getgroups process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash10make_childEPci fork forks the process; stage 7 clones (instance copy on a thread)
@@ -24,7 +22,6 @@ lib/sh/tmpfile.c _ZN4Bash10get_tmpdirEi pathconf non-*at path call: resolves aga
 lib/sh/tmpfile.c _ZN4Bash10sh_mktmpfdEPKciPPc mkstemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash11sh_mktmpdirEPKci mkdtemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash12sh_mktmpnameEPKci mktemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc dup2 process fd table; stage 6 fd table row (virtual fds)
 shell.c _ZL17host_signals_initP4Bash sigaction host only: the CLI host installs its single-instance signal dispatcher into the process; the bash library installs no handlers; stage 6 signals row
 shell.c _ZN4Bash10init_stdioEv stderr binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_stdioEv stdin binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
@@ -44,13 +41,6 @@ shell.c _ZN4Bash6uidgetEv getresuid process identity/rlimits; stage 6 ids / umas
 shell.c _ZN4Bash8init_idsEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash8init_idsEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
 subst.c _ZN4Bash13add_fifo_listEi getdtablesize process fd table; stage 6 fd table row (virtual fd table)
-subst.c _ZN4Bash14restore_stdoutEi dup2 process fd table; stage 6 fd table row (virtual fds)
-subst.c _ZN4Bash18command_substituteEPcii dup2 process fd table; stage 6 fd table row (virtual fds)
-subst.c _ZN4Bash18process_substituteEPci dup2 process fd table; stage 6 fd table row (virtual fds)
 subst.c _ZN4Bash18process_substituteEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-subst.c _ZN4Bash19function_substituteEPcii dup2 process fd table; stage 6 fd table row (virtual fds)
-variables.c _ZN4Bash11get_bashpidEP8variable getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-variables.c _ZN4Bash13assign_randomEP8variablePclS2_ getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-variables.c _ZN4Bash17get_random_numberEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 version.c _Z18show_shell_versioni printf process stdout; stage 6 shadow stdio (instance FILE*)
 version.c _Z18show_shell_versioni puts process stdout; stage 6 shadow stdio (instance FILE*)

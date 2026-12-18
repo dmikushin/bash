@@ -5605,7 +5605,7 @@ unlink_all_fifos (void)
     {
       fifo_list[i].proc = (pid_t)-1;
 #if defined (O_NONBLOCK)
-      fd = openat (sh_cwd_fd, fifo_list[i].file, O_RDWR|O_NONBLOCK);
+      fd = sh_openat (sh_cwd_fd, fifo_list[i].file, O_RDWR|O_NONBLOCK);
 #else
       fd = -1;
 #endif
@@ -6086,7 +6086,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
 
 #if !defined (HAVE_DEV_FD)
   /* Open the named pipe in the child. */
-  fd = openat (sh_cwd_fd, pathname, open_for_read_in_child ? O_RDONLY : O_WRONLY);
+  fd = sh_openat (sh_cwd_fd, pathname, open_for_read_in_child ? O_RDONLY : O_WRONLY);
   if (fd < 0)
     {
       /* Two separate strings for ease of translation. */
@@ -6114,7 +6114,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
   if (open_for_read_in_child == 0)
     fpurge (sh_stdout);
 
-  if (dup2 (fd, stdiofd[open_for_read_in_child ? 0 : 1]) < 0)
+  if (sh_dup2 (fd, stdiofd[open_for_read_in_child ? 0 : 1]) < 0)
     {
       sys_error (_("cannot duplicate named pipe %s as fd %d"), pathname,
 	open_for_read_in_child ? 0 : 1);
@@ -6394,7 +6394,7 @@ Bash::restore_stdout (int fd)
     close (stdiofd[1]);
   else
     {
-      dup2 (fd, stdiofd[1]);
+      sh_dup2 (fd, stdiofd[1]);
       close (fd);
     }
 }
@@ -6598,7 +6598,7 @@ Bash::function_substitute (char *string, int quoted, int flags)
       add_unwind_protect (&Bash::uw_restore_stdout, (void *) (intptr_t) saveout);
 
       /* Redirect stdout to the anonymous file */
-      if (dup2 (afd, stdiofd[1]) < 0)
+      if (sh_dup2 (afd, stdiofd[1]) < 0)
 	{
 	  sys_error ("%s", _("function_substitute: cannot duplicate anonymous file as standard output"));
 	  run_unwind_frame ((char *)"nofork comsub");
@@ -6693,6 +6693,145 @@ Bash::function_substitute (char *string, int quoted, int flags)
   ret->flags = tflag;
 
   return (ret);
+}
+
+/* stage 7 (DESIGN.md 6.3): the command substitution child body, run on the
+   clone's thread as the clone's Bash object. */
+void
+Bash::comsub_child_body (void *varg)
+{
+  struct sh_comsub_arg *arg = (struct sh_comsub_arg *)varg;
+  char *string = arg->string;
+  int flags = arg->flags;
+  int pflags = arg->pflags;
+  int result, function_value, rc;
+
+  /* Reset the signal handlers in the child, but don't free the
+     trap strings.  Set a flag noting that we have to free the
+     trap strings if we run trap to change a signal disposition. */
+  reset_signal_handlers ();
+  if (ISINTERRUPT)
+    {
+      sh_raise (SIGINT);
+      CLRINTERRUPT;		/* if we're ignoring SIGINT somehow */
+    }
+  QUIT;	/* catch any interrupts we got post-fork */
+  subshell_environment |= SUBSHELL_RESETTRAP;
+  subshell_environment &= ~SUBSHELL_IGNTRAP;
+
+  /* The currently executing shell is not interactive. */
+  interactive = 0;
+
+  /* Invariant: in child processes started to run command substitutions,
+     pipeline_pgrp == shell_pgrp. Other parts of the shell assume this. */
+  if (pipeline_pgrp > 0 && pipeline_pgrp != shell_pgrp)
+    shell_pgrp = pipeline_pgrp;
+
+  set_sigint_handler ();	/* XXX */
+
+  free_pushed_string_input ();
+
+  /* Discard buffered stdio output before replacing the underlying file
+     descriptor. */
+  fpurge (sh_stdout);
+
+  if (sh_dup2 (arg->fildes1, stdiofd[1]) < 0)
+    {
+      sys_error ("%s", _("command_substitute: cannot duplicate pipe as fd 1"));
+      sh_exit (EXECUTION_FAILURE);
+    }
+
+  /* If standard output is closed in the parent shell
+     (such as after `exec >&-'), file descriptor 1 will be
+     the lowest available file descriptor, and end up in
+     fildes[0].  This can happen for stdin and stderr as well,
+     but stdout is more important -- it will cause no output
+     to be generated from this command. */
+  if ((arg->fildes1 != stdiofd[0]) &&
+      (arg->fildes1 != stdiofd[1]) &&
+      (arg->fildes1 != stdiofd[2]))
+    close (arg->fildes1);
+
+  if ((arg->fildes0 != stdiofd[0]) &&
+      (arg->fildes0 != stdiofd[1]) &&
+      (arg->fildes0 != stdiofd[2]))
+    close (arg->fildes0);
+
+#ifdef __CYGWIN__
+  /* Let stdio know the fd may have changed from text to binary mode, and
+     make sure to preserve stdout line buffering. */
+  freopen (NULL, "w", sh_stdout);
+  sh_setlinebuf (sh_stdout);
+#endif /* __CYGWIN__ */
+
+  /* This is a subshell environment. */
+  subshell_environment |= SUBSHELL_COMSUB;
+
+  /* Many shells do not appear to inherit the -v option for command
+     substitutions. */
+  change_flag ('v', FLAG_OFF);
+
+  /* When inherit_errexit option is not enabled, command substitution does
+     not inherit the -e flag.  It is enabled when Posix mode is enabled */
+  if (inherit_errexit == 0)
+    {
+      builtin_ignoring_errexit = 0;
+      change_flag ('e', FLAG_OFF);
+    }
+  set_shellopts ();
+
+  /* If we are expanding a redirection, we can dispose of any temporary
+     environment we received, since redirections are not supposed to have
+     access to the temporary environment. */
+  if (expanding_redir)
+    {
+      flush_temporary_env ();
+      expanding_redir = 0;
+    }
+
+  remove_quoted_escapes (string);
+
+  /* We want to expand aliases on this pass if we are not in posix mode
+     for backwards compatibility. */
+  if (expand_aliases && (flags & PF_BACKQUOTE) == 0)
+    expand_aliases = posixly_correct == 0;
+
+  startup_state = 2;	/* see if we can avoid a fork */
+  parse_and_execute_level = 0;
+
+  /* Give command substitution a place to jump back to on failure,
+     so we don't go back up to main (). */
+  result = setjmp_nosigs (top_level);
+
+  /* If we're running a command substitution inside a shell function,
+     trap `return' so we don't return from the function in the subshell
+     and go off to never-never land. */
+  if (result == 0 && return_catch_flag)
+    function_value = setjmp_nosigs (return_catch);
+  else
+    function_value = 0;
+
+  if (result == ERREXIT)
+    rc = last_command_exit_value;
+  else if (result == EXITPROG || result == EXITBLTIN)
+    rc = last_command_exit_value;
+  else if (result)
+    rc = EXECUTION_FAILURE;
+  else if (function_value)
+    rc = return_catch_value;
+  else
+    {
+      subshell_level++;
+      rc = parse_and_execute (string, "command substitution", pflags);
+      /* leave subshell level intact for any exit trap */
+    }
+
+  last_command_exit_value = rc;
+  rc = run_exit_trap ();
+#if defined (PROCESS_SUBSTITUTION)
+  unlink_fifo_list ();
+#endif
+  sh_exit (rc);
 }
 
 /* Perform command substitution on STRING.  This returns a WORD_DESC * with the
@@ -6811,30 +6950,28 @@ Bash::command_substitute (char *string, int quoted, int flags)
 
   old_async_pid = last_asynchronous_pid;
   fork_flags = (subshell_environment&SUBSHELL_ASYNC) ? FORK_ASYNC : 0;
-  pid = make_child ((char *)NULL, fork_flags|FORK_COMSUB);
+  {
+    /* stage 7 (DESIGN.md 6.3): the command substitution runs on a clone of
+       this instance in its own thread; the child body gets its own copy of
+       the string (the parent's is still the caller's). */
+    struct sh_comsub_arg *carg = (struct sh_comsub_arg *)xmalloc (sizeof *carg);
+    carg->string = savestring (string);
+    carg->flags = flags;
+    carg->pflags = pflags;
+    carg->quoted = quoted;
+    carg->fildes0 = fildes[0];
+    carg->fildes1 = fildes[1];
+    this->sh_clone_body = &Bash::comsub_child_body;
+    this->sh_clone_body_arg = (void *)carg;
+    this->sh_clone_pending_arg = (void *)carg;
+  }
+  pid = make_child ((char *)NULL, fork_flags|FORK_COMSUB|FORK_CLONE);
   last_asynchronous_pid = old_async_pid;
-
-  if (pid == 0)
-    {
-      /* Reset the signal handlers in the child, but don't free the
-	 trap strings.  Set a flag noting that we have to free the
-	 trap strings if we run trap to change a signal disposition. */
-      reset_signal_handlers ();
-      if (ISINTERRUPT)
-	{
-	  sh_raise (SIGINT);
-	  CLRINTERRUPT;		/* if we're ignoring SIGINT somehow */
-	}	
-      QUIT;	/* catch any interrupts we got post-fork */
-      subshell_environment |= SUBSHELL_RESETTRAP;
-      subshell_environment &= ~SUBSHELL_IGNTRAP;
-    }
 
   /* XXX DO THIS ONLY IN PARENT ? XXX */
   set_sigchld_handler ();
   stop_making_children ();
-  if (pid != 0)
-    pipeline_pgrp = old_pipeline_pgrp;
+  pipeline_pgrp = old_pipeline_pgrp;
 
   if (pid < 0)
     {
@@ -6849,128 +6986,7 @@ Bash::command_substitute (char *string, int quoted, int flags)
       return ((WORD_DESC *)NULL);
     }
 
-  if (pid == 0)
-    {
-      /* The currently executing shell is not interactive. */
-      interactive = 0;
-
-      /* Invariant: in child processes started to run command substitutions,
-	 pipeline_pgrp == shell_pgrp. Other parts of the shell assume this. */
-      if (pipeline_pgrp > 0 && pipeline_pgrp != shell_pgrp)
-	shell_pgrp = pipeline_pgrp;
-
-      set_sigint_handler ();	/* XXX */
-
-      free_pushed_string_input ();
-
-      /* Discard  buffered stdio output before replacing the underlying file
-	 descriptor. */
-      fpurge (sh_stdout);
-
-      if (dup2 (fildes[1], stdiofd[1]) < 0)
-	{
-	  sys_error ("%s", _("command_substitute: cannot duplicate pipe as fd 1"));
-	  sh_exit (EXECUTION_FAILURE);
-	}
-
-      /* If standard output is closed in the parent shell
-	 (such as after `exec >&-'), file descriptor 1 will be
-	 the lowest available file descriptor, and end up in
-	 fildes[0].  This can happen for stdin and stderr as well,
-	 but stdout is more important -- it will cause no output
-	 to be generated from this command. */
-      if ((fildes[1] != stdiofd[0]) &&
-	  (fildes[1] != stdiofd[1]) &&
-	  (fildes[1] != stdiofd[2]))
-	close (fildes[1]);
-
-      if ((fildes[0] != stdiofd[0]) &&
-	  (fildes[0] != stdiofd[1]) &&
-	  (fildes[0] != stdiofd[2]))
-	close (fildes[0]);
-
-#ifdef __CYGWIN__
-      /* Let stdio know the fd may have changed from text to binary mode, and
-	 make sure to preserve stdout line buffering. */
-      freopen (NULL, "w", sh_stdout);
-      sh_setlinebuf (sh_stdout);
-#endif /* __CYGWIN__ */
-
-      /* This is a subshell environment. */
-      subshell_environment |= SUBSHELL_COMSUB;
-
-      /* Many shells do not appear to inherit the -v option for command
-	 substitutions. */
-      change_flag ('v', FLAG_OFF);
-
-      /* When inherit_errexit option is not enabled, command substitution does
-	 not inherit the -e flag.  It is enabled when Posix mode is enabled */
-      if (inherit_errexit == 0)
-	{
-	  builtin_ignoring_errexit = 0;
-	  change_flag ('e', FLAG_OFF);
-	}
-      set_shellopts ();
-
-      /* If we are expanding a redirection, we can dispose of any temporary
-	 environment we received, since redirections are not supposed to have
-	 access to the temporary environment.  We will have to see whether this
-	 affects temporary environments supplied to `eval', but the temporary
-	 environment gets copied to builtin_env at some point. */
-      if (expanding_redir)
-	{
-	  flush_temporary_env ();
-	  expanding_redir = 0;
-	}
-
-      remove_quoted_escapes (string);
-
-      /* We want to expand aliases on this pass if we are not in posix mode
-	 for backwards compatibility. parse_and_execute() takes care of
-	 setting expand_aliases back to the global value when executing the
-	 parsed string. We only do this for $(...) command substitution,
-	 since that is what parse_comsub handles; `` comsubs are processed
-	 using parse.y:parse_matched_pair(). */
-      if (expand_aliases && (flags & PF_BACKQUOTE) == 0)
-        expand_aliases = posixly_correct == 0;
-
-      startup_state = 2;	/* see if we can avoid a fork */
-      parse_and_execute_level = 0;
-
-      /* Give command substitution a place to jump back to on failure,
-	 so we don't go back up to main (). */
-      result = setjmp_nosigs (top_level);
-
-      /* If we're running a command substitution inside a shell function,
-	 trap `return' so we don't return from the function in the subshell
-	 and go off to never-never land. */
-      if (result == 0 && return_catch_flag)
-	function_value = setjmp_nosigs (return_catch);
-      else
-	function_value = 0;
-
-      if (result == ERREXIT)
-	rc = last_command_exit_value;
-      else if (result == EXITPROG || result == EXITBLTIN)
-	rc = last_command_exit_value;
-      else if (result)
-	rc = EXECUTION_FAILURE;
-      else if (function_value)
-	rc = return_catch_value;
-      else
-	{
-	  subshell_level++;
-	  rc = parse_and_execute (string, "command substitution", pflags);
-	  /* leave subshell level intact for any exit trap */
-	}
-
-      last_command_exit_value = rc;
-      rc = run_exit_trap ();
-#if defined (PROCESS_SUBSTITUTION)
-      unlink_fifo_list ();
-#endif
-      sh_exit (rc);
-    }
+  if (0) { }   /* no pid == 0 branch: the child runs comsub_child_body */
   else
     {
       int dummyfd;

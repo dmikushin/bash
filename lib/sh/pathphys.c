@@ -52,7 +52,7 @@ extern char *get_working_directory (const char *);
 Bash::_path_readlink (char *path, char *buf, size_t bufsiz)
 {
 #ifdef HAVE_READLINK
-  return readlinkat (sh_cwd_fd, path, buf, bufsiz);
+  return sh_readlinkat (sh_cwd_fd, path, buf, bufsiz);
 #else
   errno = EINVAL;
   return -1;

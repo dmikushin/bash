@@ -31,7 +31,7 @@ close instance-safe syscall on caller-owned fd; stage 6 fd table row
 closedir pure operates on the given DIR*
 confstr pure reads an OS configuration string
 connect instance-safe socket syscall on caller-owned fd; stage 6 fd table row
-dup2 forbidden process fd table; stage 6 fd table row (virtual fds)
+dup2 forbidden process fd table; stage 6 fd table row (virtual fds); stage 7 sh_dup2 emulates the forked child rlimit check for clones
 eaccess forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 endpwent forbidden NSS, non-reentrant libc; stage 6 non-reentrant libc row
 environ forbidden process environment; stage 6 environment row
@@ -251,3 +251,11 @@ epoll_wait instance-safe waits on the instance's own epoll set (its children's p
 waitid instance-safe waits on one of the instance's own children by pidfd or pid; stage 6 children row
 syscall instance-safe raw syscall wrapper (pidfd_open for the instance's own forked children); stage 6 children row
 pthread_sigmask instance-safe sets or reads the calling thread's signal mask (one thread per instance; SIGPIPE stays blocked); stage 6 signals row
+calloc pure allocates the caller's memory
+pthread_attr_destroy instance-safe frees the thread attributes of a clone thread (stage 7 clones)
+pthread_attr_init instance-safe initializes the thread attributes of a clone thread (stage 7 clones)
+pthread_attr_setstacksize instance-safe sizes a clone thread's stack from the instance rlimit (stage 7 clones)
+pthread_create instance-safe starts the clone's own thread (DESIGN.md 6.3)
+pthread_join instance-safe joins a clone's thread when its parent reaps it (stage 7 clones)
+sigfillset pure fills the caller's sigset_t (the clone thread's mask)
+_exit child-only ends the forked shell child process (a fork from a clone thread), never a clone thread; stage 7 clones

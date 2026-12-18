@@ -436,7 +436,7 @@ Bash::here_document_to_fd (WORD_DESC *redirectee, enum r_instruction ri)
   /* If we have a zero-length document, don't mess with a temp file */
   if (document_len == 0)
     {
-      fd = openat (sh_cwd_fd, "/dev/null", O_RDONLY);
+      fd = sh_openat (sh_cwd_fd, "/dev/null", O_RDONLY);
       r = errno;
       if (document != redirectee->word)
 	FREE (document);
@@ -545,7 +545,7 @@ use_tempfile:
   /* In an attempt to avoid races, we close the first fd only after opening
      the second. */
   /* Make the document really temporary.  Also make it the input. */
-  fd2 = openat (sh_cwd_fd, filename, O_RDONLY|O_BINARY, 0600);
+  fd2 = sh_openat (sh_cwd_fd, filename, O_RDONLY|O_BINARY, 0600);
 
   if (fd2 < 0)
     {
@@ -660,7 +660,7 @@ Bash::redir_special_open (int spec, char *filename, int flags, int mode, enum r_
       fd = netopen (filename);
 #else
       internal_warning (_("/dev/(tcp|udp)/host/port not supported without networking"));
-      fd = openat (sh_cwd_fd, filename, flags, mode);
+      fd = sh_openat (sh_cwd_fd, filename, flags, mode);
 #endif
       break;
 #endif /* NETWORK_REDIRECTIONS */
@@ -671,7 +671,7 @@ Bash::redir_special_open (int spec, char *filename, int flags, int mode, enum r_
       
 /* Open FILENAME with FLAGS in noclobber mode, hopefully avoiding most
    race conditions and avoiding the problem where the file is replaced
-   between the stat(2) and openat (sh_cwd_fd, 2). */
+   between the stat(2) and sh_openat (sh_cwd_fd, 2). */
        int
 Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruction ri)
 {
@@ -680,7 +680,7 @@ Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruct
 
   /* If the file exists and is a regular file, return an error
      immediately. */
-  r = fstatat (sh_cwd_fd, filename, &finfo, 0);
+  r = sh_fstatat (sh_cwd_fd, filename, &finfo, 0);
   if (r == 0 && (S_ISREG (finfo.st_mode)))
     return (NOCLOBBER_REDIRECT);
 
@@ -692,12 +692,12 @@ Bash::noclobber_open (const char *filename, int flags, int mode, enum r_instruct
   flags &= ~O_TRUNC;
   if (r != 0)
     {
-      fd = openat (sh_cwd_fd, filename, flags|O_EXCL, (mode_t) mode & ~sh_umask);
+      fd = sh_openat (sh_cwd_fd, filename, flags|O_EXCL, (mode_t) mode & ~sh_umask);
       if (fd >= 0)
 	fchmod (fd, (mode_t) mode & ~sh_umask);
       return ((fd < 0 && errno == EEXIST) ? NOCLOBBER_REDIRECT : fd);
     }
-  fd = openat (sh_cwd_fd, filename, flags, mode);
+  fd = sh_openat (sh_cwd_fd, filename, flags, mode);
 
   /* If the open failed, return the file descriptor right away. */
   if (fd < 0)
@@ -759,9 +759,9 @@ Bash::redir_open (char *filename, int flags, int mode, enum r_instruction ri)
 	      struct stat st;
 	      /* an existing file keeps its mode; a missing one (or a dangling
 		 symlink, which O_EXCL refused above) is being created */
-	      create = (fstatat (sh_cwd_fd, filename, &st, 0) < 0 && errno == ENOENT);
+	      create = (sh_fstatat (sh_cwd_fd, filename, &st, 0) < 0 && errno == ENOENT);
 	    }
-	  fd = openat (sh_cwd_fd, filename, excl ? (flags | O_EXCL) : flags,
+	  fd = sh_openat (sh_cwd_fd, filename, excl ? (flags | O_EXCL) : flags,
 		     (mode_t) mode & ~sh_umask);
 	  e = errno;
 	  if (fd < 0 && excl && e == EEXIST)
@@ -785,7 +785,7 @@ Bash::redir_open (char *filename, int flags, int mode, enum r_instruction ri)
 #if defined (AFS)
       if ((fd < 0) && (errno == EACCES))
 	{
-	  fd = openat (sh_cwd_fd, filename, flags & ~O_CREAT, mode);
+	  fd = sh_openat (sh_cwd_fd, filename, flags & ~O_CREAT, mode);
 	  errno = EACCES;	/* restore errno */
 	}
 #endif /* AFS */
@@ -1042,7 +1042,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 		  return (r);	/* XXX */
 		}
 	    }
-	  else if ((fd != redirector) && (dup2 (fd, vfd_real (redirector)) < 0))
+	  else if ((fd != redirector) && (sh_dup2 (fd, vfd_real (redirector)) < 0))
 	    {
 	      close (fd);	/* dup2 failed? must be fd limit issue */
 	      return (errno);
@@ -1084,7 +1084,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	    {
 	      if (flags & RX_UNDOABLE)
 		add_undo_redirect (2, ri, -1);
-	      if (dup2 (stdiofd[1], stdiofd[2]) < 0)
+	      if (sh_dup2 (stdiofd[1], stdiofd[2]) < 0)
 		return (errno);
 	    }
 	}
@@ -1145,7 +1145,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 		      return (r);	/* XXX */
 		    }
 		}
-	      else if (fd != redirector && dup2 (fd, vfd_real (redirector)) < 0)
+	      else if (fd != redirector && sh_dup2 (fd, vfd_real (redirector)) < 0)
 		{
 		  r = errno;
 		  close (fd);
@@ -1218,7 +1218,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 		}
 	    }
 	  /* This is correct.  2>&1 means dup2 (1, 2); */
-	  else if (dup2 (vfd_real (redir_fd), vfd_real (redirector)) < 0)
+	  else if (sh_dup2 (vfd_real (redir_fd), vfd_real (redirector)) < 0)
 	    return (errno);
 
 	  if (ri == r_duplicating_input || ri == r_move_input)

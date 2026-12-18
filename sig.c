@@ -564,7 +564,10 @@ Bash::termsig_handler (int sig)
 Bash::kill_shell (int sig)
 {
   /* stage 6 (DESIGN.md 6, signals row): kill_shell ends this instance with
-     128+sig; it sends no real signal and changes no process disposition. */
+     128+sig; it sends no real signal and changes no process disposition.
+     Stage 7: a clone killed by a signal reports as a signaled child. */
+  if (sh_is_clone)
+    sh_clone_exit_signal = sig;
   sh_exit (128 + sig);
 }
 #undef XSIG

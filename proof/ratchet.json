@@ -1,13 +1,14 @@
 {
  "by_symbol": {
+  "child-only:_exit": 1,
   "child-only:execve": 1,
-  "forbidden:dup2": 16,
+  "forbidden:dup2": 3,
   "forbidden:fork": 1,
   "forbidden:getcwd": 1,
   "forbidden:getdtablesize": 3,
   "forbidden:getgroups": 1,
   "forbidden:getpgrp": 1,
-  "forbidden:getpid": 6,
+  "forbidden:getpid": 3,
   "forbidden:getppid": 1,
   "forbidden:getresgid": 1,
   "forbidden:getresuid": 1,
@@ -32,8 +33,8 @@
   "forbidden:tcsetattr": 1,
   "forbidden:umask": 4
  },
- "site_relocs": 64,
- "sites": 52,
+ "site_relocs": 49,
+ "sites": 42,
  "storage_relro": 87,
  "storage_writable": 8
 }

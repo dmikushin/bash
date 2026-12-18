@@ -9,12 +9,13 @@ and a shebang script (`/bin/sh -c ...`): every one of them must go through
 the spawn child.  The output must equal the same script run without the
 filter, and the exit status must be 0.
 
-The negative controls prove the filter is live: a subshell and a pipeline are
-forked (make_child; shell code, until stage 7) and must fail under it.
+The negative control proves the filter is live: a pipeline of simple commands
+is still forked before word expansion (execute_simple_command; the rest of
+stage 7) and must fail under it.
 
-Limit, stated: a pipeline element, an asynchronous list and a subshell are
-shell-code contexts forked before word expansion (execute_simple_command);
-they are stage 7's clones.  This check covers the external command itself.
+Stage 7: a subshell and a command substitution are clones of the instance on a
+thread (clone with CLONE_VM, which the filter allows, then unshare of the fd
+table); the POSITIVE script runs both under the fork-denying filter.
 """
 
 import argparse
@@ -40,11 +41,12 @@ grep -c "command not found" "$AUDIT_OUT/nf"
 /bin/echo same_line 2>&1
 /bin/echo to_err >&2
 /bin/echo both >&2 2>/dev/null
+( /bin/echo sub )
+x=$(/bin/echo cs); echo "cs=$x"
 echo done
 '''
 
 NEGATIVE = [
-    ("subshell", '( /bin/echo sub )'),
     ("pipeline", '/bin/echo p | /bin/cat'),
 ]
 
@@ -92,7 +94,7 @@ def main():
 
     if fail:
         return 1
-    print("spawn audit ok: %d external commands ran with fork denied" % 9)
+    print("spawn audit ok: external commands, a subshell and a command substitution ran with fork denied")
     return 0
 
 

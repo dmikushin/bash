@@ -237,7 +237,7 @@ set(BASH_SOURCES
   trap.c input.c unwind_prot.c pathexp.c sig.c test.c version.c
   alias.c ${BASH_ARRAY_SOURCE} arrayfunc.c assoc.c braces.c
   ${BASH_SIGLIST_SOURCE} list.c stringlib.c locale.c findcmd.c redir.c
-  "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c spawn.c)
+  "${CMAKE_CURRENT_BINARY_DIR}/syntax.c" xmalloc.c spawn.c clone.c)
 bash_cxx(${BASH_SOURCES})
 # spawn.c runs in the vfork child, which shares this thread's TLS and must not
 # call libc: a stack-protector canary would make it call __stack_chk_fail.
@@ -264,6 +264,9 @@ target_link_options(bash PRIVATE ${LOCAL_LDFLAGS})
 
 # The link order of the Makefile's LIBS: builtins, glob, sh, tilde, iconv, the local libraries, and what configure added.
 set(BASH_LINK bash-builtins bash-glob bash-sh bash-tilde bash-tz)
+# stage 7: clones run on pthreads (shared with the Docker builder's glibc)
+find_package(Threads REQUIRED)
+list(APPEND BASH_LINK Threads::Threads)
 # LIBICONV: lib/sh converts \u escapes with iconv.
 list(APPEND BASH_LINK ${LIBICONV})
 list(APPEND BASH_LINK ${LOCAL_LIBS} ${BASH_LIBS})

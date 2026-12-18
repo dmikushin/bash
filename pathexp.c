@@ -839,7 +839,7 @@ Bash::globsort_buildarray (char **array, size_t len)
   for (i = 0; i < len; i++)
     {
       ret[i].name = array[i];
-      if (fstatat (sh_cwd_fd, array[i], &st, 0) != 0)
+      if (sh_fstatat (sh_cwd_fd, array[i], &st, 0) != 0)
         ret[i].st = glob_nullstat;
       else
         {

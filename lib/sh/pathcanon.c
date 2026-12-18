@@ -78,7 +78,7 @@ Bash::_path_isdir (char *path)
 
   /* This should leave errno set to the correct value. */
   errno = 0;
-  l = fstatat (sh_cwd_fd, path, &sb, 0) == 0 && S_ISDIR (sb.st_mode);
+  l = sh_fstatat (sh_cwd_fd, path, &sb, 0) == 0 && S_ISDIR (sb.st_mode);
 #if defined (__CYGWIN__)
   if (l == 0)
     l = _is_cygdrive (path);

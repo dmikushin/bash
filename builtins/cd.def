@@ -198,10 +198,10 @@ Bash::cdxattr (char *dir, char **ndirp)
   int apfd, fd, r, e;
   char buf[11+40+40];	/* construct new `fake' path for pwd */
 
-  apfd = openat (AT_FDCWD, dir, O_RDONLY|O_NONBLOCK);
+  apfd = sh_openat (AT_FDCWD, dir, O_RDONLY|O_NONBLOCK);
   if (apfd < 0)
     return -1;
-  fd = openat (apfd, ".", O_XATTR);
+  fd = sh_openat (apfd, ".", O_XATTR);
   e = errno;
   close (apfd);		/* ignore close error for now */
   errno = e;

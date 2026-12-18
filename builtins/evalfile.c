@@ -97,7 +97,7 @@ Bash::evalfile_internal (const char *filename, int flags)
   errno = 0;
   do
     {
-      fd = openat (sh_cwd_fd, filename, O_RDONLY);
+      fd = sh_openat (sh_cwd_fd, filename, O_RDONLY);
       result = errno;
       if (fd < 0 && result == EINTR)
         QUIT;

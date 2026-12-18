@@ -525,12 +525,12 @@ Bash::dequote_pathname (char *pathname)
 /* Test whether NAME exists. */
 
 #if defined (HAVE_LSTAT)
-#  define GLOB_TESTNAME(name)  (fstatat (sh_cwd_fd, name, &finfo, AT_SYMLINK_NOFOLLOW))
+#  define GLOB_TESTNAME(name)  (sh_fstatat (sh_cwd_fd, name, &finfo, AT_SYMLINK_NOFOLLOW))
 #else /* !HAVE_LSTAT */
 #  if !defined (AFS)
 #    define GLOB_TESTNAME(name)  (sh_eaccess (name, F_OK))
 #  else /* AFS */
-#    define GLOB_TESTNAME(name)  (faccessat (sh_cwd_fd, name, F_OK, 0))
+#    define GLOB_TESTNAME(name)  (sh_faccessat (sh_cwd_fd, name, F_OK, 0))
 #  endif /* AFS */
 #endif /* !HAVE_LSTAT */
 
@@ -543,9 +543,9 @@ Bash::glob_testdir (char *dir, int flags)
 
 /*itrace("glob_testdir: testing %s" flags = %d, dir, flags);*/
 #if defined (HAVE_LSTAT)
-  r = (flags & GX_ALLDIRS) ? fstatat (sh_cwd_fd, dir, &finfo, AT_SYMLINK_NOFOLLOW) : fstatat (sh_cwd_fd, dir, &finfo, 0);
+  r = (flags & GX_ALLDIRS) ? sh_fstatat (sh_cwd_fd, dir, &finfo, AT_SYMLINK_NOFOLLOW) : sh_fstatat (sh_cwd_fd, dir, &finfo, 0);
 #else
-  r = fstatat (sh_cwd_fd, dir, &finfo, 0);
+  r = sh_fstatat (sh_cwd_fd, dir, &finfo, 0);
 #endif
   if (r < 0)
     return (-1);
@@ -1044,7 +1044,7 @@ Bash::glob_dir_to_array (char *dir, char **array, int flags)
       if (flags & GX_MARKDIRS)
 	for (i = 0; array[i]; i++)
 	  {
-	    if ((fstatat (sh_cwd_fd, array[i], &sb, 0) == 0) && S_ISDIR (sb.st_mode))
+	    if ((sh_fstatat (sh_cwd_fd, array[i], &sb, 0) == 0) && S_ISDIR (sb.st_mode))
 	      {
 		l = strlen (array[i]);
 		newp = (char *)realloc (array[i], l + 2);
@@ -1090,7 +1090,7 @@ Bash::glob_dir_to_array (char *dir, char **array, int flags)
 	  strcpy (result[i] + l + add_slash, array[i]);
 	  if (flags & GX_MARKDIRS)
 	    {
-	      if ((fstatat (sh_cwd_fd, result[i], &sb, 0) == 0) && S_ISDIR (sb.st_mode))
+	      if ((sh_fstatat (sh_cwd_fd, result[i], &sb, 0) == 0) && S_ISDIR (sb.st_mode))
 		{
 		  size_t rlen;
 		  rlen = strlen (result[i]);

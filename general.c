@@ -654,14 +654,14 @@ Bash::check_dev_tty (void)
   char *tty;
   char ttybuf[4096];
 
-  tty_fd = openat (sh_cwd_fd, "/dev/tty", O_RDWR|O_NONBLOCK);
+  tty_fd = sh_openat (sh_cwd_fd, "/dev/tty", O_RDWR|O_NONBLOCK);
 
   if (tty_fd < 0)
     {
       tty = (ttyname_r (fileno (sh_stdin), ttybuf, sizeof ttybuf) == 0) ? ttybuf : 0;
       if (tty == 0)
 	return;
-      tty_fd = openat (sh_cwd_fd, tty, O_RDWR|O_NONBLOCK);
+      tty_fd = sh_openat (sh_cwd_fd, tty, O_RDWR|O_NONBLOCK);
     }
   if (tty_fd >= 0)
     close (tty_fd);
@@ -677,14 +677,14 @@ Bash::same_file (const char *path1, const char *path2, struct stat *stp1, struct
 
   if (stp1 == NULL)
     {
-      if (fstatat (sh_cwd_fd, path1, &st1, 0) != 0)
+      if (sh_fstatat (sh_cwd_fd, path1, &st1, 0) != 0)
 	return (0);
       stp1 = &st1;
     }
 
   if (stp2 == NULL)
     {
-      if (fstatat (sh_cwd_fd, path2, &st2, 0) != 0)
+      if (sh_fstatat (sh_cwd_fd, path2, &st2, 0) != 0)
 	return (0);
       stp2 = &st2;
     }
@@ -719,7 +719,7 @@ Bash::move_to_high_fd (int fd, int check_new, int maxfd)
     if (fcntl (nfds, F_GETFD, &ignore) == -1)
       break;
 
-  if (nfds > 3 && fd != nfds && (script_fd = dup2 (fd, nfds)) != -1)
+  if (nfds > 3 && fd != nfds && (script_fd = sh_dup2 (fd, nfds)) != -1)
     {
       if (check_new == 0 || fd != fileno (sh_stderr))	/* don't close stderr */
 	close (fd);
@@ -806,7 +806,7 @@ Bash::file_exists (const char *fn)
 {
   struct stat sb;
 
-  return (fstatat (sh_cwd_fd, fn, &sb, 0) == 0);
+  return (sh_fstatat (sh_cwd_fd, fn, &sb, 0) == 0);
 }
 
 int
@@ -814,7 +814,7 @@ Bash::file_isdir (const char *fn)
 {
   struct stat sb;
 
-  return ((fstatat (sh_cwd_fd, fn, &sb, 0) == 0) && S_ISDIR (sb.st_mode));
+  return ((sh_fstatat (sh_cwd_fd, fn, &sb, 0) == 0) && S_ISDIR (sb.st_mode));
 }
 
 int

@@ -34,6 +34,7 @@ extern volatile sig_atomic_t terminating_signal;
    end up exiting the shell. */
 #define QUIT \
   do { \
+    if (sh_sig_pending_any) sh_process_pending_signals (); \
     if (terminating_signal) termsig_handler (terminating_signal); \
     if (interrupt_state) throw_to_top_level (); \
   } while (0)
@@ -52,6 +53,7 @@ extern volatile sig_atomic_t terminating_signal;
 
 #define CHECK_TERMSIG \
   do { \
+    if (sh_sig_pending_any) sh_process_pending_signals (); \
     if (terminating_signal) termsig_handler (terminating_signal); \
   } while (0)
 

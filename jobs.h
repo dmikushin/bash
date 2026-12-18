@@ -211,6 +211,7 @@ struct procchain {
 #define FORK_COMSUB	0x8		/* command substitution */
 #define FORK_PROCSUB	0x10		/* process substitution */
 #define FORK_SPAWN	0x20		/* the spawn child (DESIGN.md 6.2): make_child spawns instead of forking */
+#define FORK_CLONE	0x40	/* stage 7 (DESIGN.md 6.3): shell code on a clone thread */
 
 /* System calls. */
 #if !defined (HAVE_UNISTD_H)

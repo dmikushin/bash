@@ -584,10 +584,10 @@ Bash::async_redirect_stdin (void)
 {
   int fd;
 
-  fd = openat (sh_cwd_fd, "/dev/null", O_RDONLY);
+  fd = sh_openat (sh_cwd_fd, "/dev/null", O_RDONLY);
   if (fd > 0)
     {
-      dup2 (fd, stdiofd[0]);
+      sh_dup2 (fd, stdiofd[0]);
       close (fd);
     }
   else if (fd < 0)
@@ -686,7 +686,6 @@ Bash::execute_command_internal (COMMAND *command, int asynchronous, int pipe_in,
 	/* Otherwise we defer setting line_number */
       tcmd = make_command_string (command);
       fork_flags = asynchronous ? FORK_ASYNC : 0;
-      paren_pid = make_child (p = savestring (tcmd), fork_flags);
 
       if (user_subshell && signal_is_trapped (ERROR_TRAP) && 
 	  signal_in_progress (DEBUG_TRAP) == 0 && running_trap == 0)
@@ -695,27 +694,29 @@ Bash::execute_command_internal (COMMAND *command, int asynchronous, int pipe_in,
 	  the_printed_command_except_trap = savestring (the_printed_command);
 	}
 
-      if (paren_pid == 0)
-        {
-	  FREE (p);		/* child doesn't use pointer */
-	  /* We want to run the exit trap for forced {} subshells, and we
-	     want to note this before execute_in_subshell modifies the
-	     COMMAND struct.  Need to keep in mind that execute_in_subshell
-	     runs the exit trap for () subshells itself. */
-	  /* This handles { command; } & */
-	  s = user_subshell == 0 && command->type == cm_group && pipe_in == NO_PIPE && pipe_out == NO_PIPE && asynchronous;
-	  /* run exit trap for : | { ...; } and { ...; } | : */
-	  /* run exit trap for : | ( ...; ) and ( ...; ) | : */
-	  s += user_subshell == 0 && command->type == cm_group && (pipe_in != NO_PIPE || pipe_out != NO_PIPE) && asynchronous == 0;
+      {
+	/* stage 7 (DESIGN.md 6.3): the subshell runs on a clone of this
+	   instance in its own thread; it gets its own copy of the command
+	   tree (execute_in_subshell modifies it) and of the close bitmap. */
+	struct sh_subshell_arg *carg = (struct sh_subshell_arg *)xmalloc (sizeof *carg);
+	carg->command = copy_command (command);
+	carg->fds = clone_fd_bitmap_copy (fds_to_close);
+	carg->asynchronous = asynchronous;
+	carg->pipe_in = pipe_in;
+	carg->pipe_out = pipe_out;
+	/* We want to run the exit trap for forced {} subshells, and we
+	   want to note this before execute_in_subshell modifies the
+	   COMMAND struct. */
+	carg->s = user_subshell == 0 && command->type == cm_group && pipe_in == NO_PIPE && pipe_out == NO_PIPE && asynchronous;
+	carg->s += user_subshell == 0 && command->type == cm_group && (pipe_in != NO_PIPE || pipe_out != NO_PIPE) && asynchronous == 0;
+	this->sh_clone_body = &Bash::subshell_child_body;
+	this->sh_clone_body_arg = (void *)carg;
+	this->sh_clone_pending_command = carg->command;
+	this->sh_clone_pending_fds = carg->fds;
+	this->sh_clone_pending_arg = (void *)carg;
+      }
+      paren_pid = make_child (p = savestring (tcmd), fork_flags | FORK_CLONE);
 
-	  last_command_exit_value = execute_in_subshell (command, asynchronous, pipe_in, pipe_out, fds_to_close);
-	  if (s)
-	    subshell_exit (last_command_exit_value);
-	  else
-	    sh_exit (last_command_exit_value);
-	  /* NOTREACHED */
-        }
-      else
 	{
 	  close_pipes (pipe_in, pipe_out);
 
@@ -1547,6 +1548,21 @@ Bash::time_command (COMMAND *command, int asynchronous, int pipe_in, int pipe_ou
   return rv;
 }
 #endif /* COMMAND_TIMING */
+
+/* stage 7 (DESIGN.md 6.3): the subshell child body, run on the clone's
+   thread as the clone's Bash object. */
+void
+Bash::subshell_child_body (void *varg)
+{
+  struct sh_subshell_arg *arg = (struct sh_subshell_arg *)varg;
+  int s = arg->s;
+
+  last_command_exit_value = execute_in_subshell (arg->command, arg->asynchronous, arg->pipe_in, arg->pipe_out, arg->fds);
+  if (s)
+    subshell_exit (last_command_exit_value);
+  else
+    sh_exit (last_command_exit_value);
+}
 
 /* Execute a command that's supposed to be in a subshell.  This must be
    called after make_child and we must be running in the child process.
@@ -2558,7 +2574,7 @@ Bash::restore_stdin (int s)
     close (stdiofd[0]);
   else
     {
-      dup2 (s, stdiofd[0]);
+      sh_dup2 (s, stdiofd[0]);
       close (s);
     }
 }
@@ -5620,7 +5636,7 @@ Bash::setup_async_signals (void)
 #define READ_SAMPLE_BUF(file, buf, len) \
   do \
     { \
-      fd = openat (sh_cwd_fd, file, O_RDONLY); \
+      fd = sh_openat (sh_cwd_fd, file, O_RDONLY); \
       if (fd >= 0) \
 	{ \
 	  len = read (fd, buf, HASH_BANG_BUFSIZ); \
@@ -5966,6 +5982,10 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
 
   stdpath = (cmdflags & CMD_STDPATH);	/* use command -p path */
   nofork = (cmdflags & CMD_NO_FORK);	/* Don't fork, just exec, if no pipes */
+  /* stage 7: a clone thread cannot execve() the host process; its last
+     command goes through the spawn child like every other external. */
+  if (nofork && sh_is_clone)
+    nofork = 0;
   pathname = words->word->word;
 
   p = 0;
@@ -6381,6 +6401,116 @@ Bash::shell_execve (char *command, char **args, char **env)
   char sample[HASH_BANG_BUFSIZ];
   size_t larray;
 
+  if (sh_is_clone)
+    {
+      /* stage 7 (DESIGN.md 6.3): a clone thread cannot replace the host
+         process with execve().  The command runs in a spawn child (the
+         same body every external command uses), the clone waits for it
+         and ends with its status, i.e. the `exec' semantics. */
+      struct sh_spawn_sig sigs[SH_SPAWN_MAX_SIGS];
+      struct sh_spawn_rlimit rlimits[SH_SPAWN_MAX_RLIMITS];
+      struct sh_spawn_fd std_fds[3];
+      int moved_fds[3];
+      struct rlimit limit_tmp;
+      int j, nsigs, nrlimits, pid, st;
+
+      nsigs = 0;
+      for (j = 1; j < NSIG && j < BASH_NSIG && nsigs < SH_SPAWN_MAX_SIGS; j++)
+	{
+	  int ign;
+	  if (j == 32 || j == 33 || j == SIGKILL || j == SIGSTOP)
+	    continue;
+	  if (signal_is_trapped (j))
+	    {
+	      if (signal_is_ignored (j))
+		ign = 1;
+	      else if (original_signals[j] == IMPOSSIBLE_TRAP_HANDLER)
+		ign = 0;
+	      else
+		ign = (original_signals[j] == SIG_IGN);
+	    }
+	  else if (signal_is_special (j))
+	    ign = (original_signals[j] == SIG_IGN);
+	  else if (sh_sig_handlers[j] == SIG_IGN)
+	    ign = 1;
+	  else
+	    continue;
+	  sigs[nsigs].signum = j;
+	  sigs[nsigs].ignore = ign;
+	  nsigs++;
+	}
+#if defined (SIGPIPE)
+      {
+	int have_pipe = 0;
+	for (j = 0; j < nsigs; j++)
+	  if (sigs[j].signum == SIGPIPE)
+	    {
+	      sigs[j].ignore = 0;
+	      have_pipe = 1;
+	      break;
+	    }
+	if (!have_pipe && nsigs < SH_SPAWN_MAX_SIGS)
+	  {
+	    sigs[nsigs].signum = SIGPIPE;
+	    sigs[nsigs].ignore = 0;
+	    nsigs++;
+	  }
+      }
+#endif
+      nrlimits = 0;
+      for (j = 0; j < RLIM_NLIMITS && j < SH_RLIMITS_MAX && nrlimits < SH_SPAWN_MAX_RLIMITS; j++)
+	if (sh_limit_get (j, &limit_tmp) == 0)
+	  {
+	    rlimits[nrlimits].resource = j;
+	    rlimits[nrlimits].cur = limit_tmp.rlim_cur;
+	    rlimits[nrlimits].max = limit_tmp.rlim_max;
+	    nrlimits++;
+	  }
+      std_fds[0].src = stdiofd[0]; std_fds[0].dst = 0;
+      std_fds[1].src = stdiofd[1]; std_fds[1].dst = 1;
+      std_fds[2].src = stdiofd[2]; std_fds[2].dst = 2;
+      for (j = 0; j < 3; j++)
+	moved_fds[j] = -1;
+      this->spawn_spec.path = command;
+      this->spawn_spec.argv = (char *const *)args;
+      this->spawn_spec.envp = (char *const *)env;
+      this->spawn_spec.fds = std_fds;
+      this->spawn_spec.nfds = 3;
+      this->spawn_spec.moved = moved_fds;
+      this->spawn_spec.fds_additive = 1;
+      this->spawn_spec.close_fds = (const int *)NULL;
+      this->spawn_spec.nclose = 0;
+      this->spawn_spec.chdir_fd = sh_cwd_fd;
+      this->spawn_spec.umask_value = (int)sh_umask;
+      this->spawn_spec.rlimits = rlimits;
+      this->spawn_spec.nrlimits = nrlimits;
+      this->spawn_spec.sigmask = &top_level_mask;
+      this->spawn_spec.sigs = sigs;
+      this->spawn_spec.nsigs = nsigs;
+      this->spawn_spec.pgrp = 0;
+      pid = make_child (savestring (command), FORK_SPAWN);
+      st = this->spawn_result.step;
+      if (st == 0)
+	{
+	  stop_pipeline (0, (COMMAND *)NULL);
+	  st = wait_for (pid, 0);
+	  sh_exit (st);
+	}
+      stop_pipeline (0, (COMMAND *)NULL);
+      wait_for (pid, 0);
+      if (st == SH_SPAWN_STEP_EXEC && this->spawn_result.err != ENOEXEC)
+	return (shell_exec_error (command, this->spawn_result.err));
+      if (st == SH_SPAWN_STEP_EXEC)
+	{
+	  errno = this->spawn_result.err;
+	  sys_error ("%s: %s", command, _("cannot execute binary file"));
+	  return (EX_BINARY_FILE);
+	}
+      errno = this->spawn_result.err;
+      sys_error ("%s: %s", command, spawn_step_name (st));
+      return (EX_NOEXEC);
+    }
+
   SETOSTYPE (0);		/* Some systems use for USG/POSIX semantics */
   apply_instance_limits_before_exec ();
   execve (command, args, env);
@@ -6568,7 +6698,7 @@ Bash::do_piping (int pipe_in, int pipe_out)
 {
   if (pipe_in != NO_PIPE)
     {
-      if (dup2 (pipe_in, stdiofd[0]) < 0)
+      if (sh_dup2 (pipe_in, stdiofd[0]) < 0)
 	dup_error (pipe_in, 0);
       if (pipe_in > 0)
 	close (pipe_in);
@@ -6581,14 +6711,14 @@ Bash::do_piping (int pipe_in, int pipe_out)
     {
       if (pipe_out != REDIRECT_BOTH)
 	{
-	  if (dup2 (pipe_out, stdiofd[1]) < 0)
+	  if (sh_dup2 (pipe_out, stdiofd[1]) < 0)
 	    dup_error (pipe_out, 1);
 	  if (pipe_out == 0 || pipe_out > 1)
 	    close (pipe_out);
 	}
       else
 	{
-	  if (dup2 (stdiofd[1], stdiofd[2]) < 0)
+	  if (sh_dup2 (stdiofd[1], stdiofd[2]) < 0)
 	    dup_error (1, 2);
 	}
 #ifdef __CYGWIN__

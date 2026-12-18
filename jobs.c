@@ -1637,17 +1637,17 @@ Bash::terminate_current_pipeline (void)
 
   if (pipeline_pgrp && pipeline_pgrp != shell_pgrp)
     {
-      killpg (pipeline_pgrp, SIGTERM);
-      killpg (pipeline_pgrp, SIGCONT);
-      killpg (pipeline_pgrp, SIGKILL);
+      sh_killpg (pipeline_pgrp, SIGTERM);
+      sh_killpg (pipeline_pgrp, SIGCONT);
+      sh_killpg (pipeline_pgrp, SIGKILL);
     }
   else if (pipeline_pgrp && pipeline_pgrp == shell_pgrp && (p = the_pipeline))
     {
       do
 	{
-	  kill (p->pid, SIGTERM);
-	  kill (p->pid, SIGCONT);
-	  kill (p->pid, SIGKILL);
+	  sh_kill (p->pid, SIGTERM);
+	  sh_kill (p->pid, SIGCONT);
+	  sh_kill (p->pid, SIGKILL);
 	  p = p->next;
 	}
       while (p != the_pipeline);
@@ -1668,9 +1668,9 @@ Bash::hangup_all_jobs (void)
 	{
 	  if  (jobs[i]->flags & J_NOHUP)
 	    continue;
-	  killpg (jobs[i]->pgrp, SIGHUP);
+	  sh_killpg (jobs[i]->pgrp, SIGHUP);
 	  if (STOPPED (i))
-	    killpg (jobs[i]->pgrp, SIGCONT);
+	    sh_killpg (jobs[i]->pgrp, SIGCONT);
 	}
     }
 }
@@ -2199,6 +2199,20 @@ Bash::make_child (char *command, int flags)
 	  spawn_result.pidfd = -1;
 	}
     }
+  else if (flags & FORK_CLONE)
+    {
+      /* stage 7 (DESIGN.md 6.3): shell code runs on a clone of the instance
+         in its own thread instead of a fork; see clone.c. */
+      struct sh_clone *h = sh_clone_make ();
+      if (h == NULL)
+	pid = -1;
+      else
+	{
+	  pid = h->vpid;
+	  pidfd = -1;
+	  this->sh_new_clone = h;
+	}
+    }
   else
   while ((pid = fork ()) < 0 && errno == EAGAIN && forksleep < FORKSLEEP_MAX)
     {
@@ -2225,7 +2239,7 @@ Bash::make_child (char *command, int flags)
       sh_sigprocmask (SIG_SETMASK, &set, (sigset_t *)NULL);
     }
 
-  if (pid > 0 && pidfd < 0)
+  if (pid > 0 && pidfd < 0 && !(flags & FORK_CLONE))
     {
       /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): a pidfd for the
          instance epoll set: the spawn child gets one from clone3, but the
@@ -2262,6 +2276,31 @@ Bash::make_child (char *command, int flags)
       /* In the child.  Give this child the right process group, set the
 	 signals to the default state for a new process. */
       pid_t mypid;
+
+      /* stage 7: a fork() from a clone thread is an ordinary forked shell
+	 child in a new process; it is not the clone any more (sh_exit ends
+	 the process via the inherited boundary, see clone_thread_main). */
+      if (sh_is_clone)
+	{
+	  sh_is_clone = 0;
+	  sh_clone_thread_active = 0;
+	  sh_cl = (struct sh_clone *)NULL;
+	  sh_vpid = 0;
+	  sh_done_fd = -1;
+	  sh_ready_fd = -1;
+	  sh_clone_exit_signal = 0;
+	  sh_root = this;
+	  sh_vpids = (struct sh_vpid_slot *)NULL;
+	  sh_nvpids = sh_vpids_cap = 0;
+	  sh_vpid_lock = 0;
+	  sh_vpid_base = 1;
+	  sh_vpid_next = 0;
+	  sh_vpid_init_done = 0;
+	  subshell_environment &= ~(SUBSHELL_COMSUB|SUBSHELL_PROCSUB|SUBSHELL_RESETTRAP);
+	  /* the clone thread physically blocks real signals; this forked
+	     child is an ordinary shell process with the top-level mask */
+	  pthread_sigmask (SIG_SETMASK, &top_level_mask, (sigset_t *)NULL);
+	}
 
       subshell_environment |= SUBSHELL_IGNTRAP;
 
@@ -2311,7 +2350,13 @@ Bash::make_child (char *command, int flags)
       child = add_process (command, pid);
 
       /* Track the child by pid and pidfd for per-instance waiting. */
-      sh_child_track (pid, pidfd);
+      if (flags & FORK_CLONE)
+	{
+	  sh_child_track_clone (pid, this->sh_new_clone->done_fd, this->sh_new_clone);
+	  this->sh_new_clone = (struct sh_clone *)NULL;
+	}
+      else
+	sh_child_track (pid, pidfd);
       pidfd = -1;
 
       /* Set up the flags based on what the caller provides. */
@@ -3379,7 +3424,7 @@ Bash::kill_pid (pid_t pid, int sig, int group)
 
 	  /* If we're passed a pid < -1, just call killpg and see what happens  */
 	  if (negative && jobs[job]->pgrp == shell_pgrp)
-	    result = killpg (pid, sig);
+	    result = sh_killpg (pid, sig);
 	  /* If we're killing using job control notification, for example,
 	     without job control active, we have to do things ourselves. */
 	  else if (jobs[job]->pgrp == shell_pgrp)
@@ -3389,18 +3434,18 @@ Bash::kill_pid (pid_t pid, int sig, int group)
 		{
 		  if (PALIVE (p) == 0)
 		    continue;		/* avoid pid recycling problem */
-		  kill (p->pid, sig);
+		  sh_kill (p->pid, sig);
 		  if (PEXITED (p) && (sig == SIGTERM || sig == SIGHUP))
-		    kill (p->pid, SIGCONT);
+		    sh_kill (p->pid, SIGCONT);
 		  p = p->next;
 		}
 	      while  (p != jobs[job]->pipe);
 	    }
 	  else
 	    {
-	      result = killpg (jobs[job]->pgrp, sig);
+	      result = sh_killpg (jobs[job]->pgrp, sig);
 	      if (p && STOPPED (job) && (sig == SIGTERM || sig == SIGHUP))
-		killpg (jobs[job]->pgrp, SIGCONT);
+		sh_killpg (jobs[job]->pgrp, SIGCONT);
 	      /* If we're continuing a stopped job via kill rather than bg or
 		 fg, emulate the `bg' behavior. */
 	      if (p && STOPPED (job) && (sig == SIGCONT))
@@ -3412,7 +3457,7 @@ Bash::kill_pid (pid_t pid, int sig, int group)
 	    }
 	}
       else
-	result = killpg (pid, sig);
+	result = sh_killpg (pid, sig);
 
       UNBLOCK_CHILD (oset);
     }
@@ -3423,7 +3468,7 @@ Bash::kill_pid (pid_t pid, int sig, int group)
       result = EXECUTION_SUCCESS;
     }
   else
-    result = kill (pid, sig);
+    result = sh_kill (pid, sig);
 
   return (result);
 }
@@ -3454,8 +3499,12 @@ Bash::reset_child_state_in_child (void)
   int i;
 
   for (i = 0; i < sh_nchildren; i++)
-    if (sh_children[i].pidfd >= 0)
-      close (sh_children[i].pidfd);
+    {
+      if (sh_children[i].pidfd >= 0)
+	close (sh_children[i].pidfd);
+      if (sh_children[i].done_fd >= 0)
+	close (sh_children[i].done_fd);
+    }
   free (sh_children);
   sh_children = (struct sh_child_entry *)NULL;
   sh_nchildren = sh_children_cap = 0;
@@ -3505,6 +3554,8 @@ Bash::sh_child_track (pid_t pid, int pidfd)
     }
   sh_children[sh_nchildren].pid = pid;
   sh_children[sh_nchildren].pidfd = pidfd;
+  sh_children[sh_nchildren].done_fd = -1;
+  sh_children[sh_nchildren].cl = (struct sh_clone *)NULL;
   sh_nchildren++;
   if (pidfd >= 0 && sh_child_epoll >= 0)
     {
@@ -3515,6 +3566,51 @@ Bash::sh_child_track (pid_t pid, int pidfd)
 	{
 	  close (pidfd);
 	  sh_children[sh_nchildren - 1].pidfd = -1;
+	}
+    }
+}
+
+/* stage 7: track a clone child: its completion eventfd wakes the epoll
+   set like a pidfd does, and the clone handle holds the thread/status. */
+void
+Bash::sh_child_track_clone (pid_t pid, int done_fd, struct sh_clone *cl)
+{
+  struct epoll_event ev;
+
+  if (pid <= 0)
+    {
+      if (done_fd >= 0)
+	close (done_fd);
+      return;
+    }
+  if (sh_nchildren >= sh_children_cap)
+    {
+      int ncap = sh_children_cap ? sh_children_cap * 2 : 16;
+      sh_children = (struct sh_child_entry *)realloc ((void *)sh_children,
+		      ncap * sizeof (struct sh_child_entry));
+      if (sh_children == 0)
+	{
+	  sh_children_cap = sh_nchildren = 0;
+	  if (done_fd >= 0)
+	    close (done_fd);
+	  return;
+	}
+      sh_children_cap = ncap;
+    }
+  sh_children[sh_nchildren].pid = pid;
+  sh_children[sh_nchildren].pidfd = -1;
+  sh_children[sh_nchildren].done_fd = done_fd;
+  sh_children[sh_nchildren].cl = cl;
+  sh_nchildren++;
+  if (done_fd >= 0 && sh_child_epoll >= 0)
+    {
+      memset (&ev, 0, sizeof ev);
+      ev.events = EPOLLIN;
+      ev.data.fd = done_fd;
+      if (epoll_ctl (sh_child_epoll, EPOLL_CTL_ADD, done_fd, &ev) < 0)
+	{
+	  close (done_fd);
+	  sh_children[sh_nchildren - 1].done_fd = -1;
 	}
     }
 }
@@ -3540,6 +3636,12 @@ Bash::sh_child_untrack (int idx)
       if (sh_child_epoll >= 0)
 	epoll_ctl (sh_child_epoll, EPOLL_CTL_DEL, sh_children[idx].pidfd, (struct epoll_event *)NULL);
       close (sh_children[idx].pidfd);
+    }
+  if (sh_children[idx].done_fd >= 0)
+    {
+      if (sh_child_epoll >= 0)
+	epoll_ctl (sh_child_epoll, EPOLL_CTL_DEL, sh_children[idx].done_fd, (struct epoll_event *)NULL);
+      close (sh_children[idx].done_fd);
     }
   sh_children[idx] = sh_children[sh_nchildren - 1];
   sh_nchildren--;
@@ -3626,7 +3728,8 @@ sh_waitid_status (const siginfo_t *si)
    with waitid (P_PIDFD, falling back to P_PID when no pidfd).  OPTIONS may
    include WNOHANG.  Returns the child's pid, 0 when none is ready (WNOHANG),
    -1 on error (errno EINTR when a signal or the eventfd woke a blocking
-   wait). */
+   wait).  Stage 7: a clone child is ready when its handle says done; it is
+   joined and its status returned in the wait-status encoding. */
 pid_t
 Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 {
@@ -3668,6 +3771,52 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 	      *statusp = sh_waitid_status (&si);
 	      return si.si_pid;
 	    }
+	  if (sh_children[i].cl)
+	    {
+	      struct sh_clone *cl = sh_children[i].cl;
+	      if (!__atomic_load_n (&cl->done, __ATOMIC_ACQUIRE))
+		{
+		  if (options & WNOHANG)
+		    return 0;
+		  pf[0].fd = cl->done_fd;
+		  pf[0].events = POLLIN;
+		  pf[0].revents = 0;
+		  pf[1].fd = sh_event_fd;
+		  pf[1].events = POLLIN;
+		  pf[1].revents = 0;
+		  r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, (const struct timespec *)NULL, (const sigset_t *)NULL);
+		  if (r < 0)
+		    return -1;
+		  if (pf[1].fd >= 0 && pf[1].revents)
+		    {
+		      uint64_t v;
+		      while (read (sh_event_fd, &v, sizeof v) > 0)
+			;
+		      if (sh_sig_pending_any)
+			sh_process_pending_signals ();
+		      errno = EINTR;
+		      return -1;
+		    }
+		  continue;
+		}
+	      {
+		int st;
+		Bash *ch = cl->child;
+		pthread_join (cl->thread, (void **)NULL);
+		st = __atomic_load_n (&cl->status, __ATOMIC_ACQUIRE);
+		sh_children[i].cl = (struct sh_clone *)NULL;
+		sh_child_untrack (i);
+		if (ch)
+		  {
+		    ch->clone_dispose ();
+		    ch->~Bash ();
+		    free (ch);
+		  }
+		free (cl);
+		*statusp = st;
+		return wpid;
+	      }
+	    }
 	  if (sh_children[i].pidfd >= 0)
 	    {
 	      idtype = (idtype_t) 3;	/* P_PIDFD */
@@ -3702,10 +3851,12 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 		  uint64_t v;
 		  while (read (sh_event_fd, &v, sizeof v) > 0)
 		    ;
+		  if (sh_sig_pending_any)
+		    sh_process_pending_signals ();
 		  errno = EINTR;
 		  return -1;
 		}
-	      continue;		/* pidfd ready: loop to waitid */
+	      continue;	/* pidfd ready: loop to waitid */
 	    }
 	  memset (&si, 0, sizeof si);
 	  if (waitid (P_PID, id, &si, WEXITED | WNOWAIT) < 0)
@@ -3733,7 +3884,7 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 	}
       any_pidfd = 0;
       for (i = 0; i < sh_nchildren; i++)
-	if (sh_children[i].pidfd >= 0)
+	if (sh_children[i].pidfd >= 0 || sh_children[i].done_fd >= 0)
 	  {
 	    any_pidfd = 1;
 	    break;
@@ -3759,6 +3910,8 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
 		  uint64_t v;
 		  while (read (sh_event_fd, &v, sizeof v) > 0)
 		    ;
+		  if (sh_sig_pending_any)
+		    sh_process_pending_signals ();
 		  errno = EINTR;
 		  return -1;
 		}
@@ -3769,6 +3922,29 @@ Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
       ready = 0;
       for (i = 0; i < sh_nchildren; i++)
 	{
+	  if (sh_children[i].cl)
+	    {
+	      struct sh_clone *cl = sh_children[i].cl;
+	      if (__atomic_load_n (&cl->done, __ATOMIC_ACQUIRE))
+		{
+		  int st = __atomic_load_n (&cl->status, __ATOMIC_ACQUIRE);
+		  Bash *ch = cl->child;
+		  pid_t vp = cl->vpid;
+		  pthread_join (cl->thread, (void **)NULL);
+		  sh_children[i].cl = (struct sh_clone *)NULL;
+		  sh_child_untrack (i);
+		  if (ch)
+		    {
+		      ch->clone_dispose ();
+		      ch->~Bash ();
+		      free (ch);
+		    }
+		  free (cl);
+		  *statusp = st;
+		  return vp;
+		}
+	      continue;
+	    }
 	  if (sh_children[i].pidfd >= 0)
 	    {
 	      idtype = (idtype_t) 3;	/* P_PIDFD */
@@ -3874,6 +4050,8 @@ Bash::waitchld (pid_t wpid, int block)
 	waitpid_flags |= WNOHANG;
 
       /* Check for terminating signals and exit the shell if we receive one */
+      if (sh_sig_pending_any)
+	sh_process_pending_signals ();
       if (sighandler_context && terminating_signal)
 	break;
       CHECK_TERMSIG;
@@ -4187,7 +4365,7 @@ Bash::set_job_status_and_cleanup (int job)
 	 The check of wait_sigint_received is a way to determine if the
 	 SIGINT came from the keyboard (in which case the shell has already
 	 seen it, and wait_sigint_received is non-zero, because keyboard
-	 signals are sent to process groups) or via kill(2) to the foreground
+	 signals are sent to process groups) or via sh_kill (2) to the foreground
 	 process by another process (or itself).  If the shell did receive the
 	 SIGINT, it needs to perform normal SIGINT processing.  XXX - should
 	 this change its behavior depending on whether the last command in an

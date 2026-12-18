@@ -109,7 +109,7 @@ Bash::sh_stat (const char *path, struct stat *finfo)
       sh_stat_pbuf = (char *)xrealloc (sh_stat_pbuf, sizeof (DEV_FD_PREFIX) + strlen (path + 8));
       strcpy (sh_stat_pbuf, DEV_FD_PREFIX);
       strcpy (sh_stat_pbuf + sizeof (DEV_FD_PREFIX) - 1, path + 8);
-      return (fstatat (sh_cwd_fd, sh_stat_pbuf, finfo, 0));
+      return (sh_fstatat (sh_cwd_fd, sh_stat_pbuf, finfo, 0));
 #endif /* !HAVE_DEV_FD */
     }
 #if !defined (HAVE_DEV_STDIN)
@@ -122,10 +122,10 @@ Bash::sh_stat (const char *path, struct stat *finfo)
       else if (STREQ (path+8, "err"))
 	return (fstat (stdiofd[2], finfo));
       else
-	return (fstatat (sh_cwd_fd, path, finfo, 0));
+	return (sh_fstatat (sh_cwd_fd, path, finfo, 0));
     }
 #endif /* !HAVE_DEV_STDIN */
-  return (fstatat (sh_cwd_fd, path, finfo, 0));
+  return (sh_fstatat (sh_cwd_fd, path, finfo, 0));
 }
 
 /* Do the same thing access(2) does, but use the effective uid and gid,
@@ -176,7 +176,7 @@ Bash::sh_euidaccess (const char *path, int mode)
   if (current_user.gid != current_user.egid)
     setregid (current_user.egid, current_user.gid);
 
-  r = faccessat (sh_cwd_fd, path, mode, 0);
+  r = sh_faccessat (sh_cwd_fd, path, mode, 0);
   e = errno;
 
   if (current_user.uid != current_user.euid)
@@ -199,9 +199,9 @@ Bash::sh_eaccess (const char *path, int mode)
 
 #if (defined (HAVE_FACCESSAT) && defined (AT_EACCESS)) || defined (HAVE_EACCESS)
 #  if defined (HAVE_FACCESSAT) && defined (AT_EACCESS)
-  ret = faccessat (AT_FDCWD, path, mode, AT_EACCESS);
+  ret = sh_faccessat (AT_FDCWD, path, mode, AT_EACCESS);
 #  else		/* HAVE_EACCESS */	/* FreeBSD */
-  ret = faccessat (sh_cwd_fd, path, mode, AT_EACCESS);	/* XXX -- not always correct for X_OK */
+  ret = sh_faccessat (sh_cwd_fd, path, mode, AT_EACCESS);	/* XXX -- not always correct for X_OK */
 #  endif	/* HAVE_EACCESS */
 #  if defined (__FreeBSD__) || defined (SOLARIS) || defined (_AIX)
   if (ret == 0 && current_user.euid == 0 && mode == X_OK)
@@ -209,7 +209,7 @@ Bash::sh_eaccess (const char *path, int mode)
 #  endif	/* __FreeBSD__ || SOLARIS || _AIX */
   return ret;
 #elif defined (EFF_ONLY_OK)		/* SVR4(?), SVR4.2 */
-  return faccessat (sh_cwd_fd, path, mode|EFF_ONLY_OK, 0);
+  return sh_faccessat (sh_cwd_fd, path, mode|EFF_ONLY_OK, 0);
 #else
   if (mode == F_OK)
     return (sh_stataccess (path, mode));
@@ -221,7 +221,7 @@ Bash::sh_eaccess (const char *path, int mode)
 
   if (current_user.uid == current_user.euid && current_user.gid == current_user.egid)
     {
-      ret = faccessat (sh_cwd_fd, path, mode, 0);
+      ret = sh_faccessat (sh_cwd_fd, path, mode, 0);
 #if defined (__FreeBSD__) || defined (SOLARIS)
       if (ret == 0 && current_user.euid == 0 && mode == X_OK)
 	return (sh_stataccess (path, mode));

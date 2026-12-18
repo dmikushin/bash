@@ -1316,7 +1316,7 @@ Bash::assign_random (SHELL_VAR *self, char *value, arrayind_t unused, char *key)
     return (self);
   sbrand (seedval);
   if (subshell_environment)
-    seeded_subshell = getpid ();
+    seeded_subshell = sh_self_pid;
   return (set_int_value (self, seedval, integer_p (self) != 0));
 }
 
@@ -1326,7 +1326,7 @@ Bash::get_random_number (void)
   int rv, pid;
 
   /* Reset for command and process substitution. */
-  pid = getpid ();
+  pid = sh_self_pid;
   if (subshell_environment && seeded_subshell != pid)
     {
       seedrand ();
@@ -1422,10 +1422,7 @@ Bash::get_epochrealtime (SHELL_VAR *var)
        SHELL_VAR *
 Bash::get_bashpid (SHELL_VAR *var)
 {
-  int pid;
-
-  pid = getpid ();
-  return (set_int_value (var, pid, 1));
+  return (set_int_value (var, sh_self_pid, 1));
 }
 
        SHELL_VAR *
@@ -5337,12 +5334,6 @@ Bash::pop_scope (void *is_special)
 /*		 Pushing and Popping function contexts		    */
 /*								    */
 /* **************************************************************** */
-
-struct saved_dollar_vars {
-  char **first_ten;
-  WORD_LIST *rest;
-  int count;
-};
 
                                                                                      
                                      

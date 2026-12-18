@@ -211,7 +211,7 @@ Bash::open_helpfile (const char *name)
 {
   int fd;
 
-  fd = openat (sh_cwd_fd, name, O_RDONLY);
+  fd = sh_openat (sh_cwd_fd, name, O_RDONLY);
   if (fd == -1)
     {
       builtin_error ("%s: %s: %s", name, _("cannot open"), sh_strerror (errno));

@@ -321,7 +321,7 @@ _cygwin32_check_tmp (void)
 {
   struct stat sb;
 
-  if (fstatat (sh_cwd_fd, "/tmp", &sb, 0) < 0)
+  if (sh_fstatat (sh_cwd_fd, "/tmp", &sb, 0) < 0)
     internal_warning (_("could not find /tmp, please create!"));
   else
     {
@@ -1461,7 +1461,7 @@ Bash::open_shell_script (char *script_name)
 
   filename = savestring (script_name);
 
-  fd = openat (sh_cwd_fd, filename, O_RDONLY);
+  fd = sh_openat (sh_cwd_fd, filename, O_RDONLY);
   if ((fd < 0) && (errno == ENOENT) && (absolute_program (filename) == 0))
     {
       e = errno;
@@ -1472,7 +1472,7 @@ Bash::open_shell_script (char *script_name)
 	{
 	  free (filename);
 	  filename = path_filename;
-	  fd = openat (sh_cwd_fd, filename, O_RDONLY);
+	  fd = sh_openat (sh_cwd_fd, filename, O_RDONLY);
 	}
       else
 	errno = e;
@@ -2073,6 +2073,7 @@ Bash::init_events (void)
   sigemptyset (&ps);
   sigaddset (&ps, SIGPIPE);
   pthread_sigmask (SIG_BLOCK, &ps, (sigset_t *)NULL);
+  sh_sig_pending_any = 0;
 }
 
 /* stage 6 (DESIGN.md 6, signals + SIGPIPE row): per-instance signal state.
@@ -2125,7 +2126,27 @@ Bash::sh_dispatch_signal (int sig)
       sh_default_signal (sig);
       return;
     }
-  h (sig);
+  /* stage 7: the free trampolines dispatch through the host's owner; a
+     clone's virtual signal must run on this instance, so call its own
+     methods directly. */
+  if (h == bash_tramp_trap)
+    trap_handler (sig);
+  else if (h == bash_tramp_sigint)
+    sigint_sighandler (sig);
+  else if (h == bash_tramp_termsig)
+    termsig_sighandler (sig);
+  else if (h == bash_tramp_sigterm)
+    sigterm_sighandler (sig);
+  else if (h == bash_tramp_wait_sigint)
+    wait_sigint_handler (sig);
+  else if (h == bash_tramp_sigalrm)
+    sigalrm (sig);
+  else if (h == bash_tramp_alrm_catcher)
+    alrm_catcher (sig);
+  else if (h == bash_tramp_sigchld)
+    sigchld_handler (sig);
+  else
+    h (sig);
 }
 
 void
@@ -2290,10 +2311,16 @@ Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmas
 	  errno = EINTR;
 	  return (-1);
 	}
-      /* only the instance eventfd woke the wait: drain it and wait again */
+      /* only the instance eventfd woke the wait: drain it, run any
+         pending virtual signal (stage 7) and wait again */
       if (sh_event_fd >= 0)
 	while (read (sh_event_fd, &v, sizeof v) > 0)
 	  ;
+      if (sh_sig_pending_any && sh_process_pending_signals () > 0)
+	{
+	  errno = EINTR;
+	  return (-1);
+	}
       if (have_deadline && rem.tv_sec == 0 && rem.tv_nsec == 0)
 	return (0);
     }
@@ -2316,7 +2343,7 @@ Bash::sh_self_cpu (struct timeval *ut, struct timeval *st)
   char *p, *q;
 
   ut->tv_sec = ut->tv_usec = st->tv_sec = st->tv_usec = 0;
-  fd = openat (sh_cwd_fd, "/proc/thread-self/stat", O_RDONLY | O_CLOEXEC);
+  fd = sh_openat (sh_cwd_fd, "/proc/thread-self/stat", O_RDONLY | O_CLOEXEC);
   if (fd >= 0)
     {
       n = read (fd, buf, sizeof (buf) - 1);
@@ -2424,6 +2451,8 @@ Bash::init_ids (void)
   sh_pid = getpid ();
   sh_ppid = getppid ();
   sh_self_pid = sh_pid;
+  if (sh_root == (Bash *)NULL)
+    sh_root = this;
 }
 
 /* stage 6: an exec that replaces this process — the no-fork last command of
@@ -2549,7 +2578,7 @@ Bash::vfd_of_fileno (FILE *f)
 void
 Bash::init_cwd (void)
 {
-  sh_cwd_fd = openat (AT_FDCWD, ".", O_PATH | O_DIRECTORY | O_CLOEXEC);
+  sh_cwd_fd = sh_openat (AT_FDCWD, ".", O_PATH | O_DIRECTORY | O_CLOEXEC);
 }
 
 void
@@ -2557,7 +2586,7 @@ Bash::refresh_cwd_fd (void)
 {
   int fd;
 
-  fd = openat (AT_FDCWD, ".", O_PATH | O_DIRECTORY | O_CLOEXEC);
+  fd = sh_openat (AT_FDCWD, ".", O_PATH | O_DIRECTORY | O_CLOEXEC);
   if (fd >= 0)
     {
       if (sh_cwd_fd >= 0)
@@ -2574,7 +2603,7 @@ Bash::sh_opendir (const char *name)
   DIR *d;
   int fd, e;
 
-  fd = openat (sh_cwd_fd, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+  fd = sh_openat (sh_cwd_fd, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
   if (fd < 0)
     return ((DIR *)NULL);
   d = fdopendir (fd);
@@ -2599,7 +2628,7 @@ Bash::sh_getcwd (char *buf, size_t size)
       return ((char *)NULL);
     }
   sprintf (link, "/proc/self/fd/%d", sh_cwd_fd);
-  n = readlinkat (AT_FDCWD, link, path, PATH_MAX);
+  n = sh_readlinkat (AT_FDCWD, link, path, PATH_MAX);
   if (n < 0 || n == PATH_MAX)
     return ((char *)NULL);
   path[n] = '\0';
@@ -2622,7 +2651,7 @@ Bash::cd_into (const char *path)
 {
   int fd;
 
-  fd = openat (sh_cwd_fd, path, O_PATH | O_DIRECTORY | O_CLOEXEC);
+  fd = sh_openat (sh_cwd_fd, path, O_PATH | O_DIRECTORY | O_CLOEXEC);
   if (fd < 0)
     return -1;
   if (sh_cwd_fd >= 0)

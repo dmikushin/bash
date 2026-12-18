@@ -80,13 +80,15 @@ there, so `_chk` variants do not appear.
 
 - **(d) syscall audit** — first part active: `bash-spawn-audit`
   (`spawn_audit.py` + the `spawn_audit.c` helper) installs a seccomp-BPF
-  filter that answers fork/vfork/clone with EPERM, then execs the thin CLI
-  on a script of external commands (redirections, environment prefix, exit
-  statuses, a not-found command, a `#!` script).  The output must equal the
-  same script run without the filter and the exit status must be 0; a
-  subshell and a pipeline are the negative controls (they are still forked —
-  shell-code contexts, `make_child`, until stage 7 — and must fail under the
-  filter, which proves the filter live).  `bash-spawn-test` exercises the
+  filter that answers fork/vfork and clone without CLONE_VM with EPERM, then
+  execs the thin CLI on a script of external commands (redirections,
+  environment prefix, exit statuses, a not-found command, a `#!` script),
+  plus a subshell and a command substitution (stage 7 clones: clone with
+  CLONE_VM, then unshare of the fd table).  The output must equal the same
+  script run without the filter and the exit status must be 0; a pipeline of
+  simple commands is the negative control (still forked before word
+  expansion; the rest of stage 7) and must fail under the filter, which
+  proves the filter live.  `bash-spawn-test` exercises the
   child directly: an fd table whose sources collide with its targets (a
   cycle), the closing of the unmapped numbers, the failure report
   {step, errno} with the status the shell maps it to, and cwd, umask,

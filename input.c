@@ -402,7 +402,7 @@ Bash::open_buffered_stream (char *file)
 {
   int fd;
 
-  fd = openat (sh_cwd_fd, file, O_RDONLY);
+  fd = sh_openat (sh_cwd_fd, file, O_RDONLY);
   return ((fd >= 0) ? fd_to_buffered_stream (fd) : (BUFFERED_STREAM *)NULL);
 }
 
