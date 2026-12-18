@@ -92,7 +92,7 @@ Bash::genseed (void)
 
   gettimeofday (&tv, NULL);
   iv = (uintptr_t)this;		/* let the compiler truncate */
-  iv = tv.tv_sec ^ tv.tv_usec ^ getpid () ^ getppid () ^ current_user.uid ^ iv;
+  iv = tv.tv_sec ^ tv.tv_usec ^ sh_pid ^ sh_ppid ^ current_user.uid ^ iv;
   return (iv);
 }
 
@@ -223,14 +223,10 @@ Bash::get_urandom32 (void)
   if (getrandom ((void *)&ret, sizeof (ret), GRND_NONBLOCK) == sizeof (ret))
     return (last_rand32 = ret);
 
-#if defined (HAVE_ARC4RANDOM)
-  ret = arc4random ();
-#else
   if (subshell_environment)
     perturb_rand32 ();
   do
     ret = brand32 ();
   while (ret == last_rand32);
-#endif
   return (last_rand32 = ret);
 }

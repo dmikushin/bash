@@ -316,13 +316,13 @@ Bash::ansic_wshouldquote (const char *string)
   wchar_t *wcstr = NULL;
   size_t slen;
 
-  slen = mbstowcs (wcstr, string, 0);
+  slen = sh_mbstowcs (wcstr, string, 0);
 
   if (slen == (size_t)-1)
     return 1;
 
   wcstr = (wchar_t *)xmalloc (sizeof (wchar_t) * (slen + 1));
-  mbstowcs (wcstr, string, slen + 1);
+  sh_mbstowcs (wcstr, string, slen + 1);
 
   for (wcs = wcstr; wcc = *wcs; wcs++)
     if (iswprint(wcc) == 0)

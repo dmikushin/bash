@@ -652,12 +652,13 @@ Bash::check_dev_tty (void)
 {
   int tty_fd;
   char *tty;
+  char ttybuf[4096];
 
   tty_fd = openat (sh_cwd_fd, "/dev/tty", O_RDWR|O_NONBLOCK);
 
   if (tty_fd < 0)
     {
-      tty = (char *)ttyname (fileno (sh_stdin));
+      tty = (ttyname_r (fileno (sh_stdin), ttybuf, sizeof ttybuf) == 0) ? ttybuf : 0;
       if (tty == 0)
 	return;
       tty_fd = openat (sh_cwd_fd, tty, O_RDWR|O_NONBLOCK);

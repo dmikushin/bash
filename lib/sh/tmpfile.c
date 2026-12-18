@@ -51,10 +51,6 @@ extern int errno;
 #define DEFAULT_TMPDIR		(char *)"."	/* bogus default, should be changed */
 #define DEFAULT_NAMEROOT	"shtmp"
 
-/* Use ANSI-C rand() interface if random(3) is not available */
-#if !HAVE_RANDOM
-#define random() rand()
-#endif
 
                               ;
 
@@ -129,7 +125,7 @@ Bash::sh_seedrand (void)
       struct timeval tv;
   	      
       gettimeofday (&tv, NULL);
-      srandom (tv.tv_sec ^ tv.tv_usec ^ (getpid () << 16) ^ (uintptr_t)&d);
+      sbrand32 ((u_bits32_t) (tv.tv_sec ^ tv.tv_usec ^ (dollar_dollar_pid << 16) ^ (uintptr_t)&d));
       seedrand_seeded = 1;
     }
 #endif
@@ -183,7 +179,7 @@ Bash::sh_mktmpname (const char *nameroot, int flags)
 #ifdef USE_URANDOM32
       x = (unsigned long) ((flags & MT_USERANDOM) ? get_urandom32 () : ntmpfiles++);
 #else
-      x = (unsigned long) ((flags & MT_USERANDOM) ? random () : ntmpfiles++);
+      x = (unsigned long) ((flags & MT_USERANDOM) ? brand32 () : ntmpfiles++);
 #endif
       filenum = (filenum << 1) ^
 		(unsigned long) time ((time_t *)0) ^
@@ -266,7 +262,7 @@ Bash::sh_mktmpfd (const char *nameroot, int flags, char **namep)
 #ifdef USE_URANDOM32
       x = (unsigned long) ((flags & MT_USERANDOM) ? get_urandom32 () : ntmpfiles++);
 #else
-      x = (unsigned long) ((flags & MT_USERANDOM) ? random () : ntmpfiles++);
+      x = (unsigned long) ((flags & MT_USERANDOM) ? brand32 () : ntmpfiles++);
 #endif
       filenum = (filenum << 1) ^
 		(unsigned long) time ((time_t *)0) ^

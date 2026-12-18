@@ -119,7 +119,7 @@ Bash::get_name_for_error (void)
 void
 Bash::file_error (const char *filename)
 {
-  report_error ("%s: %s", filename, strerror (errno));
+  report_error ("%s: %s", filename, sh_strerror (errno));
 }
 
 void
@@ -266,7 +266,7 @@ Bash::sys_error (const char *format, ...)
   va_start (args, format);
 
   vfprintf (sh_stderr, format, args);
-  fprintf (sh_stderr, ": %s\n", strerror (e));
+  fprintf (sh_stderr, ": %s\n", sh_strerror (e));
 
   va_end (args);
 }

@@ -591,7 +591,7 @@ Bash::async_redirect_stdin (void)
       close (fd);
     }
   else if (fd < 0)
-    internal_error ("%s: %s", _("cannot redirect standard input from /dev/null"), strerror (errno));
+    internal_error ("%s: %s", _("cannot redirect standard input from /dev/null"), sh_strerror (errno));
 }
 
 #define DESCRIBE_PID(pid) do { if (interactive) describe_pid (pid); } while (0)
@@ -3261,11 +3261,11 @@ Bash::displen (const char *s)
   int wclen;
 
   wcstr = 0;
-  slen = mbstowcs (wcstr, s, 0);
+  slen = sh_mbstowcs (wcstr, s, 0);
   if (slen == -1)
     slen = 0;
   wcstr = (wchar_t *)xmalloc (sizeof (wchar_t) * (slen + 1));
-  mbstowcs (wcstr, s, slen + 1);
+  sh_mbstowcs (wcstr, s, slen + 1);
   wclen = wcswidth (wcstr, slen);
   free (wcstr);
   return (wclen < 0 ? STRLEN(s) : wclen);
@@ -6399,7 +6399,7 @@ Bash::shell_execve (char *command, char **args, char **env)
 #endif
       if (check_binary_file (sample, sample_len))
 	{
-	  internal_error ("%s: %s: %s", command, _("cannot execute binary file"), strerror (i));
+	  internal_error ("%s: %s: %s", command, _("cannot execute binary file"), sh_strerror (i));
 	  errno = i;
 	  return (EX_BINARY_FILE);
 	}

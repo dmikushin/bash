@@ -272,7 +272,7 @@ Bash::kill_error (pid_t pid, int e)
 {
   char *x;
 
-  x = strerror (e);
+  x = sh_strerror (e);
   if (x == 0)
     x = _("Unknown error");
   builtin_error ("(%ld) - %s", (long)pid, x);

@@ -252,7 +252,7 @@ Bash::u32cconv (unsigned long c, char *s)
 #if __STDC_ISO_10646__
   wc = c;
   if (sizeof (wchar_t) == 4 && c <= 0x7fffffff)
-    n = wctomb (s, wc);
+    n = sh_wctomb (s, wc);
   else if (sizeof (wchar_t) == 2 && c <= 0x10ffff && u32toutf16 (c, ws))
     n = wcstombs (s, ws, MB_LEN_MAX);
   else
@@ -271,7 +271,7 @@ Bash::u32cconv (unsigned long c, char *s)
       if (utf8locale == 0)
 	{
 #if HAVE_LANGINFO_CODESET
-	  charset = nl_langinfo (CODESET);
+	  charset = sh_codeset ();
 #elif HAVE_LOCALE_CHARSET
 	  charset = locale_charset ();
 #else

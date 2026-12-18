@@ -309,7 +309,7 @@ Bash::read_builtin (WORD_LIST *list)
 	    fd = vfd_real ((int) intval);
 	  if (sh_validfd (fd) == 0)
 	    {
-	      builtin_error ("%d: %s: %s", fd, _("invalid file descriptor"), strerror (errno));
+	      builtin_error ("%d: %s: %s", fd, _("invalid file descriptor"), sh_strerror (errno));
 	      return (EXECUTION_FAILURE);
 	    }
 	  break;
@@ -717,7 +717,7 @@ add_char:
     {
       t_errno = errno;
       if (errno != EINTR)
-	builtin_error ("%d: %s: %s", fd, _("read error"), strerror (errno));
+	builtin_error ("%d: %s: %s", fd, _("read error"), sh_strerror (errno));
       run_unwind_frame ((char *)"read_builtin");
       if (free_ifs)
 	free (ifs_chars);

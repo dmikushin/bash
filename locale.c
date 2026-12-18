@@ -74,6 +74,63 @@ extern const char *locale_charset (void);
                                     
                                   
 
+/* stage 6 (DESIGN.md 6, non-reentrant libc row): non-reentrant libc
+   functions replaced by explicit forms on the instance's locale_t, with a
+   lazily-made C locale for calls before sh_setlocale has run. */
+locale_t
+Bash::sh_c_locale (void)
+{
+  if (sh_locale_c == (locale_t)0)
+    sh_locale_c = newlocale (LC_ALL_MASK, "C", (locale_t)0);
+  return sh_locale_c;
+}
+
+const char *
+Bash::sh_codeset (void)
+{
+#if HAVE_LANGINFO_CODESET
+  return nl_langinfo_l (CODESET, sh_locale ? sh_locale : sh_c_locale ());
+#else
+  return "C";
+#endif
+}
+
+char *
+Bash::sh_strerror (int err)
+{
+  return strerror_l (err, sh_locale ? sh_locale : sh_c_locale ());
+}
+
+size_t
+Bash::sh_mbstowcs (wchar_t *pwcs, const char *s, size_t n)
+{
+  mbstate_t st;
+  const char *src = s;
+
+  memset (&st, 0, sizeof st);
+  return mbsrtowcs (pwcs, &src, n, &st);
+}
+
+int
+Bash::sh_wctomb (char *s, wchar_t wc)
+{
+  mbstate_t st;
+  size_t r;
+
+  memset (&st, 0, sizeof st);
+  r = wcrtomb (s, wc, &st);
+  return (r == (size_t)-1) ? -1 : (int)r;
+}
+
+/* mblen (NULL, 0) reported whether the encoding is state-dependent; it has
+   no reentrant form, and locale_shiftstates is not read anywhere in the
+   shell, so record 0 (the encodings used are stateless). */
+int
+Bash::sh_encoding_stateful (void)
+{
+  return 0;
+}
+
 /* Set the value of default_locale and make the current locale the
    system default locale.  This should be called very early in main(). */
 void
@@ -83,6 +140,11 @@ Bash::set_default_locale (void)
   default_locale = sh_setlocale (LC_ALL, "");
   if (default_locale)
     default_locale = savestring (default_locale);
+  else
+    /* the launch locale is not available: the instance stays in the C
+       locale, which gives sh_locale a valid object for nl_langinfo_l,
+       strerror_l and the strftime helpers */
+    sh_setlocale (LC_ALL, "C");
 #else
   default_locale = savestring ("C");
 #endif /* HAVE_SETLOCALE */
@@ -90,7 +152,7 @@ Bash::set_default_locale (void)
   locale_mb_cur_max = MB_CUR_MAX;
   locale_utf8locale = locale_isutf8 (default_locale);
 #if defined (HANDLE_MULTIBYTE)
-  locale_shiftstates = mblen ((char *)NULL, 0);
+  locale_shiftstates = sh_encoding_stateful ();
 #else
   locale_shiftstates = 0;
 #endif
@@ -116,7 +178,7 @@ Bash::set_default_locale_vars (void)
       locale_setblanks ();
 
 #    if defined (HANDLE_MULTIBYTE)
-      locale_shiftstates = mblen ((char *)NULL, 0);
+      locale_shiftstates = sh_encoding_stateful ();
 #    else
       locale_shiftstates = 0;
 #    endif
@@ -182,7 +244,7 @@ Bash::set_locale_var (const char *var, const char *value)
 	  if (errno == 0)
 	    internal_warning ("setlocale: LC_ALL: %s (%s)", _("cannot change locale"), lc_all);
 	  else
-	    internal_warning ("setlocale: LC_ALL: %s (%s): %s", _("cannot change locale"), lc_all, strerror (errno));
+	    internal_warning ("setlocale: LC_ALL: %s (%s): %s", _("cannot change locale"), lc_all, sh_strerror (errno));
 	}
       locale_mb_cur_max = MB_CUR_MAX;
       /* if LC_ALL == "", reset_locale_vars has already called this */
@@ -190,7 +252,7 @@ Bash::set_locale_var (const char *var, const char *value)
 	locale_utf8locale = locale_isutf8 (lc_all);
       locale_setblanks ();
 #  if defined (HANDLE_MULTIBYTE)
-      locale_shiftstates = mblen ((char *)NULL, 0);
+      locale_shiftstates = sh_encoding_stateful ();
 #  else
       locale_shiftstates = 0;
 #  endif
@@ -214,7 +276,7 @@ Bash::set_locale_var (const char *var, const char *value)
 	    locale_utf8locale = locale_isutf8 (x);
 	  locale_setblanks ();
 #if defined (HANDLE_MULTIBYTE)
-	  locale_shiftstates = mblen ((char *)NULL, 0);
+	  locale_shiftstates = sh_encoding_stateful ();
 #else
 	  locale_shiftstates = 0;
 #endif
@@ -257,7 +319,7 @@ Bash::set_locale_var (const char *var, const char *value)
       if (errno == 0)
 	internal_warning("setlocale: %s: %s (%s)", var, _("cannot change locale"), get_locale_var (var));
       else
-	internal_warning("setlocale: %s: %s (%s): %s", var, _("cannot change locale"), get_locale_var (var), strerror (errno));
+	internal_warning("setlocale: %s: %s (%s): %s", var, _("cannot change locale"), get_locale_var (var), sh_strerror (errno));
     }
 
   return (x != 0);
@@ -366,7 +428,7 @@ Bash::reset_locale_vars (void)
     locale_utf8locale = locale_isutf8 (x);
   locale_setblanks ();  
 #  if defined (HANDLE_MULTIBYTE)
-  locale_shiftstates = mblen ((char *)NULL, 0);
+  locale_shiftstates = sh_encoding_stateful ();
 #  else
   locale_shiftstates = 0;
 #  endif
@@ -542,8 +604,10 @@ Bash::locale_isutf8 (char *lspec)
 #endif
 
 #if HAVE_LANGINFO_CODESET
-  cp = nl_langinfo (CODESET);
-  return (STREQ (cp, "UTF-8") || STREQ (cp, "utf8"));
+  {
+    const char *cs = sh_codeset ();
+    return (STREQ (cs, "UTF-8") || STREQ (cs, "utf8"));
+  }
 #elif HAVE_LOCALE_CHARSET
   /* gettext claims this is superior to nl_langinfo on macOS */
   cp = locale_charset ();
@@ -572,10 +636,10 @@ Bash::locale_isutf8 (char *lspec)
 int
 Bash::locale_decpoint (void)
 {
-  struct lconv *lv;
+  const char *dp;
 
-  lv = localeconv ();
-  return (lv && lv->decimal_point && lv->decimal_point[0]) ? lv->decimal_point[0] : '.';
+  dp = nl_langinfo_l (RADIXCHAR, sh_locale ? sh_locale : sh_c_locale ());
+  return (dp && dp[0]) ? dp[0] : '.';
 }
 #else
 #  undef locale_decpoint

@@ -1839,7 +1839,7 @@ Bash::j_strsignal (int s)
 {
   char *x;
 
-  x = strsignal (s);
+  x = (char *)sigdescr_np (s);
   if (x == 0)
     {
       x = retcode_name_buffer;

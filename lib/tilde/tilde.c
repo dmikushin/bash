@@ -331,6 +331,10 @@ Bash::tilde_expand_word (const char *filename)
   char *dirname, *expansion, *username;
   int user_len;
   struct passwd *user_entry;
+#if defined (HAVE_GETPWNAM)
+  struct passwd pwbuf, *pwres;
+  char pw_string[16384];
+#endif
 
   if (filename == 0)
     return ((char *)NULL);
@@ -376,7 +380,8 @@ Bash::tilde_expand_word (const char *filename)
      password database. */
   dirname = (char *)NULL;
 #if defined (HAVE_GETPWNAM)
-  user_entry = getpwnam (username);
+  user_entry = (getpwnam_r (username, &pwbuf, pw_string, sizeof pw_string, &pwres) == 0 && pwres)
+		 ? pwres : (struct passwd *)NULL;
 #else
   user_entry = 0;
 #endif
@@ -404,9 +409,6 @@ Bash::tilde_expand_word (const char *filename)
 #endif
 
   xfree (username);
-#if defined (HAVE_GETPWENT)
-  endpwent ();
-#endif
   return (dirname);
 }
 

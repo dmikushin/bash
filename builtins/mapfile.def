@@ -257,7 +257,7 @@ Bash::mapfile_builtin (WORD_LIST *list)
 
 	  if (sh_validfd (fd) == 0)
 	    {
-	      builtin_error ("%d: %s: %s", fd, _("invalid file descriptor"), strerror (errno));
+	      builtin_error ("%d: %s: %s", fd, _("invalid file descriptor"), sh_strerror (errno));
 	      return (EXECUTION_FAILURE);
 	    }
 	  break;	  

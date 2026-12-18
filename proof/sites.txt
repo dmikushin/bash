@@ -2,47 +2,22 @@
 # function, imported symbol) allowed today.  The reason is the symbol's
 # entry in symbols.txt: why it is forbidden and the stage that removes
 # the site.  A new site fails the check; entries may only be removed.
-builtins/cd.c _ZN4Bash10cd_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/common.c _ZN4Bash10sh_wrerrorEv strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/common.c _ZN4Bash11sh_ttyerrorEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/common.c _ZN4Bash21get_working_directoryEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/evalstring.c _ZN4Bash12parse_stringEPcPKciPP7commandPS0_ sigprocmask process signal state; stage 6 signals/blocking row
-builtins/evalstring.c _ZN4Bash15open_redir_fileEP8redirectPPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/evalstring.c _ZN4Bash17parse_and_executeEPcPKci sigprocmask process signal state; stage 6 signals/blocking row
-builtins/exec.c _ZN4Bash12exec_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/hash.c _ZN4Bash12hash_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/help.c _ZN4Bash11wdispcolumnEiPcmii mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/help.c _ZN4Bash12show_manpageEPci strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/help.c _ZN4Bash13open_helpfileEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/help.c _ZN4Bash25show_builtin_command_helpEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-builtins/help.c _ZN4Bash9show_descEPci strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/jobs.c _ZN4Bash12jobs_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/jobs.c _ZN4Bash14disown_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
-builtins/kill.c _ZN4Bash10kill_errorEii strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/kill.c _ZN4Bash12kill_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
-builtins/mapfile.c _ZN4Bash15mapfile_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/printf.c _ZN4Bash11convwidestrEPwi __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-builtins/printf.c _ZN4Bash13printf_erangeEPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/printf.c _ZN4Bash14printf_builtinEP9word_list __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-builtins/printf.c _ZN4Bash14printf_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/read.c _ZN4Bash12read_builtinEP9word_list __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 builtins/read.c _ZN4Bash12read_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
-builtins/read.c _ZN4Bash12read_builtinEP9word_list strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/times.c _ZN4Bash13times_builtinEP9word_list getrusage process accounting; stage 6 CPU accounting row
-builtins/ulimit.c _ZN4Bash15ulimit_internalEiPcii strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-builtins/ulimit.c _ZN4Bash16print_all_limitsEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 builtins/ulimit.c _ZN4Bash8pipesizeEPm pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/ulimit.c _ZN4Bash9get_limitEiPmS0_ getdtablesize process fd table; stage 6 fd table row (virtual fd table)
 builtins/wait.c _ZN4Bash12set_waitlistEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash12wait_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash13check_nonjobsEP9word_listP8procstat sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash14unset_waitlistEv sigprocmask process signal state; stage 6 signals/blocking row
-error.c _ZN4Bash10file_errorEPKc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 error.c _ZN4Bash17programming_errorEPKcz abort ends the host process; stage 6 exit row (ends the instance instead)
-error.c _ZN4Bash9sys_errorEPKcz strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 eval.c _ZN4Bash12read_commandEv alarm process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
-execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 execute_cmd.c _ZN4Bash12time_commandEP7commandiiiP9fd_bitmap getrusage process accounting; stage 6 CPU accounting row
 execute_cmd.c _ZN4Bash13restore_stdinEi dup2 process fd table; stage 6 fd table row (virtual fds)
 execute_cmd.c _ZN4Bash14coproc_disposeEP6coproc sigprocmask process signal state; stage 6 signals/blocking row
@@ -51,14 +26,11 @@ execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap sigprocmask proces
 execute_cmd.c _ZN4Bash16execute_pipelineEP7commandiiiP9fd_bitmap sigprocmask process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash19execute_in_subshellEP7commandiiiP9fd_bitmap exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash20async_redirect_stdinEv dup2 process fd table; stage 6 fd table row (virtual fds)
-execute_cmd.c _ZN4Bash20async_redirect_stdinEv strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 execute_cmd.c _ZN4Bash20execute_disk_commandEP9word_listP8redirectPciiiP9fd_bitmapi exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash20execute_null_commandEP8redirectiii exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash22uw_restore_signal_maskEPv sigprocmask process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash36execute_subshell_builtin_or_functionEP9word_listP8redirectMS_FiS1_EP8variableiiiP9fd_bitmapi exit ends the host process; stage 6 exit row (ends the instance instead)
-execute_cmd.c _ZN4Bash7displenEPKc mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
 execute_cmd.c _ZN4Bash9do_pipingEii dup2 process fd table; stage 6 fd table row (virtual fds)
-general.c _ZN4Bash13check_dev_ttyEv ttyname non-reentrant libc static state; stage 6 non-reentrant libc row
 general.c _ZN4Bash15move_to_high_fdEiii dup2 process fd table; stage 6 fd table row (virtual fds)
 general.c _ZN4Bash15move_to_high_fdEiii getdtablesize process fd table; stage 6 fd table row (virtual fd table)
 general.c _ZN4Bash22initialize_group_arrayEv getgroups process identity/rlimits; stage 6 ids / umask+rlimits row
@@ -66,7 +38,6 @@ jobs.c _ZN4Bash10make_childEPci fork forks the process; stage 7 clones (instance
 jobs.c _ZN4Bash10make_childEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash10make_childEPci sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash10make_childEPci sleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
-jobs.c _ZN4Bash11j_strsignalEi strsignal non-reentrant libc static state; stage 6 non-reentrant libc row
 jobs.c _ZN4Bash11procsub_addEP7process sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash12describe_pidEi sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash12wait_for_jobEiiP8procstat sigprocmask process signal state; stage 6 signals/blocking row
@@ -111,65 +82,23 @@ jobs.c _ZN4Bash8wait_forEii getpid process identity/rlimits; stage 6 ids / umask
 jobs.c _ZN4Bash8wait_forEii kill sends a process signal; stage 6 signals row (delivery to the instance)
 jobs.c _ZN4Bash8wait_forEii sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash8waitchldEii waitpid waits on any child; stage 6 children/pidfd row
-lib/glob/glob.c _ZN4Bash11glob_vectorEPcS0_i __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/glob/glob.c _ZN4Bash14glob_pattern_pEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/glob/glob.c _ZN4Bash16dequote_pathnameEPc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/glob/smatch.c _ZN4Bash10is_wcclassEjPw __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/glob/smatch.c _ZN4Bash20_fnmatch_fallback_wcEww wctomb non-reentrant libc static state; stage 6 non-reentrant libc row (glibc >= 2.38 builds only)
-lib/glob/smatch.c _ZN4Bash9xstrmatchEPcS0_i __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/glob/xmbsrtowcs.c _ZN4Bash10xwcsrtombsEPcPPKwmP11__mbstate_t __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/casemod.c _ZN4Bash10sh_modcaseEPKcPci __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/casemod.c _ZN4Bash4cvalEPcii __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setregid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setreuid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/input_avail.c _ZN4Bash11input_availEi select blocking point + signal state; stage 6 blocking/signals row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii ioctl request decides: TIOCSPGRP/TCGETS/TIOCGWINSZ touch the shared terminal; FIONREAD is instance-safe; stage 6 terminal row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii pselect blocking point + signal state; stage 6 blocking/signals row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii sigprocmask process signal state; stage 6 signals/blocking row
-lib/sh/mbscasecmp.c _ZN4Bash10mbscasecmpEPKcS1_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/mbscmp.c _ZN4Bash6mbscmpEPKcS1_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/mbsncmp.c _ZN4Bash7mbsncmpEPKcS1_m __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/random.c _ZN4Bash13get_urandom32Ev arc4random process-global RNG state; stage 6 (instance RNG)
-lib/sh/random.c _ZN4Bash7genseedEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-lib/sh/random.c _ZN4Bash7genseedEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
-lib/sh/shmbchar.c _ZN4Bash8mbstrlenEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/shmbchar.c _ZN4Bash9mbsmbcharEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/shquote.c _ZN4Bash15sh_double_quoteEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/shquote.c _ZN4Bash17sh_mkdoublequotedEPKcmi __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/shquote.c _ZN4Bash18sh_backslash_quoteEPcPKci __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/sh/shquote.c _ZN4Bash36sh_backslash_quote_for_double_quotesEPci __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 lib/sh/shtty.c _ZN4Bash9ttgetattrEiP7termios tcgetattr terminal is a shared device; stage 6 terminal note (one instance per tty)
 lib/sh/shtty.c _ZN4Bash9ttsetattrEiP7termios tcsetattr terminal is a shared device; stage 6 terminal note (one instance per tty)
-lib/sh/strtrans.c _ZN4Bash18ansic_wshouldquoteEPKc mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
 lib/sh/timers.c _ZN4Bash14shtimer_selectEP8_shtimer pselect blocking point + signal state; stage 6 blocking/signals row
 lib/sh/tmpfile.c _ZN4Bash10get_tmpdirEi pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash10sh_mktmpfdEPKciPPc mkstemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/tmpfile.c _ZN4Bash11sh_mktmpdirEPKci mkdtemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-lib/sh/tmpfile.c _ZN4Bash11sh_seedrandEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
-lib/sh/tmpfile.c _ZN4Bash11sh_seedrandEv srandom process-global RNG state; stage 6 (instance RNG)
 lib/sh/tmpfile.c _ZN4Bash12sh_mktmpnameEPKci mktemp non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 lib/sh/ufuncs.c _ZN4Bash6falarmEjj setitimer process signal state; stage 6 signals/blocking row
 lib/sh/ufuncs.c _ZN4Bash6nsleepEjj nanosleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
 lib/sh/ufuncs.c _ZN4Bash6ssleepEjj pselect blocking point + signal state; stage 6 blocking/signals row
-lib/sh/unicode.c _ZN4Bash8u32cconvEmPc nl_langinfo process locale/TZ; stage 6 locale / time zone row
-lib/sh/unicode.c _ZN4Bash8u32cconvEmPc wctomb non-reentrant libc static state; stage 6 non-reentrant libc row
-lib/sh/utf8.c _ZN4Bash13utf8_mbstrlenEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-lib/tilde/tilde.c _ZN4Bash17tilde_expand_wordEPKc endpwent NSS, non-reentrant libc; stage 6 non-reentrant libc row
-lib/tilde/tilde.c _ZN4Bash17tilde_expand_wordEPKc getpwnam NSS, non-reentrant libc; stage 6 non-reentrant libc row
-locale.c _ZN4Bash13locale_isutf8EPc nl_langinfo process locale/TZ; stage 6 locale / time zone row
-locale.c _ZN4Bash14set_locale_varEPKcS1_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-locale.c _ZN4Bash14set_locale_varEPKcS1_ mblen non-reentrant libc static state; stage 6 non-reentrant libc row
-locale.c _ZN4Bash14set_locale_varEPKcS1_ strerror non-reentrant libc static state; stage 6 non-reentrant libc row
-locale.c _ZN4Bash15locale_decpointEv localeconv process locale/TZ; stage 6 locale / time zone row
-locale.c _ZN4Bash17reset_locale_varsEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-locale.c _ZN4Bash17reset_locale_varsEv mblen non-reentrant libc static state; stage 6 non-reentrant libc row
-locale.c _ZN4Bash18set_default_localeEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-locale.c _ZN4Bash18set_default_localeEv mblen non-reentrant libc static state; stage 6 non-reentrant libc row
-locale.c _ZN4Bash23set_default_locale_varsEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-locale.c _ZN4Bash23set_default_locale_varsEv mblen non-reentrant libc static state; stage 6 non-reentrant libc row
 make_cmd.c _ZN4Bash16make_redirectionE10REDIRECTEE13r_instructionS0_i abort ends the host process; stage 6 exit row (ends the instance instead)
-print_cmd.c _ZN4Bash24indirection_level_stringEv __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-redir.c _ZN4Bash17redirection_errorEP8redirectiPc strerror non-reentrant libc static state; stage 6 non-reentrant libc row
 redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc dup2 process fd table; stage 6 fd table row (virtual fds)
 shell.c _ZN4Bash10init_stdioEv stderr binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_stdioEv stdin binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
@@ -183,8 +112,6 @@ shell.c _ZN4Bash17open_shell_scriptEPc dup2 process fd table; stage 6 fd table r
 shell.c _ZN4Bash17open_shell_scriptEPc exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash18parse_long_optionsEPPcii exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash19parse_shell_optionsEPPcii exit ends the host process; stage 6 exit row (ends the instance instead)
-shell.c _ZN4Bash21get_current_user_infoEv endpwent NSS, non-reentrant libc; stage 6 non-reentrant libc row
-shell.c _ZN4Bash21get_current_user_infoEv getpwuid NSS, non-reentrant libc; stage 6 non-reentrant libc row
 shell.c _ZN4Bash30apply_instance_limits_in_childEv setrlimit materialises the instance's rlimits in a forked child only; stage 6 umask/rlimits row (fork path; stage 7 clones)
 shell.c _ZN4Bash30apply_instance_limits_in_childEv umask materialises the instance's umask in a forked child only; stage 6 umask row (fork path; stage 7 clones)
 shell.c _ZN4Bash33apply_instance_limits_before_execEv dup2 materialises the instance stdio shadows onto 0/1/2 in the process about to execve; stage 6 fd table row
@@ -218,14 +145,6 @@ subst.c _ZN4Bash18process_substituteEPci exit ends the host process; stage 6 exi
 subst.c _ZN4Bash18process_substituteEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 subst.c _ZN4Bash19function_substituteEPcii dup2 process fd table; stage 6 fd table row (virtual fds)
 subst.c _ZN4Bash19function_substituteEPcii sigprocmask process signal state; stage 6 signals/blocking row
-subst.c _ZN4Bash21string_list_dollar_atEP9word_listii __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-subst.c _ZN4Bash22array_length_referenceEPKc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-subst.c _ZN4Bash23string_extract_verbatimEPKcmPmPci __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-subst.c _ZN4Bash23string_extract_verbatimEPKcmPmPci mbstowcs non-reentrant libc static state; stage 6 non-reentrant libc row
-subst.c _ZN4Bash23string_list_dollar_starEP9word_listii __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-subst.c _ZN4Bash23verify_substring_valuesEP8variablePcS2_iPlS3_ __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-subst.c _ZN4Bash29parameter_brace_expand_lengthEPc __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
-subst.c _ZN4Bash6setifsEP8variable __ctype_get_mb_cur_max process locale/TZ; stage 6 locale / time zone row
 trap.c _ZN4Bash10set_signalEiPKc sigprocmask process signal state; stage 6 signals/blocking row
 trap.c _ZN4Bash12trap_handlerEi getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 trap.c _ZN4Bash12trap_handlerEi kill sends a process signal; stage 6 signals row (delivery to the instance)
@@ -237,4 +156,3 @@ variables.c _ZN4Bash13assign_randomEP8variablePclS2_ getpid process identity/rli
 variables.c _ZN4Bash17get_random_numberEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 version.c _Z18show_shell_versioni printf process stdout; stage 6 shadow stdio (instance FILE*)
 version.c _Z18show_shell_versioni puts process stdout; stage 6 shadow stdio (instance FILE*)
-y.tab.c _ZN4Bash10shell_getcEi strerror non-reentrant libc static state; stage 6 non-reentrant libc row

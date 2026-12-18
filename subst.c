@@ -1219,11 +1219,11 @@ Bash::string_extract_verbatim (const char *string, size_t slen, size_t *sindex, 
 	      if (wcharlist == 0)
 		{
 		  size_t len;
-		  len = mbstowcs (wcharlist, charlist, 0);
+		  len = sh_mbstowcs (wcharlist, charlist, 0);
 		  if (len == -1)
 		    len = 0;
 		  wcharlist = (wchar_t *)xmalloc (sizeof (wchar_t) * (len + 1));
-		  mbstowcs (wcharlist, charlist, len + 1);
+		  sh_mbstowcs (wcharlist, charlist, len + 1);
 		}
 
 	      if (wcschr (wcharlist, wc))

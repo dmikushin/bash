@@ -167,7 +167,7 @@ $END
     if (nw < 0 || (vflag == 0 && ferror (sh_stdout))) \
       { \
 	QUIT; \
-	builtin_error ("%s", strerror (errno)); \
+	builtin_error ("%s", sh_strerror (errno)); \
 	PRETURN (EXECUTION_FAILURE); \
       } \
     tw += nw; \
@@ -706,7 +706,7 @@ Bash::printf_builtin (WORD_LIST *list)
 		        /* check for string length overflow when adjusting precision */
 			if (ckd_add (&precision, slen, 0))
 			  {
-			    builtin_error ("%%Q: %s %s", _("string length"), strerror (ERANGE));
+			    builtin_error ("%%Q: %s %s", _("string length"), sh_strerror (ERANGE));
 			    precision = -1;
 			  }
 		      }		    
@@ -831,7 +831,7 @@ Bash::printf_builtin (WORD_LIST *list)
               void
 Bash::printf_erange (char *s)
 {
-  builtin_error ("%s: %s", s, strerror(ERANGE));
+  builtin_error ("%s: %s", s, sh_strerror (ERANGE));
   conversion_error = 1;
 }
 

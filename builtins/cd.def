@@ -424,7 +424,7 @@ Bash::cd_builtin (WORD_LIST *list)
 
   e = errno;
   temp = printable_filename (dirname, 0);
-  builtin_error ("%s: %s", temp, strerror (e));
+  builtin_error ("%s: %s", temp, sh_strerror (e));
   if (temp != dirname)
     free (temp);
   /* posix says to return >1 if eflag && no_symlinks?? */

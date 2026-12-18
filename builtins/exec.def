@@ -150,9 +150,9 @@ Bash::exec_builtin (WORD_LIST *list)
       if (file_isdir (args[0]))
 	{
 #if defined (EISDIR)
-	  builtin_error ("%s: %s: %s", args[0], _("cannot execute"), strerror (EISDIR));
+	  builtin_error ("%s: %s: %s", args[0], _("cannot execute"), sh_strerror (EISDIR));
 #else
-	  builtin_error ("%s: %s: %s", args[0], _("cannot execute"), strerror (errno));
+	  builtin_error ("%s: %s: %s", args[0], _("cannot execute"), sh_strerror (errno));
 #endif
 	  exit_value = EX_NOEXEC;
 	}
@@ -229,7 +229,7 @@ Bash::exec_builtin (WORD_LIST *list)
     goto failed_exec;
   else	/* catchall */
     {
-      builtin_error ("%s: %s: %s", command, _("cannot execute"), strerror (opt));
+      builtin_error ("%s: %s: %s", command, _("cannot execute"), sh_strerror (opt));
       if (executable_file (command) == 0)
 	exit_value = EX_NOEXEC;	/* As per Posix.2, 3.14.6 */
       errno = opt;

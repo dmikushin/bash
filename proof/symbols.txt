@@ -9,7 +9,7 @@
 #                  sites.txt lists that site:
 #   symbol  category  reason
 
-__ctype_get_mb_cur_max forbidden process locale/TZ; stage 6 locale / time zone row
+__ctype_get_mb_cur_max pure ctype state of the calling thread's locale (uselocale), no shared state; stage 6 locale row
 __errno_location pure thread-local errno
 __fpurge pure operates on the given FILE*
 __isoc23_strtoimax pure C23 strtoimax spelling (glibc >= 2.38); pure
@@ -235,3 +235,8 @@ newlocale instance-safe builds the instance's locale from its own variables; sta
 nl_langinfo_l instance-safe explicit locale handle (the instance's locale_t); stage 6 time zone row
 freelocale instance-safe releases the instance's previous locale; stage 6 locale row
 uselocale instance-safe installs the instance's locale on its own thread; stage 6 locale row
+strerror_l instance-safe explicit locale handle (the instance's locale_t); stage 6 non-reentrant libc row
+sigdescr_np pure returns a static const description, thread-safe; stage 6 non-reentrant libc row
+getpwnam_r pure own result objects, thread-safe; stage 6 non-reentrant libc row
+getpwuid_r pure own result objects, thread-safe; stage 6 non-reentrant libc row
+ttyname_r instance-safe syscall on caller-owned fd, writes caller buffer; stage 6 non-reentrant libc row

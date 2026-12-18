@@ -1696,15 +1696,18 @@ Bash::init_interactive_script (void)
 void
 Bash::get_current_user_info (void)
 {
-  struct passwd *entry;
+  struct passwd *entry, pwbuf, *pwres;
+  char pw_string[16384];
 
   /* Don't fetch this more than once. */
   if (current_user.user_name == 0)
     {
 #if defined (__TANDEM)
-      entry = getpwnam (getlogin ());
+      entry = (getpwnam_r (getlogin (), &pwbuf, pw_string, sizeof pw_string, &pwres) == 0 && pwres)
+		? pwres : (struct passwd *)NULL;
 #else
-      entry = getpwuid (current_user.uid);
+      entry = (getpwuid_r (current_user.uid, &pwbuf, pw_string, sizeof pw_string, &pwres) == 0 && pwres)
+		? pwres : (struct passwd *)NULL;
 #endif
       if (entry)
 	{
@@ -1721,9 +1724,6 @@ Bash::get_current_user_info (void)
 	  current_user.shell = savestring ("/bin/sh");
 	  current_user.home_dir = savestring ("/");
 	}
-#if defined (HAVE_GETPWENT)
-      endpwent ();
-#endif
     }
 }
 

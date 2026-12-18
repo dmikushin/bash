@@ -214,7 +214,7 @@ Bash::open_helpfile (const char *name)
   fd = openat (sh_cwd_fd, name, O_RDONLY);
   if (fd == -1)
     {
-      builtin_error ("%s: %s: %s", name, _("cannot open"), strerror (errno));
+      builtin_error ("%s: %s: %s", name, _("cannot open"), sh_strerror (errno));
       return -1;
     }
   return fd;
@@ -264,7 +264,7 @@ Bash::show_desc (char *name, int i)
       r = zmapfd (fd, &line, doc[0]);
       if (r < 0)
 	{
-	  builtin_error ("%s: %s: %s", doc[0], _("read error"), strerror (errno));
+	  builtin_error ("%s: %s: %s", doc[0], _("read error"), sh_strerror (errno));
 	  free (line);
 	  line = (char *)NULL;
 	}
@@ -306,7 +306,7 @@ Bash::show_manpage (char *name, int i)
       r = zmapfd (fd, &line, doc[0]);
       if (r < 0)
 	{
-	  builtin_error ("%s: %s: %s", doc[0], _("read error"), strerror (errno));
+	  builtin_error ("%s: %s: %s", doc[0], _("read error"), sh_strerror (errno));
 	  free (line);
 	  line = (char *)NULL;
 	}
@@ -420,7 +420,7 @@ Bash::wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
   helpdoc = _(shell_builtins[i].short_doc);
 
   wcstr = 0;
-  slen = mbstowcs ((wchar_t *)0, helpdoc, 0);
+  slen = sh_mbstowcs ((wchar_t *)0, helpdoc, 0);
   if (slen == -1)
     {
       dispcolumn (i, buf, bufsize, width, height);
@@ -431,7 +431,7 @@ Bash::wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
   if (slen >= width)
     slen = width - 2;
   wcstr = (wchar_t *)xmalloc (sizeof (wchar_t) * (width + 2));
-  n = mbstowcs (wcstr+1, helpdoc, slen + 1);
+  n = sh_mbstowcs (wcstr+1, helpdoc, slen + 1);
   wcstr[n+1] = L'\0';
 
   /* Turn tabs and newlines into spaces for column display, since wcwidth
@@ -467,7 +467,7 @@ Bash::wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
 
   /* second column */
   helpdoc = _(shell_builtins[i+height].short_doc);
-  slen = mbstowcs ((wchar_t *)0, helpdoc, 0);
+  slen = sh_mbstowcs ((wchar_t *)0, helpdoc, 0);
   if (slen == -1)
     {
       /* for now */
@@ -479,7 +479,7 @@ Bash::wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
   /* Reuse wcstr since it is already width wide chars long */
   if (slen >= width)
     slen = width - 2;
-  n = mbstowcs (wcstr+1, helpdoc, slen + 1);
+  n = sh_mbstowcs (wcstr+1, helpdoc, slen + 1);
   wcstr[n+1] = L'\0';		/* make sure null-terminated */
 
   /* Turn tabs and newlines into spaces for column display */

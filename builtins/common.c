@@ -290,16 +290,16 @@ Bash::sh_wrerror (void)
 #if defined (DONT_REPORT_BROKEN_PIPE_WRITE_ERRORS) && defined (EPIPE)
   if (errno != EPIPE)
 #endif /* DONT_REPORT_BROKEN_PIPE_WRITE_ERRORS && EPIPE */
-  builtin_error ("%s: %s", _("write error"), strerror (errno));
+  builtin_error ("%s: %s", _("write error"), sh_strerror (errno));
 }
 
 void
 Bash::sh_ttyerror (int set)
 {
   if (set)
-    builtin_error ("%s: %s", _("error setting terminal attributes"), strerror (errno));
+    builtin_error ("%s: %s", _("error setting terminal attributes"), sh_strerror (errno));
   else
-    builtin_error ("%s: %s", _("error getting terminal attributes"), strerror (errno));
+    builtin_error ("%s: %s", _("error getting terminal attributes"), sh_strerror (errno));
 }
 
 int
@@ -596,7 +596,7 @@ Bash::get_working_directory (const char *for_whom)
   	   (for_whom && *for_whom) ? for_whom : get_name_for_error (),
 	   _("error retrieving current directory"),
 	   _(bash_getcwd_errstr),
-	   strerror (errno));
+	   sh_strerror (errno));
 	  return (char *)NULL;
 	}
     }

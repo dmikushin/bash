@@ -212,7 +212,7 @@ Bash::redirection_error (REDIRECT *temp, int error, char *fn)
 #endif /* RESTRICTED_SHELL */
 
     case HEREDOC_REDIRECT:
-      internal_error ("%s: %s", _("cannot create temp file for here-document"), strerror (heredoc_errno));
+      internal_error ("%s: %s", _("cannot create temp file for here-document"), sh_strerror (heredoc_errno));
       break;
 
     case BADVAR_REDIRECT:
@@ -220,7 +220,7 @@ Bash::redirection_error (REDIRECT *temp, int error, char *fn)
       break;
 
     default:
-      internal_error ("%s: %s", filename, strerror (error));
+      internal_error ("%s: %s", filename, sh_strerror (error));
       break;
     }
 

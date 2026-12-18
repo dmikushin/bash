@@ -75,6 +75,9 @@
 #include <unistd.h>
 #include <time.h>
 #include <locale.h>
+#if defined (HAVE_NL_LANGINFO)
+#include <langinfo.h>
+#endif
 #include <wchar.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -2774,8 +2777,17 @@ public:
   /* stage 6 (DESIGN.md 6, locale row): the instance's locale through
      newlocale/uselocale (per thread), never the process setlocale. */
   locale_t sh_locale = (locale_t)0;
+  locale_t sh_locale_c = (locale_t)0;
   char *sh_setlocale (int category, const char *name);
   const char *sh_env_lookup (const char *name);
+  /* stage 6 (DESIGN.md 6, non-reentrant libc row): the reentrant forms,
+     bound to the instance's locale (or the C locale before one is set). */
+  locale_t sh_c_locale (void);
+  const char *sh_codeset (void);
+  char *sh_strerror (int err);
+  size_t sh_mbstowcs (wchar_t *pwcs, const char *s, size_t n);
+  int sh_wctomb (char *s, wchar_t wc);
+  int sh_encoding_stateful (void);
   /* stage 6 (DESIGN.md 6, time zone row): the instance's time zone from its
      TZ variable through tzcode's timezone_t (tzalloc/localtime_rz/mktime_z),
      never the process TZ (no tzset); sh_tz_utc is the fixed UTC zone. */

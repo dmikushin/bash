@@ -463,7 +463,7 @@ Bash::ulimit_internal (int cmd, char *cmdarg, int mode, int multiple)
     {
       builtin_error ("%s: %s: %s", limits[limind].description,
 				   _("cannot get limit"),
-				   strerror (errno));
+				   sh_strerror (errno));
       return (EXECUTION_FAILURE);
     }
 
@@ -509,7 +509,7 @@ Bash::ulimit_internal (int cmd, char *cmdarg, int mode, int multiple)
     {
       builtin_error ("%s: %s: %s", limits[limind].description,
 				   _("cannot modify limit"),
-				   strerror (errno));
+				   sh_strerror (errno));
       return (EXECUTION_FAILURE);
     }
 
@@ -765,7 +765,7 @@ Bash::print_all_limits (int mode)
       else if (errno != EINVAL)
 	builtin_error ("%s: %s: %s", limits[i].description,
 				     _("cannot get limit"),
-				     strerror (errno));
+				     sh_strerror (errno));
     }
 }
 
@@ -829,7 +829,7 @@ set_all_limits (int mode, RLIMTYPE newlim)
       {
 	builtin_error ("%s: %s: %s", limits[i].description,
 				     _("cannot modify limit"),
-				     strerror (errno));
+				     sh_strerror (errno));
 	retval = 1;
       }
   return retval;

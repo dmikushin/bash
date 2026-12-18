@@ -373,7 +373,7 @@ Bash::_fnmatch_fallback_wc (wchar_t c1, wchar_t c2)
   char w2[MB_LEN_MAX+8];		/* constructed pattern */
   int l1, l2;
 
-  l1 = wctomb (w1, c1);
+  l1 = sh_wctomb (w1, c1);
   if (l1 == -1)
     return (2);
   w1[l1] = '\0';
@@ -381,7 +381,7 @@ Bash::_fnmatch_fallback_wc (wchar_t c1, wchar_t c2)
   /* reconstruct the pattern */
   w2[0] = w2[1] = '[';
   w2[2] = '=';
-  l2 = wctomb (w2+3, c2);
+  l2 = sh_wctomb (w2+3, c2);
   if (l2 == -1)
     return (2);
   w2[l2+3] = '=';

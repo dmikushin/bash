@@ -749,7 +749,7 @@ Bash::open_redir_file (REDIRECT *r, char **fnp)
   fd = openat (sh_cwd_fd, fn, O_RDONLY);
   if (fd < 0)
     {
-      internal_error ("%s: %s", fn, strerror (errno));
+      internal_error ("%s: %s", fn, sh_strerror (errno));
       free (fn);
       if (fnp)
 	*fnp = 0;
