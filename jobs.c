@@ -4065,7 +4065,7 @@ Bash::initialize_jobs (void)
   if (shell_pgrp == -1)
     {
       sys_error (_("initialize_jobs: getpgrp failed"));
-      exit (1);
+      sh_exit (1);
     }
 
   set_signal_handler (SIGCHLD, bash_tramp_sigchld);

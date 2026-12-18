@@ -1,10 +1,8 @@
 {
  "by_symbol": {
   "child-only:execve": 1,
-  "forbidden:abort": 2,
   "forbidden:alarm": 2,
   "forbidden:dup2": 16,
-  "forbidden:exit": 31,
   "forbidden:fork": 1,
   "forbidden:getcwd": 1,
   "forbidden:getdtablesize": 3,
@@ -45,8 +43,8 @@
   "forbidden:umask": 4,
   "forbidden:waitpid": 1
  },
- "site_relocs": 286,
- "sites": 154,
+ "site_relocs": 253,
+ "sites": 137,
  "storage_relro": 87,
  "storage_writable": 8
 }

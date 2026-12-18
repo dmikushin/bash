@@ -15,21 +15,15 @@ builtins/wait.c _ZN4Bash12set_waitlistEP9word_list sigprocmask process signal st
 builtins/wait.c _ZN4Bash12wait_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash13check_nonjobsEP9word_listP8procstat sigprocmask process signal state; stage 6 signals/blocking row
 builtins/wait.c _ZN4Bash14unset_waitlistEv sigprocmask process signal state; stage 6 signals/blocking row
-error.c _ZN4Bash17programming_errorEPKcz abort ends the host process; stage 6 exit row (ends the instance instead)
 eval.c _ZN4Bash12read_commandEv alarm process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
 execute_cmd.c _ZN4Bash12time_commandEP7commandiiiP9fd_bitmap getrusage process accounting; stage 6 CPU accounting row
 execute_cmd.c _ZN4Bash13restore_stdinEi dup2 process fd table; stage 6 fd table row (virtual fds)
 execute_cmd.c _ZN4Bash14coproc_disposeEP6coproc sigprocmask process signal state; stage 6 signals/blocking row
-execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap sigprocmask process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash16execute_pipelineEP7commandiiiP9fd_bitmap sigprocmask process signal state; stage 6 signals/blocking row
-execute_cmd.c _ZN4Bash19execute_in_subshellEP7commandiiiP9fd_bitmap exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash20async_redirect_stdinEv dup2 process fd table; stage 6 fd table row (virtual fds)
-execute_cmd.c _ZN4Bash20execute_disk_commandEP9word_listP8redirectPciiiP9fd_bitmapi exit ends the host process; stage 6 exit row (ends the instance instead)
-execute_cmd.c _ZN4Bash20execute_null_commandEP8redirectiii exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash22uw_restore_signal_maskEPv sigprocmask process signal state; stage 6 signals/blocking row
-execute_cmd.c _ZN4Bash36execute_subshell_builtin_or_functionEP9word_listP8redirectMS_FiS1_EP8variableiiiP9fd_bitmapi exit ends the host process; stage 6 exit row (ends the instance instead)
 execute_cmd.c _ZN4Bash9do_pipingEii dup2 process fd table; stage 6 fd table row (virtual fds)
 general.c _ZN4Bash15move_to_high_fdEiii dup2 process fd table; stage 6 fd table row (virtual fds)
 general.c _ZN4Bash15move_to_high_fdEiii getdtablesize process fd table; stage 6 fd table row (virtual fd table)
@@ -53,7 +47,6 @@ jobs.c _ZN4Bash14procsub_deleteEii sigprocmask process signal state; stage 6 sig
 jobs.c _ZN4Bash14procsub_searchEii sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash15delete_all_jobsEi sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash15hangup_all_jobsEv killpg sends a process signal; stage 6 signals row
-jobs.c _ZN4Bash15initialize_jobsEv exit ends the host process; stage 6 exit row (ends the instance instead)
 jobs.c _ZN4Bash15initialize_jobsEv getpgrp process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash15procsub_setflagEiii sigprocmask process signal state; stage 6 signals/blocking row
 jobs.c _ZN4Bash16restore_pipelineEi sigprocmask process signal state; stage 6 signals/blocking row
@@ -98,20 +91,15 @@ lib/sh/tmpfile.c _ZN4Bash12sh_mktmpnameEPKci mktemp non-*at path call: resolves 
 lib/sh/ufuncs.c _ZN4Bash6falarmEjj setitimer process signal state; stage 6 signals/blocking row
 lib/sh/ufuncs.c _ZN4Bash6nsleepEjj nanosleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
 lib/sh/ufuncs.c _ZN4Bash6ssleepEjj pselect blocking point + signal state; stage 6 blocking/signals row
-make_cmd.c _ZN4Bash16make_redirectionE10REDIRECTEE13r_instructionS0_i abort ends the host process; stage 6 exit row (ends the instance instead)
 redir.c _ZN4Bash23do_redirection_internalEP8redirectiPPc dup2 process fd table; stage 6 fd table row (virtual fds)
 shell.c _ZN4Bash10init_stdioEv stderr binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_stdioEv stdin binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_stdioEv stdout binds the instance's stdio member to the process stream at init; stage 6 fd table row (shadow stdio step a)
 shell.c _ZN4Bash10init_umaskEv umask process umask; stage 6 umask row (O_EXCL + fchmod)
 shell.c _ZN4Bash12init_rlimitsEv getrlimit process identity/rlimits; stage 6 ids / umask+rlimits row
-shell.c _ZN4Bash15run_shopt_alistEv exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash17disable_priv_modeEv setresgid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17disable_priv_modeEv setresuid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash17open_shell_scriptEPc dup2 process fd table; stage 6 fd table row (virtual fds)
-shell.c _ZN4Bash17open_shell_scriptEPc exit ends the host process; stage 6 exit row (ends the instance instead)
-shell.c _ZN4Bash18parse_long_optionsEPPcii exit ends the host process; stage 6 exit row (ends the instance instead)
-shell.c _ZN4Bash19parse_shell_optionsEPPcii exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash30apply_instance_limits_in_childEv setrlimit materialises the instance's rlimits in a forked child only; stage 6 umask/rlimits row (fork path; stage 7 clones)
 shell.c _ZN4Bash30apply_instance_limits_in_childEv umask materialises the instance's umask in a forked child only; stage 6 umask row (fork path; stage 7 clones)
 shell.c _ZN4Bash33apply_instance_limits_before_execEv dup2 materialises the instance stdio shadows onto 0/1/2 in the process about to execve; stage 6 fd table row
@@ -119,12 +107,9 @@ shell.c _ZN4Bash33apply_instance_limits_before_execEv setrlimit the process is a
 shell.c _ZN4Bash33apply_instance_limits_before_execEv umask the process is about to be replaced by execve; stage 6 umask row (no-fork/exec path)
 shell.c _ZN4Bash6uidgetEv getresgid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash6uidgetEv getresuid process identity/rlimits; stage 6 ids / umask+rlimits row
-shell.c _ZN4Bash7sh_exitEi exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash8init_idsEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash8init_idsEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
-shell.c _ZN4Bash8run_mainEiPPcS1_ exit ends the host process; stage 6 exit row (ends the instance instead)
 shell.c _ZN4Bash8run_mainEiPPcS1_ sleep blocking point; stage 6 blocking points row (ppoll on the eventfd)
-sig.c _ZN4Bash10kill_shellEi exit ends the host process; stage 6 exit row (ends the instance instead)
 sig.c _ZN4Bash10kill_shellEi getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 sig.c _ZN4Bash10kill_shellEi kill sends a process signal; stage 6 signals row (delivery to the instance)
 sig.c _ZN4Bash10kill_shellEi sigprocmask process signal state; stage 6 signals/blocking row
@@ -136,12 +121,10 @@ sig.c _ZN4Bash30initialize_terminating_signalsEv sigaction process signal state;
 subst.c _ZN4Bash13add_fifo_listEi getdtablesize process fd table; stage 6 fd table row (virtual fd table)
 subst.c _ZN4Bash14restore_stdoutEi dup2 process fd table; stage 6 fd table row (virtual fds)
 subst.c _ZN4Bash18command_substituteEPcii dup2 process fd table; stage 6 fd table row (virtual fds)
-subst.c _ZN4Bash18command_substituteEPcii exit ends the host process; stage 6 exit row (ends the instance instead)
 subst.c _ZN4Bash18command_substituteEPcii getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 subst.c _ZN4Bash18command_substituteEPcii kill sends a process signal; stage 6 signals row (delivery to the instance)
 subst.c _ZN4Bash18command_substituteEPcii sigprocmask process signal state; stage 6 signals/blocking row
 subst.c _ZN4Bash18process_substituteEPci dup2 process fd table; stage 6 fd table row (virtual fds)
-subst.c _ZN4Bash18process_substituteEPci exit ends the host process; stage 6 exit row (ends the instance instead)
 subst.c _ZN4Bash18process_substituteEPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 subst.c _ZN4Bash19function_substituteEPcii dup2 process fd table; stage 6 fd table row (virtual fds)
 subst.c _ZN4Bash19function_substituteEPcii sigprocmask process signal state; stage 6 signals/blocking row

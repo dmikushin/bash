@@ -6095,14 +6095,14 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
       else
 	sys_error (_("cannot open named pipe %s for writing"), pathname);
 
-      exit (127);
+      sh_exit (127);
     }
   if (open_for_read_in_child)
     {
       if (sh_unset_nodelay_mode (fd) < 0)
 	{
 	  sys_error (_("cannot reset nodelay mode for fd %d"), fd);
-	  exit (127);
+	  sh_exit (127);
 	}
     }
 #else /* HAVE_DEV_FD */
@@ -6118,7 +6118,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
     {
       sys_error (_("cannot duplicate named pipe %s as fd %d"), pathname,
 	open_for_read_in_child ? 0 : 1);
-      exit (127);
+      sh_exit (127);
     }
 
   if (fd != (open_for_read_in_child ? 0 : 1))
@@ -6186,7 +6186,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
 
   last_command_exit_value = rc;
   rc = run_exit_trap ();
-  exit (rc);
+  sh_exit (rc);
   /*NOTREACHED*/
 }
 #endif /* PROCESS_SUBSTITUTION */
@@ -6870,7 +6870,7 @@ Bash::command_substitute (char *string, int quoted, int flags)
       if (dup2 (fildes[1], stdiofd[1]) < 0)
 	{
 	  sys_error ("%s", _("command_substitute: cannot duplicate pipe as fd 1"));
-	  exit (EXECUTION_FAILURE);
+	  sh_exit (EXECUTION_FAILURE);
 	}
 
       /* If standard output is closed in the parent shell
@@ -6969,7 +6969,7 @@ Bash::command_substitute (char *string, int quoted, int flags)
 #if defined (PROCESS_SUBSTITUTION)
       unlink_fifo_list ();
 #endif
-      exit (rc);
+      sh_exit (rc);
     }
   else
     {

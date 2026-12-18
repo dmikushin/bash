@@ -142,7 +142,9 @@ Bash::programming_error (const char *format, ...)
   fprintf (sh_stderr, _("Aborting..."));
   fflush (sh_stderr);
 
-  abort ();
+  /* stage 6 (DESIGN.md 6, exit row): an internal error ends this instance,
+     not the host process (abort() would kill the host). */
+  sh_exit (2);
 }
 
 /* Print an error message and, if `set -e' has been executed, exit the

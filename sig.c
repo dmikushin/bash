@@ -604,7 +604,7 @@ Bash::kill_shell (int sig)
   kill (getpid (), sig);
 
   if (dollar_dollar_pid != 1)
-    exit (128+sig);		/* just in case the kill fails? */
+    sh_exit (128+sig);		/* just in case the kill fails? */
 
   /* We get here only under extraordinarily rare circumstances. */
 
@@ -627,7 +627,7 @@ Bash::kill_shell (int sig)
   if (core)
     *((volatile unsigned long *) NULL) = 0xdead0000 + sig;	/* SIGSEGV */
 
-  exit (128+sig);
+  sh_exit (128+sig);
 }
 #undef XSIG
 

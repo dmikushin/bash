@@ -1727,7 +1727,7 @@ Bash::execute_in_subshell (COMMAND *command, int asynchronous, int pipe_in, int 
   if (command->redirects)
     {
       if (do_redirections (command->redirects, RX_ACTIVE) != 0)
-	exit (invert ? EXECUTION_SUCCESS : EXECUTION_FAILURE);
+	sh_exit (invert ? EXECUTION_SUCCESS : EXECUTION_FAILURE);
 
       dispose_redirects (command->redirects);
       command->redirects = (REDIRECT *)NULL;
@@ -2514,7 +2514,7 @@ Bash::execute_coproc (COMMAND *command, int pipe_in, int pipe_out, struct fd_bit
       fflush (sh_stdout);
       fflush (sh_stderr);
 
-      exit (estat);
+      sh_exit (estat);
     }
 
   close (rpipe[1]);
@@ -4174,12 +4174,12 @@ Bash::execute_null_command (REDIRECT *redirects, int pipe_in, int pipe_out, int 
 
 	  code = setjmp_nosigs (top_level);
 	  if (code)
-	    exit (EXECUTION_FAILURE);
+	    sh_exit (EXECUTION_FAILURE);
 
 	  if (do_redirections (redirects, RX_ACTIVE) == 0)
-	    exit (EXECUTION_SUCCESS);
+	    sh_exit (EXECUTION_SUCCESS);
 	  else
-	    exit (EXECUTION_FAILURE);
+	    sh_exit (EXECUTION_FAILURE);
 	}
       else
 	{
@@ -5400,7 +5400,7 @@ Bash::execute_subshell_builtin_or_function (WORD_LIST *words, REDIRECT *redirect
   do_piping (pipe_in, pipe_out);
 
   if (do_redirections (redirects, RX_ACTIVE) != 0)
-    exit (EXECUTION_FAILURE);
+    sh_exit (EXECUTION_FAILURE);
 
   if (builtin)
     {
@@ -5961,7 +5961,7 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
       /* If we're not going to fork below, we must already be in a child
          process or a context in which it's safe to call exit(2).  */
       if (nofork && pipe_in == NO_PIPE && pipe_out == NO_PIPE)
-	exit (last_command_exit_value);
+	sh_exit (last_command_exit_value);
       else
 	goto parent_return;
     }
@@ -6067,7 +6067,7 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
 	     result of redirections. */
 	  unlink_all_fifos ();
 #endif /* PROCESS_SUBSTITUTION */
-	  exit (EXECUTION_FAILURE);
+	  sh_exit (EXECUTION_FAILURE);
 	}
 
 #if defined (PROCESS_SUBSTITUTION) && !defined (HAVE_DEV_FD)
@@ -6087,7 +6087,7 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
 	      /* Make sure filenames are displayed using printable characters */
 	      pathname = printable_filename (pathname, 0);
 	      internal_error ("%s: %s", pathname, _("command not found"));
-	      exit (EX_NOTFOUND);	/* Posix.2 says the exit status is 127 */
+	      sh_exit (EX_NOTFOUND);	/* Posix.2 says the exit status is 127 */
 	    }
 
 	  /* We don't want to manage process groups for processes we start
@@ -6098,14 +6098,14 @@ Bash::execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command
 	  set_sigchld_handler ();
 
 	  wl = make_word_list (make_word (NOTFOUND_HOOK), words);
-	  exit (execute_shell_function (hookf, wl));
+	  sh_exit (execute_shell_function (hookf, wl));
 	}
 
       /* Execve expects the command name to be in args[0].  So we
 	 leave it there, in the same format that the user used to
 	 type it in. */
       args = strvec_from_word_list (words, 0, 0, (int *)NULL);
-      exit (shell_execve (command, args, export_env));
+      sh_exit (shell_execve (command, args, export_env));
     }
   else
     {

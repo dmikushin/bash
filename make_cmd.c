@@ -718,7 +718,7 @@ Bash::make_redirection (REDIRECTEE source, enum r_instruction instruction, REDIR
 
     default:
       programming_error (_("make_redirection: redirection instruction `%d' out of range"), instruction);
-      abort ();
+      sh_exit (2);
       break;
     }
   return (temp);

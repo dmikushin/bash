@@ -336,19 +336,17 @@ int
 Bash::main (int argc, char **argv)
 #else /* !NO_MAIN_ENV_ARG */
 /* stage 6: the instance's exit boundary (DESIGN.md 6, exit row).  sh_exit
-   longjmps to sh_exit_jmp and main returns the status; the instance never
-   calls exit() itself on the exit path. */
+   longjmps to sh_exit_jmp and main returns the status; the shell never
+   calls exit() (a forked child inherits the boundary and returns from its
+   copy of main the same way). */
 int
 Bash::main (int argc, char **argv, char **env)
 {
   if (setjmp_nosigs (sh_exit_jmp) != 0)
     {
-      sh_exit_armed = 0;
       return (sh_exit_status);
     }
-  sh_exit_armed = 1;
   int r = run_main (argc, argv, env);
-  sh_exit_armed = 0;
   return (r);
 }
 
@@ -390,7 +388,7 @@ Bash::run_main (int argc, char **argv, char **env)
   /* Catch early SIGINTs. */
   code = setjmp_nosigs (top_level);
   if (code)
-    exit (2);
+    sh_exit (2);
 
   xtrace_init ();
 
@@ -447,7 +445,7 @@ Bash::run_main (int argc, char **argv, char **env)
 
       shell_reinitialize ();
       if (setjmp_nosigs (top_level))
-	exit (2);
+	sh_exit (2);
     }
 
   shell_environment = env;
@@ -464,13 +462,13 @@ Bash::run_main (int argc, char **argv, char **env)
   if (want_initial_help)
     {
       show_shell_usage (sh_stdout, 1);
-      exit (EXECUTION_SUCCESS);
+      sh_exit (EXECUTION_SUCCESS);
     }
 
   if (do_version)
     {
       show_shell_version (1);
-      exit (EXECUTION_SUCCESS);
+      sh_exit (EXECUTION_SUCCESS);
     }
 
   echo_input_at_read = verbose_flag;	/* --verbose given */
@@ -509,7 +507,7 @@ Bash::run_main (int argc, char **argv, char **env)
       if (command_execution_string == 0)
 	{
 	  report_error (_("%s: option requires an argument"), "-c");
-	  exit (EX_BADUSAGE);
+	  sh_exit (EX_BADUSAGE);
 	}
       arg_index++;
     }
@@ -777,7 +775,7 @@ Bash::parse_long_options (char **argv, int arg_start, int arg_end)
 	      else if (argv[++arg_index] == 0)
 		{
 		  report_error (_("%s: option requires an argument"), long_args[i].name);
-		  exit (EX_BADUSAGE);
+		  sh_exit (EX_BADUSAGE);
 		}
 	      else
 		*long_args[i].char_value = argv[arg_index];
@@ -791,7 +789,7 @@ Bash::parse_long_options (char **argv, int arg_start, int arg_end)
 	    {
 	      report_error (_("%s: invalid option"), argv[arg_index]);
 	      show_shell_usage (sh_stderr, 0);
-	      exit (EX_BADUSAGE);
+	      sh_exit (EX_BADUSAGE);
 	    }
 	  break;		/* No such argument.  Maybe flag arg. */
 	}
@@ -850,7 +848,7 @@ Bash::parse_shell_options (char **argv, int arg_start, int arg_end)
 		  break;
 		}
 	      if (set_minus_o_option (on_or_off, o_option) != EXECUTION_SUCCESS)
-		exit (EX_BADUSAGE);
+		sh_exit (EX_BADUSAGE);
 	      next_arg++;
 	      break;
 
@@ -880,7 +878,7 @@ Bash::parse_shell_options (char **argv, int arg_start, int arg_end)
 		{
 		  report_error (_("%c%c: invalid option"), on_or_off, arg_character);
 		  show_shell_usage (sh_stderr, 0);
-		  exit (EX_BADUSAGE);
+		  sh_exit (EX_BADUSAGE);
 		}
 	    }
 	}
@@ -932,13 +930,10 @@ Bash::sh_exit (int s)
 {
   /* stage 6: end the instance, not the host process (DESIGN.md 6, exit
      row): jump to the boundary installed in Bash::main, which returns s.
-     exit() remains only for an instance whose boundary is not armed. */
-  if (sh_exit_armed)
-    {
-      sh_exit_status = s;
-      sh_longjmp (sh_exit_jmp, 1);
-    }
-  exit (s);
+     No exit() is called anywhere in the shell; a forked child inherits the
+     armed boundary and returns from its copy of main the same way. */
+  sh_exit_status = s;
+  sh_longjmp (sh_exit_jmp, 1);
 }
 
 /* Exit a subshell, which includes calling the exit trap.  We don't want to
@@ -1235,7 +1230,7 @@ Bash::disable_priv_mode (void)
       sys_error (_("cannot set uid to %d: effective uid %d"), current_user.uid, current_user.euid);
 #if defined (EXIT_ON_SETUID_FAILURE)
       if (e == EAGAIN)
-	exit (e);
+	sh_exit (e);
 #endif
     }
 
@@ -1552,12 +1547,12 @@ Bash::open_shell_script (char *script_name)
 	      errno = e;
 	      file_error (filename);
 	    }
-	  exit (EX_NOEXEC);
+	  sh_exit (EX_NOEXEC);
 	}
       else if (sample_len > 0 && (check_binary_file (sample, sample_len)))
 	{
 	  internal_error ("%s: %s", filename, _("cannot execute binary file"));
-	  exit (EX_BINARY_FILE);
+	  sh_exit (EX_BINARY_FILE);
 	}
       /* Now rewind the file back to the beginning. */
       lseek (fd, 0L, 0);
@@ -1932,7 +1927,7 @@ Bash::run_shopt_alist (void)
 
   for (i = 0; i < shopt_ind; i++)
     if (shopt_setopt (shopt_alist[i].word, (shopt_alist[i].token == '-')) != EXECUTION_SUCCESS)
-      exit (EX_BADUSAGE);
+      sh_exit (EX_BADUSAGE);
   free (shopt_alist);
   shopt_alist = 0;
   shopt_ind = shopt_len = 0;

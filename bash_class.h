@@ -2804,7 +2804,6 @@ public:
   int sh_putchar_unlocked (int c);
   procenv_t sh_exit_jmp;
   int sh_exit_status = 0;
-  int sh_exit_armed = 0;
   int parse_long_options (char **argv, int arg_start, int arg_end);
   int parse_shell_options (char **argv, int arg_start, int arg_end);
   void exit_shell (int s);
