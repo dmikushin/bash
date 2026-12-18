@@ -1459,8 +1459,8 @@ public:
   int tilde_times_called = 0;
   char **group_list_vector = (char **)NULL;
   int *group_array_iarray = (int *)NULL;
-  char cwd_buffer[PATH_MAX];
-  char *job_status_temp;
+  char cwd_buffer[PATH_MAX] = { 0 };
+  char *job_status_temp = NULL;
   int lmaxchild_limit = -1;
   char *line_read_buffer = (char *)NULL;
   size_t line_read_buffer_size = 0;
