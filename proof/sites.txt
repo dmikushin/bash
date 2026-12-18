@@ -8,7 +8,6 @@ builtins/jobs.c _ZN4Bash12jobs_builtinEP9word_list sigprocmask process signal st
 builtins/jobs.c _ZN4Bash14disown_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/kill.c _ZN4Bash12kill_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
 builtins/read.c _ZN4Bash12read_builtinEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
-builtins/times.c _ZN4Bash13times_builtinEP9word_list getrusage process accounting; stage 6 CPU accounting row
 builtins/ulimit.c _ZN4Bash8pipesizeEPm pathconf non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 builtins/ulimit.c _ZN4Bash9get_limitEiPmS0_ getdtablesize process fd table; stage 6 fd table row (virtual fd table)
 builtins/wait.c _ZN4Bash12set_waitlistEP9word_list sigprocmask process signal state; stage 6 signals/blocking row
@@ -17,7 +16,6 @@ builtins/wait.c _ZN4Bash13check_nonjobsEP9word_listP8procstat sigprocmask proces
 builtins/wait.c _ZN4Bash14unset_waitlistEv sigprocmask process signal state; stage 6 signals/blocking row
 eval.c _ZN4Bash12read_commandEv alarm process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash12shell_execveEPcPS0_S1_ execve replaces the process; stage 5 spawn child (vfork child only)
-execute_cmd.c _ZN4Bash12time_commandEP7commandiiiP9fd_bitmap getrusage process accounting; stage 6 CPU accounting row
 execute_cmd.c _ZN4Bash13restore_stdinEi dup2 process fd table; stage 6 fd table row (virtual fds)
 execute_cmd.c _ZN4Bash14coproc_disposeEP6coproc sigprocmask process signal state; stage 6 signals/blocking row
 execute_cmd.c _ZN4Bash14execute_coprocEP7commandiiP9fd_bitmap sigprocmask process signal state; stage 6 signals/blocking row
@@ -74,7 +72,7 @@ jobs.c _ZN4Bash8kill_pidEiii sigprocmask process signal state; stage 6 signals/b
 jobs.c _ZN4Bash8wait_forEii getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash8wait_forEii kill sends a process signal; stage 6 signals row (delivery to the instance)
 jobs.c _ZN4Bash8wait_forEii sigprocmask process signal state; stage 6 signals/blocking row
-jobs.c _ZN4Bash8waitchldEii waitpid waits on any child; stage 6 children/pidfd row
+jobs.c _ZN4Bash8waitchldEii wait4 waits on any child, also returns its rusage; stage 6 CPU accounting row (children/pidfd row removes -1)
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setregid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setreuid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/input_avail.c _ZN4Bash11input_availEi select blocking point + signal state; stage 6 blocking/signals row

@@ -208,6 +208,7 @@ unlink forbidden non-*at path call: resolves against the process cwd; stage 6 cw
 vfprintf pure operates on the given FILE*
 vsnprintf pure no state shared between instances
 waitpid forbidden waits on any child; stage 6 children/pidfd row
+wait4 forbidden waits on any child, also returns its rusage; stage 6 CPU accounting row (children/pidfd row removes -1)
 wcrtomb pure explicit mbstate_t; thread locale
 wcschr pure no state shared between instances
 wcscmp pure no state shared between instances
@@ -240,3 +241,5 @@ sigdescr_np pure returns a static const description, thread-safe; stage 6 non-re
 getpwnam_r pure own result objects, thread-safe; stage 6 non-reentrant libc row
 getpwuid_r pure own result objects, thread-safe; stage 6 non-reentrant libc row
 ttyname_r instance-safe syscall on caller-owned fd, writes caller buffer; stage 6 non-reentrant libc row
+__isoc23_strtoul pure no state shared between instances
+strtoul pure no state shared between instances

@@ -2008,6 +2008,106 @@ Bash::apply_instance_limits_in_child (void)
     setrlimit (r, &sh_rlimits[r]);
 }
 
+/* stage 6 (DESIGN.md 6, CPU accounting row).  Self CPU: the instance
+   thread's own user and system time, read from /proc/thread-self/stat
+   (fields 14 and 15, the same kernel task counters getrusage aggregates
+   process-wide); without procfs its CLOCK_THREAD_CPUTIME_ID total is
+   reported as user time.  Children: the rusage of every child reaped by
+   this instance, accumulated by sh_child_rusage_add. */
+void
+Bash::sh_self_cpu (struct timeval *ut, struct timeval *st)
+{
+  char buf[1024];
+  ssize_t n;
+  int fd, k;
+  long hz;
+  unsigned long ticks[13];
+  char *p, *q;
+
+  ut->tv_sec = ut->tv_usec = st->tv_sec = st->tv_usec = 0;
+  fd = openat (sh_cwd_fd, "/proc/thread-self/stat", O_RDONLY | O_CLOEXEC);
+  if (fd >= 0)
+    {
+      n = read (fd, buf, sizeof (buf) - 1);
+      close (fd);
+      if (n > 0)
+	{
+	  buf[n] = '\0';
+	  p = strrchr (buf, ')');
+	  if (p != 0)
+	    {
+	      q = p + 1;
+	      for (k = 0; k < 13; k++)
+		{
+		  while (*q == ' ')
+		    q++;
+		  if (*q == '\0')
+		    break;
+		  if (k == 0)
+		    {
+		      while (*q && *q != ' ')
+			q++;
+		      ticks[0] = 0;
+		    }
+		  else
+		    {
+		      char *e;
+		      ticks[k] = strtoul (q, &e, 10);
+		      if (e == q)
+			break;
+		      q = e;
+		    }
+		}
+	      if (k == 13)
+		{
+		  hz = get_clk_tck ();
+		  if (hz <= 0)
+		    hz = 100;
+		  ut->tv_sec = ticks[11] / hz;
+		  ut->tv_usec = (ticks[11] % hz) * 1000000 / hz;
+		  st->tv_sec = ticks[12] / hz;
+		  st->tv_usec = (ticks[12] % hz) * 1000000 / hz;
+		  return;
+		}
+	    }
+	}
+    }
+  {
+    struct timespec ts;
+    if (clock_gettime (CLOCK_THREAD_CPUTIME_ID, &ts) == 0)
+      {
+	ut->tv_sec = ts.tv_sec;
+	ut->tv_usec = ts.tv_nsec / 1000;
+      }
+  }
+}
+
+void
+Bash::sh_kids_cpu (struct timeval *ut, struct timeval *st)
+{
+  *ut = sh_child_utime;
+  *st = sh_child_stime;
+}
+
+void
+Bash::sh_child_rusage_add (const struct rusage *ru)
+{
+  sh_child_utime.tv_sec += ru->ru_utime.tv_sec;
+  sh_child_utime.tv_usec += ru->ru_utime.tv_usec;
+  if (sh_child_utime.tv_usec >= 1000000)
+    {
+      sh_child_utime.tv_sec++;
+      sh_child_utime.tv_usec -= 1000000;
+    }
+  sh_child_stime.tv_sec += ru->ru_stime.tv_sec;
+  sh_child_stime.tv_usec += ru->ru_stime.tv_usec;
+  if (sh_child_stime.tv_usec >= 1000000)
+    {
+      sh_child_stime.tv_sec++;
+      sh_child_stime.tv_usec -= 1000000;
+    }
+}
+
 /* stage 6: the instance's declared identity (DESIGN.md 6, process ids row;
    Q7).  One instance in the CLI process: its real pid and parent pid.  $$
    and $PPID read sh_pid/sh_ppid; the physical getpid() calls that tell a

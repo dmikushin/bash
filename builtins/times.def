@@ -72,8 +72,8 @@ Bash::times_builtin (WORD_LIST *list)
   if (no_options (list))
     return (EX_USAGE);
 
-  getrusage (RUSAGE_SELF, &self);
-  getrusage (RUSAGE_CHILDREN, &kids);	/* terminated child processes */
+  sh_self_cpu (&self.ru_utime, &self.ru_stime);
+  sh_kids_cpu (&kids.ru_utime, &kids.ru_stime);	/* reaped child processes */
 
   print_timeval (sh_stdout, &self.ru_utime);
   sh_putchar (' ');

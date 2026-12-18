@@ -1436,8 +1436,8 @@ Bash::time_command (COMMAND *command, int asynchronous, int pipe_in, int pipe_ou
 #  else
   gettimeofday (&before, NULL);
 #  endif /* !HAVE_STRUCT_TIMEZONE */
-  getrusage (RUSAGE_SELF, &selfb);
-  getrusage (RUSAGE_CHILDREN, &kidsb);
+  sh_self_cpu (&selfb.ru_utime, &selfb.ru_stime);
+  sh_kids_cpu (&kidsb.ru_utime, &kidsb.ru_stime);
 #else
 #  if defined (HAVE_TIMES)
   tbefore = times (&before);
@@ -1488,8 +1488,8 @@ Bash::time_command (COMMAND *command, int asynchronous, int pipe_in, int pipe_ou
 #  else
   gettimeofday (&after, NULL);
 #  endif /* !HAVE_STRUCT_TIMEZONE */
-  getrusage (RUSAGE_SELF, &selfa);
-  getrusage (RUSAGE_CHILDREN, &kidsa);
+  sh_self_cpu (&selfa.ru_utime, &selfa.ru_stime);
+  sh_kids_cpu (&kidsa.ru_utime, &kidsa.ru_stime);
 
   difftimeval (&real, &before, &after);
   timeval_to_secs (&real, &rs, &rsf, 1000000);

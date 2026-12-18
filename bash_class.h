@@ -2791,6 +2791,14 @@ public:
   /* stage 6 (DESIGN.md 6, time zone row): the instance's time zone from its
      TZ variable through tzcode's timezone_t (tzalloc/localtime_rz/mktime_z),
      never the process TZ (no tzset); sh_tz_utc is the fixed UTC zone. */
+  /* stage 6 (DESIGN.md 6, CPU accounting row): the instance's own thread
+     CPU from /proc/thread-self/stat (CLOCK_THREAD_CPUTIME_ID fallback) and
+     reaped children's times accumulated from wait4. */
+  struct timeval sh_child_utime = { 0, 0 };
+  struct timeval sh_child_stime = { 0, 0 };
+  void sh_self_cpu (struct timeval *ut, struct timeval *st);
+  void sh_kids_cpu (struct timeval *ut, struct timeval *st);
+  void sh_child_rusage_add (const struct rusage *ru);
   timezone_t sh_tz = (timezone_t)0;
   timezone_t sh_tz_utc = (timezone_t)0;
   void init_tz (void);

@@ -13,7 +13,6 @@
   "forbidden:getresgid": 1,
   "forbidden:getresuid": 1,
   "forbidden:getrlimit": 1,
-  "forbidden:getrusage": 6,
   "forbidden:ioctl": 1,
   "forbidden:kill": 14,
   "forbidden:killpg": 9,
@@ -41,10 +40,10 @@
   "forbidden:tcgetattr": 1,
   "forbidden:tcsetattr": 1,
   "forbidden:umask": 4,
-  "forbidden:waitpid": 1
+  "forbidden:wait4": 1
  },
- "site_relocs": 253,
- "sites": 137,
+ "site_relocs": 247,
+ "sites": 135,
  "storage_relro": 87,
  "storage_writable": 8
 }

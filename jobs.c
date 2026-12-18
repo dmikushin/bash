@@ -111,23 +111,10 @@ extern int killpg (pid_t, int);
    children.  The arguments to the WAITPID macro match those to the Posix.1
    waitpid() function. */
 
-#if defined (ultrix) && defined (mips) && defined (_POSIX_VERSION)
-#  define WAITPID(pid, statusp, options) \
-	wait3 ((union wait *)statusp, options, (struct rusage *)0)
-#else
-#  if defined (_POSIX_VERSION) || defined (HAVE_WAITPID)
-#    define WAITPID(pid, statusp, options) \
-	waitpid ((pid_t)pid, statusp, options)
-#  else
-#    if defined (HAVE_WAIT3)
-#      define WAITPID(pid, statusp, options) \
-	wait3 (statusp, options, (struct rusage *)0)
-#    else
-#      define WAITPID(pid, statusp, options) \
-	wait3 (statusp, options, (int *)0)
-#    endif /* HAVE_WAIT3 */
-#  endif /* !_POSIX_VERSION && !HAVE_WAITPID*/
-#endif /* !(Ultrix && mips && _POSIX_VERSION) */
+/* stage 6 (DESIGN.md 6, CPU accounting row): wait4 is waitpid plus the
+   reaped child's rusage, which the shell accumulates as child CPU time. */
+#define WAITPID(pid, statusp, options, rusp) \
+	wait4 ((pid_t)(pid), (statusp), (options), (rusp))
 
 /* getpgrp () varies between systems.  Even systems that claim to be
    Posix.1 compatible lie sometimes (Ultrix, SunOS4, apollo). */
@@ -3426,6 +3413,7 @@ Bash::waitchld (pid_t wpid, int block)
   WAIT status;
   PROCESS *child;
   pid_t pid;
+  struct rusage ruc;
   int ind, sighandler_context;
 
   int call_set_current, last_stopped_job, job, children_exited, waitpid_flags;
@@ -3457,7 +3445,7 @@ Bash::waitchld (pid_t wpid, int block)
 	  waitpid_flags |= WNOHANG;
 	}
 
-      pid = WAITPID (-1, &status, waitpid_flags);
+      pid = WAITPID (-1, &status, waitpid_flags, &ruc);
 
 #if 0
 if (wpid != -1 && block)
@@ -3502,6 +3490,9 @@ itrace("waitchld: waitpid returns %d block = %d children_exited = %d", pid, bloc
 
       if (pid <= 0)
 	continue;	/* jumps right to the test */
+
+      if (WIFEXITED (status) || WIFSIGNALED (status))
+	sh_child_rusage_add (&ruc);
 
       /* Linux kernels appear to signal the parent but not interrupt the
 	 waitpid() (or restart it even without SA_RESTART) on SIGINT, so if
