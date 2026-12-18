@@ -37,6 +37,9 @@
 
                                      
 
+#if defined (HAVE_MEMFD_CREATE) && !defined (MFD_CLOEXEC)
+#  define MFD_CLOEXEC 0x0001U
+#endif
 #if defined (HAVE_MEMFD_CREATE) && !defined (MFD_NOEXEC_SEAL)
 #  define MFD_NOEXEC_SEAL 0
 #endif
@@ -77,7 +80,9 @@ Bash::anonopen (const char *name, int flags, char **fn)
 
 #if defined (HAVE_MEMFD_CREATE)
   /* "Names do not affect the behavior of the file descriptor." */
-  fd = memfd_create ("anonopen", MFD_NOEXEC_SEAL);
+  /* stage 6 (DESIGN.md 6, fd table row): the fd is close-on-exec from the
+     start (MFD_CLOEXEC) — no window where a concurrent spawn inherits it. */
+  fd = memfd_create ("anonopen", MFD_NOEXEC_SEAL | MFD_CLOEXEC);
   if (fd >= 0)
     {
       if (fn)

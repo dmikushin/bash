@@ -229,6 +229,11 @@ Bash::sh_mktmpfd (const char *nameroot, int flags, char **namep)
   else
     snprintf (filename, PATH_MAX, "%s/%s.XXXXXX", tdir, lroot);
   fd = mkstemp (filename);
+  /* stage 6 (DESIGN.md 6, fd table row): an internal temp fd is close-on-exec.
+     mkstemp has no O_CLOEXEC; the shell is single-threaded until stage 8's
+     multi-instance API, so fcntl here cannot race a spawn. */
+  if (fd >= 0)
+    fcntl (fd, F_SETFD, FD_CLOEXEC);
   if ((flags & MT_UNLINK) && tmpunlink (filename) < 0)
     {
       int e = errno;
