@@ -772,7 +772,7 @@ Bash::sh_openpipe (int *pv)
 {
   int r;
 
-  if ((r = pipe (pv)) < 0)
+  if ((r = pipe2 (pv, O_CLOEXEC)) < 0)
     return r;
 
   pv[0] = move_to_high_fd (pv[0], 1, 64);

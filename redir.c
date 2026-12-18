@@ -453,7 +453,7 @@ Bash::here_document_to_fd (WORD_DESC *redirectee, enum r_instruction ri)
      write the entire document without write blocking. */
   if (document_len <= HEREDOC_PIPESIZE)
     {
-      if (pipe (herepipe) < 0)
+      if (pipe2 (herepipe, O_CLOEXEC) < 0)
 	{
 	  /* XXX - goto use_tempfile; ? */
 	  r = errno;

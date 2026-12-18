@@ -5956,7 +5956,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
 #if !defined (HAVE_DEV_FD)
   pathname = make_named_pipe ();
 #else /* HAVE_DEV_FD */
-  if (pipe (fildes) < 0)
+  if (pipe2 (fildes, O_CLOEXEC) < 0)
     {
       sys_error ("%s", _("cannot make pipe for process substitution"));
       return ((char *)NULL);
@@ -6770,7 +6770,7 @@ Bash::command_substitute (char *string, int quoted, int flags)
   old_pid = last_made_pid;
 
   /* Pipe the output of executing STRING into the current shell. */
-  if (pipe (fildes) < 0)
+  if (pipe2 (fildes, O_CLOEXEC) < 0)
     {
       sys_error ("%s", _("cannot make pipe for command substitution"));
       goto error_exit;

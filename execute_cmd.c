@@ -2606,7 +2606,7 @@ Bash::execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pip
 	 cmd->value.Connection && cmd->value.Connection->connector == '|')
     {
       /* Make a pipeline between the two commands. */
-      if (pipe (fildes) < 0)
+      if (pipe2 (fildes, O_CLOEXEC) < 0)
 	{
 	  sys_error (_("pipe error"));
 	  terminate_current_pipeline ();

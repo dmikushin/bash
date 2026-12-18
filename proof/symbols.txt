@@ -123,7 +123,7 @@ nl_langinfo forbidden process locale/TZ; stage 6 locale / time zone row
 open forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 opendir forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 pathconf forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
-pipe instance-safe creates the instance's own fds (CLOEXEC missing today: pipe2 in stage 6 fd table row)
+pipe2 instance-safe creates the instance's own fds, close-on-exec from the start (stage 6 fd table row)
 printf forbidden process stdout; stage 6 shadow stdio (instance FILE*)
 pselect forbidden blocking point + signal state; stage 6 blocking/signals row
 putc_unlocked pure operates on the given FILE*
