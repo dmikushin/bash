@@ -343,6 +343,7 @@ Bash::main (int argc, char **argv, char **env)
   builtins_table_setup ();
   bash_set_signal_owner (this);
   sh_launch_env = env;
+  init_ids ();
   init_umask ();
   init_rlimits ();
   int code, old_errexit_flag;
@@ -1983,4 +1984,15 @@ Bash::apply_instance_limits_in_child (void)
   umask (sh_umask);
   for (r = 0; r < RLIM_NLIMITS && r < SH_RLIMITS_MAX; r++)
     setrlimit (r, &sh_rlimits[r]);
+}
+
+/* stage 6: the instance's declared identity (DESIGN.md 6, process ids row;
+   Q7).  One instance in the CLI process: its real pid and parent pid.  $$
+   and $PPID read sh_pid/sh_ppid; the physical getpid() calls that tell a
+   forked child it is a different process stay until stage 7 clones. */
+void
+Bash::init_ids (void)
+{
+  sh_pid = getpid ();
+  sh_ppid = getppid ();
 }

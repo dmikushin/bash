@@ -368,6 +368,8 @@ shell.c _ZN4Bash4mainEiPPcS1_ stdout process stdout; stage 6 shadow stdio (insta
 shell.c _ZN4Bash6uidgetEv getresgid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash6uidgetEv getresuid process identity/rlimits; stage 6 ids / umask+rlimits row
 shell.c _ZN4Bash7sh_exitEi exit ends the host process; stage 6 exit row (ends the instance instead)
+shell.c _ZN4Bash8init_idsEv getpid process identity/rlimits; stage 6 ids / umask+rlimits row
+shell.c _ZN4Bash8init_idsEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
 sig.c _ZN4Bash10kill_shellEi exit ends the host process; stage 6 exit row (ends the instance instead)
 sig.c _ZN4Bash10kill_shellEi getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 sig.c _ZN4Bash10kill_shellEi kill sends a process signal; stage 6 signals row (delivery to the instance)
@@ -422,10 +424,8 @@ variables.c _ZN4Bash17get_random_numberEv getpid process identity/rlimits; stage
 variables.c _ZN4Bash18print_var_functionEP8variable printf process stdout; stage 6 shadow stdio (instance FILE*)
 variables.c _ZN4Bash21add_temp_array_to_envEPPcii environ process environment; stage 6 environment row
 variables.c _ZN4Bash21maybe_make_export_envEv environ process environment; stage 6 environment row
-variables.c _ZN4Bash26initialize_shell_variablesEPPci getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 variables.c _ZN4Bash29add_or_supercede_exported_varEPci environ process environment; stage 6 environment row
 variables.c _ZN4Bash5sv_tzEPKc tzset process TZ; stage 6 time zone row
-variables.c _ZN4Bash8set_ppidEv getppid process identity/rlimits; stage 6 ids / umask+rlimits row
 version.c _Z18show_shell_versioni printf process stdout; stage 6 shadow stdio (instance FILE*)
 version.c _Z18show_shell_versioni puts process stdout; stage 6 shadow stdio (instance FILE*)
 y.tab.c _ZN4Bash10shell_getcEi stderr process stderr; stage 6 shadow fds

@@ -520,7 +520,7 @@ Bash::initialize_shell_variables (char **env, int privmode)
   temp_var = set_if_not ("_", dollar_vars[0]);
 
   /* Remember this pid. */
-  dollar_dollar_pid = getpid ();
+  dollar_dollar_pid = sh_pid;
 
   /* Now make our own defaults in case the vars that we think are
      important are missing. */
@@ -905,7 +905,7 @@ Bash::set_ppid (void)
   char namebuf[INT_STRLEN_BOUND(pid_t) + 1], *name;
   SHELL_VAR *temp_var;
 
-  name = inttostr (getppid (), namebuf, sizeof(namebuf));
+  name = inttostr (sh_ppid, namebuf, sizeof(namebuf));
   temp_var = find_variable ("PPID");
   if (temp_var)
     VUNSETATTR (temp_var, att_exported);

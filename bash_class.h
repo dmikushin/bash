@@ -1166,6 +1166,12 @@ public:
   /* stage 6: the environment the instance was created with (argv envp),
      before shell variables exist (getenv at startup, DESIGN.md 6). */
   char **sh_launch_env = (char **)NULL;
+  /* stage 6: the instance's declared identity (DESIGN.md 6 process ids row;
+     Q7).  The thin CLI is the only instance in its process, so it gets the
+     real pid; the multi-instance API of stage 8 selects a virtual id here. */
+  pid_t sh_pid = 0;
+  pid_t sh_ppid = 0;
+  void init_ids (void);
   mode_t sh_umask = 0;
   void init_umask (void);
   /* stage 6: the instance's resource limits (DESIGN.md 6, umask/rlimits
