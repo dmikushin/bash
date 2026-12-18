@@ -33,11 +33,10 @@
   "forbidden:stdout": 1,
   "forbidden:tcgetattr": 1,
   "forbidden:tcsetattr": 1,
-  "forbidden:umask": 4,
-  "forbidden:wait4": 1
+  "forbidden:umask": 4
  },
- "site_relocs": 237,
- "sites": 126,
+ "site_relocs": 236,
+ "sites": 125,
  "storage_relro": 87,
  "storage_writable": 8
 }

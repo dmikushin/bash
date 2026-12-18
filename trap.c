@@ -341,6 +341,10 @@ Bash::run_pending_traps (void)
   ARRAY *ps;
 #endif
 
+  /* stage 6: reap children that exited (the old SIGCHLD handler did this
+     asynchronously); a SIGCHLD trap they queue is then run below. */
+  sh_reap_ready ();
+
   if (catch_flag == 0)		/* simple optimization */
     return;
 

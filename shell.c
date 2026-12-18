@@ -2018,14 +2018,15 @@ void
 Bash::init_events (void)
 {
   sh_event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
+  sh_child_epoll = epoll_create1 (EPOLL_CLOEXEC);
 }
 
 int
 Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmask)
 {
-  struct pollfd pfd[2];
+  struct pollfd pfd[3];
   struct timespec deadline, now, rem;
-  int n, r, have_deadline, fd_idx;
+  int n, r, have_deadline, fd_idx, child_idx;
   uint64_t v;
 
   have_deadline = 0;
@@ -2046,6 +2047,7 @@ Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmas
     {
       n = 0;
       fd_idx = -1;
+      child_idx = -1;
       if (fd >= 0)
 	{
 	  fd_idx = n;
@@ -2057,6 +2059,17 @@ Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmas
       if (sh_event_fd >= 0)
 	{
 	  pfd[n].fd = sh_event_fd;
+	  pfd[n].events = POLLIN;
+	  pfd[n].revents = 0;
+	  n++;
+	}
+      /* the instance's children: a readiness wakes the wait unless the
+         caller blocks SIGCHLD, as the old pselect/new-blocked waits did */
+      if (sh_child_epoll >= 0 && sh_nchildren > 0 &&
+	  !(sigmask && sigismember (sigmask, SIGCHLD)))
+	{
+	  child_idx = n;
+	  pfd[n].fd = sh_child_epoll;
 	  pfd[n].events = POLLIN;
 	  pfd[n].revents = 0;
 	  n++;
@@ -2085,8 +2098,16 @@ Bash::sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmas
 	return (0);
       if (fd_idx >= 0 && pfd[fd_idx].revents)
 	return (1);
+      if (child_idx >= 0 && pfd[child_idx].revents)
+	{
+	  /* a child exited: reap (and queue any CHLD trap), then report the
+	     interrupt so the caller checks signals and traps */
+	  sh_reap_ready ();
+	  errno = EINTR;
+	  return (-1);
+	}
       /* only the instance eventfd woke the wait: drain it and wait again */
-      if (sh_event_fd >= 0 && pfd[n - 1].fd == sh_event_fd)
+      if (sh_event_fd >= 0)
 	while (read (sh_event_fd, &v, sizeof v) > 0)
 	  ;
       if (have_deadline && rem.tv_sec == 0 && rem.tv_nsec == 0)
@@ -2175,18 +2196,33 @@ Bash::sh_kids_cpu (struct timeval *ut, struct timeval *st)
   *st = sh_child_stime;
 }
 
+/* The reaped child's CPU time from waitid's siginfo_t, in clock ticks
+   (DESIGN.md 6, children/pidfd/epoll and CPU accounting rows). */
 void
-Bash::sh_child_rusage_add (const struct rusage *ru)
+Bash::sh_child_cputime_add (long ut, long st)
 {
-  sh_child_utime.tv_sec += ru->ru_utime.tv_sec;
-  sh_child_utime.tv_usec += ru->ru_utime.tv_usec;
+  long hz;
+
+  if (ut <= 0 && st <= 0)
+    return;
+  hz = get_clk_tck ();
+  if (hz <= 0)
+    hz = 100;
+  if (ut > 0)
+    {
+      sh_child_utime.tv_sec += ut / hz;
+      sh_child_utime.tv_usec += (ut % hz) * 1000000 / hz;
+    }
+  if (st > 0)
+    {
+      sh_child_stime.tv_sec += st / hz;
+      sh_child_stime.tv_usec += (st % hz) * 1000000 / hz;
+    }
   if (sh_child_utime.tv_usec >= 1000000)
     {
       sh_child_utime.tv_sec++;
       sh_child_utime.tv_usec -= 1000000;
     }
-  sh_child_stime.tv_sec += ru->ru_stime.tv_sec;
-  sh_child_stime.tv_usec += ru->ru_stime.tv_usec;
   if (sh_child_stime.tv_usec >= 1000000)
     {
       sh_child_stime.tv_sec++;

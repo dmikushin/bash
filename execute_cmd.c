@@ -5866,10 +5866,8 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
 
   if (res->step == 0)
     {
-      /* Stage 6 keeps the pidfd in the instance's epoll set; until then it
-         is of no use here. */
-      if (res->pidfd >= 0)
-	close (res->pidfd);
+      /* Stage 6: make_child took the pidfd into the instance's epoll set
+         (children/pidfd/epoll row). */
       result = EXECUTION_SUCCESS;
     }
   else if (res->step == SH_SPAWN_STEP_EXEC && res->err != ENOEXEC)

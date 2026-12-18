@@ -68,6 +68,13 @@
 #include "shell.h"
 #include "parser.h"
 #include "jobs.h"
+
+#include <sys/wait.h>
+#include <sys/syscall.h>
+
+#ifndef SYS_pidfd_open
+#  define SYS_pidfd_open 434
+#endif
 #include "execute_cmd.h"
 #include "flags.h"
 
@@ -111,10 +118,9 @@ extern int killpg (pid_t, int);
    children.  The arguments to the WAITPID macro match those to the Posix.1
    waitpid() function. */
 
-/* stage 6 (DESIGN.md 6, CPU accounting row): wait4 is waitpid plus the
-   reaped child's rusage, which the shell accumulates as child CPU time. */
-#define WAITPID(pid, statusp, options, rusp) \
-	wait4 ((pid_t)(pid), (statusp), (options), (rusp))
+/* stage 6 (DESIGN.md 6, children/pidfd/epoll row): no wait(-1).  Children
+   are tracked by pid and pidfd (sh_children, sh_child_epoll); sh_reap_child
+   waits on and reaps one of the instance's own children. */
 
 /* getpgrp () varies between systems.  Even systems that claim to be
    Posix.1 compatible lie sometimes (Ultrix, SunOS4, apollo). */
@@ -2139,6 +2145,9 @@ Bash::make_child (char *command, int flags)
   pid_t pid;
   PROCESS *child;
   SigHandler *oterm;
+  int pidfd;
+
+  pidfd = -1;
 
   sigemptyset (&oset_copy);
   sigprocmask (SIG_BLOCK, (sigset_t *)NULL, &oset_copy);
@@ -2183,7 +2192,11 @@ Bash::make_child (char *command, int flags)
 	  pid = -1;
 	}
       else
-	pid = spawn_result.pid;
+	{
+	  pid = spawn_result.pid;
+	  pidfd = spawn_result.pidfd;
+	  spawn_result.pidfd = -1;
+	}
     }
   else
   while ((pid = fork ()) < 0 && errno == EAGAIN && forksleep < FORKSLEEP_MAX)
@@ -2209,6 +2222,17 @@ Bash::make_child (char *command, int flags)
       if (interrupt_state)
 	break;
       sigprocmask (SIG_SETMASK, &set, (sigset_t *)NULL);
+    }
+
+  if (!(flags & FORK_SPAWN) && pid > 0)
+    {
+      /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): a forked child's
+         pidfd for the instance epoll set; -1 (pid-only tracking) if the
+         kernel lacks pidfd_open. */
+      int e = errno;
+      long fd = syscall (SYS_pidfd_open, pid, 0);
+      pidfd = (fd >= 0) ? (int)fd : -1;
+      errno = e;
     }
 
   if (pid != 0)
@@ -2242,6 +2266,7 @@ Bash::make_child (char *command, int flags)
 	 the instance's: the umask and rlimits the builtins changed live in
 	 members now (DESIGN.md 6, umask/rlimits rows). */
       apply_instance_limits_in_child ();
+      reset_child_state_in_child ();
 
       /* If this ends up being changed to modify or use `command' in the
 	 child process, go back and change callers who free `command' in
@@ -2280,6 +2305,10 @@ Bash::make_child (char *command, int flags)
 
       /* Place all processes into the jobs array. */
       child = add_process (command, pid);
+
+      /* Track the child by pid and pidfd for per-instance waiting. */
+      sh_child_track (pid, pidfd);
+      pidfd = -1;
 
       /* Set up the flags based on what the caller provides. */
       if (flags & FORK_PROCSUB)
@@ -3138,6 +3167,7 @@ Bash::notify_and_cleanup (int job)
   if (jobs_list_frozen > 0)
     return;
 
+  sh_reap_ready ();
   maybe_print_job_notifications (job);
 
   if (jobs_list_frozen < 0)
@@ -3405,6 +3435,388 @@ Bash::sigchld_handler (int sig)
   SIGRETURN (n);
 }
 
+/* A forked child continues as this shell: it starts with no children of
+   its own, a fresh eventfd and epoll set (the parent's are shared file
+   descriptions and must not be used) and zero child CPU accounting. */
+void
+Bash::reset_child_state_in_child (void)
+{
+  int i;
+
+  for (i = 0; i < sh_nchildren; i++)
+    if (sh_children[i].pidfd >= 0)
+      close (sh_children[i].pidfd);
+  free (sh_children);
+  sh_children = (struct sh_child_entry *)NULL;
+  sh_nchildren = sh_children_cap = 0;
+  if (sh_child_epoll >= 0)
+    close (sh_child_epoll);
+  if (sh_event_fd >= 0)
+    close (sh_event_fd);
+  sh_child_epoll = sh_event_fd = -1;
+  init_events ();
+  sh_child_utime.tv_sec = sh_child_utime.tv_usec = 0;
+  sh_child_stime.tv_sec = sh_child_stime.tv_usec = 0;
+}
+
+/* stage 6 (DESIGN.md 6, children/pidfd/epoll row): the instance's child
+   list.  Every child is made by make_child, which records its pid and the
+   pidfd (CLONE_PIDFD from spawn, pidfd_open(2) for a forked child) here and
+   adds the pidfd to the instance epoll set. */
+void
+Bash::sh_child_track (pid_t pid, int pidfd)
+{
+  struct epoll_event ev;
+
+  if (pid <= 0)
+    {
+      if (pidfd >= 0)
+	close (pidfd);
+      return;
+    }
+  if (sh_nchildren >= sh_children_cap)
+    {
+      int ncap = sh_children_cap ? sh_children_cap * 2 : 16;
+      sh_children = (struct sh_child_entry *)realloc ((void *)sh_children,
+		      ncap * sizeof (struct sh_child_entry));
+      if (sh_children == 0)
+	{
+	  sh_children_cap = sh_nchildren = 0;
+	  if (pidfd >= 0)
+	    close (pidfd);
+	  return;
+	}
+      sh_children_cap = ncap;
+    }
+  sh_children[sh_nchildren].pid = pid;
+  sh_children[sh_nchildren].pidfd = pidfd;
+  sh_nchildren++;
+  if (pidfd >= 0 && sh_child_epoll >= 0)
+    {
+      memset (&ev, 0, sizeof ev);
+      ev.events = EPOLLIN;
+      ev.data.fd = pidfd;
+      if (epoll_ctl (sh_child_epoll, EPOLL_CTL_ADD, pidfd, &ev) < 0)
+	{
+	  close (pidfd);
+	  sh_children[sh_nchildren - 1].pidfd = -1;
+	}
+    }
+}
+
+int
+Bash::sh_child_index (pid_t pid)
+{
+  int i;
+
+  for (i = 0; i < sh_nchildren; i++)
+    if (sh_children[i].pid == pid)
+      return i;
+  return -1;
+}
+
+void
+Bash::sh_child_untrack (int idx)
+{
+  if (idx < 0 || idx >= sh_nchildren)
+    return;
+  if (sh_children[idx].pidfd >= 0)
+    {
+      if (sh_child_epoll >= 0)
+	epoll_ctl (sh_child_epoll, EPOLL_CTL_DEL, sh_children[idx].pidfd, (struct epoll_event *)NULL);
+      close (sh_children[idx].pidfd);
+    }
+  sh_children[idx] = sh_children[sh_nchildren - 1];
+  sh_nchildren--;
+}
+
+/* CPU ticks from a /proc/PID/stat line: fields 14 (utime) and 15 (stime)
+   after the comm in parentheses.  Used for a child's CPU when the kernel's
+   waitid siginfo_t leaves si_utime/si_stime zero. */
+static int
+sh_parse_stat_cpu (const char *buf, long *ut, long *st)
+{
+  const char *p, *q;
+  unsigned long v[13];
+  int k;
+
+  p = strrchr (buf, ')');
+  if (p == 0)
+    return -1;
+  q = p + 1;
+  for (k = 0; k < 13; k++)
+    {
+      while (*q == ' ')
+	q++;
+      if (*q == '\0')
+	return -1;
+      if (k == 0)
+	{
+	  while (*q && *q != ' ')
+	    q++;
+	  v[0] = 0;
+	}
+      else
+	{
+	  char *e;
+	  v[k] = strtoul (q, &e, 10);
+	  if (e == q)
+	    return -1;
+	  q = e;
+	}
+    }
+  *ut = (long)v[11];
+  *st = (long)v[12];
+  return 0;
+}
+
+/* The zombie child PID's CPU ticks from /proc/PID/stat (before reaping). */
+static int
+sh_read_proc_cpu (int cwdfd, pid_t pid, long *ut, long *st)
+{
+  char path[64], buf[1024];
+  ssize_t n;
+  int fd;
+
+  snprintf (path, sizeof path, "/proc/%ld/stat", (long)pid);
+  fd = openat (cwdfd, path, O_RDONLY | O_CLOEXEC);
+  if (fd < 0)
+    return -1;
+  n = read (fd, buf, sizeof (buf) - 1);
+  close (fd);
+  if (n <= 0)
+    return -1;
+  buf[n] = '\0';
+  return sh_parse_stat_cpu (buf, ut, st);
+}
+
+/* Turn waitid's siginfo_t into the wait status bash's W* macros expect. */
+static int
+sh_waitid_status (const siginfo_t *si)
+{
+  int st;
+
+  if (si->si_code == CLD_EXITED)
+    st = (si->si_status & 0xff) << 8;
+  else
+    {
+      st = si->si_status & 0x7f;
+      if (si->si_code == CLD_DUMPED)
+	st |= 0x80;
+    }
+  return st;
+}
+
+/* Reap one of this instance's children, WPID (or any child when WPID < 0),
+   with waitid (P_PIDFD, falling back to P_PID when no pidfd).  OPTIONS may
+   include WNOHANG.  Returns the child's pid, 0 when none is ready (WNOHANG),
+   -1 on error (errno EINTR when a signal or the eventfd woke a blocking
+   wait). */
+pid_t
+Bash::sh_reap_child (pid_t wpid, int *statusp, int options)
+{
+  siginfo_t si;
+  struct pollfd pf[2];
+  struct epoll_event ev;
+  int i, r, ready;
+  idtype_t idtype;
+  id_t id;
+  struct timespec ts;
+  long ut, st;
+
+  for (;;)
+    {
+      if (wpid > 0)
+	{
+	  i = sh_child_index (wpid);
+	  if (i < 0)
+	    {
+	      /* not tracked (e.g. a child of a forked shell copy): targeted wait */
+	      memset (&si, 0, sizeof si);
+	      if (waitid (P_PID, (id_t)wpid, &si, WEXITED | WNOWAIT | (options & WNOHANG)) < 0)
+		return -1;
+	      if (si.si_pid == 0)
+		{
+		  if (options & WNOHANG)
+		    return 0;
+		  memset (&si, 0, sizeof si);
+		  if (waitid (P_PID, (id_t)wpid, &si, WEXITED | WNOWAIT) < 0)
+		    return -1;
+		}
+	      {
+		long ut = (long)si.si_utime, st = (long)si.si_stime;
+		siginfo_t si2;
+		memset (&si2, 0, sizeof si2);
+		waitid (P_PID, (id_t)si.si_pid, &si2, WEXITED);
+		sh_child_cputime_add (ut, st);
+	      }
+	      *statusp = sh_waitid_status (&si);
+	      return si.si_pid;
+	    }
+	  if (sh_children[i].pidfd >= 0)
+	    {
+	      idtype = (idtype_t) 3;	/* P_PIDFD */
+	      id = (id_t)sh_children[i].pidfd;
+	    }
+	  else
+	    {
+	      idtype = P_PID;
+	      id = (id_t)wpid;
+	    }
+	  memset (&si, 0, sizeof si);
+	  if (waitid (idtype, id, &si, WEXITED | WNOWAIT | WNOHANG) < 0)
+	    return -1;
+	  if (si.si_pid != 0)
+	    goto got;
+	  if (options & WNOHANG)
+	    return 0;
+	  /* blocking wait for one child */
+	  if (sh_children[i].pidfd >= 0)
+	    {
+	      pf[0].fd = sh_children[i].pidfd;
+	      pf[0].events = POLLIN;
+	      pf[0].revents = 0;
+	      pf[1].fd = sh_event_fd;
+	      pf[1].events = POLLIN;
+	      pf[1].revents = 0;
+	      r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, (const struct timespec *)NULL, (const sigset_t *)NULL);
+	      if (r < 0)
+		return -1;
+	      if (pf[1].fd >= 0 && pf[1].revents)
+		{
+		  uint64_t v;
+		  while (read (sh_event_fd, &v, sizeof v) > 0)
+		    ;
+		  errno = EINTR;
+		  return -1;
+		}
+	      continue;		/* pidfd ready: loop to waitid */
+	    }
+	  memset (&si, 0, sizeof si);
+	  if (waitid (P_PID, id, &si, WEXITED | WNOWAIT) < 0)
+	    {
+	      if (errno == EINTR)
+		return -1;
+	      if (errno == ECHILD)
+		{
+		  sh_child_untrack (i);
+		  errno = ECHILD;
+		  return -1;
+		}
+	      return -1;
+	    }
+	  if (si.si_pid == 0)
+	    continue;
+	  goto got;
+	}
+
+      /* any child */
+      if (sh_nchildren == 0)
+	{
+	  errno = ECHILD;
+	  return -1;
+	}
+      if (sh_child_epoll >= 0 && !(options & WNOHANG))
+	{
+	  r = epoll_wait (sh_child_epoll, &ev, 1, 0);
+	  if (r < 0)
+	    return -1;
+	  if (r == 0)
+	    {
+	      pf[0].fd = sh_child_epoll;
+	      pf[0].events = POLLIN;
+	      pf[0].revents = 0;
+	      pf[1].fd = sh_event_fd;
+	      pf[1].events = POLLIN;
+	      pf[1].revents = 0;
+	      r = ppoll (pf, pf[1].fd >= 0 ? 2 : 1, (const struct timespec *)NULL, (const sigset_t *)NULL);
+	      if (r < 0)
+		return -1;
+	      if (pf[1].fd >= 0 && pf[1].revents)
+		{
+		  uint64_t v;
+		  while (read (sh_event_fd, &v, sizeof v) > 0)
+		    ;
+		  errno = EINTR;
+		  return -1;
+		}
+	      if (pf[0].revents == 0)
+		continue;
+	    }
+	}
+      ready = 0;
+      for (i = 0; i < sh_nchildren; i++)
+	{
+	  if (sh_children[i].pidfd >= 0)
+	    {
+	      idtype = (idtype_t) 3;	/* P_PIDFD */
+	      id = (id_t)sh_children[i].pidfd;
+	    }
+	  else
+	    {
+	      idtype = P_PID;
+	      id = (id_t)sh_children[i].pid;
+	    }
+	  memset (&si, 0, sizeof si);
+	  if (waitid (idtype, id, &si, WEXITED | WNOWAIT | WNOHANG) < 0)
+	    continue;
+	  if (si.si_pid != 0)
+	    {
+	      ready = 1;
+	      break;
+	    }
+	}
+      if (ready)
+	goto got;
+      if (options & WNOHANG)
+	return 0;
+      if (sh_child_epoll < 0)
+	{
+	  /* no pidfd/epoll: poll the instance's children briefly */
+	  ts.tv_sec = 0;
+	  ts.tv_nsec = 10 * 1000 * 1000;
+	  ppoll ((struct pollfd *)NULL, 0, &ts, (const sigset_t *)NULL);
+	}
+      continue;
+
+    got:
+      ut = (long)si.si_utime;
+      st = (long)si.si_stime;
+      if (ut == 0 && st == 0 && si.si_pid > 0)
+	sh_read_proc_cpu (sh_cwd_fd, si.si_pid, &ut, &st);
+      i = sh_child_index (si.si_pid);
+      {
+	siginfo_t si2;
+	memset (&si2, 0, sizeof si2);
+	if (i >= 0 && sh_children[i].pidfd >= 0)
+	  waitid ((idtype_t)3, (id_t)sh_children[i].pidfd, &si2, WEXITED);
+	else
+	  waitid (P_PID, (id_t)si.si_pid, &si2, WEXITED);
+      }
+      *statusp = sh_waitid_status (&si);
+      if (i >= 0)
+	sh_child_untrack (i);
+      sh_child_cputime_add (ut, st);
+      return si.si_pid;
+    }
+}
+
+/* Reap any children that have exited, without blocking (called at safe
+   points where the old SIGCHLD handler would have reaped them). */
+void
+Bash::sh_reap_ready (void)
+{
+  struct epoll_event ev;
+
+  if (sh_reaping || sh_child_epoll < 0 || sh_nchildren == 0)
+    return;
+  if (epoll_wait (sh_child_epoll, &ev, 1, 0) <= 0)
+    return;
+  sh_reaping = 1;
+  waitchld (-1, 0);
+  sh_reaping = 0;
+}
+
 /* waitchld() reaps dead or stopped children.  It's called by wait_for and
    sigchld_handler, and runs until there aren't any children terminating any
    more.
@@ -3418,7 +3830,7 @@ Bash::waitchld (pid_t wpid, int block)
   WAIT status;
   PROCESS *child;
   pid_t pid;
-  struct rusage ruc;
+  int wstatus;
   int ind, sighandler_context;
 
   int call_set_current, last_stopped_job, job, children_exited, waitpid_flags;
@@ -3450,7 +3862,10 @@ Bash::waitchld (pid_t wpid, int block)
 	  waitpid_flags |= WNOHANG;
 	}
 
-      pid = WAITPID (-1, &status, waitpid_flags, &ruc);
+      pid = sh_reap_child (wpid, &wstatus, waitpid_flags);
+      status = wstatus;
+      if (pid > 0)
+	waitpid_flags |= WNOHANG;
 
 #if 0
 if (wpid != -1 && block)
@@ -3495,9 +3910,6 @@ itrace("waitchld: waitpid returns %d block = %d children_exited = %d", pid, bloc
 
       if (pid <= 0)
 	continue;	/* jumps right to the test */
-
-      if (WIFEXITED (status) || WIFSIGNALED (status))
-	sh_child_rusage_add (&ruc);
 
       /* Linux kernels appear to signal the parent but not interrupt the
 	 waitpid() (or restart it even without SA_RESTART) on SIGINT, so if
@@ -3573,7 +3985,7 @@ itrace("waitchld: waitpid returns %d block = %d children_exited = %d", pid, bloc
       else if (DEADJOB (job) && last_stopped_job == job)
 	last_stopped_job = NO_JOB;
     }
-  while ((sigchld || block == 0) && pid > (pid_t)0);
+  while (pid > (pid_t)0);
 
   /* If a job was running and became stopped, then set the current
      job.  Otherwise, don't change a thing. */
@@ -4064,7 +4476,6 @@ Bash::initialize_jobs (void)
       sh_exit (1);
     }
 
-  set_signal_handler (SIGCHLD, bash_tramp_sigchld);
   set_maxchild (0);
 }
 
@@ -4366,6 +4777,8 @@ Bash::set_maxchild (int nchild)
 void
 Bash::set_sigchld_handler (void)
 {
-  set_signal_handler (SIGCHLD, bash_tramp_sigchld);
+  /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): no SIGCHLD handler;
+     children are tracked by pidfd in sh_child_epoll and reaped by
+     sh_reap_child(). */
 }
 

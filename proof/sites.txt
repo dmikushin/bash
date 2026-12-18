@@ -70,7 +70,6 @@ jobs.c _ZN4Bash8kill_pidEiii sigprocmask process signal state; stage 6 signals/b
 jobs.c _ZN4Bash8wait_forEii getpid process identity/rlimits; stage 6 ids / umask+rlimits row
 jobs.c _ZN4Bash8wait_forEii kill sends a process signal; stage 6 signals row (delivery to the instance)
 jobs.c _ZN4Bash8wait_forEii sigprocmask process signal state; stage 6 signals/blocking row
-jobs.c _ZN4Bash8waitchldEii wait4 waits on any child, also returns its rusage; stage 6 CPU accounting row (children/pidfd row removes -1)
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setregid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/eaccess.c _ZN4Bash13sh_euidaccessEPKci setreuid process identity/rlimits; stage 6 ids / umask+rlimits row
 lib/sh/input_avail.c _ZN4Bash12nchars_availEii ioctl request decides: TIOCSPGRP/TCGETS/TIOCGWINSZ touch the shared terminal; FIONREAD is instance-safe; stage 6 terminal row

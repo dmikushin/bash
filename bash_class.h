@@ -69,6 +69,8 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <sys/epoll.h>
+#include <sys/syscall.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -121,6 +123,13 @@ struct globstat {
 struct globsort_t {
   char *name;
   struct globstat st;
+};
+
+/* stage 6 (DESIGN.md 6, children/pidfd/epoll row): one child of the
+   instance, tracked by pid and pidfd (pidfd < 0 when unavailable). */
+struct sh_child_entry {
+  pid_t pid;
+  int pidfd;
 };
 
 #define GENCMP(a,b) (((a) > (b)) - ((a) < (b)))
@@ -2798,6 +2807,21 @@ public:
      signals row delivers into it), the one ppoll wrapper every blocking
      site uses, and the interactive TMOUT input deadline (no SIGALRM). */
   int sh_event_fd = -1;
+  /* stage 6 (DESIGN.md 6, children/pidfd/epoll row): the instance's own
+     children, each by pid and pidfd, in an epoll set; no wait(-1) and no
+     SIGCHLD handler. */
+  struct sh_child_entry *sh_children = (struct sh_child_entry *)NULL;
+  int sh_nchildren = 0;
+  int sh_children_cap = 0;
+  int sh_child_epoll = -1;
+  int sh_reaping = 0;
+  void reset_child_state_in_child (void);
+  void sh_child_track (pid_t pid, int pidfd);
+  void sh_child_untrack (int idx);
+  int sh_child_index (pid_t pid);
+  pid_t sh_reap_child (pid_t wpid, int *statusp, int options);
+  void sh_reap_ready (void);
+  void sh_child_cputime_add (long ut, long st);
   void init_events (void);
   int sh_poll_fd (int fd, const struct timespec *timeout, const sigset_t *sigmask);
   struct timespec sh_input_deadline = { 0, 0 };
@@ -2808,7 +2832,6 @@ public:
   struct timeval sh_child_stime = { 0, 0 };
   void sh_self_cpu (struct timeval *ut, struct timeval *st);
   void sh_kids_cpu (struct timeval *ut, struct timeval *st);
-  void sh_child_rusage_add (const struct rusage *ru);
   timezone_t sh_tz = (timezone_t)0;
   timezone_t sh_tz_utc = (timezone_t)0;
   void init_tz (void);

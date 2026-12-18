@@ -245,3 +245,8 @@ __isoc23_strtoul pure no state shared between instances
 strtoul pure no state shared between instances
 ppoll instance-safe waits on the caller's fds with the instance deadline, eventfd and signal mask; stage 6 blocking points row
 eventfd instance-safe creates the instance's own eventfd, close-on-exec; stage 6 blocking points row
+epoll_create1 instance-safe creates the instance's own epoll set, close-on-exec; stage 6 children row
+epoll_ctl instance-safe controls the instance's own epoll set and pidfds; stage 6 children row
+epoll_wait instance-safe waits on the instance's own epoll set (its children's pidfds); stage 6 children row
+waitid instance-safe waits on one of the instance's own children by pidfd or pid; stage 6 children row
+syscall instance-safe raw syscall wrapper (pidfd_open for the instance's own forked children); stage 6 children row
