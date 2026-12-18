@@ -223,27 +223,39 @@ sh_spawn_child (void *arg)
 	      goto fail;
 	    }
 	}
-      /* the moved copies and everything above the table's top.  On a
-         kernel without close_range (ENOSYS) the loop below closes
-         high..high+1023; an fd above that is left open then (the stage-5
-         caller has no table at all, so this is the unit test's path only). */
-      r = sh_sys6 (SYS_close_range, high, 0xffffffffL, 0, 0, 0, 0);
-      if (sh_sys_failed (r) && (int) -r == ENOSYS)
-	for (fd = high; fd < high + 1024; fd++)
-	  sh_sys6 (SYS_close, fd, 0, 0, 0, 0, 0);
-      /* the numbers below the top the table does not name */
-      for (fd = 0; fd < high; fd++)
+      if (sp->fds_additive)
 	{
-	  int mapped = 0;
-
+	  /* stage 6: the table goes on top of the inherited fds (the shadow
+	     stdio {A->0,B->1,C->2}); only the moved copies are closed here.
+	     The sources themselves are close-on-exec and go at execve; every
+	     other fd stays as the process has it. */
 	  for (i = 0; i < sp->nfds; i++)
-	    if (sp->fds[i].dst == fd)
-	      {
-		mapped = 1;
-		break;
-	      }
-	  if (mapped == 0)
-	    sh_sys6 (SYS_close, fd, 0, 0, 0, 0, 0);
+	    sh_sys6 (SYS_close, sp->moved[i], 0, 0, 0, 0, 0);
+	}
+      else
+	{
+	  /* the moved copies and everything above the table's top.  On a
+	     kernel without close_range (ENOSYS) the loop below closes
+	     high..high+1023; an fd above that is left open then (the stage-5
+	     caller has no table at all, so this is the unit test's path only). */
+	  r = sh_sys6 (SYS_close_range, high, 0xffffffffL, 0, 0, 0, 0);
+	  if (sh_sys_failed (r) && (int) -r == ENOSYS)
+	    for (fd = high; fd < high + 1024; fd++)
+	      sh_sys6 (SYS_close, fd, 0, 0, 0, 0, 0);
+	  /* the numbers below the top the table does not name */
+	  for (fd = 0; fd < high; fd++)
+	    {
+	      int mapped = 0;
+
+	      for (i = 0; i < sp->nfds; i++)
+		if (sp->fds[i].dst == fd)
+		  {
+		    mapped = 1;
+		    break;
+		  }
+	      if (mapped == 0)
+		sh_sys6 (SYS_close, fd, 0, 0, 0, 0, 0);
+	    }
 	}
     }
 

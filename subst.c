@@ -6114,7 +6114,7 @@ Bash::process_substitute (char *string, int open_for_read_in_child)
   if (open_for_read_in_child == 0)
     fpurge (sh_stdout);
 
-  if (dup2 (fd, open_for_read_in_child ? 0 : 1) < 0)
+  if (dup2 (fd, stdiofd[open_for_read_in_child ? 0 : 1]) < 0)
     {
       sys_error (_("cannot duplicate named pipe %s as fd %d"), pathname,
 	open_for_read_in_child ? 0 : 1);
@@ -6391,10 +6391,10 @@ Bash::uw_restore_pipestatus_array (void *a)
 Bash::restore_stdout (int fd)
 {
   if (fd == -1)
-    close (1);
+    close (stdiofd[1]);
   else
     {
-      dup2 (fd, 1);
+      dup2 (fd, stdiofd[1]);
       close (fd);
     }
 }
@@ -6593,12 +6593,12 @@ Bash::function_substitute (char *string, int quoted, int flags)
       fflush (sh_stdout);
       fpurge (sh_stdout);
 
-      stdout_valid = sh_validfd (1);
-      saveout = stdout_valid ? move_to_high_fd (1, 1, -1) : -1;
+      stdout_valid = sh_validfd (stdiofd[1]);
+      saveout = stdout_valid ? move_to_high_fd (stdiofd[1], 1, -1) : -1;
       add_unwind_protect (&Bash::uw_restore_stdout, (void *) (intptr_t) saveout);
 
       /* Redirect stdout to the anonymous file */
-      if (dup2 (afd, 1) < 0)
+      if (dup2 (afd, stdiofd[1]) < 0)
 	{
 	  sys_error ("%s", _("function_substitute: cannot duplicate anonymous file as standard output"));
 	  run_unwind_frame ((char *)"nofork comsub");
@@ -6867,7 +6867,7 @@ Bash::command_substitute (char *string, int quoted, int flags)
 	 descriptor. */
       fpurge (sh_stdout);
 
-      if (dup2 (fildes[1], 1) < 0)
+      if (dup2 (fildes[1], stdiofd[1]) < 0)
 	{
 	  sys_error ("%s", _("command_substitute: cannot duplicate pipe as fd 1"));
 	  exit (EXECUTION_FAILURE);

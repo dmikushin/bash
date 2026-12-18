@@ -587,7 +587,7 @@ Bash::async_redirect_stdin (void)
   fd = open ("/dev/null", O_RDONLY);
   if (fd > 0)
     {
-      dup2 (fd, 0);
+      dup2 (fd, stdiofd[0]);
       close (fd);
     }
   else if (fd < 0)
@@ -2555,10 +2555,10 @@ Bash::execute_coproc (COMMAND *command, int pipe_in, int pipe_out, struct fd_bit
 Bash::restore_stdin (int s)
 {
   if (s == -1)
-    close (0);
+    close (stdiofd[0]);
   else
     {
-      dup2 (s, 0);
+      dup2 (s, stdiofd[0]);
       close (s);
     }
 }
@@ -2597,7 +2597,7 @@ Bash::execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pip
   ignore_return = (command->flags & CMD_IGNORE_RETURN) != 0;
   invert = (command->flags & CMD_INVERT_RETURN) != 0;
 
-  stdin_valid = sh_validfd (0);
+  stdin_valid = sh_validfd (stdiofd[0]);
 
   prev = pipe_in;
   cmd = command;
@@ -2694,7 +2694,7 @@ Bash::execute_pipeline (COMMAND *command, int asynchronous, int pipe_in, int pip
   if (lastpipe_opt && asynchronous == 0 && pipe_out == NO_PIPE && prev >= 0)
     {
       /* -1 is a special value meaning to close stdin */
-      lstdin = (prev > 0 && stdin_valid) ? move_to_high_fd (0, 1, -1) : -1;
+      lstdin = (prev > 0 && stdin_valid) ? move_to_high_fd (stdiofd[0], 1, -1) : -1;
       if (lstdin > 0 || lstdin == -1)
 	{
 	  do_piping (prev, pipe_out);
@@ -5720,6 +5720,8 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
   struct sh_spawn_result *res;
   struct sh_spawn_sig sigs[SH_SPAWN_MAX_SIGS];
   struct sh_spawn_rlimit rlimits[SH_SPAWN_MAX_RLIMITS];
+  struct sh_spawn_fd std_fds[3];
+  int moved_fds[3];
   struct rlimit limit_tmp;
   char **args;
   char *p, *fname;
@@ -5834,9 +5836,17 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
   this->spawn_spec.path = command;
   this->spawn_spec.argv = (char *const *)args;
   this->spawn_spec.envp = (char *const *)export_env;
-  this->spawn_spec.fds = (const struct sh_spawn_fd *)NULL;
-  this->spawn_spec.nfds = 0;
-  this->spawn_spec.moved = (int *)NULL;
+  /* stage 6: the instance's stdio shadows are materialised on 0/1/2 in
+     the child on top of the inherited fds (they are close-on-exec) */
+  std_fds[0].src = stdiofd[0]; std_fds[0].dst = 0;
+  std_fds[1].src = stdiofd[1]; std_fds[1].dst = 1;
+  std_fds[2].src = stdiofd[2]; std_fds[2].dst = 2;
+  for (i = 0; i < 3; i++)
+    moved_fds[i] = -1;
+  this->spawn_spec.fds = std_fds;
+  this->spawn_spec.nfds = 3;
+  this->spawn_spec.moved = moved_fds;
+  this->spawn_spec.fds_additive = 1;
   this->spawn_spec.close_fds = close_fds;
   this->spawn_spec.nclose = nclose;
   this->spawn_spec.chdir_fd = -1;
@@ -6538,7 +6548,7 @@ Bash::do_piping (int pipe_in, int pipe_out)
 {
   if (pipe_in != NO_PIPE)
     {
-      if (dup2 (pipe_in, 0) < 0)
+      if (dup2 (pipe_in, stdiofd[0]) < 0)
 	dup_error (pipe_in, 0);
       if (pipe_in > 0)
 	close (pipe_in);
@@ -6551,14 +6561,14 @@ Bash::do_piping (int pipe_in, int pipe_out)
     {
       if (pipe_out != REDIRECT_BOTH)
 	{
-	  if (dup2 (pipe_out, 1) < 0)
+	  if (dup2 (pipe_out, stdiofd[1]) < 0)
 	    dup_error (pipe_out, 1);
 	  if (pipe_out == 0 || pipe_out > 1)
 	    close (pipe_out);
 	}
       else
 	{
-	  if (dup2 (1, 2) < 0)
+	  if (dup2 (stdiofd[1], stdiofd[2]) < 0)
 	    dup_error (1, 2);
 	}
 #ifdef __CYGWIN__

@@ -230,7 +230,7 @@ Bash::mapfile_builtin (WORD_LIST *list)
   long lines, origin, nskip, callback_quantum;
   char *array_name, *callback;
 
-  fd = 0;
+  fd = stdiofd[0];
   lines = origin = nskip = 0;
   flags = MAPF_CLEARARRAY;
   callback_quantum = DEFAULT_QUANTUM;
@@ -253,7 +253,7 @@ Bash::mapfile_builtin (WORD_LIST *list)
 	      return (EXECUTION_FAILURE);
 	    }
 	  else
-	    fd = intval;
+	    fd = vfd_real ((int) intval);
 
 	  if (sh_validfd (fd) == 0)
 	    {

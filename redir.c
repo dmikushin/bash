@@ -1005,7 +1005,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 		 redirector in this case since we just assigned it above. */		 
 	      if (fd != redirector && (redirect->rflags & REDIR_VARASSIGN) && varassign_redir_autoclose)
 		r = add_undo_close_redirect (redirector);	      
-	      else if ((fd != redirector) && (fcntl (redirector, F_GETFD, 0) != -1))
+	      else if ((fd != redirector) && (fcntl (vfd_real (redirector), F_GETFD, 0) != -1))
 		{
 		  fdactive = 1;
 		  r = add_undo_redirect (redirector, ri, -1);
@@ -1017,7 +1017,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 
 	  /* inhibit call to sync_buffered_stream() for async processes */
 	  if ((redirector != 0 || (subshell_environment & SUBSHELL_ASYNC) == 0) && (flags & RX_UNDOABLE))
-	    check_bash_input (redirector);
+	    check_bash_input (vfd_real (redirector));
 
 	  /* Make sure there is no pending output before we change the state
 	     of the underlying file descriptor, since the builtins use stdio
@@ -1037,12 +1037,12 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	    {
 	      if ((r = redir_varassign (redirect, redirector)) < 0)
 		{
-		  close (redirector);
+		  close (vfd_real (redirector));
 		  close (fd);
 		  return (r);	/* XXX */
 		}
 	    }
-	  else if ((fd != redirector) && (dup2 (fd, redirector) < 0))
+	  else if ((fd != redirector) && (dup2 (fd, vfd_real (redirector)) < 0))
 	    {
 	      close (fd);	/* dup2 failed? must be fd limit issue */
 	      return (errno);
@@ -1052,7 +1052,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	     of /dev/null to fd 0 for asynchronous commands without job
 	     control (r_inputa_direction). */
 	  if (ri == r_input_direction || ri == r_input_output)
-	    duplicate_buffered_stream (fd, redirector);
+	    duplicate_buffered_stream (fd, vfd_real (redirector));
 
 	  /*
 	   * If we're remembering, then this is the result of a while, for
@@ -1084,7 +1084,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	    {
 	      if (flags & RX_UNDOABLE)
 		add_undo_redirect (2, ri, -1);
-	      if (dup2 (1, 2) < 0)
+	      if (dup2 (stdiofd[1], stdiofd[2]) < 0)
 		return (errno);
 	    }
 	}
@@ -1123,7 +1123,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 		     varassign redirection. */
 		  if (fd != redirector && (redirect->rflags & REDIR_VARASSIGN) && varassign_redir_autoclose)
 		    r = add_undo_close_redirect (redirector);	      
-		  else if ((fd != redirector) && (fcntl (redirector, F_GETFD, 0) != -1))
+		  else if ((fd != redirector) && (fcntl (vfd_real (redirector), F_GETFD, 0) != -1))
 		    {
 		      fdactive = 1;
 		      r = add_undo_redirect (redirector, ri, -1);
@@ -1134,25 +1134,25 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	        }
 
 	      if (flags & RX_UNDOABLE)
-		check_bash_input (redirector);
+		check_bash_input (vfd_real (redirector));
 
 	      if (redirect->rflags & REDIR_VARASSIGN)
 		{
 		  if ((r = redir_varassign (redirect, redirector)) < 0)
 		    {
-		      close (redirector);
+		      close (vfd_real (redirector));
 		      close (fd);
 		      return (r);	/* XXX */
 		    }
 		}
-	      else if (fd != redirector && dup2 (fd, redirector) < 0)
+	      else if (fd != redirector && dup2 (fd, vfd_real (redirector)) < 0)
 		{
 		  r = errno;
 		  close (fd);
 		  return (r);
 		}
 
-	      duplicate_buffered_stream (fd, redirector);
+	      duplicate_buffered_stream (fd, vfd_real (redirector));
 
 	      if ((flags & RX_CLEXEC) && (redirector > 2))
 		SET_CLOSE_ON_EXEC (redirector);
@@ -1169,7 +1169,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
     case r_move_output:
       if ((flags & RX_ACTIVE) && (redirect->rflags & REDIR_VARASSIGN))
         {
-	  redirector = fcntl (redir_fd, F_DUPFD, SHELL_FD_BASE);		/* XXX try this for now */
+	  redirector = fcntl (vfd_real (redir_fd), F_DUPFD, SHELL_FD_BASE);		/* XXX try this for now */
 	  r = errno;
 	  if (redirector < 0)
 	    sys_error (_("redirection error: cannot duplicate fd"));
@@ -1185,7 +1185,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 		 varassign redirection. */
 	      if ((redirect->rflags & REDIR_VARASSIGN) && varassign_redir_autoclose)
 		r = add_undo_close_redirect (redirector);	      
-	      else if (fcntl (redirector, F_GETFD, 0) != -1)
+	      else if (fcntl (vfd_real (redirector), F_GETFD, 0) != -1)
 		{
 		  fdactive = 1;
 		  r = add_undo_redirect (redirector, ri, redir_fd);
@@ -1198,7 +1198,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	    {
 	      /* r_move_input and r_move_output add an additional close()
 		 that needs to be undone */
-	      if (fcntl (redirector, F_GETFD, 0) != -1)
+	      if (fcntl (vfd_real (redirector), F_GETFD, 0) != -1)
 		{
 		  r = add_undo_redirect (redir_fd, r_close_this, -1);
 		  REDIRECTION_ERROR (r, errno, -1);
@@ -1207,22 +1207,22 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 
 	  /* inhibit call to sync_buffered_stream() for async processes */
 	  if ((redirector != 0 || (subshell_environment & SUBSHELL_ASYNC) == 0) && (flags & RX_UNDOABLE))
-	    check_bash_input (redirector);
+	    check_bash_input (vfd_real (redirector));
 
 	  if (redirect->rflags & REDIR_VARASSIGN)
 	    {
 	      if ((r = redir_varassign (redirect, redirector)) < 0)
 		{
-		  close (redirector);
+		  close (vfd_real (redirector));
 		  return (r);	/* XXX */
 		}
 	    }
 	  /* This is correct.  2>&1 means dup2 (1, 2); */
-	  else if (dup2 (redir_fd, redirector) < 0)
+	  else if (dup2 (vfd_real (redir_fd), vfd_real (redirector)) < 0)
 	    return (errno);
 
 	  if (ri == r_duplicating_input || ri == r_move_input)
-	    duplicate_buffered_stream (redir_fd, redirector);
+	    duplicate_buffered_stream (vfd_real (redir_fd), vfd_real (redirector));
 
 	  /* First duplicate the close-on-exec state of redirectee.  dup2
 	     leaves the flag unset on the new descriptor, which means it
@@ -1277,7 +1277,7 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	  r = 0;
 	  if (flags & RX_UNDOABLE)
 	    {
-	      if (fcntl (redirector, F_GETFD, 0) != -1)
+	      if (fcntl (vfd_real (redirector), F_GETFD, 0) != -1)
 		r = add_undo_redirect (redirector, ri, -1);
 	      else
 		r = add_undo_close_redirect (redirector);
@@ -1285,14 +1285,14 @@ Bash::do_redirection_internal (REDIRECT *redirect, int flags, char **fnp)
 	    }
 
 #if defined (COPROCESS_SUPPORT)
-	  coproc_fdchk (redirector);
+	  coproc_fdchk (vfd_real (redirector));
 #endif
-	  xtrace_fdchk (redirector);
+	  xtrace_fdchk (vfd_real (redirector));
 
 	  /* inhibit call to sync_buffered_stream() for async processes */
 	  if ((redirector != 0 || (subshell_environment & SUBSHELL_ASYNC) == 0) && (flags & RX_UNDOABLE))
-	    check_bash_input (redirector);
-	  r = close_buffered_fd (redirector);
+	    check_bash_input (vfd_real (redirector));
+	  r = close_buffered_fd (vfd_real (redirector));
 
 	  if (r < 0 && (rflags & RX_INTERNAL) && (errno == EIO || errno == ENOSPC))
 	    REDIRECTION_ERROR (r, errno, -1);
@@ -1328,12 +1328,12 @@ Bash::add_undo_redirect (int fd, enum r_instruction ri, int fdbase)
   REDIRECTEE sd;
 
   savefd_flag = 0;
-  new_fd = fcntl (fd, F_DUPFD, (fdbase < SHELL_FD_BASE) ? SHELL_FD_BASE : fdbase+1);
+  new_fd = fcntl (vfd_real (fd), F_DUPFD, (fdbase < SHELL_FD_BASE) ? SHELL_FD_BASE : fdbase+1);
   if (new_fd < 0)
-    new_fd = fcntl (fd, F_DUPFD, SHELL_FD_BASE);
+    new_fd = fcntl (vfd_real (fd), F_DUPFD, SHELL_FD_BASE);
   if (new_fd < 0)
     {
-      new_fd = fcntl (fd, F_DUPFD, 0);
+      new_fd = fcntl (vfd_real (fd), F_DUPFD, 0);
       savefd_flag = 1;
     }
 
@@ -1343,7 +1343,7 @@ Bash::add_undo_redirect (int fd, enum r_instruction ri, int fdbase)
       return (-1);
     }
 
-  clexec_flag = fcntl (fd, F_GETFD, 0);
+  clexec_flag = fcntl (vfd_real (fd), F_GETFD, 0);
 
   sd.dest = new_fd;
   rd.dest = 0;

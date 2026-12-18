@@ -69,6 +69,9 @@ struct sh_spawn_spec {
   const struct sh_spawn_fd *fds;
   int nfds;
   int *moved;
+  /* 1: materialise fds[] on top of the inherited process fds (the moved
+     copies are closed; nothing else is closed here) */
+  int fds_additive;
 
   /* fd numbers to close in the child regardless of the table (the forked
      child's close_fd_bitmap). */

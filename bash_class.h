@@ -95,6 +95,9 @@
    umask/rlimits row); RLIM_NLIMITS is 16 on Linux. */
 #define SH_RLIMITS_MAX 32
 
+/* stage 6: the reserved high range for the instance's stdio shadow fds */
+#define SH_STDIO_SHADOW_BASE 900
+
 class Bash;
 
 typedef struct {

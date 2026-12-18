@@ -1573,10 +1573,10 @@ Bash::open_shell_script (char *script_name)
      like `bash -i /dev/stdin' is executed. */
   if (interactive_shell && fd_is_tty)
     {
-      dup2 (fd, 0);
+      dup2 (fd, stdiofd[0]);
       close (fd);
-      fd = 0;
-      default_buffered_input = 0;
+      fd = stdiofd[0];
+      default_buffered_input = stdiofd[0];
     }
   else if (forced_interactive && fd_is_tty == 0)
     /* But if a script is called with something like `bash -i scriptname',
@@ -2030,8 +2030,13 @@ Bash::init_ids (void)
 void
 Bash::apply_instance_limits_before_exec (void)
 {
-  int r;
+  int r, k;
 
+  /* stage 6: an exec'd program sees the instance's stdio on 0/1/2 (the
+     shadow fds are close-on-exec) */
+  for (k = 0; k < 3; k++)
+    if (stdiofd[k] != k)
+      dup2 (stdiofd[k], k);
   umask (sh_umask);
   for (r = 0; r < RLIM_NLIMITS && r < SH_RLIMITS_MAX; r++)
     setrlimit (r, &sh_rlimits[r]);
@@ -2044,12 +2049,29 @@ Bash::apply_instance_limits_before_exec (void)
 void
 Bash::init_stdio (void)
 {
-  sh_stdin = stdin;
-  sh_stdout = stdout;
-  sh_stderr = stderr;
-  stdiofd[0] = 0;
-  stdiofd[1] = 1;
-  stdiofd[2] = 2;
+  int k, fd;
+
+  /* stage 6 (DESIGN.md 6, fd table row): private close-on-exec shadows in a
+     reserved high range, so no user redirection number (exec N>f) can
+     collide; the process's 0/1/2 are never changed. */
+  for (k = 0; k < 3; k++)
+    {
+      fd = fcntl (k, F_DUPFD_CLOEXEC, SH_STDIO_SHADOW_BASE);
+      if (fd < 0)
+	fd = fcntl (k, F_DUPFD_CLOEXEC, 3);
+      stdiofd[k] = (fd >= 0) ? fd : k;
+    }
+  sh_stdin = fdopen (stdiofd[0], "r");
+  sh_stdout = fdopen (stdiofd[1], "w");
+  sh_stderr = fdopen (stdiofd[2], "w");
+  if (sh_stderr)
+    setvbuf (sh_stderr, (char *)NULL, _IONBF, 0);
+  if (sh_stdin == NULL)
+    sh_stdin = stdin;
+  if (sh_stdout == NULL)
+    sh_stdout = stdout;
+  if (sh_stderr == NULL)
+    sh_stderr = stderr;
 }
 
 int

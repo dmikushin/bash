@@ -116,11 +116,11 @@ Bash::sh_stat (const char *path, struct stat *finfo)
   else if (STREQN (path, "/dev/std", 8))
     {
       if (STREQ (path+8, "in"))
-	return (fstat (0, finfo));
+	return (fstat (stdiofd[0], finfo));
       else if (STREQ (path+8, "out"))
-	return (fstat (1, finfo));
+	return (fstat (stdiofd[1], finfo));
       else if (STREQ (path+8, "err"))
-	return (fstat (2, finfo));
+	return (fstat (stdiofd[2], finfo));
       else
 	return (stat (path, finfo));
     }

@@ -243,7 +243,7 @@ Bash::read_builtin (WORD_LIST *list)
   raw = 0;	/* Not reading raw input by default. */
   silent = 0;
   arrayname = prompt = (char *)NULL;
-  fd = 0;		/* file descriptor to read from */
+  fd = stdiofd[0];		/* file descriptor to read from */
 
 
   mb_cur_max = MB_CUR_MAX;
@@ -306,7 +306,7 @@ Bash::read_builtin (WORD_LIST *list)
 	      return (EXECUTION_FAILURE);
 	    }
 	  else
-	    fd = intval;
+	    fd = vfd_real ((int) intval);
 	  if (sh_validfd (fd) == 0)
 	    {
 	      builtin_error ("%d: %s: %s", fd, _("invalid file descriptor"), strerror (errno));

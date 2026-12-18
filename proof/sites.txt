@@ -230,6 +230,7 @@ shell.c _ZN4Bash21get_current_user_infoEv endpwent NSS, non-reentrant libc; stag
 shell.c _ZN4Bash21get_current_user_infoEv getpwuid NSS, non-reentrant libc; stage 6 non-reentrant libc row
 shell.c _ZN4Bash30apply_instance_limits_in_childEv setrlimit materialises the instance's rlimits in a forked child only; stage 6 umask/rlimits row (fork path; stage 7 clones)
 shell.c _ZN4Bash30apply_instance_limits_in_childEv umask materialises the instance's umask in a forked child only; stage 6 umask row (fork path; stage 7 clones)
+shell.c _ZN4Bash33apply_instance_limits_before_execEv dup2 materialises the instance stdio shadows onto 0/1/2 in the process about to execve; stage 6 fd table row
 shell.c _ZN4Bash33apply_instance_limits_before_execEv setrlimit the process is about to be replaced by execve; stage 6 umask/rlimits row (no-fork/exec path)
 shell.c _ZN4Bash33apply_instance_limits_before_execEv umask the process is about to be replaced by execve; stage 6 umask row (no-fork/exec path)
 shell.c _ZN4Bash6uidgetEv getresgid process identity/rlimits; stage 6 ids / umask+rlimits row

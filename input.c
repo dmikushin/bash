@@ -302,13 +302,15 @@ Bash::check_bash_input (int fd)
 
   if (fd_is_bash_input (fd))
     {
-      if (fd > 0)
+      /* stage 6: the virtual stdin is stdiofd[0]; its callback keeps the
+	 fd == 0 behaviour (sync the stream), other bash-input fds are saved */
+      if (fd == stdiofd[0] || fd == 0)
+        return ((sync_buffered_stream (fd) == -1) ? -1 : 0);
+      else if (fd > 0)
 	{
 	  nfd = save_bash_input (fd, -1);	/* allocates new fd */
 	  return (nfd);
 	}
-      else if (fd == 0)
-        return ((sync_buffered_stream (fd) == -1) ? -1 : 0);
     }
   return 0;
 }
