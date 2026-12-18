@@ -5849,7 +5849,7 @@ Bash::spawn_external_command (char *command, WORD_LIST *words, REDIRECT *redirec
   this->spawn_spec.fds_additive = 1;
   this->spawn_spec.close_fds = close_fds;
   this->spawn_spec.nclose = nclose;
-  this->spawn_spec.chdir_fd = -1;
+  this->spawn_spec.chdir_fd = sh_cwd_fd;
   this->spawn_spec.umask_value = (int)sh_umask;
   this->spawn_spec.rlimits = rlimits;
   this->spawn_spec.nrlimits = nrlimits;

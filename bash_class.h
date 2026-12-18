@@ -2762,6 +2762,13 @@ public:
   int vfd_real (int vfd);
   int vfd_of_real (int real_fd);
   int vfd_of_fileno (FILE *f);
+  /* stage 6 (DESIGN.md 6, cwd row): the instance's directory — an O_PATH
+     handle kept current on cd (fchdir is done only in children before exec,
+     spawn_spec.chdir_fd).  The *at() rewriting of the shell's own path
+     calls is the rest of the row. */
+  int sh_cwd_fd = -1;
+  void init_cwd (void);
+  void refresh_cwd_fd (void);
   int sh_puts (const char *s);
   int sh_putchar (int c);
   int sh_putchar_unlocked (int c);

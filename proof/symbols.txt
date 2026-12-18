@@ -126,6 +126,7 @@ open forbidden non-*at path call: resolves against the process cwd; stage 6 cwd 
 opendir forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 pathconf forbidden non-*at path call: resolves against the process cwd; stage 6 cwd row (dirfd + *at)
 pipe2 instance-safe creates the instance's own fds, close-on-exec from the start (stage 6 fd table row)
+openat instance-safe opens the instance's own directory and paths relative to its dirfd; stage 6 cwd row
 printf forbidden process stdout; stage 6 shadow stdio (instance FILE*)
 pselect forbidden blocking point + signal state; stage 6 blocking/signals row
 putc_unlocked pure operates on the given FILE*

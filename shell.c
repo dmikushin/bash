@@ -361,6 +361,7 @@ Bash::run_main (int argc, char **argv, char **env)
   bash_set_signal_owner (this);
   sh_launch_env = env;
   init_stdio ();
+  init_cwd ();
   init_ids ();
   init_umask ();
   init_rlimits ();
@@ -2126,4 +2127,27 @@ Bash::vfd_of_fileno (FILE *f)
   if (f == sh_stderr)
     return 2;
   return (vfd_of_real (fileno (f)));
+}
+
+/* stage 6 (DESIGN.md 6, cwd row): the instance holds a directory handle of
+   its current directory; children fchdir to it before exec
+   (spawn_spec.chdir_fd).  Refreshed after every successful cd. */
+void
+Bash::init_cwd (void)
+{
+  sh_cwd_fd = openat (AT_FDCWD, ".", O_PATH | O_DIRECTORY | O_CLOEXEC);
+}
+
+void
+Bash::refresh_cwd_fd (void)
+{
+  int fd;
+
+  fd = openat (AT_FDCWD, ".", O_PATH | O_DIRECTORY | O_CLOEXEC);
+  if (fd >= 0)
+    {
+      if (sh_cwd_fd >= 0)
+	close (sh_cwd_fd);
+      sh_cwd_fd = fd;
+    }
 }

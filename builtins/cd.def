@@ -605,6 +605,7 @@ Bash::change_to_directory (char *newdir, int nolinks, int xattr)
   /* If the chdir succeeds, update the_current_working_directory. */
   if (r == 0)
     {
+      refresh_cwd_fd ();
       /* If canonicalization failed, but the chdir succeeded, reset the
 	 shell's idea of the_current_working_directory. */
       if (canon_failed)
@@ -646,6 +647,7 @@ Bash::change_to_directory (char *newdir, int nolinks, int xattr)
 
   if (r == 0)
     {
+      refresh_cwd_fd ();
       t = resetpwd ((char *)"cd");
       if (t == 0)
 	set_working_directory (tdir);
